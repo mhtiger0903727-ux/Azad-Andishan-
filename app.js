@@ -308,6 +308,11 @@
     try{result(await db.auth.verifyOtp({email,token,type:'recovery'}));result(await db.auth.updateUser({password}));notice('رمز جدید ثبت شد؛ دوباره وارد شوید.');}finally{await db.auth.signOut({scope:'global'});$('recoveryCode').value='';$('recoveryPassword').value='';$('recoveryForm').hidden=true;}
   },$('recoverBtn'));});
 
+  let installPrompt=null;
+  window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();installPrompt=e;$('installApp').hidden=false;});
+  $('installApp').addEventListener('click',()=>run(async()=>{if(!installPrompt)return;const promptEvent=installPrompt;installPrompt=null;$('installApp').hidden=true;await promptEvent.prompt();const choice=await promptEvent.userChoice;$('installHelp').textContent=choice.outcome==='accepted'?'درخواست نصب پذیرفته شد.':'از منوی مرورگر هم می‌توانید برنامه را نصب کنید.';},$('installApp')));
+  window.addEventListener('appinstalled',()=>{$('installApp').hidden=true;$('installHelp').textContent='برنامه نصب شد.';});
+  if('serviceWorker' in navigator&&window.isSecureContext)navigator.serviceWorker.register('./sw.js',{scope:'./'}).catch(()=>{});
   async function boot(){
     accountView();
     if(!config.enableAccounts){$('loginBtn').disabled=true;$('signupBtn').disabled=true;}
