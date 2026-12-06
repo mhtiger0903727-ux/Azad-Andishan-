@@ -1,4 +1,4 @@
-<meta name='viewport' content='width=device-width, initial-scale=1'/><!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="fa" dir="rtl">
 <head>
   <meta charset="UTF-8">
@@ -610,7 +610,7 @@
       <!-- فید مطالب: آخرین پست بالا -->
       <div class="feed-wrap">
         <div class="feed-head">
-          <h3>آخرین مطالب</h3>
+          <h3>مطالب ذخیره‌شده در این مرورگر (نسخه آزمایشی)</h3>
           <span id="feedCount"></span>
         </div>
 
@@ -618,7 +618,7 @@
 
         <div class="empty" id="emptyFeed" hidden>
           هنوز هیچ مطلبی منتشر نشده 🤍<br>
-          مدیر می‌تونه از «پنل مدیریت» عکس، فیلم، صدا، متن یا فایل بذاره.
+          انتشار عمومی پس از اتصال به پایگاه داده فعال می‌شود.
         </div>
       </div>
     </section>
@@ -680,7 +680,7 @@
   <div class="modal" id="loginModal" role="dialog" aria-modal="true" aria-labelledby="loginTitle">
     <form class="login-card" id="loginForm" autocomplete="off" novalidate>
       <h3 id="loginTitle">ورود مدیر 🔐</h3>
-      <p class="hint">نام کاربری و رمز عبور باید تایپ بشن. هیچ‌جا ذخیره نمی‌شن، پیش‌فرض هم پر نمی‌شن.</p>
+      <p class="hint">ورود موقتاً غیرفعال است تا سامانه احراز هویت امن راه‌اندازی شود.</p>
 
       <div class="field">
         <label for="userInput">نام کاربری</label>
@@ -815,10 +815,7 @@
   });
 
   /* ============ ۵) ورود مدیر ============ */
-  /* ⚠️ این نام کاربری و رمز فقط برای نمایشِ سمت مرورگره.
-     برای سایت واقعی باید روی سرور بررسی بشه (پایین‌تر توضیح دادم). */
-  const ADMIN_USER = 'mh.mohammad';
-  const ADMIN_PASS = 'mhmohandes0905';
+  /* ورود محلی ناامن حذف شده است؛ تا اتصال احراز هویت سرور، ورود بسته است. */
 
   let isAdmin   = false;   // فقط تو حافظه -- هیچ‌جا ذخیره نمی‌شه
   let fails     = 0;
@@ -879,26 +876,8 @@
       return;
     }
 
-    if(u === ADMIN_USER && p === ADMIN_PASS){
-      isAdmin = true;
-      fails = 0;
-      document.body.classList.add('is-admin');
-      clearLoginInputs();
-      closeLogin();
-      go('admin');
-      renderFeed();
-      toast('خوش آمدی مدیر! پنل باز شد 🎛');
-      return;
-    }
-
-    fails++;
-    loginNote.textContent = 'نام کاربری یا رمز عبور اشتباهه.';
-    const form = $('#loginForm');
-    form.classList.add('shake');
-    setTimeout(() => form.classList.remove('shake'), 480);
     clearLoginInputs();
-    userInput.focus();
-    if(fails >= 5) lockLogin(30);
+    loginNote.textContent = 'ورود مدیر تا راه‌اندازی احراز هویت امن غیرفعال است.';
   });
 
   $('#logoutBtn').addEventListener('click', () => {
