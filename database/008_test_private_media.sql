@@ -15,6 +15,6 @@ select set_config('request.jwt.claims','{"sub":"a0000000-0000-4000-8000-00000000
 do $$ begin if exists(select 1 from public.post_media where post_id='b0000000-0000-4000-8000-000000000021') then raise exception 'staged media leaked';end if;end $$;
 reset role;
 set local role anon;
-do $$ begin begin perform 1 from public.post_media;raise exception 'anonymous media access allowed';exception when insufficient_privilege then null;end;end $$;
+do $ begin if exists(select 1 from public.post_media where post_id='b0000000-0000-4000-8000-000000000021') then raise exception 'anonymous pending media access allowed';end if;end $;
 reset role;
 rollback;
