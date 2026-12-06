@@ -1,0 +1,6 @@
+'use strict';
+// Deliberately cache only the generic offline screen, never accounts, posts, messages, API responses, or auth tokens.
+const cacheName='azad-offline-v1';
+self.addEventListener('install',event=>event.waitUntil(caches.open(cacheName).then(cache=>cache.add(new URL('./offline.html',self.registration.scope).href))));
+self.addEventListener('activate',event=>event.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k.startsWith('azad-offline-')&&k!==cacheName).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));
+self.addEventListener('fetch',event=>{const url=new URL(event.request.url);if(event.request.method!=='GET'||event.request.mode!=='navigate'||url.origin!==self.location.origin||!url.href.startsWith(self.registration.scope))return;event.respondWith(fetch(event.request).catch(async()=>await caches.match(new URL('./offline.html',self.registration.scope).href)||new Response('Offline',{status:503,headers:{'Content-Type':'text/plain; charset=utf-8'}})));});
