@@ -1,7 +1,7 @@
 'use strict';
 (() => {
   // Public client configuration only. Never put a secret/service_role key here.
-  const config = Object.freeze({url:'https://ouqojodxcipwfmdywmsb.supabase.co', publishableKey:"sb_publishable_Ne_99-zqSB9ln1k3XRfbvA_WyxZPhKK", enableAccounts:false, enableMedia:false, enableDeletion:false});
+  const config = Object.freeze({url:'https://ouqojodxcipwfmdywmsb.supabase.co', publishableKey:"sb_publishable_Ne_99-zqSB9ln1k3XRfbvA_WyxZPhKK", enableAccounts:false, enableMedia:false, enableDeletion:false, enablePush:false, vapidPublic:''});
   const $ = id => document.getElementById(id);
   const el = (tag, text, cls) => {const node=document.createElement(tag); if(text!==undefined) node.textContent=text; if(cls) node.className=cls; return node;};
   let db=null, user=null, profile=null, offset=0, generation=0, busy=false;
@@ -400,6 +400,31 @@
     if(activePeer&&!$('dmForm').hidden&&!$('dmList').querySelector('audio,video,img'))await loadDM();
     if(activeGroup&&!$('groupDetail').hidden&&!$('groupMessages').querySelector('audio,video,img'))await loadGroupChat();
   }catch{}finally{chatBusy=false;}},5000);
+
+
+  function pushSupported(){return 'serviceWorker' in navigator&&'PushManager' in window&&'Notification' in window;}
+  function vapidBytes(v){const padded=v.replace(/-/g,'+').replace(/_/g,'/').padEnd(Math.ceil(v.length/4)*4,'=');return Uint8Array.from(atob(padded),c=>c.charCodeAt(0));}
+  $('pushEnable').disabled=!config.enablePush||!pushSupported()||!config.vapidPublic;
+  $('pushDisable').disabled=!pushSupported();
+  $('pushEnable').addEventListener('click',()=>run(async()=>{
+    if(!config.enablePush||!requireMember()||!pushSupported()||!config.vapidPublic)return;
+    const permission=await Notification.requestPermission();if(permission!=='granted')return notice('اجازه اعلان صادر نشد.');
+    const registration=await navigator.serviceWorker.ready;
+    let sub=await registration.pushManager.getSubscription();
+    if(!sub)sub=await registration.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:vapidBytes(config.vapidPublic)});
+    const data=sub.toJSON();if(!data.keys?.p256dh||!data.keys?.auth)throw Error('invalid subscription');
+    try{const old=result(await db.from('push_subscriptions').select('id').eq('endpoint',sub.endpoint).maybeSingle());
+      if(!old)result(await db.from('push_subscriptions').insert({endpoint:sub.endpoint,p256dh:data.keys.p256dh,auth_secret:data.keys.auth}));}
+    catch(e){await sub.unsubscribe().catch(()=>{});throw e;}
+    $('pushStatus').textContent='اعلان‌های عمومی این دستگاه فعال شدند؛ هیچ متن پیام خصوصی در اعلان نمایش داده نمی‌شود.';
+  },$('pushEnable')));
+  $('pushDisable').addEventListener('click',()=>run(async()=>{
+    if(!pushSupported())return;const registration=await navigator.serviceWorker.getRegistration();
+    const sub=await registration?.pushManager.getSubscription();if(sub){
+      if(user&&profile&&!mustVerify&&!recoveryPending)result(await db.from('push_subscriptions').delete().eq('endpoint',sub.endpoint));
+      await sub.unsubscribe();}
+    $('pushStatus').textContent='اعلان این دستگاه لغو شد.';
+  },$('pushDisable')));
 
   let notificationsBusy=false;
   setInterval(async()=>{if(document.visibilityState!=='visible'||!profile||mustVerify||notificationsBusy)return;notificationsBusy=true;try{await loadNotifications();}catch{}finally{notificationsBusy=false;}},30000);
