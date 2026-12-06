@@ -17,3 +17,7 @@ jobs:
           persist-credentials: false
       - name: Preview checks
         run: node tests/preview-check.mjs
+      - name: Mobile browser smoke (mock backend)
+        env:
+          CHROME_BIN: google-chrome
+        run: node tests/browser-smoke.mjs
