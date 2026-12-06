@@ -253,7 +253,7 @@
   function clearMemberData(){
     resetVoice('dm');resetVoice('group');
     activePeer=null;activeGroup=null;savedOnly=false;
-    for(const id of ['blockList','notificationList','memberResults','dmList','inboxList','groupList','groupMessages','groupMemberList','siteActivity','deletionQueue'])$(id).replaceChildren();
+    for(const id of ['blockList','notificationList','memberResults','dmList','inboxList','groupList','groupMessages','groupMemberList','siteActivity','siteHealth','deletionQueue'])$(id).replaceChildren();
     for(const id of ['dmBody','groupBody','inviteUser','memberSearch','suspendUser','suspendReason','recoveryCode'])$(id).value='';
     $('allowMessages').checked=false;$('allowInvites').checked=false;$('dmForm').hidden=true;$('groupDetail').hidden=true;$('deletionCancel').hidden=true;$('deletionRequest').disabled=false;$('eraseAccount').hidden=true;$('eraseAccount').disabled=true;
     $('dmTarget').textContent='یک عضو را برای گفت‌وگو انتخاب کنید.';$('activeGroupTitle').textContent='';
@@ -329,6 +329,7 @@
   $('groupInviteForm').addEventListener('submit',e=>{e.preventDefault();run(async()=>{if(!requireMember()||!activeGroup)return;const target=$('inviteUser').value.trim();if(!uuidOk(target))return notice('شناسه معتبر وارد کنید.');result(await db.from('group_members').insert({group_id:activeGroup.id,user_id:target}));$('inviteUser').value='';await loadGroupChat();},$('groupInvite'));});
   $('groupSendForm').addEventListener('submit',e=>{e.preventDefault();run(async()=>{if(!requireMember()||!activeGroup)return;await sendChat('group','group','group_messages',{group_id:activeGroup.id});await loadGroupChat();},$('groupSend'));});
   async function loadAdminExtras(){
+    await loadSiteHealth();
     if(staffRole!=='admin'||assurance!=='aal2')return;
     const stats=result(await db.from('site_activity').select('*').maybeSingle());$('siteActivity').replaceChildren();
     if(stats)for(const [k,label] of Object.entries({profiles_count:'تعداد اعضا',posts_count:'تعداد مطالب',comments_count:'تعداد نظرها',posts_last_week:'مطالب هفته',open_reports:'گزارش باز'}))$('siteActivity').append(el('p',label+': '+stats[k]));
@@ -399,7 +400,7 @@
   setInterval(async()=>{if(document.visibilityState!=='visible'||!profile||mustVerify||chatBusy||recoveryPending)return;chatBusy=true;try{
     if(activePeer&&!$('dmForm').hidden&&!$('dmList').querySelector('audio,video,img'))await loadDM();
     if(activeGroup&&!$('groupDetail').hidden&&!$('groupMessages').querySelector('audio,video,img'))await loadGroupChat();
-  }catch{}finally{chatBusy=false;}},5000);
+  }catch(e){reportHealthError('messages',e);}finally{chatBusy=false;}},5000);
 
 
   function pushSupported(){return 'serviceWorker' in navigator&&'PushManager' in window&&'Notification' in window;}
@@ -426,8 +427,28 @@
     $('pushStatus').textContent='اعلان این دستگاه لغو شد.';
   },$('pushDisable')));
 
+
+  async function loadSiteHealth(){
+    if(!user||staffRole!=='admin'||assurance!=='aal2'||recoveryPending)return;
+    const uid=user.id,start=performance.now();const row=result(await db.from('site_health').select('summary').maybeSingle());
+    if(user?.id!==uid||staffRole!=='admin'||assurance!=='aal2')return;
+    const summary=row?.summary;const root=$('siteHealth');root.replaceChildren();
+    if(!summary){root.append(el('p','دسترسی به مرکز سلامت تأیید نشد.'));return;}
+    const items=[['اتصال پایگاه داده','برقرار'],['زمان پاسخ این درخواست',Math.round(performance.now()-start)+' میلی‌ثانیه'],['جداول دارای RLS',summary.rls_tables+' از '+summary.public_tables],['فضاهای رسانه خصوصی',summary.private_media_buckets],['اعلان‌های در صف',summary.pending_push],['خطاهای ثبت‌شده ۲۴ ساعت',summary.recent_errors],['بازیابی نسخه پشتیبان',summary.backup_verified?'تأیید شده':'هنوز تأیید نشده']];
+    for(const [label,value] of items)root.append(el('p',label+': '+value));
+    for(const [area,count] of Object.entries(summary.error_counts||{}))root.append(el('p',({feed:'فید',account:'حساب',messages:'پیام‌رسان',media:'رسانه',notifications:'اعلان',other:'سایر'})[area]+': '+count));
+    root.append(el('small','بررسی: '+dateFormat.format(new Date(summary.checked_at))));
+  }
+  $('healthRefresh').addEventListener('click',()=>run(loadSiteHealth,$('healthRefresh')));
+  let lastHealthEvent=0;
+  function reportHealthError(area,error){
+    if(!db||!user||!profile||mustVerify||recoveryPending||Date.now()-lastHealthEvent<60000)return;
+    lastHealthEvent=Date.now();const errorClass=error instanceof TypeError?'network':error?.status>=500?'unavailable':'request';
+    db.from('health_events').insert({area,error_class:errorClass}).then(()=>{},()=>{});
+  }
+
   let notificationsBusy=false;
-  setInterval(async()=>{if(document.visibilityState!=='visible'||!profile||mustVerify||notificationsBusy)return;notificationsBusy=true;try{await loadNotifications();}catch{}finally{notificationsBusy=false;}},30000);
+  setInterval(async()=>{if(document.visibilityState!=='visible'||!profile||mustVerify||notificationsBusy)return;notificationsBusy=true;try{await loadNotifications();}catch(e){reportHealthError('notifications',e);}finally{notificationsBusy=false;}},30000);
   let installPrompt=null;
   window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();installPrompt=e;$('installApp').hidden=false;});
   $('installApp').addEventListener('click',()=>run(async()=>{if(!installPrompt)return;const promptEvent=installPrompt;installPrompt=null;$('installApp').hidden=true;await promptEvent.prompt();const choice=await promptEvent.userChoice;$('installHelp').textContent=choice.outcome==='accepted'?'درخواست نصب پذیرفته شد.':'از منوی مرورگر هم می‌توانید برنامه را نصب کنید.';},$('installApp')));
