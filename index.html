@@ -1,8 +1,11 @@
 <!DOCTYPE html>
 <html lang="fa" dir="rtl">
 <head>
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; connect-src 'self' https://ouqojodxcipwfmdywmsb.supabase.co https://cdn.jsdelivr.net; img-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; connect-src 'self' https://ouqojodxcipwfmdywmsb.supabase.co https://cdn.jsdelivr.net; img-src 'self' data:; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
   <meta name="referrer" content="no-referrer">
+  <meta name="theme-color" content="#080f24">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" href="./icon.svg" type="image/svg+xml">
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="description" content="آزاد اندیشان - ایده های برتر">
@@ -677,5 +680,5 @@
 <form id="groupSendForm"><label for="groupBody">پیام گروهی</label><textarea id="groupBody" maxlength="4000" required></textarea><button id="groupSend" class="btn btn-primary" type="submit">ارسال به گروه</button></form></div>
 </section>
 </div>
-<section class="card" id="about"><h2>درباره آزاد اندیشان</h2><p class="muted">فضایی برای گفت‌وگو، تبادل ایده‌ها و احترام به دیدگاه‌های متفاوت. نقد آزادانه، با احترام به حریم خصوصی و امنیت دیگران.</p></section>
+<section class="card" id="installSection"><h2>نصب آزاد اندیشان روی گوشی</h2><p id="installHelp" class="muted">در مرورگر سازگار می‌توانید از منوی مرورگر گزینه نصب برنامه یا افزودن به صفحه اصلی را انتخاب کنید.</p><button id="installApp" class="btn btn-primary" type="button" hidden>نصب برنامه</button></section><section class="card" id="about"><h2>درباره آزاد اندیشان</h2><p class="muted">فضایی برای گفت‌وگو، تبادل ایده‌ها و احترام به دیدگاه‌های متفاوت. نقد آزادانه، با احترام به حریم خصوصی و امنیت دیگران.</p></section>
 </div></main><script src="./app.js" defer></script></body></html>
