@@ -49,7 +49,8 @@ Deno.serve(async(req:Request)=>{
   if(!postRes.ok)return reply(503,{error:'database_unavailable'});
   const posts=await postRes.json();if(posts.length&&posts[0].author_id!==uid)return reply(403,{error:'not_owner'});
   if(action==='cleanup'){
-   // Only the authenticated user's own prefix, and only unreferenced objects.
+   if(posts.length)return reply(409,{error:'delete_post_before_cleanup'});
+   // Only the authenticated user's own deleted-post prefix, and only unreferenced objects.
    const rate=await adminFetch('/rest/v1/rpc/consume_media_upload',{method:'POST',body:JSON.stringify({p_actor:uid})});
    if(!rate.ok||await rate.json()!==true)return reply(429,{error:'rate_limit'});
    const prefix=uid+'/'+postId;
@@ -84,7 +85,7 @@ Deno.serve(async(req:Request)=>{
   if(!upload.ok)return reply(503,{error:'storage_unavailable'});
   uploadedPath=path;
   const meta=await adminFetch('/rest/v1/post_media',{method:'POST',headers:{Prefer:'return=minimal'},body:JSON.stringify({post_id:postId,uploader_id:uid,object_path:path,mime_type:type,bytes:bytes.length,scan_status:'clean'})});
-  if(!meta.ok){await cleanObject(path);return reply(409,{error:'quota_or_post_unavailable'});}
+  if(!meta.ok){const check=await adminFetch('/rest/v1/post_media?select=id&object_path=eq.'+encodeURIComponent(path));if(check.ok&&(await check.json()).length===0)await cleanObject(path);return reply(409,{error:'quota_or_post_unavailable'});}
   uploadedPath='';return reply(201,{uploaded:true});
- }catch{if(uploadedPath){try{await cleanObject(uploadedPath);}catch{/* inaccessible orphan remains for maintenance */}}return reply(503,{error:'operation_unavailable'});}
+ }catch{if(uploadedPath){try{const check=await adminFetch('/rest/v1/post_media?select=id&object_path=eq.'+encodeURIComponent(uploadedPath));if(check.ok&&(await check.json()).length===0)await cleanObject(uploadedPath);}catch{/* inaccessible orphan remains for maintenance */}}return reply(503,{error:'operation_unavailable'});}
 });
