@@ -595,7 +595,31 @@
       <button id="saveProfile" class="btn btn-primary" type="submit">ذخیره پروفایل</button>
     </form>
   </div>
-  <button id="signOut" class="btn btn-ghost" type="button" hidden>خروج</button>
+  <section id="securityPanel" hidden>
+  <h3>امنیت حساب</h3>
+  <p id="mfaStatus" class="muted"></p>
+  <div class="row-btns"><button id="mfaEnroll" type="button" class="btn btn-ghost">افزودن رمز یک‌بارمصرف</button><button id="mfaReload" type="button" class="btn btn-ghost">بررسی وضعیت</button></div>
+  <div id="mfaSetup" hidden>
+    <p class="muted">کلید زیر را فقط در برنامه رمزساز شخصی وارد کنید. آن را برای کسی نفرستید.</p>
+    <p id="mfaSecret" dir="ltr"></p>
+  </div>
+  <form id="mfaForm" hidden>
+    <label for="mfaFactor">رمزساز</label><select id="mfaFactor"></select>
+    <label for="mfaCode">رمز ۶ رقمی</label><input id="mfaCode" type="text" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" required>
+    <button id="mfaVerify" class="btn btn-primary" type="submit">تأیید دومرحله‌ای</button>
+  </form>
+  <form id="passwordChangeForm">
+    <label for="newPassword">رمز جدید (حداقل ۱۲ کاراکتر)</label><input id="newPassword" type="password" minlength="12" maxlength="128" autocomplete="new-password" required>
+    <button id="passwordChange" type="submit" class="btn btn-ghost">تغییر رمز</button>
+  </form>
+</section>
+<button id="signOut" class="btn btn-ghost" type="button" hidden>خروج</button>
+</section>
+<section class="card" id="moderationPanel" hidden>
+  <h2>مدیریت آزاد اندیشان</h2><p id="staffStatus" class="muted"></p>
+  <button id="reloadReports" class="btn btn-ghost" type="button">به‌روزرسانی گزارش‌ها و سوابق</button>
+  <h3>صف گزارش‌های باز</h3><div id="reportList"></div>
+  <h3>آخرین اقدامات مدیریتی</h3><div id="auditList"></div>
 </section>
 <section class="card" id="composePanel" hidden>
   <h2>ایده‌ات را به اشتراک بگذار</h2>
