@@ -1,0 +1,131 @@
+'use strict';
+(() => {
+  // Public client configuration only. Never put a secret/service_role key here.
+  const config = Object.freeze({url:'', publishableKey:''});
+  const $ = id => document.getElementById(id);
+  const el = (tag, text, cls) => {const node=document.createElement(tag); if(text!==undefined) node.textContent=text; if(cls) node.className=cls; return node;};
+  let db=null, user=null, profile=null, offset=0, generation=0, busy=false;
+  const pageSize=20;
+  const dateFormat=new Intl.DateTimeFormat('fa-IR-u-ca-persian',{dateStyle:'medium',timeStyle:'short',timeZone:'Asia/Tehran'});
+  function tick(){ $('clock').textContent=new Intl.DateTimeFormat('fa-IR',{timeZone:'Asia/Tehran',timeStyle:'medium'}).format(new Date()); $('jDate').textContent=dateFormat.format(new Date()); }
+  tick(); setInterval(tick,1000);
+  function menu(open){$('drawer').classList.toggle('open',open);$('overlay').classList.toggle('show',open);$('menuBtn').setAttribute('aria-expanded',String(open));$('drawer').setAttribute('aria-hidden',String(!open));}
+  $('menuBtn').addEventListener('click',()=>menu(!$('drawer').classList.contains('open')));
+  $('closeBtn').addEventListener('click',()=>menu(false)); $('overlay').addEventListener('click',()=>menu(false));
+  document.addEventListener('keydown',e=>{if(e.key==='Escape')menu(false);});
+  $('drawer').querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>menu(false)));
+  function notice(t){$('status').textContent=t;}
+  function result(r){if(r.error) throw r.error;return r.data;}
+  function button(label, fn){const b=el('button',label,'btn btn-ghost');b.type='button';b.addEventListener('click',()=>run(fn,b));return b;}
+  async function run(fn, btn){if(btn)btn.disabled=true;try{await fn();}catch(e){notice(e && e.code==='23505'?'این مورد قبلاً ثبت شده.':'عملیات انجام نشد. اتصال، دسترسی و اطلاعات واردشده را بررسی کنید.');}finally{if(btn)btn.disabled=false;}}
+  function requireMember(){if(!db||!user||!profile){notice('ابتدا وارد حساب شوید و نام نمایشی خود را ثبت کنید.');return false;}return true;}
+  function accountView(){ $('authPanel').hidden=!!user; $('profilePanel').hidden=!user; $('composePanel').hidden=!profile; $('signOut').hidden=!user; $('accountName').textContent=profile?profile.display_name:''; $('displayName').value=profile?profile.display_name:''; $('bio').value=profile?profile.bio:''; }
+  async function loadProfile(){profile=user?result(await db.from('profiles').select('id,display_name,bio').eq('id',user.id).maybeSingle()):null;accountView();}
+  async function refresh(){offset=0;$('feed').replaceChildren();await loadFeed();}
+  async function loginOrSignup(signup){
+    if(!db)return notice('اتصال به پایگاه داده هنوز پیکربندی نشده.');
+    const email=$('email').value.trim(),password=$('password').value;
+    if(!email||password.length<12)return notice('ایمیل و رمز عبور حداقل ۱۲ کاراکتری وارد کنید.');
+    try{
+      if(signup){
+        const r=result(await db.auth.signUp({email,password,options:{emailRedirectTo:location.origin+location.pathname}}));
+        if(r.session)await db.auth.signOut({scope:'local'});
+        notice('اگر ثبت‌نام پذیرفته شده باشد، پیام تأیید ایمیل را بررسی کنید و سپس وارد شوید.');
+      }else{
+        result(await db.auth.signInWithPassword({email,password}));
+        user=result(await db.auth.getUser()).user;
+        await loadProfile();await refresh();notice('ورود انجام شد.');
+      }
+    }finally{$('password').value='';}
+  }
+  $('loginForm').addEventListener('submit',e=>{e.preventDefault();run(()=>loginOrSignup(false),$('loginBtn'));});
+  $('signupBtn').addEventListener('click',()=>run(()=>loginOrSignup(true),$('signupBtn')));
+  $('signOut').addEventListener('click',()=>run(async()=>{
+    if(!db)return;result(await db.auth.signOut({scope:'local'}));user=null;profile=null;accountView();await refresh();notice('خارج شدید.');
+  },$('signOut')));
+  $('profileForm').addEventListener('submit',e=>{e.preventDefault();run(async()=>{
+    if(!db||!user)return;
+    const values={display_name:$('displayName').value.trim(),bio:$('bio').value.trim()};
+    if(values.display_name.length<2)return notice('نام نمایشی باید حداقل دو حرف باشد.');
+    result(await (profile?db.from('profiles').update(values).eq('id',user.id):db.from('profiles').insert(values)));
+    await loadProfile();await refresh();notice('پروفایل ذخیره شد.');
+  },$('saveProfile'));});
+  $('postForm').addEventListener('submit',e=>{e.preventDefault();run(async()=>{
+    if(!requireMember())return;
+    const body=$('postBody').value.trim();if(!body)return;
+    result(await db.from('posts').insert({body}));$('postBody').value='';await refresh();notice('مطلب عمومی منتشر شد.');
+  },$('publishBtn'));});
+  $('searchForm').addEventListener('submit',e=>{e.preventDefault();run(refresh,$('searchBtn'));});
+  $('moreBtn').addEventListener('click',()=>run(loadFeed,$('moreBtn')));
+  async function loadFeed(){
+    if(!db)return;
+    const g=++generation, start=offset, search=$('search').value.trim();
+    let q=db.from('posts').select('id,body,created_at,author_id,profiles(display_name),likes(count),comments(count)').order('created_at',{ascending:false}).order('id',{ascending:false}).range(start,start+pageSize-1);
+    if(search)q=q.ilike('body','%'+search.replace(/[%_]/g,'')+'%');
+    const posts=result(await q)||[];
+    const ids=posts.map(p=>p.id);
+    let liked=new Set(),followed=new Set();
+    if(user&&ids.length){
+      const own=result(await db.from('likes').select('post_id').eq('user_id',user.id).in('post_id',ids))||[];
+      liked=new Set(own.map(p=>p.post_id));
+      const follows=result(await db.from('follows').select('followed_id').eq('follower_id',user.id).in('followed_id',[...new Set(posts.map(p=>p.author_id))]))||[];
+      followed=new Set(follows.map(p=>p.followed_id));
+    }
+    if(g!==generation)return;
+    posts.forEach(p=>$('feed').append(postCard(p,liked.has(p.id),followed.has(p.author_id))));
+    offset=start+posts.length;$('moreBtn').hidden=posts.length<pageSize;
+    $('emptyFeed').hidden=offset!==0;
+  }
+  function postCard(p,liked,following){
+    const card=el('article',undefined,'post');
+    const head=el('header',undefined,'post-head');
+    const who=el('div',undefined,'who');
+    who.append(el('b',p.profiles?.display_name||'کاربر'),el('small',dateFormat.format(new Date(p.created_at))));
+    head.append(who);card.append(head,el('div',p.body,'post-text'));
+    const controls=el('div',undefined,'row-btns');
+    controls.append(button((liked?'♥':'♡')+' '+(p.likes?.[0]?.count??0),async()=>{
+      if(!requireMember())return;
+      result(await (liked?db.from('likes').delete().eq('post_id',p.id).eq('user_id',user.id):db.from('likes').insert({post_id:p.id})));await refresh();
+    }));
+    const comments=el('section');comments.hidden=true;
+    controls.append(button('نظرها '+(p.comments?.[0]?.count??0),async()=>{if(!comments.hidden){comments.hidden=true;return;}await loadComments(p.id,comments);comments.hidden=false;}));
+    if(profile&&user.id!==p.author_id){
+      controls.append(button(following?'لغو دنبال‌کردن':'دنبال‌کردن',async()=>{
+        result(await (following?db.from('follows').delete().eq('follower_id',user.id).eq('followed_id',p.author_id):db.from('follows').insert({followed_id:p.author_id})));await refresh();
+      }));
+      controls.append(button('گزارش',async()=>{const reason=prompt('دلیل گزارش تخلف (۵ تا ۱۰۰۰ نویسه)');if(!reason||reason.trim().length<5||reason.length>1000)return;result(await db.from('reports').insert({post_id:p.id,reason:reason.trim()}));notice('گزارش خصوصی ثبت شد.');}));
+    }
+    if(profile&&user.id===p.author_id){
+      controls.append(button('ویرایش',async()=>{const body=prompt('ویرایش متن',p.body);if(body===null||!body.trim()||body.length>10000)return;result(await db.from('posts').update({body:body.trim()}).eq('id',p.id).eq('author_id',user.id));await refresh();}));
+      controls.append(button('حذف',async()=>{if(!confirm('مطلب و نظرهای آن حذف شوند؟'))return;result(await db.from('posts').delete().eq('id',p.id).eq('author_id',user.id));await refresh();}));
+    }
+    card.append(controls,comments);return card;
+  }
+  async function loadComments(postId,root){
+    const rows=result(await db.from('comments').select('id,body,author_id,created_at,profiles(display_name)').eq('post_id',postId).order('created_at',{ascending:false}).limit(50))||[];
+    root.replaceChildren(el('p','حداکثر ۵۰ نظر آخر'));
+    for(const c of rows){
+      const line=el('div',undefined,'comment');line.append(el('b',c.profiles?.display_name||'کاربر'),el('p',c.body));
+      if(profile&&c.author_id===user.id)line.append(button('حذف نظر',async()=>{if(!confirm('نظر حذف شود؟'))return;result(await db.from('comments').delete().eq('id',c.id).eq('author_id',user.id));await loadComments(postId,root);}));
+      root.append(line);
+    }
+    if(profile){
+      const input=el('textarea');input.maxLength=2000;input.placeholder='نظر عمومی شما';input.setAttribute('aria-label','نظر عمومی شما');
+      root.append(input,button('ارسال نظر',async()=>{if(!requireMember()||!input.value.trim())return;result(await db.from('comments').insert({post_id:postId,body:input.value.trim()}));await loadComments(postId,root);}));
+    }
+  }
+  async function boot(){
+    accountView();
+    if(location.hash.includes('access_token=')||location.hash.includes('refresh_token='))history.replaceState(null,'',location.pathname+location.search);
+    if(!/^https:\/\/[a-z0-9]+\.supabase\.co$/.test(config.url)||!config.publishableKey.startsWith('sb_publishable_')){
+      $('loginBtn').disabled=true;$('signupBtn').disabled=true;$('searchBtn').disabled=true;$('emptyFeed').hidden=true;
+      notice('پیش‌نمایش توسعه: تا اتصال پایگاه داده مستقل، ورود و انتشار غیرفعال است.');return;
+    }
+    // Preview only: production must self-host an integrity-verified SDK bundle.
+    const {createClient}=await import('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/+esm');
+    db=createClient(config.url,config.publishableKey,{auth:{persistSession:false,autoRefreshToken:true,detectSessionInUrl:false}});
+    db.auth.onAuthStateChange((event)=>{if(event==='SIGNED_OUT'&&user){user=null;profile=null;accountView();setTimeout(()=>run(refresh),0);}});
+    await refresh();notice('مطالب عمومی را مشاهده می‌کنید.');
+  }
+  boot().catch(()=>notice('اتصال به سرور برقرار نشد.'));
+})();
