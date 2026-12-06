@@ -1,7 +1,7 @@
 'use strict';
 (() => {
   // Public client configuration only. Never put a secret/service_role key here.
-  const config = Object.freeze({url:'https://ouqojodxcipwfmdywmsb.supabase.co', publishableKey:"sb_publishable_Ne_99-zqSB9ln1k3XRfbvA_WyxZPhKK", enableAccounts:false, enableMedia:false});
+  const config = Object.freeze({url:'https://ouqojodxcipwfmdywmsb.supabase.co', publishableKey:"sb_publishable_Ne_99-zqSB9ln1k3XRfbvA_WyxZPhKK", enableAccounts:false, enableMedia:false, enableDeletion:false});
   const $ = id => document.getElementById(id);
   const el = (tag, text, cls) => {const node=document.createElement(tag); if(text!==undefined) node.textContent=text; if(cls) node.className=cls; return node;};
   let db=null, user=null, profile=null, offset=0, generation=0, busy=false;
@@ -234,7 +234,7 @@
     activePeer=null;activeGroup=null;savedOnly=false;
     for(const id of ['blockList','notificationList','memberResults','dmList','inboxList','groupList','groupMessages','groupMemberList','siteActivity','deletionQueue'])$(id).replaceChildren();
     for(const id of ['dmBody','groupBody','inviteUser','memberSearch','suspendUser','suspendReason','recoveryCode','recoveryPassword'])$(id).value='';
-    $('allowMessages').checked=false;$('allowInvites').checked=false;$('dmForm').hidden=true;$('groupDetail').hidden=true;$('deletionCancel').hidden=true;$('deletionRequest').disabled=false;
+    $('allowMessages').checked=false;$('allowInvites').checked=false;$('dmForm').hidden=true;$('groupDetail').hidden=true;$('deletionCancel').hidden=true;$('deletionRequest').disabled=false;$('eraseAccount').hidden=true;$('eraseAccount').disabled=true;
     $('dmTarget').textContent='یک عضو را برای گفت‌وگو انتخاب کنید.';$('activeGroupTitle').textContent='';
   }
   async function loadMemberSettings(){
@@ -244,13 +244,21 @@
     const blocks=result(await db.from('blocks').select('blocked_id').eq('user_id',uid))||[];
     const names=await namesFor(blocks.map(x=>x.blocked_id));if(user?.id!==uid)return;
     $('allowMessages').checked=!!prefs?.allow_messages;$('allowInvites').checked=!!prefs?.allow_group_invites;
-    $('deletionCancel').hidden=!deletion;$('deletionRequest').disabled=!!deletion;
+    $('deletionCancel').hidden=!deletion;$('deletionRequest').disabled=!!deletion;$('eraseAccount').hidden=!deletion;$('eraseAccount').disabled=!config.enableDeletion||assurance!=='aal2';
     $('blockList').replaceChildren();for(const x of blocks){const r=el('div',undefined,'row-btns');r.append(el('span',names.get(x.blocked_id)||'عضو'),button('رفع مسدودی',async()=>{if(!requireMember())return;result(await db.from('blocks').delete().eq('user_id',user.id).eq('blocked_id',x.blocked_id));await loadMemberSettings();}));$('blockList').append(r);}
     await loadNotifications();
   }
   $('privacyForm').addEventListener('submit',e=>{e.preventDefault();run(async()=>{if(!requireMember())return;const values={allow_messages:$('allowMessages').checked,allow_group_invites:$('allowInvites').checked};const old=result(await db.from('account_preferences').select('user_id').eq('user_id',user.id).maybeSingle());result(await(old?db.from('account_preferences').update(values).eq('user_id',user.id):db.from('account_preferences').insert(values)));notice('تنظیمات ذخیره شد.');},$('savePrivacy'));});
   $('deletionRequest').addEventListener('click',()=>run(async()=>{if(!requireMember()||!confirm('درخواست حذف حساب برای بررسی ثبت شود؟ این درخواست هنوز حساب را حذف نمی‌کند.'))return;result(await db.from('account_deletion_requests').insert({user_id:user.id}));await loadMemberSettings();notice('درخواست حذف حساب ثبت شد.');},$('deletionRequest')));
   $('deletionCancel').addEventListener('click',()=>run(async()=>{if(!requireMember())return;result(await db.from('account_deletion_requests').delete().eq('user_id',user.id));await loadMemberSettings();notice('درخواست لغو شد.');},$('deletionCancel')));
+  $('eraseAccount').addEventListener('click',()=>run(async()=>{
+    if(!config.enableDeletion||!requireMember()||assurance!=='aal2')return;
+    if(prompt('حذف قطعی و برگشت‌ناپذیر حساب و محتوای متعلق به شما. پس از تعیین تکلیف رسانه‌ها و گروه‌ها، برای تأیید عبارت DELETE را وارد کنید.')!=='DELETE')return;
+    const session=result(await db.auth.getSession()).session;if(!session)return;
+    const response=await fetch(config.url+'/functions/v1/azad-account-delete',{method:'POST',headers:{Authorization:'Bearer '+session.access_token,apikey:config.publishableKey,'Content-Type':'application/json'},body:JSON.stringify({confirmation:'DELETE'}),cache:'no-store',redirect:'error'});
+    const answer=await response.json();if(!response.ok||answer.deleted!==true){notice(answer.error==='recent_mfa_required'?'ابتدا رمز دومرحله‌ای را دوباره تأیید کنید.':answer.error==='remove_owned_groups_and_media_first'?'ابتدا گروه‌ها و فایل‌های متعلق به حساب را حذف کنید.':'حذف حساب انجام نشد.');return;}
+    await db.auth.signOut({scope:'local'});user=null;profile=null;clearSecurity();accountView();await refresh();notice('حساب حذف شد.');
+  },$('eraseAccount')));
   async function loadNotifications(){
     if(!requireMember())return;const uid=user.id;const rows=result(await db.from('notifications').select('id,kind,created_at,is_read').order('created_at',{ascending:false}).limit(50))||[];if(user?.id!==uid)return;
     const labels={comment:'نظر جدید',like:'پسندیدن مطلب',follow:'دنبال‌کننده جدید',message:'پیام خصوصی',group_invite:'دعوت گروه',group_message:'پیام گروهی'};
@@ -277,6 +285,7 @@
     if(!requireMember())return;const uid=user.id;const rows=result(await db.from('chat_groups').select('id,title,owner_id').order('created_at',{ascending:false}).limit(50))||[];
     const memberships=result(await db.from('group_members').select('group_id,accepted').eq('user_id',uid))||[];if(user?.id!==uid)return;const status=new Map(memberships.map(m=>[m.group_id,m.accepted]));
     $('groupList').replaceChildren();for(const g of rows){const r=el('div',undefined,'comment');r.append(el('b',g.title));if(g.owner_id===uid||status.get(g.id))r.append(button('ورود به گروه',async()=>{if(!requireMember())return;activeGroup=g;await loadGroupChat();}));else r.append(button('پذیرش دعوت',async()=>{if(!requireMember())return;result(await db.from('group_members').update({accepted:true}).eq('group_id',g.id).eq('user_id',user.id));await loadGroups();}));
+      if(g.owner_id===uid)r.append(button('حذف گروه',async()=>{if(!requireMember()||!confirm('گروه و همه پیام‌های آن برای اعضا حذف شوند؟ این اقدام برگشت‌ناپذیر است.'))return;result(await db.from('chat_groups').delete().eq('id',g.id).eq('owner_id',user.id));if(activeGroup?.id===g.id){activeGroup=null;$('groupDetail').hidden=true;$('groupMessages').replaceChildren();}await loadGroups();}));
       if(g.owner_id!==uid)r.append(button(status.get(g.id)?'خروج از گروه':'رد دعوت',async()=>{if(!requireMember()||!confirm('عضویت یا دعوت حذف شود؟'))return;result(await db.from('group_members').delete().eq('group_id',g.id).eq('user_id',user.id));if(activeGroup?.id===g.id){activeGroup=null;$('groupDetail').hidden=true;$('groupMessages').replaceChildren();}await loadGroups();}));
       $('groupList').append(r);}
   }
@@ -321,6 +330,8 @@
   }
   async function uploadMedia(postId,file){return mediaCall(postId,file,'upload');}
   $('mediaFiles').disabled=!config.enableMedia;if(config.enableMedia)$('mediaHelp').textContent='پیوست‌ها عمومی‌اند؛ قبل از انتشار اسکن می‌شوند. فایل حساس ارسال نکنید.';
+  let notificationsBusy=false;
+  setInterval(async()=>{if(document.visibilityState!=='visible'||!profile||mustVerify||notificationsBusy)return;notificationsBusy=true;try{await loadNotifications();}catch{}finally{notificationsBusy=false;}},30000);
   let installPrompt=null;
   window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();installPrompt=e;$('installApp').hidden=false;});
   $('installApp').addEventListener('click',()=>run(async()=>{if(!installPrompt)return;const promptEvent=installPrompt;installPrompt=null;$('installApp').hidden=true;await promptEvent.prompt();const choice=await promptEvent.userChoice;$('installHelp').textContent=choice.outcome==='accepted'?'درخواست نصب پذیرفته شد.':'از منوی مرورگر هم می‌توانید برنامه را نصب کنید.';},$('installApp')));
