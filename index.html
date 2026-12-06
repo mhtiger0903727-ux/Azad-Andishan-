@@ -551,6 +551,33 @@
   .tagline{color:#8fdef0;font-size:.8rem;margin:5px 0;overflow-wrap:anywhere}
   .message-row{padding:10px;border:1px solid #294058;border-radius:12px;margin:6px 0;white-space:pre-wrap;overflow-wrap:anywhere}
   .message-row.mine{background:#12304a}
+  
+  /* Responsive final-pass: maintain the original neon identity without costly motion. */
+  .social-shell{width:100%;max-width:980px;padding-inline:clamp(12px,3vw,24px)}
+  .social-shell .card{padding:clamp(16px,3vw,25px);border:1px solid rgba(0,229,255,.22);background:rgba(7,15,32,.92)}
+  .social-shell h2,.social-shell h3{line-height:1.55;margin-bottom:12px}
+  .social-shell p{line-height:1.85}
+  .social-shell form{gap:10px}
+  .social-shell input,.social-shell textarea,.social-shell select{font-size:16px;max-width:100%;min-width:0}
+  .social-shell .row-btns{display:flex;flex-wrap:wrap;gap:8px}
+  .social-shell button{max-width:100%;white-space:normal;overflow-wrap:anywhere;line-height:1.45}
+  .social-shell button:disabled{opacity:.55;cursor:not-allowed}
+  .social-shell .message-row{min-width:0}
+  .social-shell img,.social-shell video{max-width:100%;height:auto;border-radius:10px}
+  .social-shell audio{max-width:100%}
+  #dmList,#groupMessages{max-height:min(65vh,680px);overflow-y:auto;overscroll-behavior:contain}
+  #feed>.post,#weeklyList>.comment{content-visibility:auto;contain-intrinsic-size:auto 180px}
+  .drawer[aria-hidden="true"]{visibility:hidden}
+  @media(max-width:640px){
+    body::before{animation:none}
+    .topbar{backdrop-filter:none;-webkit-backdrop-filter:none;background:#091324}
+    .social-shell{padding-inline:12px}
+    .social-shell .card{padding:16px}
+    .social-shell button{min-height:44px}
+    .social-shell .row-btns>*{flex:1 1 100px}
+    .social-shell .post-text,.social-shell .message-row{font-size:15px}
+  }
+  @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
   </style>
 </head>
 <body>
