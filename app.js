@@ -14,8 +14,9 @@
   const pageSize=20;
   const dateFormat=new Intl.DateTimeFormat('fa-IR-u-ca-persian',{dateStyle:'medium',timeStyle:'short',timeZone:'Asia/Tehran'});
   function tick(){ $('clock').textContent=new Intl.DateTimeFormat('fa-IR',{timeZone:'Asia/Tehran',timeStyle:'medium'}).format(new Date()); $('jDate').textContent=dateFormat.format(new Date()); }
-  tick(); setInterval(tick,1000);
-  function menu(open){$('drawer').classList.toggle('open',open);$('overlay').classList.toggle('show',open);$('menuBtn').setAttribute('aria-expanded',String(open));$('drawer').setAttribute('aria-hidden',String(!open));}
+  tick(); setInterval(()=>{if(document.visibilityState==='visible')tick();},1000);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')tick();});
+  $('drawer').inert=true;
+  function menu(open){$('drawer').classList.toggle('open',open);$('overlay').classList.toggle('show',open);$('menuBtn').setAttribute('aria-expanded',String(open));$('drawer').setAttribute('aria-hidden',String(!open));$('drawer').inert=!open;if(open)$('closeBtn').focus();else $('menuBtn').focus();}
   $('menuBtn').addEventListener('click',()=>menu(!$('drawer').classList.contains('open')));
   $('closeBtn').addEventListener('click',()=>menu(false)); $('overlay').addEventListener('click',()=>menu(false));
   document.addEventListener('keydown',e=>{if(e.key==='Escape')menu(false);});
@@ -66,7 +67,7 @@
   });});
   $('resendEmailBtn').addEventListener('click',()=>authOperation(async()=>{const email=validEmail();if(!email)return notice('ایمیل معتبر وارد کنید.');result(await db.auth.resend({type:'signup',email}));notice('در صورت امکان، کد جدید ارسال شد.');}));
   $('signOut').addEventListener('click',()=>run(async()=>{
-    if(!db)return;result(await db.auth.signOut({scope:'local'}));user=null;profile=null;clearSecurity();accountView();await refresh();notice('خارج شدید.');
+    if(!db)return;await revokeLocalPush();result(await db.auth.signOut({scope:'local'}));user=null;profile=null;clearSecurity();accountView();await refresh();notice('خارج شدید.');
   },$('signOut')));
   $('profileForm').addEventListener('submit',e=>{e.preventDefault();run(async()=>{
     if(!db||!user||mustVerify||recoveryPending)return;
@@ -403,6 +404,7 @@
   }catch(e){reportHealthError('messages',e);}finally{chatBusy=false;}},5000);
 
 
+  async function revokeLocalPush(){if(!pushSupported())return;try{const registration=await navigator.serviceWorker.getRegistration(),sub=await registration?.pushManager.getSubscription();if(!sub)return;try{if(user&&!mustVerify&&!recoveryPending)await db.from('push_subscriptions').delete().eq('endpoint',sub.endpoint);}finally{await sub.unsubscribe();}}catch{notice('لغو اعلان دستگاه نیازمند بررسی است.');}}
   function pushSupported(){return 'serviceWorker' in navigator&&'PushManager' in window&&'Notification' in window;}
   function vapidBytes(v){const padded=v.replace(/-/g,'+').replace(/_/g,'/').padEnd(Math.ceil(v.length/4)*4,'=');return Uint8Array.from(atob(padded),c=>c.charCodeAt(0));}
   $('pushEnable').disabled=!config.enablePush||!pushSupported()||!config.vapidPublic;
