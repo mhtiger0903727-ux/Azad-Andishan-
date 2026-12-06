@@ -542,6 +542,12 @@
   #feed{display:grid;gap:14px}
   #feed article{min-width:0}
   a:focus-visible,button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px solid #22ff88;outline-offset:3px}
+   .social-shell select{width:100%;padding:10px;border:1px solid #34718a;border-radius:12px;background:#080f23;color:#f0f9ff;font:inherit;min-height:44px}
+  .social-shell input[type=checkbox]{width:20px;min-height:20px;accent-color:#00b9d8;vertical-align:middle}
+  .social-shell section{scroll-margin-top:90px}
+  .tagline{color:#8fdef0;font-size:.8rem;margin:5px 0;overflow-wrap:anywhere}
+  .message-row{padding:10px;border:1px solid #294058;border-radius:12px;margin:6px 0;white-space:pre-wrap;overflow-wrap:anywhere}
+  .message-row.mine{background:#12304a}
   </style>
 </head>
 <body>
@@ -551,7 +557,7 @@
 </header>
 <nav class="drawer" id="drawer" aria-hidden="true">
   <div class="drawer-head"><span>منوی اصلی</span><button type="button" class="close-btn" id="closeBtn" aria-label="بستن منو">&times;</button></div>
-  <ul><li><a href="#home">صفحه اصلی</a></li><li><a href="#account">حساب کاربری</a></li><li><a href="#feedTitle">مطالب و ایده‌ها</a></li><li><a href="#about">درباره ما</a></li></ul>
+  <ul><li><a href="#home">صفحه اصلی</a></li><li><a href="#account">حساب کاربری</a></li><li><a href="#feedTitle">مطالب و ایده‌ها</a></li><li><a href="#weeklySection">ایده‌های برتر</a></li><li><a href="#memberTools">پیام‌رسان و اعلان‌ها</a></li><li><a href="#about">درباره ما</a></li></ul>
   <div class="drawer-foot">آزاد اندیشان — ایده‌های برتر</div>
 </nav><div class="overlay" id="overlay"></div>
 <main id="home">
@@ -587,6 +593,12 @@
       <label for="password">رمز عبور</label><input id="password" type="password" minlength="12" maxlength="128" autocomplete="current-password" required>
       <div class="row-btns"><button id="loginBtn" class="btn btn-primary" type="submit" disabled>ورود</button><button id="signupBtn" class="btn btn-ghost" type="button" disabled>ثبت‌نام</button></div>
     </form>
+    <button id="resetRequest" type="button" class="btn btn-ghost" disabled>بازیابی رمز با ایمیل</button>
+    <form id="recoveryForm" hidden>
+      <label for="recoveryCode">کد بازیابی ایمیل</label><input id="recoveryCode" inputmode="numeric" autocomplete="one-time-code" maxlength="10" required>
+      <label for="recoveryPassword">رمز جدید</label><input id="recoveryPassword" type="password" minlength="12" maxlength="128" autocomplete="new-password" required>
+      <button id="recoverBtn" type="submit" class="btn btn-primary">ثبت رمز جدید</button>
+    </form>
   </div>
   <div id="profilePanel" hidden>
     <p id="accountName"></p>
@@ -618,18 +630,52 @@
 <section class="card" id="moderationPanel" hidden>
   <h2>مدیریت آزاد اندیشان</h2><p id="staffStatus" class="muted"></p>
   <button id="reloadReports" class="btn btn-ghost" type="button">به‌روزرسانی گزارش‌ها و سوابق</button>
-  <h3>صف گزارش‌های باز</h3><div id="reportList"></div>
+  <section id="adminExtras" hidden>
+<h3>آمار فعالیت سایت</h3><div id="siteActivity"></div>
+<h3>تعلیق و رفع تعلیق</h3><p class="muted">شناسه عمومی کاربر از بخش جستجوی اعضا قابل مشاهده است.</p>
+<form id="suspendForm"><label for="suspendUser">شناسه کاربر</label><input id="suspendUser" required maxlength="36"><label for="suspendDays">مدت تعلیق (روز)</label><input id="suspendDays" type="number" min="1" max="90" value="7" required><label for="suspendReason">دلیل</label><input id="suspendReason" minlength="5" maxlength="500" required><button id="suspendBtn" type="submit" class="btn btn-ghost">تعلیق</button><button id="unsuspendBtn" type="button" class="btn btn-ghost">رفع تعلیق</button></form>
+<h3>درخواست‌های حذف حساب</h3><div id="deletionQueue"></div>
+</section>
+<h3>صف گزارش‌های باز</h3><div id="reportList"></div>
   <h3>آخرین اقدامات مدیریتی</h3><div id="auditList"></div>
 </section>
 <section class="card" id="composePanel" hidden>
   <h2>ایده‌ات را به اشتراک بگذار</h2>
-  <form id="postForm"><label for="postBody">متن مطلب عمومی</label><textarea id="postBody" maxlength="10000" required></textarea><button id="publishBtn" type="submit" class="btn btn-primary">انتشار عمومی</button></form>
+  <form id="postForm"><label for="postKind">نوع مطلب</label><select id="postKind"><option value="post">مطلب</option><option value="idea">پیشنهاد و ایده</option><option value="debate">مناظره</option><option value="poll">نظرسنجی</option></select><label for="postCategory">دسته‌بندی</label><select id="postCategory"><option value="general">عمومی</option><option value="science">علمی</option><option value="culture">فرهنگی</option><option value="society">اجتماعی</option><option value="philosophy">فلسفی</option><option value="art">هنری</option><option value="technology">فناوری</option></select><label for="postTags">هشتگ (حداکثر ۵ مورد با ویرگول)</label><input id="postTags" maxlength="150"><div id="pollOptionsWrap" hidden><label for="pollOptions">گزینه‌های رأی‌گیری (۲ تا ۴ سطر)</label><textarea id="pollOptions" maxlength="400"></textarea><p class="muted">رأی‌گیری ۷ روزه، هر عضو یک رأی، هویت رأی‌دهنده خصوصی است.</p></div><label for="postBody">متن مطلب عمومی</label><textarea id="postBody" maxlength="10000" required></textarea><button id="publishBtn" type="submit" class="btn btn-primary">انتشار عمومی</button></form>
 </section>
 <section class="card">
   <h2 id="feedTitle">آخرین مطالب</h2>
-  <form id="searchForm"><label for="search">جستجو در متن مطالب</label><input id="search" type="search" maxlength="150"><button id="searchBtn" type="submit" class="btn btn-ghost">جستجو</button></form>
+  <form id="searchForm"><label for="search">جستجو در متن مطالب</label><input id="search" type="search" maxlength="150"><label for="feedCategory">دسته‌بندی</label><select id="feedCategory"><option value="">همه دسته‌ها</option><option value="general">عمومی</option><option value="science">علمی</option><option value="culture">فرهنگی</option><option value="society">اجتماعی</option><option value="philosophy">فلسفی</option><option value="art">هنری</option><option value="technology">فناوری</option></select><label for="feedKind">تالار</label><select id="feedKind"><option value="">همه مطالب</option><option value="idea">ایده‌ها</option><option value="debate">مناظره‌ها</option><option value="poll">نظرسنجی‌ها</option></select><label for="feedTag">هشتگ</label><input id="feedTag" maxlength="30"><button id="searchBtn" type="submit" class="btn btn-ghost">جستجو</button><button id="savedBtn" type="button" class="btn btn-ghost" hidden>مطالب ذخیره‌شده</button><button id="allFeedBtn" type="button" class="btn btn-ghost">همه مطالب</button></form>
   <p id="emptyFeed" class="muted" hidden>مطلبی پیدا نشد.</p>
   <div id="feed"></div><button id="moreBtn" class="btn btn-ghost" type="button" hidden>مطالب بیشتر</button>
 </section>
+<section class="card" id="weeklySection">
+<h2>ایده‌های برتر هفته</h2><p class="muted">بر اساس تعداد پسندیدن؛ این رتبه‌بندی نشانه درستی یا اعتبار علمی ایده نیست.</p><button id="weeklyBtn" type="button" class="btn btn-ghost">به‌روزرسانی</button><div id="weeklyList"></div>
+<h3>مشارکت سازنده</h3><div id="participationList"></div>
+</section>
+<div id="memberTools" hidden>
+<section class="card">
+<h2>حریم خصوصی</h2><p class="muted">پست‌ها و نام مستعار عمومی هستند. پیام خصوصی و دعوت گروه به‌صورت پیش‌فرض بسته‌اند.</p>
+<form id="privacyForm"><label><input id="allowMessages" type="checkbox"> دریافت پیام خصوصی</label><label><input id="allowInvites" type="checkbox"> دریافت دعوت گروه</label><button id="savePrivacy" class="btn btn-primary" type="submit">ذخیره تنظیمات</button></form>
+<h3>کاربران مسدودشده</h3><div id="blockList"></div>
+<button id="deletionRequest" type="button" class="btn btn-ghost">درخواست حذف حساب</button><button id="deletionCancel" type="button" class="btn btn-ghost" hidden>لغو درخواست حذف</button>
+</section>
+<section class="card" id="notificationPanel"><h2>اعلان‌ها</h2><button id="notifyRefresh" class="btn btn-ghost" type="button">به‌روزرسانی</button><div id="notificationList"></div></section>
+<section class="card" id="messengerPanel">
+<h2>پیام‌رسان خصوصی</h2><p class="muted">پیام‌ها فقط با قواعد دسترسی سرور محافظت می‌شوند؛ رمزگذاری سرتاسری ندارند. اطلاعات بسیار حساس ارسال نکنید.</p>
+<form id="memberSearchForm"><label for="memberSearch">جستجوی نام مستعار</label><input id="memberSearch" maxlength="60" required><button id="memberSearchBtn" type="submit" class="btn btn-ghost">جستجوی اعضا</button></form><div id="memberResults"></div>
+<p id="dmTarget" class="muted">یک عضو را برای گفت‌وگو انتخاب کنید.</p><div id="dmList"></div>
+<button id="dmRefresh" type="button" class="btn btn-ghost">به‌روزرسانی گفت‌وگو</button>
+<form id="dmForm" hidden><label for="dmBody">پیام</label><textarea id="dmBody" maxlength="4000" required></textarea><button id="dmSend" type="submit" class="btn btn-primary">ارسال پیام</button></form>
+<h3>آخرین گفتگوها</h3><button id="inboxRefresh" type="button" class="btn btn-ghost">نمایش گفتگوها</button><div id="inboxList"></div>
+</section>
+<section class="card" id="groupPanel"><h2>گروه‌های گفت‌وگو</h2>
+<form id="groupCreateForm"><label for="groupTitle">نام گروه</label><input id="groupTitle" minlength="2" maxlength="80" required><button id="groupCreate" type="submit" class="btn btn-primary">ساخت گروه</button></form>
+<button id="groupRefresh" type="button" class="btn btn-ghost">گروه‌ها و دعوت‌ها</button><div id="groupList"></div><div id="groupDetail" hidden><h3 id="activeGroupTitle"></h3><div id="groupMemberList"></div>
+<form id="groupInviteForm" hidden><label for="inviteUser">شناسه کاربر برای دعوت</label><input id="inviteUser" maxlength="36" required><button id="groupInvite" class="btn btn-ghost" type="submit">ارسال دعوت</button></form>
+<div id="groupMessages"></div><button id="groupChatRefresh" type="button" class="btn btn-ghost">به‌روزرسانی پیام‌ها</button>
+<form id="groupSendForm"><label for="groupBody">پیام گروهی</label><textarea id="groupBody" maxlength="4000" required></textarea><button id="groupSend" class="btn btn-primary" type="submit">ارسال به گروه</button></form></div>
+</section>
+</div>
 <section class="card" id="about"><h2>درباره آزاد اندیشان</h2><p class="muted">فضایی برای گفت‌وگو، تبادل ایده‌ها و احترام به دیدگاه‌های متفاوت. نقد آزادانه، با احترام به حریم خصوصی و امنیت دیگران.</p></section>
 </div></main><script src="./app.js" defer></script></body></html>
