@@ -1,7 +1,7 @@
 'use strict';
 (() => {
   // Public client configuration only. Never put a secret/service_role key here.
-  const config = Object.freeze({url:'', publishableKey:''});
+  const config = Object.freeze({url:'https://ouqojodxcipwfmdywmsb.supabase.co', publishableKey:"sb_publishable_Ne_99-zqSB9ln1k3XRfbvA_WyxZPhKK", enableAccounts:false});
   const $ = id => document.getElementById(id);
   const el = (tag, text, cls) => {const node=document.createElement(tag); if(text!==undefined) node.textContent=text; if(cls) node.className=cls; return node;};
   let db=null, user=null, profile=null, offset=0, generation=0, busy=false;
@@ -23,7 +23,7 @@
   async function loadProfile(){profile=user?result(await db.from('profiles').select('id,display_name,bio').eq('id',user.id).maybeSingle()):null;accountView();}
   async function refresh(){offset=0;$('feed').replaceChildren();await loadFeed();}
   async function loginOrSignup(signup){
-    if(!db)return notice('اتصال به پایگاه داده هنوز پیکربندی نشده.');
+    if(!db||!config.enableAccounts)return notice('ورود و ثبت‌نام تا تکمیل آزمون‌های امنیتی غیرفعال است.');
     const email=$('email').value.trim(),password=$('password').value;
     if(!email||password.length<12)return notice('ایمیل و رمز عبور حداقل ۱۲ کاراکتری وارد کنید.');
     try{
@@ -116,6 +116,7 @@
   }
   async function boot(){
     accountView();
+    if(!config.enableAccounts){$('loginBtn').disabled=true;$('signupBtn').disabled=true;}
     if(location.hash.includes('access_token=')||location.hash.includes('refresh_token='))history.replaceState(null,'',location.pathname+location.search);
     if(!/^https:\/\/[a-z0-9]+\.supabase\.co$/.test(config.url)||!config.publishableKey.startsWith('sb_publishable_')){
       $('loginBtn').disabled=true;$('signupBtn').disabled=true;$('searchBtn').disabled=true;$('emptyFeed').hidden=true;
@@ -125,7 +126,8 @@
     const {createClient}=await import('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/+esm');
     db=createClient(config.url,config.publishableKey,{auth:{persistSession:false,autoRefreshToken:true,detectSessionInUrl:false}});
     db.auth.onAuthStateChange((event)=>{if(event==='SIGNED_OUT'&&user){user=null;profile=null;accountView();setTimeout(()=>run(refresh),0);}});
-    await refresh();notice('مطالب عمومی را مشاهده می‌کنید.');
+    await refresh();
+    if(!config.enableAccounts){$('loginBtn').disabled=true;$('signupBtn').disabled=true;notice('پیش‌نمایش متصل به دیتابیس؛ ورود و انتشار تا تکمیل تنظیمات امنیتی غیرفعال است.');}else notice('مطالب عمومی را مشاهده می‌کنید.');
   }
   boot().catch(()=>notice('اتصال به سرور برقرار نشد.'));
 })();
