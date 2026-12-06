@@ -1,0 +1,19 @@
+name: Azad Andishan preview checks
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [feature/social-core]
+permissions:
+  contents: read
+jobs:
+  preview-source:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Checkout
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Preview checks
+        run: node tests/preview-check.mjs
