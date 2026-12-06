@@ -5,7 +5,7 @@
   const $ = id => document.getElementById(id);
   const el = (tag, text, cls) => {const node=document.createElement(tag); if(text!==undefined) node.textContent=text; if(cls) node.className=cls; return node;};
   let db=null, user=null, profile=null, offset=0, generation=0, busy=false;
-  let staffRole=null, assurance=null, pendingFactor=null, mustVerify=false;
+  let staffRole=null, assurance=null, pendingFactor=null, mustVerify=false, recoveryPending=false, authBusy=false;
   let savedOnly=false, activePeer=null, activeGroup=null;
   const uuidOk=v=>/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(v||'');
   let sharedPost=new URLSearchParams(location.search).get('post');if(!uuidOk(sharedPost))sharedPost=null;
@@ -24,33 +24,52 @@
   function result(r){if(r.error) throw r.error;return r.data;}
   function button(label, fn){const b=el('button',label,'btn btn-ghost');b.type='button';b.addEventListener('click',()=>run(fn,b));return b;}
   async function run(fn, btn){if(btn)btn.disabled=true;try{await fn();}catch(e){notice(e && e.code==='23505'?'این مورد قبلاً ثبت شده.':e && e.code==='P0001'?'تعداد عملیات زیاد است؛ یک دقیقه دیگر تلاش کنید.':'عملیات انجام نشد. اتصال، دسترسی و اطلاعات واردشده را بررسی کنید.');}finally{if(btn)btn.disabled=false;}}
-  function requireMember(){if(!db||!user||!profile||mustVerify){notice('ابتدا وارد حساب شوید و نام نمایشی خود را ثبت کنید.');return false;}return true;}
-  function accountView(){ $('memberTools').hidden=!profile||mustVerify; $('savedBtn').hidden=!profile||mustVerify; $('adminExtras').hidden=staffRole!=='admin'||assurance!=='aal2'; $('authPanel').hidden=!!user; $('profilePanel').hidden=!user||mustVerify; $('composePanel').hidden=!profile||mustVerify; $('securityPanel').hidden=!user; $('moderationPanel').hidden=!staffRole||assurance!=='aal2'; $('signOut').hidden=!user; $('accountName').textContent=profile?profile.display_name:''; $('displayName').value=profile?profile.display_name:''; $('bio').value=profile?profile.bio:''; }
-  async function loadProfile(){profile=user?result(await db.from('profiles').select('id,display_name,bio').eq('id',user.id).maybeSingle()):null;accountView();if(profile&&!mustVerify)await loadMemberSettings();}
+  function requireMember(){if(!db||!user||!profile||mustVerify||recoveryPending){notice('ابتدا وارد حساب شوید و نام نمایشی خود را ثبت کنید.');return false;}return true;}
+  function accountView(){ $('memberTools').hidden=!profile||mustVerify||recoveryPending; $('recoveryNotice').hidden=!recoveryPending; $('passwordChangeForm').hidden=mustVerify; $('savedBtn').hidden=!profile||mustVerify; $('adminExtras').hidden=staffRole!=='admin'||assurance!=='aal2'; $('authPanel').hidden=!!user; $('profilePanel').hidden=!user||mustVerify||recoveryPending; $('composePanel').hidden=!profile||mustVerify||recoveryPending; $('securityPanel').hidden=!user; $('moderationPanel').hidden=!staffRole||assurance!=='aal2'; $('signOut').hidden=!user; $('accountName').textContent=profile?profile.display_name:''; $('displayName').value=profile?profile.display_name:''; $('bio').value=profile?profile.bio:''; }
+  async function loadProfile(){profile=user&&!recoveryPending&&!mustVerify?result(await db.from('profiles').select('id,display_name,bio').eq('id',user.id).maybeSingle()):null;accountView();if(profile&&!mustVerify)await loadMemberSettings();}
   async function refresh(){offset=0;$('feed').replaceChildren();await loadFeed();}
+  const validEmail=()=>{const v=$('email').value.trim();return $('email').validity.valid&&v?v:'';};
+  const validNewPassword=p=>p.length>=12&&p.length<=128;
+  const validOtp=v=>/^\d{6}$/.test(v);
+  async function authOperation(fn){
+    if(!db||!config.enableAccounts||authBusy)return;authBusy=true;
+    for(const id of ['loginBtn','signupBtn','resetRequest','confirmEmailBtn','resendEmailBtn','recoverBtn'])$(id).disabled=true;
+    try{await fn();}catch(e){notice(e?.status===429?'درخواست‌های زیادی ارسال شد؛ کمی بعد تلاش کنید.':'احراز هویت انجام نشد. اطلاعات، کد و اتصال را بررسی کنید.');}
+    finally{authBusy=false;for(const id of ['loginBtn','signupBtn','resetRequest','confirmEmailBtn','resendEmailBtn','recoverBtn'])$(id).disabled=!config.enableAccounts;}
+  }
+  async function checkedUser(){
+    const u=result(await db.auth.getUser()).user;
+    if(!u||!u.email_confirmed_at||u.is_anonymous){await db.auth.signOut({scope:'local'});throw Error('confirmed email required');}
+    return u;
+  }
   async function loginOrSignup(signup){
-    if(!db||!config.enableAccounts)return notice('ورود و ثبت‌نام تا تکمیل آزمون‌های امنیتی غیرفعال است.');
-    const email=$('email').value.trim(),password=$('password').value;
-    if(!email||password.length<12)return notice('ایمیل و رمز عبور حداقل ۱۲ کاراکتری وارد کنید.');
+    const email=validEmail(),password=$('password').value;
+    if(!email||!password||(signup&&!validNewPassword(password)))return notice('ایمیل معتبر و رمز مناسب وارد کنید؛ رمز جدید ۱۲ تا ۱۲۸ کاراکتر است.');
     try{
       if(signup){
-        const r=result(await db.auth.signUp({email,password,options:{emailRedirectTo:location.origin+location.pathname}}));
-        if(r.session)await db.auth.signOut({scope:'local'});
-        notice('اگر ثبت‌نام پذیرفته شده باشد، پیام تأیید ایمیل را بررسی کنید و سپس وارد شوید.');
+        const r=result(await db.auth.signUp({email,password}));
+        if(r.session){await db.auth.signOut({scope:'local'});notice('ثبت‌نام فعلاً قابل تکمیل نیست؛ تنظیمات تأیید ایمیل باید بررسی شود.');return;}
+        $('confirmEmailForm').hidden=false;$('resendEmailBtn').hidden=false;
+        notice('اگر ثبت‌نام پذیرفته شده باشد، کد تأیید ایمیل ارسال می‌شود.');
       }else{
         result(await db.auth.signInWithPassword({email,password}));
-        user=result(await db.auth.getUser()).user;
-        await refreshSecurity();if(!mustVerify)await loadProfile();await refresh();notice(mustVerify?'برای ادامه رمز دومرحله‌ای را وارد کنید.':'ورود انجام شد.');
+        try{user=await checkedUser();await refreshSecurity();if(!mustVerify)await loadProfile();await refresh();notice(mustVerify?'برای ادامه رمز دومرحله‌ای را وارد کنید.':'ورود انجام شد.');}
+        catch(e){await db.auth.signOut({scope:'local'});user=null;profile=null;clearSecurity();accountView();throw e;}
       }
     }finally{$('password').value='';}
   }
-  $('loginForm').addEventListener('submit',e=>{e.preventDefault();run(()=>loginOrSignup(false),$('loginBtn'));});
-  $('signupBtn').addEventListener('click',()=>run(()=>loginOrSignup(true),$('signupBtn')));
+  $('loginForm').addEventListener('submit',e=>{e.preventDefault();authOperation(()=>loginOrSignup(false));});
+  $('signupBtn').addEventListener('click',()=>authOperation(()=>loginOrSignup(true)));
+  $('confirmEmailForm').addEventListener('submit',e=>{e.preventDefault();authOperation(async()=>{
+    const email=validEmail(),token=$('confirmEmailCode').value.trim();if(!email||!validOtp(token))return notice('ایمیل و کد شش‌رقمی وارد کنید.');
+    try{result(await db.auth.verifyOtp({email,token,type:'email'}));await checkedUser();result(await db.auth.signOut({scope:'local'}));$('confirmEmailForm').hidden=true;$('resendEmailBtn').hidden=true;notice('ایمیل تأیید شد. با رمز عبور وارد شوید.');}finally{$('confirmEmailCode').value='';}
+  });});
+  $('resendEmailBtn').addEventListener('click',()=>authOperation(async()=>{const email=validEmail();if(!email)return notice('ایمیل معتبر وارد کنید.');result(await db.auth.resend({type:'signup',email}));notice('در صورت امکان، کد جدید ارسال شد.');}));
   $('signOut').addEventListener('click',()=>run(async()=>{
     if(!db)return;result(await db.auth.signOut({scope:'local'}));user=null;profile=null;clearSecurity();accountView();await refresh();notice('خارج شدید.');
   },$('signOut')));
   $('profileForm').addEventListener('submit',e=>{e.preventDefault();run(async()=>{
-    if(!db||!user||mustVerify)return;
+    if(!db||!user||mustVerify||recoveryPending)return;
     const values={display_name:$('displayName').value.trim(),bio:$('bio').value.trim()};
     if(values.display_name.length<2)return notice('نام نمایشی باید حداقل دو حرف باشد.');
     result(await (profile?db.from('profiles').update(values).eq('id',user.id):db.from('profiles').insert(values)));
@@ -142,9 +161,9 @@
   }
 
   function clearSecurity(){
-    staffRole=null;assurance=null;pendingFactor=null;mustVerify=false;
+    staffRole=null;assurance=null;pendingFactor=null;mustVerify=false;recoveryPending=false;
     clearMemberData();
-    $('mfaSecret').textContent='';$('mfaSetup').hidden=true;$('mfaCode').value='';$('mfaFactor').replaceChildren();$('mfaForm').hidden=true;$('newPassword').value='';
+    $('mfaSecret').textContent='';$('mfaSetup').hidden=true;$('mfaCode').value='';$('mfaFactor').replaceChildren();$('mfaForm').hidden=true;$('newPassword').value='';$('passwordNonce').value='';$('confirmEmailCode').value='';$('recoveryCode').value='';$('recoveryForm').hidden=true;
     $('reportList').replaceChildren();$('auditList').replaceChildren();
   }
   async function refreshSecurity(){
@@ -153,7 +172,7 @@
     assurance=assuranceInfo.currentLevel;
     mustVerify=assuranceInfo.nextLevel==='aal2'&&assurance!=='aal2';
     if(mustVerify)profile=null;
-    const roles=result(await db.from('staff_roles').select('role').eq('user_id',user.id).maybeSingle());
+    const roles=mustVerify||recoveryPending?null:result(await db.from('staff_roles').select('role').eq('user_id',user.id).maybeSingle());
     staffRole=roles?.role||null;
     const factors=result(await db.auth.mfa.listFactors());
     $('mfaFactor').replaceChildren();
@@ -162,7 +181,7 @@
     }
     if(pendingFactor){const option=el('option','رمزساز جدید');option.value=pendingFactor;$('mfaFactor').append(option);$('mfaFactor').value=pendingFactor;}
     $('mfaForm').hidden=!$('mfaFactor').options.length;
-    $('mfaEnroll').disabled=mustVerify||!!pendingFactor;
+    $('mfaEnroll').disabled=mustVerify||!!pendingFactor||recoveryPending;
     $('passwordChange').disabled=mustVerify;
     $('mfaStatus').textContent=assurance==='aal2'?'تأیید دومرحله‌ای این نشست فعال است.':mustVerify?'برای ادامه، رمزساز موجود را تأیید کنید.':'این نشست فقط با رمز عبور تأیید شده است.';
     $('staffStatus').textContent=staffRole==='admin'?'مدیر — دسترسی به سوابق مدیریتی':staffRole==='moderator'?'ناظر — سوابق اقدامات خود':'';
@@ -171,7 +190,7 @@
   }
   $('mfaReload').addEventListener('click',()=>run(refreshSecurity,$('mfaReload')));
   $('mfaEnroll').addEventListener('click',()=>run(async()=>{
-    if(!user||mustVerify||pendingFactor)return;
+    if(!user||mustVerify||pendingFactor||recoveryPending)return;
     const f=result(await db.auth.mfa.enroll({factorType:'totp',friendlyName:'Azad Andishan'}));
     pendingFactor=f.id;$('mfaSecret').textContent=f.totp.secret;$('mfaSetup').hidden=false;
     await refreshSecurity();notice('کلید رمزساز را ذخیره و رمز شش‌رقمی آن را وارد کنید.');
@@ -183,13 +202,14 @@
     try{
       result(await db.auth.mfa.challengeAndVerify({factorId,code}));
       pendingFactor=null;$('mfaSecret').textContent='';$('mfaSetup').hidden=true;
-      await refreshSecurity();if(!mustVerify)await loadProfile();await refresh();notice('تأیید دومرحله‌ای انجام شد.');
+      await refreshSecurity();if(!mustVerify&&!recoveryPending)await loadProfile();if(!recoveryPending)await refresh();notice(recoveryPending?'تأیید انجام شد؛ رمز جدید را تعیین کنید.':'تأیید دومرحله‌ای انجام شد.');
     }finally{$('mfaCode').value='';}
   },$('mfaVerify'));});
+  $('passwordNonceRequest').addEventListener('click',()=>run(async()=>{if(!user||mustVerify)return;result(await db.auth.reauthenticate());notice('کد تأیید تغییر رمز را در ایمیل بررسی کنید.');},$('passwordNonceRequest')));
   $('passwordChangeForm').addEventListener('submit',e=>{e.preventDefault();run(async()=>{
     if(!user||mustVerify)return;const password=$('newPassword').value;
-    if(password.length<12)return;
-    try{result(await db.auth.updateUser({password}));result(await db.auth.signOut({scope:'global'}));user=null;profile=null;clearSecurity();accountView();await refresh();notice('رمز تغییر کرد. دوباره وارد شوید.');}finally{$('newPassword').value='';}
+    if(!validNewPassword(password))return;const nonce=$('passwordNonce').value.trim();if(nonce&&!validOtp(nonce))return notice('کد تأیید باید شش‌رقمی باشد.');
+    try{result(await db.auth.updateUser(nonce?{password,nonce}:{password}));const signed=await db.auth.signOut({scope:'global'});if(signed.error){await db.auth.signOut({scope:'local'});notice('رمز تغییر کرد؛ خروج سایر نشست‌ها نیازمند بررسی است.');}else notice('رمز تغییر کرد. دوباره وارد شوید.');user=null;profile=null;clearSecurity();accountView();await refresh();}finally{$('newPassword').value='';$('passwordNonce').value='';}
   },$('passwordChange'));});
   async function loadModeration(){
     await refreshSecurity();if(!staffRole||assurance!=='aal2')return;
@@ -233,7 +253,7 @@
   function clearMemberData(){
     activePeer=null;activeGroup=null;savedOnly=false;
     for(const id of ['blockList','notificationList','memberResults','dmList','inboxList','groupList','groupMessages','groupMemberList','siteActivity','deletionQueue'])$(id).replaceChildren();
-    for(const id of ['dmBody','groupBody','inviteUser','memberSearch','suspendUser','suspendReason','recoveryCode','recoveryPassword'])$(id).value='';
+    for(const id of ['dmBody','groupBody','inviteUser','memberSearch','suspendUser','suspendReason','recoveryCode'])$(id).value='';
     $('allowMessages').checked=false;$('allowInvites').checked=false;$('dmForm').hidden=true;$('groupDetail').hidden=true;$('deletionCancel').hidden=true;$('deletionRequest').disabled=false;$('eraseAccount').hidden=true;$('eraseAccount').disabled=true;
     $('dmTarget').textContent='یک عضو را برای گفت‌وگو انتخاب کنید.';$('activeGroupTitle').textContent='';
   }
@@ -316,11 +336,15 @@
   }
   $('suspendForm').addEventListener('submit',e=>{e.preventDefault();run(async()=>{if(staffRole!=='admin'||assurance!=='aal2')return;const uid=$('suspendUser').value.trim(),days=Number($('suspendDays').value),reason=$('suspendReason').value.trim();if(!uuidOk(uid)||!Number.isInteger(days)||days<1||days>90||reason.length<5||uid===user.id)return notice('اطلاعات تعلیق معتبر نیست.');if(!confirm('حساب کاربر موقتاً از ارسال محتوا محروم شود؟'))return;const values={until_at:new Date(Date.now()+days*86400000).toISOString(),reason};const old=result(await db.from('suspensions').select('user_id').eq('user_id',uid).maybeSingle());result(await(old?db.from('suspensions').update(values).eq('user_id',uid):db.from('suspensions').insert({user_id:uid,...values})));await loadModeration();notice('تعلیق ثبت شد.');},$('suspendBtn'));});
   $('unsuspendBtn').addEventListener('click',()=>run(async()=>{if(staffRole!=='admin'||assurance!=='aal2')return;const uid=$('suspendUser').value.trim();if(!uuidOk(uid)||!confirm('تعلیق لغو شود؟'))return;result(await db.from('suspensions').delete().eq('user_id',uid));await loadModeration();notice('تعلیق لغو شد.');},$('unsuspendBtn')));
-  $('resetRequest').addEventListener('click',()=>run(async()=>{if(!db||!config.enableAccounts)return;const email=$('email').value.trim();if(!email)return notice('ایمیل را وارد کنید.');result(await db.auth.resetPasswordForEmail(email));$('recoveryForm').hidden=false;notice('اگر حساب موجود باشد، ایمیل بازیابی ارسال می‌شود. برای این رابط، قالب ایمیل باید کد بازیابی داشته باشد.');},$('resetRequest')));
-  $('recoveryForm').addEventListener('submit',e=>{e.preventDefault();run(async()=>{if(!db||!config.enableAccounts)return;const email=$('email').value.trim(),token=$('recoveryCode').value.trim(),password=$('recoveryPassword').value;if(!email||!token||password.length<12)return;
-    try{result(await db.auth.verifyOtp({email,token,type:'recovery'}));result(await db.auth.updateUser({password}));notice('رمز جدید ثبت شد؛ دوباره وارد شوید.');}finally{await db.auth.signOut({scope:'global'});$('recoveryCode').value='';$('recoveryPassword').value='';$('recoveryForm').hidden=true;}
-  },$('recoverBtn'));});
-
+  $('resetRequest').addEventListener('click',()=>authOperation(async()=>{const email=validEmail();if(!email)return notice('ایمیل معتبر وارد کنید.');result(await db.auth.resetPasswordForEmail(email));$('recoveryForm').hidden=false;notice('اگر حساب موجود باشد، کد بازیابی ارسال می‌شود.');}));
+  $('recoveryForm').addEventListener('submit',e=>{e.preventDefault();authOperation(async()=>{
+    const email=validEmail(),token=$('recoveryCode').value.trim();if(!email||!validOtp(token))return notice('ایمیل و کد شش‌رقمی وارد کنید.');
+    try{
+      result(await db.auth.verifyOtp({email,token,type:'recovery'}));
+      try{user=await checkedUser();recoveryPending=true;profile=null;staffRole=null;await refreshSecurity();$('recoveryForm').hidden=true;notice(mustVerify?'برای بازیابی، رمزساز موجود را تأیید کنید.':'رمز جدید خود را تعیین کنید.');}
+      catch(e){await db.auth.signOut({scope:'local'});user=null;profile=null;clearSecurity();accountView();throw e;}
+    }finally{$('recoveryCode').value='';}
+  });});
   const mediaTypes=new Set(['image/jpeg','image/png','image/webp','video/mp4','audio/mpeg','audio/mp4','audio/ogg','application/pdf']);
   const mediaLabel=t=>t.startsWith('image/')?'تصویر':t.startsWith('video/')?'فیلم':t.startsWith('audio/')?'صدا':'PDF';
   async function mediaCall(postId,file,action){
@@ -348,7 +372,7 @@
     // Preview only: production must self-host an integrity-verified SDK bundle.
     const {createClient}=await import('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/+esm');
     db=createClient(config.url,config.publishableKey,{auth:{persistSession:false,autoRefreshToken:true,detectSessionInUrl:false}});
-    db.auth.onAuthStateChange((event)=>{if(event==='SIGNED_OUT'&&user){user=null;profile=null;accountView();setTimeout(()=>run(refresh),0);}});
+    db.auth.onAuthStateChange((event)=>{if(event==='SIGNED_OUT'&&user){user=null;profile=null;clearSecurity();accountView();setTimeout(()=>run(refresh),0);}});
     await refresh();await loadWeekly();
     if(!config.enableAccounts){$('loginBtn').disabled=true;$('signupBtn').disabled=true;notice('پیش‌نمایش متصل به دیتابیس؛ ورود و انتشار تا تکمیل تنظیمات امنیتی غیرفعال است.');}else {$('loginBtn').disabled=false;$('signupBtn').disabled=false;$('resetRequest').disabled=false;notice('مطالب عمومی را مشاهده می‌کنید.');}
   }
