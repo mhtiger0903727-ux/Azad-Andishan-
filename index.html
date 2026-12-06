@@ -596,11 +596,16 @@
       <label for="password">رمز عبور</label><input id="password" type="password" minlength="12" maxlength="128" autocomplete="current-password" required>
       <div class="row-btns"><button id="loginBtn" class="btn btn-primary" type="submit" disabled>ورود</button><button id="signupBtn" class="btn btn-ghost" type="button" disabled>ثبت‌نام</button></div>
     </form>
+    <form id="confirmEmailForm" hidden>
+      <label for="confirmEmailCode">کد شش‌رقمی تأیید ایمیل</label><input id="confirmEmailCode" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" required>
+      <button id="confirmEmailBtn" type="submit" class="btn btn-primary">تأیید ایمیل</button>
+    </form>
+    <button id="resendEmailBtn" type="button" class="btn btn-ghost" hidden>ارسال مجدد کد تأیید</button>
     <button id="resetRequest" type="button" class="btn btn-ghost" disabled>بازیابی رمز با ایمیل</button>
     <form id="recoveryForm" hidden>
-      <label for="recoveryCode">کد بازیابی ایمیل</label><input id="recoveryCode" inputmode="numeric" autocomplete="one-time-code" maxlength="10" required>
-      <label for="recoveryPassword">رمز جدید</label><input id="recoveryPassword" type="password" minlength="12" maxlength="128" autocomplete="new-password" required>
-      <button id="recoverBtn" type="submit" class="btn btn-primary">ثبت رمز جدید</button>
+      <label for="recoveryCode">کد بازیابی ایمیل</label><input id="recoveryCode" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" required>
+      <p class="muted">پس از تأیید کد و در صورت نیاز رمزساز، رمز جدید را تعیین کنید.</p>
+      <button id="recoverBtn" type="submit" class="btn btn-primary">تأیید کد بازیابی</button>
     </form>
   </div>
   <div id="profilePanel" hidden>
@@ -611,7 +616,7 @@
     </form>
   </div>
   <section id="securityPanel" hidden>
-  <h3>امنیت حساب</h3>
+  <h3>امنیت حساب</h3><p id="recoveryNotice" class="muted" hidden>نشست بازیابی: فقط تعیین رمز جدید یا خروج ممکن است.</p>
   <p id="mfaStatus" class="muted"></p>
   <div class="row-btns"><button id="mfaEnroll" type="button" class="btn btn-ghost">افزودن رمز یک‌بارمصرف</button><button id="mfaReload" type="button" class="btn btn-ghost">بررسی وضعیت</button></div>
   <div id="mfaSetup" hidden>
@@ -625,7 +630,7 @@
   </form>
   <form id="passwordChangeForm">
     <label for="newPassword">رمز جدید (حداقل ۱۲ کاراکتر)</label><input id="newPassword" type="password" minlength="12" maxlength="128" autocomplete="new-password" required>
-    <button id="passwordChange" type="submit" class="btn btn-ghost">تغییر رمز</button>
+    <label for="passwordNonce">کد تأیید تغییر رمز (در صورت درخواست)</label><input id="passwordNonce" inputmode="numeric" autocomplete="one-time-code" maxlength="6"><button id="passwordNonceRequest" type="button" class="btn btn-ghost">ارسال کد تغییر رمز</button><button id="passwordChange" type="submit" class="btn btn-ghost">تغییر رمز</button>
   </form>
 </section>
 <button id="signOut" class="btn btn-ghost" type="button" hidden>خروج</button>
