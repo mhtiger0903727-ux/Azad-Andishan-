@@ -1,0 +1,1 @@
+grant update on azad_private.push_jobs to service_role;

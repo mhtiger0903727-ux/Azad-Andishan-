@@ -1,14 +1,17 @@
 <!DOCTYPE html>
 <html lang="fa" dir="rtl">
 <head>
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; connect-src 'self' https://ouqojodxcipwfmdywmsb.supabase.co https://cdn.jsdelivr.net; img-src 'self' data: https://ouqojodxcipwfmdywmsb.supabase.co; media-src 'self' https://ouqojodxcipwfmdywmsb.supabase.co; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta name="referrer" content="no-referrer">
+  <meta name="theme-color" content="#080f24">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" href="./icon.svg" type="image/svg+xml">
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="description" content="آزاد اندیشان - ایده های برتر">
   <title>آزاد اندیشان | ایده های برتر</title>
 
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;500;700;900&display=swap" rel="stylesheet">
+
 
   <style>
   /* ================= متغیرها ================= */
@@ -527,67 +530,68 @@
     *{animation-duration:.001ms !important; animation-iteration-count:1 !important}
     .sweep{display:none}
   }
+  [hidden]{display:none!important}
+  .social-shell{max-width:920px;margin:0 auto;padding:0 16px 70px}
+  .social-shell .card{margin-bottom:16px}
+  .social-shell input,.social-shell textarea{width:100%;padding:12px;border:1px solid #34718a;border-radius:12px;background:#080f23;color:#f0f9ff;font:inherit;min-height:44px}
+  .social-shell textarea{resize:vertical;min-height:90px}
+  .social-shell label{display:block;margin:10px 0 5px}
+  .social-shell button{min-height:44px}
+  .social-shell form{display:grid;gap:8px}
+  .social-shell .muted{color:#b4cad8;line-height:1.9}
+  .social-shell .post-text,.comment p{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.9}
+  .comment{border-top:1px solid #294058;padding:12px 0}
+  .notice{padding:12px;margin:12px 0;border:1px solid #34718a;border-radius:12px;background:#0a1a2e;line-height:1.8}
+  #feed{display:grid;gap:14px}
+  #feed article{min-width:0}
+  a:focus-visible,button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px solid #22ff88;outline-offset:3px}
+   .social-shell select{width:100%;padding:10px;border:1px solid #34718a;border-radius:12px;background:#080f23;color:#f0f9ff;font:inherit;min-height:44px}
+  .social-shell input[type=checkbox]{width:20px;min-height:20px;accent-color:#00b9d8;vertical-align:middle}
+  .social-shell section{scroll-margin-top:90px}
+  .tagline{color:#8fdef0;font-size:.8rem;margin:5px 0;overflow-wrap:anywhere}
+  .message-row{padding:10px;border:1px solid #294058;border-radius:12px;margin:6px 0;white-space:pre-wrap;overflow-wrap:anywhere}
+  .message-row.mine{background:#12304a}
+  
+  /* Responsive final-pass: maintain the original neon identity without costly motion. */
+  .social-shell{width:100%;max-width:980px;padding-inline:clamp(12px,3vw,24px)}
+  .social-shell .card{padding:clamp(16px,3vw,25px);border:1px solid rgba(0,229,255,.22);background:rgba(7,15,32,.92)}
+  .social-shell h2,.social-shell h3{line-height:1.55;margin-bottom:12px}
+  .social-shell p{line-height:1.85}
+  .social-shell form{gap:10px}
+  .social-shell input,.social-shell textarea,.social-shell select{font-size:16px;max-width:100%;min-width:0}
+  .social-shell .row-btns{display:flex;flex-wrap:wrap;gap:8px}
+  .social-shell button{max-width:100%;white-space:normal;overflow-wrap:anywhere;line-height:1.45}
+  .social-shell button:disabled{opacity:.55;cursor:not-allowed}
+  .social-shell .message-row{min-width:0}
+  .social-shell img,.social-shell video{max-width:100%;height:auto;border-radius:10px}
+  .social-shell audio{max-width:100%}
+  #dmList,#groupMessages{max-height:min(65vh,680px);overflow-y:auto;overscroll-behavior:contain}
+  #feed>.post,#weeklyList>.comment{content-visibility:auto;contain-intrinsic-size:auto 180px}
+  .drawer[aria-hidden="true"]{visibility:hidden}
+  @media(max-width:640px){
+    body::before{animation:none}
+    .topbar{backdrop-filter:none;-webkit-backdrop-filter:none;background:#091324}
+    .social-shell{padding-inline:12px}
+    .social-shell .card{padding:16px}
+    .social-shell button{min-height:44px}
+    .social-shell .row-btns>*{flex:1 1 100px}
+    .social-shell .post-text,.social-shell .message-row{font-size:15px}
+  }
+  @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
   </style>
 </head>
 <body>
-
-  <!-- ================= نوار بالا ================= -->
-  <header class="topbar">
-    <button class="menu-btn" id="menuBtn" aria-label="باز کردن منو" aria-expanded="false" aria-controls="drawer">
-      <span></span><span></span><span></span>
-    </button>
-
-    <div class="topbar-side">
-      <!-- ساعت و تقویم (سوییچ هر ۳ ثانیه) -->
-      <div class="datetime" id="datetime" aria-live="polite">
-        <div class="dt-panel is-active" data-panel="clock">
-          <span class="clock" id="clock">--:--:--</span>
-          <span class="dt-label">ساعت به وقت ایران</span>
-        </div>
-        <div class="dt-panel" data-panel="date">
-          <span class="date" id="jDate"></span>
-          <span class="date" id="gDate"></span>
-        </div>
-        <div class="dt-dots"><i class="on"></i><i></i></div>
-      </div>
-
-      <!-- نشانگر مدیر -->
-      <div class="admin-chip">
-        <span class="dot"></span>
-        <span class="lbl">مدیر</span>
-        <button type="button" id="logoutBtn">خروج</button>
-      </div>
-    </div>
-  </header>
-
-  <!-- ================= منوی کشویی ================= -->
-  <nav class="drawer" id="drawer" aria-hidden="true">
-    <div class="drawer-head">
-      <span>منوی اصلی</span>
-      <button class="close-btn" id="closeBtn" aria-label="بستن منو">&times;</button>
-    </div>
-
-    <ul>
-      <li><a href="#" data-go="home">صفحه اصلی</a></li>
-      <li><a href="#" data-go="messenger">پیام رسان</a></li>
-      <li><a href="#" data-go="about">درباره ی ما</a></li>
-      <li><a href="#" data-go="contact">ارتباط با ما</a></li>
-      <li><a href="#" data-role="login">ثبت نام / ورود</a></li>
-      <li><a href="#" data-go="admin">پنل مدیریت</a></li>
-    </ul>
-
-    <div class="drawer-foot">
-      <span class="dot"></span>
-      <span>آزاد اندیشان -- ایده های برتر</span>
-    </div>
-  </nav>
-
-  <div class="overlay" id="overlay"></div>
-
-  <main>
-    <!-- ================= صفحه اصلی ================= -->
-    <section id="view-home" class="view is-active">
-      <div class="hero">
+<header class="topbar">
+  <button type="button" class="menu-btn" id="menuBtn" aria-label="باز کردن منو" aria-expanded="false" aria-controls="drawer"><span></span><span></span><span></span></button>
+  <div class="topbar-side"><div><div class="clock" id="clock"></div><div class="date" id="jDate"></div></div></div>
+</header>
+<nav class="drawer" id="drawer" aria-hidden="true">
+  <div class="drawer-head"><span>منوی اصلی</span><button type="button" class="close-btn" id="closeBtn" aria-label="بستن منو">&times;</button></div>
+  <ul><li><a href="#home">صفحه اصلی</a></li><li><a href="#account">حساب کاربری</a></li><li><a href="#feedTitle">مطالب و ایده‌ها</a></li><li><a href="#weeklySection">ایده‌های برتر</a></li><li><a href="#memberTools">پیام‌رسان و اعلان‌ها</a></li><li><a href="#about">درباره ما</a></li></ul>
+  <div class="drawer-foot">آزاد اندیشان — ایده‌های برتر</div>
+</nav><div class="overlay" id="overlay"></div>
+<main id="home">
+<div class="hero">
         <div class="tablo">
           <div class="sweep"></div>
           <div class="sweep sweep-2"></div>
@@ -607,747 +611,106 @@
         </div>
       </div>
 
-      <!-- فید مطالب: آخرین پست بالا -->
-      <div class="feed-wrap">
-        <div class="feed-head">
-          <h3>مطالب ذخیره‌شده در این مرورگر (نسخه آزمایشی)</h3>
-          <span id="feedCount"></span>
-        </div>
-
-        <div class="feed" id="feed"></div>
-
-        <div class="empty" id="emptyFeed" hidden>
-          هنوز هیچ مطلبی منتشر نشده 🤍<br>
-          انتشار عمومی پس از اتصال به پایگاه داده فعال می‌شود.
-        </div>
-      </div>
-    </section>
-
-    <!-- ================= پنل مدیریت ================= -->
-    <section id="view-admin" class="view">
-      <div class="admin-wrap">
-
-        <!-- آپلود -->
-        <div class="card">
-          <h3>آپلود و انتشار</h3>
-          <span class="sub">هر فایلی بذاری، همون‌جای صفحهٔ اصلی میاد و آخرین پست، بالای همه.</span>
-
-          <label class="dropzone" id="dropZone" for="fileInput">
-            <span class="big">⬆️</span>
-            <b>فایل‌ها رو بکش و این‌جا رها کن (یا کلیک کن)</b>
-            <small>عکس • فیلم • صدا • متن • PDF و هر فایل دیگه -- چندتا با هم هم می‌شه</small>
-          </label>
-          <input type="file" id="fileInput" multiple hidden>
-
-          <div id="chosenInfo">فایلی انتخاب نشده</div>
-          <div id="chosenList"></div>
-
-          <textarea class="caption" id="postText"
-            placeholder="کپشن / متن پست… (برای فایل‌ها کپشن می‌شه، برای دکمهٔ «انتشار متن» خودِ متن می‌شه)"></textarea>
-
-          <div class="row-btns">
-            <button class="btn btn-primary" id="publishFilesBtn" disabled>📤 انتشار فایل‌ها</button>
-            <button class="btn btn-ghost" id="publishTextBtn">✍️ انتشار فقط متن</button>
-            <button class="btn btn-ghost" id="clearChosenBtn">🧹 خالی کردن لیست</button>
-          </div>
-
-          <!-- نوار پیشرفت -->
-          <div class="progress-wrap" id="progressWrap">
-            <div class="progress-top">
-              <span id="progressNote">در حال آماده‌سازی…</span>
-              <span id="progressPct">0%</span>
-            </div>
-            <div class="progress"><i id="progressBar"></i></div>
-          </div>
-        </div>
-
-        <!-- مدیریت مطالب -->
-        <div class="card">
-          <h3>مدیریت مطالب</h3>
-          <span class="sub">هر مطلب رو می‌تونی حذف کنی. تعداد: <b id="manageCount"></b></span>
-          <div id="manageList"></div>
-          <div class="row-btns">
-            <button class="btn btn-danger" id="clearAllBtn">🗑 حذف همهٔ مطالب</button>
-            <button class="btn btn-ghost" id="backHomeBtn">🏠 بازگشت به صفحه اصلی</button>
-          </div>
-        </div>
-
-      </div>
-    </section>
-  </main>
-
-  <!-- ================= مودال ورود ================= -->
-  <div class="modal" id="loginModal" role="dialog" aria-modal="true" aria-labelledby="loginTitle">
-    <form class="login-card" id="loginForm" autocomplete="off" novalidate>
-      <h3 id="loginTitle">ورود مدیر 🔐</h3>
-      <p class="hint">ورود موقتاً غیرفعال است تا سامانه احراز هویت امن راه‌اندازی شود.</p>
-
-      <div class="field">
-        <label for="userInput">نام کاربری</label>
-        <input type="text" id="userInput" name="azd_u_1" autocomplete="off"
-               autocapitalize="off" spellcheck="false" placeholder="">
-      </div>
-
-      <div class="field">
-        <label for="passInput">رمز عبور</label>
-        <input type="password" id="passInput" name="azd_p_1" autocomplete="new-password" placeholder="">
-      </div>
-
-      <div class="login-note" id="loginNote"></div>
-
-      <div class="row-btns" style="margin-top:4px">
-        <button class="btn btn-primary" type="submit" id="loginBtn">ورود به پنل</button>
-        <button class="btn btn-ghost" type="button" id="cancelLoginBtn">انصراف</button>
-      </div>
+      
+<div class="social-shell">
+<noscript><p class="notice">برای استفاده از امکانات تعاملی، جاوااسکریپت باید فعال باشد.</p></noscript>
+<p id="status" role="status" class="notice" aria-live="polite">در حال بررسی اتصال...</p>
+<section class="card" id="account">
+  <h2>حساب کاربری</h2><p class="muted">برای بیان دیدگاه‌ها می‌توانید از نام مستعار استفاده کنید. پروفایل، پست‌ها، نظرها و پسندیدن‌ها عمومی هستند؛ اطلاعات حساس شخصی منتشر نکنید.</p>
+  <div id="authPanel">
+    <form id="loginForm">
+      <label for="email">ایمیل</label><input id="email" type="email" maxlength="254" autocomplete="email" required>
+      <label for="password">رمز عبور</label><input id="password" type="password" minlength="12" maxlength="128" autocomplete="current-password" required>
+      <div class="row-btns"><button id="loginBtn" class="btn btn-primary" type="submit" disabled>ورود</button><button id="signupBtn" class="btn btn-ghost" type="button" disabled>ثبت‌نام</button></div>
+    </form>
+    <form id="confirmEmailForm" hidden>
+      <label for="confirmEmailCode">کد شش‌رقمی تأیید ایمیل</label><input id="confirmEmailCode" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" required>
+      <button id="confirmEmailBtn" type="submit" class="btn btn-primary">تأیید ایمیل</button>
+    </form>
+    <button id="resendEmailBtn" type="button" class="btn btn-ghost" hidden>ارسال مجدد کد تأیید</button>
+    <button id="resetRequest" type="button" class="btn btn-ghost" disabled>بازیابی رمز با ایمیل</button>
+    <form id="recoveryForm" hidden>
+      <label for="recoveryCode">کد بازیابی ایمیل</label><input id="recoveryCode" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" required>
+      <p class="muted">پس از تأیید کد و در صورت نیاز رمزساز، رمز جدید را تعیین کنید.</p>
+      <button id="recoverBtn" type="submit" class="btn btn-primary">تأیید کد بازیابی</button>
     </form>
   </div>
-
-  <div class="toast" id="toast"></div>
-
-  <script>
-  /* ============================================================
-     آزاد اندیشان | ایده های برتر
-     فاز ۱ + پنل مدیریت و فید مطالب
-     ============================================================ */
-
-  /* ============ ۰) ابزارها ============ */
-  const $  = (s, r = document) => r.querySelector(s);
-  const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
-  const sleep = ms => new Promise(r => setTimeout(r, ms));
-
-  let toastTimer = null;
-  function toast(msg, ms = 2600){
-    const t = $('#toast');
-    t.textContent = msg;
-    t.classList.add('show');
-    clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => t.classList.remove('show'), ms);
-  }
-
-  function formatSize(b){
-    if(b === null || b === undefined) return '';
-    if(b < 1024) return b + ' بایت';
-    if(b < 1048576) return (b / 1024).toFixed(1) + ' کیلوبایت';
-    if(b < 1073741824) return (b / 1048576).toFixed(1) + ' مگابایت';
-    return (b / 1073741824).toFixed(2) + ' گیگابایت';
-  }
-
-  const faDate = new Intl.DateTimeFormat('fa-IR-u-ca-persian', { dateStyle:'medium', timeStyle:'short' });
-
-  /* ============ ۱) منوی سه خط ============ */
-  const menuBtn  = $('#menuBtn');
-  const drawer   = $('#drawer');
-  const overlay  = $('#overlay');
-  const closeBtn = $('#closeBtn');
-
-  function setMenu(open){
-    drawer.classList.toggle('open', open);
-    overlay.classList.toggle('show', open);
-    menuBtn.classList.toggle('open', open);
-    menuBtn.setAttribute('aria-expanded', String(open));
-    drawer.setAttribute('aria-hidden', String(!open));
-    document.body.style.overflow = open ? 'hidden' : '';
-  }
-  menuBtn.addEventListener('click', () => setMenu(!drawer.classList.contains('open')));
-  closeBtn.addEventListener('click', () => setMenu(false));
-  overlay.addEventListener('click', () => setMenu(false));
-  document.addEventListener('keydown', e => { if(e.key === 'Escape') setMenu(false); });
-
-  /* ============ ۲) ساعت ایران + تاریخ شمسی و میلادی ============ */
-  const TZ = 'Asia/Tehran';
-
-  const timeFmt = new Intl.DateTimeFormat('fa-IR', {
-    timeZone: TZ, hour:'2-digit', minute:'2-digit', second:'2-digit', hour12:false
-  });
-  const jalaliFmt = new Intl.DateTimeFormat('fa-IR-u-ca-persian', {
-    timeZone: TZ, weekday:'long', day:'numeric', month:'long', year:'numeric'
-  });
-  const gregFmt = new Intl.DateTimeFormat('fa-IR-u-ca-gregory', {
-    timeZone: TZ, weekday:'long', day:'numeric', month:'long', year:'numeric'
-  });
-
-  const clockEl = $('#clock'), jDateEl = $('#jDate'), gDateEl = $('#gDate');
-
-  function tick(){
-    const now = new Date();
-    clockEl.textContent = timeFmt.format(now);
-    jDateEl.textContent = 'شمسی: ' + jalaliFmt.format(now);
-    gDateEl.textContent = 'میلادی: ' + gregFmt.format(now);
-  }
-  tick();
-  setInterval(tick, 1000);
-
-  /* ============ ۳) سوییچ ساعت/تقویم هر ۳ ثانیه ============ */
-  const dtEl   = $('#datetime');
-  const panels = $$('.dt-panel', dtEl);
-  const dots   = $$('.dt-dots i', dtEl);
-  const SWITCH_MS = 3000;
-  let activePanel = 0;
-
-  function showPanel(index){
-    activePanel = (index + panels.length) % panels.length;
-    panels.forEach((p,i) => p.classList.toggle('is-active', i === activePanel));
-    dots.forEach((d,i)   => d.classList.toggle('on',       i === activePanel));
-  }
-  showPanel(0);
-  setInterval(() => showPanel(activePanel + 1), SWITCH_MS);
-
-  /* ============ ۴) ویوها و منو ============ */
-  function go(view){
-    $$('.view').forEach(v => v.classList.toggle('is-active', v.id === 'view-' + view));
-    setMenu(false);
-    if(view === 'home') window.scrollTo({ top:0, behavior:'smooth' });
-    if(view === 'admin') window.scrollTo({ top:0, behavior:'smooth' });
-  }
-
-  $$('.drawer a').forEach(a => {
-    a.addEventListener('click', e => {
-      e.preventDefault();
-      const role = a.dataset.role;
-      const target = a.dataset.go;
-
-      if(role === 'login'){ openLogin(); return; }
-      if(target === 'home'){ go('home'); return; }
-      if(target === 'admin'){ isAdmin ? go('admin') : openLogin(); return; }
-      setMenu(false);
-      toast('این بخش تو فاز بعدی میاد 🚧 (' + a.textContent.trim() + ')');
-    });
-  });
-
-  /* ============ ۵) ورود مدیر ============ */
-  /* ورود محلی ناامن حذف شده است؛ تا اتصال احراز هویت سرور، ورود بسته است. */
-
-  let isAdmin   = false;   // فقط تو حافظه -- هیچ‌جا ذخیره نمی‌شه
-  let fails     = 0;
-  let lockUntil = 0;
-
-  const loginModal = $('#loginModal');
-  const userInput  = $('#userInput');
-  const passInput  = $('#passInput');
-  const loginNote  = $('#loginNote');
-
-  function clearLoginInputs(){
-    userInput.value = '';
-    passInput.value = '';
-  }
-
-  function openLogin(){
-    if(isAdmin){ go('admin'); return; }
-    clearLoginInputs();
-    loginNote.textContent = '';
-    loginModal.classList.add('show');
-    setTimeout(() => userInput.focus(), 260);
-  }
-
-  function closeLogin(){
-    loginModal.classList.remove('show');
-    clearLoginInputs();          // همیشه پاک می‌شه، چیزی نمی‌مونه
-    loginNote.textContent = '';
-  }
-
-  $('#cancelLoginBtn').addEventListener('click', closeLogin);
-  loginModal.addEventListener('click', e => { if(e.target === loginModal) closeLogin(); });
-
-  function lockLogin(sec){
-    lockUntil = Date.now() + sec * 1000;
-    $('#loginBtn').disabled = true;
-    const t = setInterval(() => {
-      const left = Math.ceil((lockUntil - Date.now()) / 1000);
-      if(left <= 0){
-        clearInterval(t);
-        $('#loginBtn').disabled = false;
-        loginNote.textContent = '';
-      } else {
-        loginNote.textContent = 'تلاش زیاد بود! ' + left + ' ثانیه صبر کن ⏳';
-      }
-    }, 250);
-  }
-
-  $('#loginForm').addEventListener('submit', e => {
-    e.preventDefault();
-
-    if(Date.now() < lockUntil){ return; }
-
-    const u = userInput.value.trim();
-    const p = passInput.value;
-
-    if(!u || !p){
-      loginNote.textContent = 'نام کاربری و رمز عبور رو کامل تایپ کن.';
-      return;
-    }
-
-    clearLoginInputs();
-    loginNote.textContent = 'ورود مدیر تا راه‌اندازی احراز هویت امن غیرفعال است.';
-  });
-
-  $('#logoutBtn').addEventListener('click', () => {
-    isAdmin = false;
-    document.body.classList.remove('is-admin');
-    go('home');
-    renderFeed();
-    toast('از پنل خارج شدی 👋');
-  });
-
-  $('#backHomeBtn').addEventListener('click', () => go('home'));
-
-  /* ============ ۶) دیتابیس مرورگر (IndexedDB) ============ */
-  const DB_NAME = 'azadandishan_db', DB_VER = 1, STORE = 'posts';
-  let dbPromise = null;
-
-  function getDB(){
-    if(dbPromise) return dbPromise;
-    dbPromise = new Promise((resolve, reject) => {
-      if(!('indexedDB' in window)){ reject(new Error('no-idb')); return; }
-      const req = indexedDB.open(DB_NAME, DB_VER);
-      req.onupgradeneeded = () => {
-        const db = req.result;
-        if(!db.objectStoreNames.contains(STORE)) db.createObjectStore(STORE, { keyPath:'id' });
-      };
-      req.onsuccess = () => resolve(req.result);
-      req.onerror   = () => reject(req.error);
-    });
-    return dbPromise;
-  }
-
-  async function idbAdd(post){
-    const db = await getDB();
-    return new Promise((resolve, reject) => {
-      const t = db.transaction(STORE, 'readwrite');
-      t.objectStore(STORE).put(post);
-      t.oncomplete = () => resolve(post);
-      t.onerror    = () => reject(t.error);
-      t.onabort    = () => reject(t.error || new Error('abort'));
-    });
-  }
-
-  async function idbAll(){
-    const db = await getDB();
-    return new Promise((resolve, reject) => {
-      const t = db.transaction(STORE, 'readonly');
-      const rq = t.objectStore(STORE).getAll();
-      rq.onsuccess = () => resolve(rq.result || []);
-      rq.onerror   = () => reject(rq.error);
-    });
-  }
-
-  async function idbDel(id){
-    const db = await getDB();
-    return new Promise((resolve, reject) => {
-      const t = db.transaction(STORE, 'readwrite');
-      t.objectStore(STORE).delete(id);
-      t.oncomplete = () => resolve();
-      t.onerror    = () => reject(t.error);
-    });
-  }
-
-  async function idbClear(){
-    const db = await getDB();
-    return new Promise((resolve, reject) => {
-      const t = db.transaction(STORE, 'readwrite');
-      t.objectStore(STORE).clear();
-      t.oncomplete = () => resolve();
-      t.onerror    = () => reject(t.error);
-    });
-  }
-
-  /* ============ ۷) رندر فید (آخرین پست، بالا) ============ */
-  const KIND_LABEL = { image:'عکس', video:'فیلم', audio:'صدا', text:'متن', file:'فایل' };
-
-  const feedEl     = $('#feed');
-  const emptyEl    = $('#emptyFeed');
-  const feedCountEl= $('#feedCount');
-  let feedUrls = [];
-
-  function iconFor(mime){
-    const m = (mime || '').toLowerCase();
-    if(m.startsWith('image/')) return '🖼';
-    if(m.startsWith('video/')) return '🎬';
-    if(m.startsWith('audio/')) return '🎵';
-    if(m.includes('pdf'))      return '📕';
-    if(m.includes('zip') || m.includes('rar')) return '🗜';
-    if(m.startsWith('text/'))  return '📄';
-    return '🗂';
-  }
-
-  function kindOf(mime){
-    const m = (mime || '').toLowerCase();
-    if(m.startsWith('image/')) return 'image';
-    if(m.startsWith('video/')) return 'video';
-    if(m.startsWith('audio/')) return 'audio';
-    return 'file';
-  }
-
-  function buildPostCard(p){
-    const card = document.createElement('article');
-    card.className = 'post';
-
-    /* سرکارت */
-    const head = document.createElement('header');
-    head.className = 'post-head';
-
-    const av = document.createElement('div');
-    av.className = 'avatar';
-    av.textContent = 'آ';
-
-    const who = document.createElement('div');
-    who.className = 'who';
-    const nm = document.createElement('b');
-    nm.textContent = 'آزاد اندیشان';
-    const dt = document.createElement('small');
-    dt.textContent = faDate.format(new Date(p.createdAt));
-    who.append(nm, dt);
-
-    const del = document.createElement('button');
-    del.type = 'button';
-    del.className = 'del';
-    del.title = 'حذف این مطلب';
-    del.textContent = '🗑';
-    del.addEventListener('click', async () => {
-      if(!isAdmin){ toast('فقط مدیر می‌تونه حذف کنه 🔐'); return; }
-      if(!confirm('این مطلب حذف بشه؟')) return;
-      await idbDel(p.id);
-      toast('حذف شد 🗑');
-      renderFeed();
-    });
-
-    head.append(av, who, del);
-    card.append(head);
-
-    /* رسانه / متن / فایل */
-    if(p.kind === 'image' && p.blob){
-      const u = URL.createObjectURL(p.blob); feedUrls.push(u);
-      const img = document.createElement('img');
-      img.className = 'post-img'; img.loading = 'lazy';
-      img.src = u; img.alt = p.caption || 'تصویر';
-      card.append(img);
-    }
-    else if(p.kind === 'video' && p.blob){
-      const u = URL.createObjectURL(p.blob); feedUrls.push(u);
-      const v = document.createElement('video');
-      v.className = 'post-video'; v.controls = true; v.playsInline = true;
-      v.preload = 'metadata'; v.src = u;
-      card.append(v);
-    }
-    else if(p.kind === 'audio' && p.blob){
-      const u = URL.createObjectURL(p.blob); feedUrls.push(u);
-      const box = document.createElement('div'); box.className = 'post-audio';
-      const ic = document.createElement('span'); ic.className = 'ic'; ic.textContent = '🎵';
-      const a = document.createElement('audio'); a.controls = true; a.src = u;
-      box.append(ic, a);
-      card.append(box);
-    }
-    else if(p.kind === 'text'){
-      const d = document.createElement('div');
-      d.className = 'post-text';
-      d.textContent = p.text || p.caption || '';
-      card.append(d);
-    }
-    else if(p.blob){
-      const u = URL.createObjectURL(p.blob); feedUrls.push(u);
-      const box  = document.createElement('div'); box.className = 'post-file';
-      const ic   = document.createElement('span'); ic.className = 'ic';
-      ic.textContent = iconFor(p.mime);
-      const info = document.createElement('div');
-      const fn   = document.createElement('b'); fn.textContent = p.fileName || 'فایل';
-      const fs   = document.createElement('small'); fs.textContent = formatSize(p.fileSize);
-      info.append(fn, fs);
-      const dl = document.createElement('a');
-      dl.className = 'dl'; dl.href = u; dl.download = p.fileName || 'file';
-      dl.textContent = 'دانلود';
-      box.append(ic, info, dl);
-      card.append(box);
-    }
-
-    /* کپشن */
-    if(p.caption){
-      const cap = document.createElement('p');
-      cap.className = 'post-caption';
-      cap.textContent = p.caption;
-      card.append(cap);
-    }
-
-    /* فوتر */
-    const foot = document.createElement('div');
-    foot.className = 'post-foot';
-    const tag = document.createElement('span');
-    tag.className = 'tag';
-    tag.textContent = '#' + (KIND_LABEL[p.kind] || p.kind);
-    foot.append(tag);
-    card.append(foot);
-
-    return card;
-  }
-
-  function buildManageRow(p){
-    const row = document.createElement('div');
-    row.className = 'm-row';
-
-    const badge = document.createElement('span');
-    badge.className = 'badge';
-    badge.textContent = KIND_LABEL[p.kind] || p.kind;
-
-    const name = document.createElement('span');
-    name.className = 'm-name';
-    name.textContent = (p.kind === 'text')
-      ? (p.text || '').slice(0, 42) || 'متن'
-      : (p.fileName || '--');
-
-    const date = document.createElement('small');
-    date.className = 'm-date';
-    date.textContent = faDate.format(new Date(p.createdAt));
-
-    const del = document.createElement('button');
-    del.type = 'button';
-    del.className = 'del';
-    del.title = 'حذف';
-    del.textContent = '🗑';
-    del.addEventListener('click', async () => {
-      if(!confirm('حذف بشه؟')) return;
-      await idbDel(p.id);
-      toast('حذف شد 🗑');
-      renderFeed();
-    });
-
-    row.append(badge, name, date, del);
-    return row;
-  }
-
-  async function renderFeed(){
-    let posts = [];
-    try{
-      posts = await idbAll();
-    }catch(err){
-      console.error(err);
-      toast('ذخیره‌سازی مرورگر در دسترس نیست 🚫');
-    }
-
-    posts.sort((a, b) => b.createdAt - a.createdAt);   // آخرین پست، بالا
-
-    feedEl.innerHTML = '';                  // اول DOM پاک، بعد آدرس‌ها آزاد
-    feedUrls.forEach(u => URL.revokeObjectURL(u));
-    feedUrls = [];
-
-    feedCountEl.textContent = posts.length ? posts.length + ' مطلب' : '';
-    emptyEl.hidden = posts.length > 0;
-
-    posts.forEach(p => feedEl.append(buildPostCard(p)));
-
-    const box = $('#manageList');
-    box.innerHTML = '';
-    $('#manageCount').textContent = posts.length ? String(posts.length) : 'بدون مطلب';
-    if(!posts.length){
-      const e = document.createElement('p');
-      e.className = 'muted';
-      e.textContent = 'هنوز چیزی منتشر نشده.';
-      box.append(e);
-    }else{
-      posts.forEach(p => box.append(buildManageRow(p)));
-    }
-  }
-
-  /* ============ ۸) انتخاب فایل‌ها ============ */
-  let chosenFiles = [];
-
-  const fileInput = $('#fileInput');
-  const dropZone  = $('#dropZone');
-
-  function addFiles(files){
-    files.forEach(f => {
-      const dup = chosenFiles.some(c =>
-        c.name === f.name && c.size === f.size && c.lastModified === f.lastModified
-      );
-      if(!dup) chosenFiles.push(f);
-    });
-    updateChosen();
-    if(files.length) toast(files.length + ' فایل اضافه شد 📎');
-  }
-
-  fileInput.addEventListener('change', () => addFiles(Array.from(fileInput.files)));
-
-  ['dragenter','dragover'].forEach(ev =>
-    dropZone.addEventListener(ev, e => { e.preventDefault(); dropZone.classList.add('over'); })
-  );
-  ['dragleave','drop'].forEach(ev =>
-    dropZone.addEventListener(ev, e => { e.preventDefault(); dropZone.classList.remove('over'); })
-  );
-  dropZone.addEventListener('drop', e => {
-    const files = Array.from(e.dataTransfer.files || []);
-    if(files.length) addFiles(files);
-  });
-
-  function updateChosen(){
-    const list = $('#chosenList');
-    list.innerHTML = '';
-
-    const total = chosenFiles.reduce((a, f) => a + f.size, 0);
-    $('#chosenInfo').textContent = chosenFiles.length
-      ? chosenFiles.length + ' فایل • مجموع ' + formatSize(total)
-      : 'فایلی انتخاب نشده';
-
-    chosenFiles.forEach((f, i) => {
-      const row = document.createElement('div');
-      row.className = 'c-row';
-
-      const ic = document.createElement('span');
-      ic.className = 'ic';
-      ic.textContent = iconFor(f.type);
-
-      const nm = document.createElement('span');
-      nm.className = 'c-name';
-      nm.textContent = f.name;
-
-      const sz = document.createElement('small');
-      sz.textContent = formatSize(f.size);
-
-      const rm = document.createElement('button');
-      rm.type = 'button';
-      rm.className = 'rm';
-      rm.textContent = '✕';
-      rm.title = 'حذف از لیست';
-      rm.addEventListener('click', () => {
-        chosenFiles.splice(i, 1);
-        updateChosen();
-      });
-
-      row.append(ic, nm, sz, rm);
-      list.append(row);
-    });
-
-    $('#publishFilesBtn').disabled = chosenFiles.length === 0;
-  }
-
-  $('#clearChosenBtn').addEventListener('click', () => {
-    chosenFiles = [];
-    fileInput.value = '';
-    updateChosen();
-    toast('لیست خالی شد 🧹');
-  });
-
-  /* ============ ۹) انتشار با نوار پیشرفت ============ */
-  const progressWrap = $('#progressWrap');
-  const progressBar  = $('#progressBar');
-  const progressPct  = $('#progressPct');
-  const progressNote = $('#progressNote');
-
-  function setProgress(p){
-    progressBar.style.width = p + '%';
-    progressPct.textContent = Math.round(p) + '%';
-  }
-
-  async function saveAll(posts){
-    progressWrap.classList.add('show');
-    setProgress(0);
-    progressNote.textContent = 'در حال آماده‌سازی…';
-
-    try{
-      for(let i = 0; i < posts.length; i++){
-        progressNote.textContent = 'ذخیرهٔ ' + (i + 1) + ' از ' + posts.length + ' …';
-        setProgress(((i + 0.55) / posts.length) * 100);
-        await sleep(110);
-        await idbAdd(posts[i]);
-        setProgress(((i + 1) / posts.length) * 100);
-        await sleep(90);
-      }
-
-      setProgress(100);
-      progressNote.textContent = 'انجام شد ✅';
-      await sleep(750);
-
-      progressWrap.classList.remove('show');
-      setProgress(0);
-      progressNote.textContent = '';
-
-      /* ریست فرم */
-      chosenFiles = [];
-      fileInput.value = '';
-      $('#postText').value = '';
-      updateChosen();
-
-      await renderFeed();
-      go('home');                                   // ریدایرکت به صفحه اصلی
-      setTimeout(() => {
-        feedEl.scrollIntoView({ behavior:'smooth', block:'start' });
-      }, 380);
-
-      toast('منتشر شد! مطلبت رفت بالای صفحهٔ اصلی 🚀');
-    }catch(err){
-      console.error(err);
-      progressWrap.classList.remove('show');
-      setProgress(0);
-      progressNote.textContent = '';
-      toast('ذخیره نشد! احتمالاً حجم ذخیره‌سازی مرورگر پر شده 🚫', 4200);
-    }
-  }
-
-  $('#publishFilesBtn').addEventListener('click', async () => {
-    if(!isAdmin){ toast('اول وارد پنل شو 🔐'); return; }
-    if(!chosenFiles.length){ toast('اول یه فایل انتخاب کن 📂'); return; }
-
-    const caption = $('#postText').value.trim();
-    const base    = Date.now();
-    const posts   = [];
-
-    for(let i = 0; i < chosenFiles.length; i++){
-      const f = chosenFiles[i];
-      let kind = kindOf(f.type);
-
-      /* فایل متنی کوچیک → مستقیم متنش رو نشون بده */
-      let textContent = null;
-      if((f.type || '').startsWith('text/') && f.size < 200 * 1024){
-        try{
-          textContent = (await f.text()).slice(0, 20000);
-          kind = 'text';
-        }catch(e){ /* اگر نشد، فایل معمولی می‌مونه */ }
-      }
-
-      posts.push({
-        id: 'p_' + base + '_' + i + '_' + Math.random().toString(36).slice(2, 7),
-        createdAt: base + (chosenFiles.length - i),   // ترتیب انتخاب = ترتیب نمایش
-        kind,
-        caption,
-        text: textContent,
-        fileName: f.name,
-        fileSize: f.size,
-        mime: f.type || 'application/octet-stream',
-        blob: f
-      });
-    }
-
-    await saveAll(posts);
-  });
-
-  $('#publishTextBtn').addEventListener('click', async () => {
-    if(!isAdmin){ toast('اول وارد پنل شو 🔐'); return; }
-
-    const txt = $('#postText').value.trim();
-    if(!txt){ toast('متنی برای انتشار نیست ✍️'); return; }
-
-    const now = Date.now();
-    await saveAll([{
-      id: 'p_' + now + '_t',
-      createdAt: now,
-      kind: 'text',
-      caption: '',
-      text: txt,
-      fileName: null,
-      fileSize: 0,
-      mime: 'text/plain',
-      blob: null
-    }]);
-  });
-
-  /* ============ ۱۰) حذف همه ============ */
-  $('#clearAllBtn').addEventListener('click', async () => {
-    if(!isAdmin){ toast('دسترسی نداری 🔐'); return; }
-    if(!confirm('همهٔ مطالب پاک بشن؟ این کار برگشت‌پذیر نیست!')) return;
-    await idbClear();
-    toast('همه پاک شد 🧹');
-    renderFeed();
-  });
-
-  /* ============ ۱۱) راه‌اندازی ============ */
-  updateChosen();
-  renderFeed();
-  </script>
-</body>
-</html>
+  <div id="profilePanel" hidden>
+    <p id="accountName"></p>
+    <form id="profileForm"><label for="displayName">نام نمایشی عمومی</label><input id="displayName" minlength="2" maxlength="60" required>
+      <label for="bio">درباره من (عمومی)</label><textarea id="bio" maxlength="500"></textarea>
+      <button id="saveProfile" class="btn btn-primary" type="submit">ذخیره پروفایل</button>
+    </form>
+  </div>
+  <section id="securityPanel" hidden>
+  <h3>امنیت حساب</h3><p id="recoveryNotice" class="muted" hidden>نشست بازیابی: فقط تعیین رمز جدید یا خروج ممکن است.</p>
+  <p id="mfaStatus" class="muted"></p>
+  <div class="row-btns"><button id="mfaEnroll" type="button" class="btn btn-ghost">افزودن رمز یک‌بارمصرف</button><button id="mfaReload" type="button" class="btn btn-ghost">بررسی وضعیت</button></div>
+  <div id="mfaSetup" hidden>
+    <p class="muted">کلید زیر را فقط در برنامه رمزساز شخصی وارد کنید. آن را برای کسی نفرستید.</p>
+    <p id="mfaSecret" dir="ltr"></p>
+  </div>
+  <form id="mfaForm" hidden>
+    <label for="mfaFactor">رمزساز</label><select id="mfaFactor"></select>
+    <label for="mfaCode">رمز ۶ رقمی</label><input id="mfaCode" type="text" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" required>
+    <button id="mfaVerify" class="btn btn-primary" type="submit">تأیید دومرحله‌ای</button>
+  </form>
+  <form id="passwordChangeForm">
+    <label for="newPassword">رمز جدید (حداقل ۱۲ کاراکتر)</label><input id="newPassword" type="password" minlength="12" maxlength="128" autocomplete="new-password" required>
+    <label for="passwordNonce">کد تأیید تغییر رمز (در صورت درخواست)</label><input id="passwordNonce" inputmode="numeric" autocomplete="one-time-code" maxlength="6"><button id="passwordNonceRequest" type="button" class="btn btn-ghost">ارسال کد تغییر رمز</button><button id="passwordChange" type="submit" class="btn btn-ghost">تغییر رمز</button>
+  </form>
+</section>
+<button id="signOut" class="btn btn-ghost" type="button" hidden>خروج</button>
+</section>
+<section class="card" id="moderationPanel" hidden>
+  <h2>مدیریت آزاد اندیشان</h2><p id="staffStatus" class="muted"></p>
+  <button id="reloadReports" class="btn btn-ghost" type="button">به‌روزرسانی گزارش‌ها و سوابق</button>
+  <section id="adminExtras" hidden>
+<h3>مرکز سلامت سایت</h3><p class="muted">نتایج تجمیعی و بدون متن پیام، رمز یا اطلاعات حساس. پشتیبان‌گیری فقط پس از آزمون بازیابی تأیید می‌شود.</p><div id="siteHealth" role="status"></div><button id="healthRefresh" class="btn btn-ghost" type="button">بررسی سلامت</button><h3>آمار فعالیت سایت</h3><div id="siteActivity"></div>
+<h3>تعلیق و رفع تعلیق</h3><p class="muted">شناسه عمومی کاربر از بخش جستجوی اعضا قابل مشاهده است.</p>
+<form id="suspendForm"><label for="suspendUser">شناسه کاربر</label><input id="suspendUser" required maxlength="36"><label for="suspendDays">مدت تعلیق (روز)</label><input id="suspendDays" type="number" min="1" max="90" value="7" required><label for="suspendReason">دلیل</label><input id="suspendReason" minlength="5" maxlength="500" required><button id="suspendBtn" type="submit" class="btn btn-ghost">تعلیق</button><button id="unsuspendBtn" type="button" class="btn btn-ghost">رفع تعلیق</button></form>
+<h3>درخواست‌های حذف حساب</h3><div id="deletionQueue"></div>
+</section>
+<h3>صف گزارش‌های باز</h3><div id="reportList"></div>
+  <h3>آخرین اقدامات مدیریتی</h3><div id="auditList"></div>
+</section>
+<section class="card" id="composePanel" hidden>
+  <h2>ایده‌ات را به اشتراک بگذار</h2>
+  <form id="postForm"><label for="postKind">نوع مطلب</label><select id="postKind"><option value="post">مطلب</option><option value="idea">پیشنهاد و ایده</option><option value="debate">مناظره</option><option value="poll">نظرسنجی</option></select><label for="postCategory">دسته‌بندی</label><select id="postCategory"><option value="general">عمومی</option><option value="science">علمی</option><option value="culture">فرهنگی</option><option value="society">اجتماعی</option><option value="philosophy">فلسفی</option><option value="art">هنری</option><option value="technology">فناوری</option></select><label for="postTags">هشتگ (حداکثر ۵ مورد با ویرگول)</label><input id="postTags" maxlength="150"><div id="pollOptionsWrap" hidden><label for="pollOptions">گزینه‌های رأی‌گیری (۲ تا ۴ سطر)</label><textarea id="pollOptions" maxlength="400"></textarea><p class="muted">رأی‌گیری ۷ روزه، هر عضو یک رأی، هویت رأی‌دهنده خصوصی است.</p></div><label for="mediaFiles">پیوست عمومی (عکس، فیلم، موسیقی و PDF)</label><input id="mediaFiles" type="file" accept="image/jpeg,image/png,image/webp,video/mp4,audio/mpeg,audio/mp4,audio/ogg,application/pdf" multiple disabled><p id="mediaHelp" class="muted">تا تأیید سرویس اسکن، ارسال فایل غیرفعال است. پس از فعال‌سازی: حداکثر چهار فایل، هر فایل ۲۰ مگابایت.</p><label for="postBody">متن مطلب عمومی</label><textarea id="postBody" maxlength="10000" required></textarea><button id="publishBtn" type="submit" class="btn btn-primary">انتشار عمومی</button></form>
+</section>
+<section class="card">
+  <h2 id="feedTitle">آخرین مطالب</h2>
+  <form id="searchForm"><label for="search">جستجو در متن مطالب</label><input id="search" type="search" maxlength="150"><label for="feedCategory">دسته‌بندی</label><select id="feedCategory"><option value="">همه دسته‌ها</option><option value="general">عمومی</option><option value="science">علمی</option><option value="culture">فرهنگی</option><option value="society">اجتماعی</option><option value="philosophy">فلسفی</option><option value="art">هنری</option><option value="technology">فناوری</option></select><label for="feedKind">تالار</label><select id="feedKind"><option value="">همه مطالب</option><option value="idea">ایده‌ها</option><option value="debate">مناظره‌ها</option><option value="poll">نظرسنجی‌ها</option></select><label for="feedTag">هشتگ</label><input id="feedTag" maxlength="30"><button id="searchBtn" type="submit" class="btn btn-ghost">جستجو</button><button id="savedBtn" type="button" class="btn btn-ghost" hidden>مطالب ذخیره‌شده</button><button id="allFeedBtn" type="button" class="btn btn-ghost">همه مطالب</button></form>
+  <p id="emptyFeed" class="muted" hidden>مطلبی پیدا نشد.</p>
+  <div id="feed"></div><button id="moreBtn" class="btn btn-ghost" type="button" hidden>مطالب بیشتر</button>
+</section>
+<section class="card" id="weeklySection">
+<h2>ایده‌های برتر هفته</h2><p class="muted">بر اساس تعداد پسندیدن؛ این رتبه‌بندی نشانه درستی یا اعتبار علمی ایده نیست.</p><button id="weeklyBtn" type="button" class="btn btn-ghost">به‌روزرسانی</button><div id="weeklyList"></div>
+<h3>مشارکت سازنده</h3><div id="participationList"></div>
+</section>
+<div id="memberTools" hidden>
+<section class="card">
+<h2>حریم خصوصی</h2><p class="muted">پست‌ها و نام مستعار عمومی هستند. پیام خصوصی و دعوت گروه به‌صورت پیش‌فرض بسته‌اند.</p>
+<form id="privacyForm"><label><input id="allowMessages" type="checkbox"> دریافت پیام خصوصی</label><label><input id="allowInvites" type="checkbox"> دریافت دعوت گروه</label><button id="savePrivacy" class="btn btn-primary" type="submit">ذخیره تنظیمات</button></form>
+<h3>کاربران مسدودشده</h3><div id="blockList"></div>
+<button id="deletionRequest" type="button" class="btn btn-ghost">درخواست حذف حساب</button><button id="deletionCancel" type="button" class="btn btn-ghost" hidden>لغو درخواست حذف</button><button id="eraseAccount" type="button" class="btn btn-ghost" hidden disabled>حذف قطعی حساب</button><p class="muted">حذف قطعی پس از درخواست، تأیید دومرحله‌ای تازه، و تعیین تکلیف گروه‌ها و رسانه‌های متعلق به شما ممکن است.</p>
+</section>
+<section class="card" id="notificationPanel"><h2>اعلان‌ها</h2><p id="pushStatus" class="muted">اعلان خارج از سایت پس از پیکربندی سرور در دسترس خواهد بود.</p><div class="row-btns"><button id="pushEnable" type="button" class="btn btn-ghost" disabled>فعال‌سازی اعلان این دستگاه</button><button id="pushDisable" type="button" class="btn btn-ghost">لغو اعلان این دستگاه</button></div><button id="notifyRefresh" class="btn btn-ghost" type="button">به‌روزرسانی</button><div id="notificationList"></div></section>
+<section class="card" id="messengerPanel">
+<h2>پیام‌رسان خصوصی</h2><p class="muted">پیام‌ها فقط با قواعد دسترسی سرور محافظت می‌شوند؛ رمزگذاری سرتاسری ندارند. اطلاعات بسیار حساس ارسال نکنید.</p>
+<form id="memberSearchForm"><label for="memberSearch">جستجوی نام مستعار</label><input id="memberSearch" maxlength="60" required><button id="memberSearchBtn" type="submit" class="btn btn-ghost">جستجوی اعضا</button></form><div id="memberResults"></div>
+<p id="dmTarget" class="muted">یک عضو را برای گفت‌وگو انتخاب کنید.</p><div id="dmList"></div>
+<button id="dmRefresh" type="button" class="btn btn-ghost">به‌روزرسانی گفت‌وگو</button>
+<form id="dmForm" hidden><label for="dmBody">پیام</label><textarea id="dmBody" maxlength="4000"></textarea><label for="dmFiles">پیوست پیام خصوصی</label><input id="dmFiles" type="file" accept="image/jpeg,image/png,image/webp,video/mp4,audio/mpeg,audio/mp4,audio/ogg,audio/webm,application/pdf" multiple disabled><div class="row-btns"><button id="dmRecord" type="button" class="btn btn-ghost" disabled>ضبط پیام صوتی</button><button id="dmStop" type="button" class="btn btn-ghost" disabled>توقف ضبط</button><button id="dmDiscard" type="button" class="btn btn-ghost" hidden>حذف ضبط</button></div><p id="dmAudioStatus" class="muted">ارسال فایل و صدا پس از راه‌اندازی اسکن امنیتی فعال می‌شود.</p><button id="dmSend" type="submit" class="btn btn-primary">ارسال پیام</button></form>
+<h3>آخرین گفتگوها</h3><button id="inboxRefresh" type="button" class="btn btn-ghost">نمایش گفتگوها</button><div id="inboxList"></div>
+</section>
+<section class="card" id="groupPanel"><h2>گروه‌های گفت‌وگو</h2>
+<form id="groupCreateForm"><label for="groupTitle">نام گروه</label><input id="groupTitle" minlength="2" maxlength="80" required><button id="groupCreate" type="submit" class="btn btn-primary">ساخت گروه</button></form>
+<button id="groupRefresh" type="button" class="btn btn-ghost">گروه‌ها و دعوت‌ها</button><div id="groupList"></div><div id="groupDetail" hidden><h3 id="activeGroupTitle"></h3><div id="groupMemberList"></div>
+<form id="groupInviteForm" hidden><label for="inviteUser">شناسه کاربر برای دعوت</label><input id="inviteUser" maxlength="36" required><button id="groupInvite" class="btn btn-ghost" type="submit">ارسال دعوت</button></form>
+<div id="groupMessages"></div><button id="groupChatRefresh" type="button" class="btn btn-ghost">به‌روزرسانی پیام‌ها</button>
+<form id="groupSendForm"><label for="groupBody">پیام گروهی</label><textarea id="groupBody" maxlength="4000"></textarea><label for="groupFiles">پیوست پیام گروهی</label><input id="groupFiles" type="file" accept="image/jpeg,image/png,image/webp,video/mp4,audio/mpeg,audio/mp4,audio/ogg,audio/webm,application/pdf" multiple disabled><div class="row-btns"><button id="groupRecord" type="button" class="btn btn-ghost" disabled>ضبط پیام صوتی</button><button id="groupStop" type="button" class="btn btn-ghost" disabled>توقف ضبط</button><button id="groupDiscard" type="button" class="btn btn-ghost" hidden>حذف ضبط</button></div><p id="groupAudioStatus" class="muted">ارسال فایل و صدا پس از راه‌اندازی اسکن امنیتی فعال می‌شود.</p><button id="groupSend" class="btn btn-primary" type="submit">ارسال به گروه</button></form></div>
+</section>
+</div>
+<section class="card" id="installSection"><h2>نصب آزاد اندیشان روی گوشی</h2><p id="installHelp" class="muted">در مرورگر سازگار می‌توانید از منوی مرورگر گزینه نصب برنامه یا افزودن به صفحه اصلی را انتخاب کنید.</p><button id="installApp" class="btn btn-primary" type="button" hidden>نصب برنامه</button></section><section class="card" id="about"><h2>درباره آزاد اندیشان</h2><p class="muted">فضایی برای گفت‌وگو، تبادل ایده‌ها و احترام به دیدگاه‌های متفاوت. نقد آزادانه، با احترام به حریم خصوصی و امنیت دیگران.</p></section>
+</div></main><script src="./app.js" defer></script></body></html>

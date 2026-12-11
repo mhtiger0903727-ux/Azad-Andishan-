@@ -1,0 +1,70 @@
+import assert from 'node:assert/strict';
+import {createServer} from 'node:http';
+import {readFile,mkdtemp,rm} from 'node:fs/promises';
+import {tmpdir} from 'node:os';
+import {join} from 'node:path';
+import {spawn} from 'node:child_process';
+const sdk=`export function createClient(){
+ const chain=()=>new Proxy({}, {get(_target,key){if(key==='then')return resolve=>Promise.resolve({data:[],error:null}).then(resolve);if(key==='maybeSingle'||key==='single')return ()=>Promise.resolve({data:null,error:null});return ()=>chain();}});
+ return {from:()=>chain(),auth:{onAuthStateChange:()=>({data:{subscription:{unsubscribe(){}}}})}};
+}`;
+const checks=`(()=>{
+ const done=()=>{try{
+ const $=id=>document.getElementById(id);
+ if(!$('status').textContent.includes('پیش‌نمایش متصل'))throw Error('preview boot incomplete: '+$('status').textContent);
+ for(const id of ['loginBtn','signupBtn','resetRequest','mediaFiles','dmFiles','groupFiles','pushEnable'])if(!$(id).disabled)throw Error('gate open: '+id);
+ for(const id of ['memberTools','composePanel','moderationPanel'])if(!$(id).hidden)throw Error('private panel visible: '+id);
+ $('menuBtn').click();if($('menuBtn').getAttribute('aria-expanded')!=='true')throw Error('menu open failed');
+ $('closeBtn').click();if($('menuBtn').getAttribute('aria-expanded')!=='false')throw Error('menu close failed');
+ if(document.documentElement.scrollWidth>document.documentElement.clientWidth+2)throw Error('horizontal overflow');
+ document.documentElement.dataset.smoke='pass';
+ }catch(e){document.documentElement.dataset.smoke='fail';document.documentElement.dataset.reason=String(e.message).slice(0,200);}};
+ setTimeout(done,1500);
+})();`;
+const files=new Map([['/index.html','index.html'],['/app.js','app.js'],['/sw.js','sw.js'],['/manifest.webmanifest','manifest.webmanifest'],['/icon.svg','icon.svg'],['/offline.html','offline.html']]);
+const server=createServer(async(req,res)=>{
+ try{
+ const path=new URL(req.url,'http://127.0.0.1').pathname;
+ if(path==='/mock-sdk.js'||path==='/smoke-assert.js'){res.writeHead(200,{'Content-Type':'text/javascript; charset=utf-8','Cache-Control':'no-store'});return res.end(path==='/mock-sdk.js'?sdk:checks);}
+ const file=files.get(path==='/'?'/index.html':path);if(!file){res.writeHead(404);return res.end();}
+ let body=await readFile(file,'utf8');
+ if(file==='app.js'){const replaced=body.replace(/https:\/\/cdn\.jsdelivr\.net\/npm\/@supabase\/supabase-js@[^'"]+\/\+esm/,'./mock-sdk.js');assert.notEqual(body,replaced,'SDK mock replacement missing');body=replaced;}
+ if(file==='index.html')body=body.replace('</body>','<script src="./smoke-assert.js" defer></script></body>');
+ res.writeHead(200,{'Content-Type':file.endsWith('.html')?'text/html; charset=utf-8':file.endsWith('.js')?'text/javascript; charset=utf-8':file.endsWith('.svg')?'image/svg+xml':'application/manifest+json','Cache-Control':'no-store'});res.end(body);
+ }catch(e){res.writeHead(500);res.end(String(e.message));}
+});
+await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
+const profile=await mkdtemp(join(tmpdir(),'azad-browser-'));
+const delay=ms=>new Promise(resolve=>setTimeout(resolve,ms));
+let browser=null,socket=null;
+try{
+ const chrome=process.env.CHROME_BIN||'google-chrome';
+ const target='http://127.0.0.1:'+server.address().port+'/';
+ const args=['--headless=new','--disable-gpu','--disable-dev-shm-usage','--no-first-run','--no-default-browser-check','--disable-background-networking','--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE localhost','--remote-debugging-address=127.0.0.1','--remote-debugging-port=0','--user-data-dir='+profile,'about:blank'];
+ browser=spawn(chrome,args,{stdio:['ignore','ignore','pipe']});
+ let err='',launchError=null;browser.stderr.on('data',d=>err=(err+d).slice(-2000));browser.on('error',e=>launchError=e);
+ let port=null;
+ for(let i=0;i<80;i++){if(launchError)throw launchError;if(browser.exitCode!==null)throw Error('Chrome exited: '+err);try{const p=await readFile(join(profile,'DevToolsActivePort'),'utf8');port=Number(p.split('\n')[0]);if(port)break;}catch{}await delay(100);}
+ assert(port,'Chrome DevTools did not start: '+err);
+ const tabs=await (await fetch('http://127.0.0.1:'+port+'/json/list')).json();
+ const tab=tabs.find(t=>t.type==='page');assert(tab?.webSocketDebuggerUrl,'no Chrome page');
+ socket=new WebSocket(tab.webSocketDebuggerUrl);
+ await new Promise((resolve,reject)=>{const timer=setTimeout(()=>reject(Error('DevTools connection timeout')),5000);socket.addEventListener('open',()=>{clearTimeout(timer);resolve();},{once:true});socket.addEventListener('error',()=>{clearTimeout(timer);reject(Error('DevTools connection failed'));},{once:true});});
+ let seq=0;const requests=new Map(),exceptions=[];
+ socket.addEventListener('message',e=>{const m=JSON.parse(e.data);if(m.id&&requests.has(m.id)){const entry=requests.get(m.id);requests.delete(m.id);clearTimeout(entry.timer);m.error?entry.reject(Error(m.error.message)):entry.resolve(m.result);}if(m.method==='Runtime.exceptionThrown')exceptions.push(m.params.exceptionDetails?.exception?.description?.slice(0,200)||m.params.exceptionDetails?.text);});
+ const cdp=(method,params={})=>new Promise((resolve,reject)=>{const id=++seq,timer=setTimeout(()=>{requests.delete(id);reject(Error(method+' timeout'));},5000);requests.set(id,{resolve,reject,timer});socket.send(JSON.stringify({id,method,params}));});
+ const evaluate=async expression=>(await cdp('Runtime.evaluate',{expression,returnByValue:true})).result?.value;
+ await cdp('Runtime.enable');await cdp('Page.enable');
+ await cdp('Emulation.setDeviceMetricsOverride',{width:390,height:844,deviceScaleFactor:1,mobile:true});
+ await cdp('Page.navigate',{url:target});
+ let status=null;
+ for(let i=0;i<80;i++){try{status=await evaluate("({ready:document.readyState,status:document.getElementById('status')?.textContent||'',smoke:document.documentElement?.dataset.smoke||'',reason:document.documentElement?.dataset.reason||''})");if(status?.status.includes('پیش‌نمایش متصل'))break;}catch{}await delay(200);}
+ assert(status?.status.includes('پیش‌نمایش متصل'),'preview boot did not complete: '+JSON.stringify(status)+' '+exceptions.slice(-3).join('; '));
+ const result=await evaluate(`(()=>{try{const $=id=>document.getElementById(id);for(const id of ['loginBtn','signupBtn','resetRequest','mediaFiles','dmFiles','groupFiles','pushEnable'])if(!$(id).disabled)throw Error('gate open: '+id);for(const id of ['memberTools','composePanel','moderationPanel'])if(!$(id).hidden)throw Error('private panel visible: '+id);$('menuBtn').click();if($('menuBtn').getAttribute('aria-expanded')!=='true')throw Error('menu open failed');$('closeBtn').click();if($('menuBtn').getAttribute('aria-expanded')!=='false')throw Error('menu close failed');if(document.documentElement.scrollWidth>document.documentElement.clientWidth+2)throw Error('horizontal overflow: '+document.documentElement.scrollWidth+'/'+document.documentElement.clientWidth);return {ok:true};}catch(e){return {ok:false,reason:e.message};}})()`);
+ assert(result?.ok,result?.reason||'browser assertions incomplete');
+ console.log('Mobile browser smoke passed with a local mock SDK; no live account, email, media, or push tests.');
+}finally{
+ if(socket)socket.close();
+ if(browser&&browser.exitCode===null){browser.kill('SIGTERM');await Promise.race([new Promise(resolve=>browser.once('close',resolve)),delay(2000)]);if(browser.exitCode===null)browser.kill('SIGKILL');}
+ await new Promise(resolve=>server.close(resolve));await rm(profile,{recursive:true,force:true,maxRetries:3,retryDelay:200});
+}
