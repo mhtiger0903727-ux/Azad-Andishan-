@@ -5,8 +5,11 @@ import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {spawn} from 'node:child_process';
 const sdk=`export function createClient(){
- const chain=()=>new Proxy({}, {get(_target,key){if(key==='then')return resolve=>Promise.resolve({data:[],error:null}).then(resolve);if(key==='maybeSingle'||key==='single')return ()=>Promise.resolve({data:null,error:null});return ()=>chain();}});
- return {from:()=>chain(),auth:{onAuthStateChange:()=>({data:{subscription:{unsubscribe(){}}}})}};
+ const uid='11111111-1111-4111-8111-111111111111';let signed=false;
+ const data={staff_roles:{role:'admin',password_only:true,is_owner:true},staff_records:{case_number:200001,display_name:'مدیر آزمون',avatar_media_id:null,created_at:'2026-12-01T10:00:00Z'},site_settings:{site_name:'آزاد اندیشان',tagline:'ایده‌های برتر',about_text:'آزمون'},site_health:{summary:{checked_at:'2026-12-12T10:00:00Z',public_tables:40,rls_tables:40,private_media_buckets:2,pending_push:0,recent_errors:0,error_counts:{},backup_verified:false}},site_activity:{profiles_count:0,posts_count:0,comments_count:0,posts_last_week:0,open_reports:0}};
+ const list={staff_email_directory:[{user_id:uid,email:'owner@example.invalid',email_verified:true,role:'admin',is_owner:true,case_number:200001,display_name:'مدیر آزمون'}],admin_daily_activity:[{day:'2026-12-12',new_members:0,posts:2,comments:1,support:0,reports:0,news:0}]};
+ const chain=table=>new Proxy({}, {get(_target,key){if(key==='then')return resolve=>Promise.resolve({data:list[table]||[],error:null}).then(resolve);if(key==='maybeSingle'||key==='single')return ()=>Promise.resolve({data:table==='site_settings'||signed?data[table]||null:null,error:null});return ()=>chain(table);}});
+ return {from:table=>chain(table),auth:{onAuthStateChange:()=>({data:{subscription:{unsubscribe(){}}}}),signInWithPassword:async()=>{signed=true;return {data:{},error:null};},getUser:async()=>({data:{user:signed?{id:uid,email_confirmed_at:'2026-12-01T10:00:00Z',is_anonymous:false}:null},error:null}),signOut:async()=>{signed=false;return {error:null};},mfa:{getAuthenticatorAssuranceLevel:async()=>({data:{currentLevel:'aal1',nextLevel:'aal1'},error:null}),listFactors:async()=>({data:{totp:[]},error:null})}}};
 }`;
 const checks=`(()=>{
  const done=()=>{try{
@@ -95,7 +98,14 @@ try{
  assert.equal(admin.reset,true,'public recovery enabled');
  assert.equal(admin.panel,true,'admin data visible before sign-in');
  assert.equal(admin.member,true,'member tools visible');
- console.log('Public and staff-entry mobile smoke passed with mock SDK; no live account, MFA, email, media, or push tests.');
+ await evaluate("document.getElementById('email').value='owner@example.invalid';document.getElementById('password').value='mock-only-password';document.getElementById('loginForm').requestSubmit()");
+ let signedIn=null;
+ for(let i=0;i<80;i++){signedIn=await evaluate("({panel:!document.getElementById('moderationPanel').hidden,owner:!document.getElementById('ownerTools').hidden,caseText:document.getElementById('staffCase').textContent,mail:document.getElementById('staffEmailList').textContent,stats:document.getElementById('dashboardStats').children.length,member:document.getElementById('memberTools').hidden,password:!document.getElementById('passwordSettings').hidden})");if(signedIn?.panel&&signedIn.caseText.includes('200001')&&signedIn.stats===6)break;await delay(200);}
+ assert(signedIn?.panel&&signedIn.owner&&signedIn.member&&signedIn.password&&signedIn.caseText.includes('200001')&&signedIn.mail.includes('owner@example.invalid')&&signedIn.stats===6,'staff dashboard login failed: '+JSON.stringify(signedIn));
+ await evaluate("document.getElementById('signOut').click()");
+ let signedOut=null;for(let i=0;i<40;i++){signedOut=await evaluate("({panel:document.getElementById('moderationPanel').hidden,owner:document.getElementById('ownerTools').hidden,mail:document.getElementById('staffEmailList').textContent,caseText:document.getElementById('staffCase').textContent})");if(signedOut?.panel&&signedOut.owner&&!signedOut.mail&&!signedOut.caseText)break;await delay(200);}
+ assert(signedOut?.panel&&signedOut.owner&&!signedOut.mail&&!signedOut.caseText,'staff signout did not clear private data: '+JSON.stringify(signedOut));
+ console.log('Public and staff login/logout mobile smoke passed with mock SDK; no live account, email, media, or push tests.');
 }finally{
  if(socket)socket.close();
  if(browser&&browser.exitCode===null){browser.kill('SIGTERM');await Promise.race([new Promise(resolve=>browser.once('close',resolve)),delay(2000)]);if(browser.exitCode===null)browser.kill('SIGKILL');}
