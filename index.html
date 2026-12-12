@@ -765,6 +765,18 @@
   .password-toggle:hover,.password-toggle[aria-pressed="true"]{background:var(--az-raised,#142943);color:var(--az-accent,#80e7dc)}
   .password-eye-slash{display:none}.password-toggle[aria-pressed="true"] .password-eye-slash{display:block}
   .password-field input::-ms-reveal,.password-field input::-ms-clear{display:none}
+  /* Compact story shortcuts at the top of the public homepage. */
+  .home-story-bar{display:flex;align-items:flex-start;gap:16px;padding:2px 6px 12px}
+  .home-story-link{display:flex;flex-direction:column;align-items:center;gap:5px;text-decoration:none;min-width:68px;font-size:.73rem;font-weight:600;line-height:1.6;text-align:center;color:var(--az-text,#e9f6ff)!important}
+  .story-ring{display:grid;place-items:center;width:54px;height:54px;border:2px solid var(--az-accent,#80e7dc);outline:1px solid var(--az-border,#36576d);outline-offset:3px;border-radius:50%;background:var(--az-raised,#142943);color:var(--az-accent,#80e7dc)}
+  .story-ring svg{width:26px;height:26px}.story-ring-own{border-style:dashed}
+  .home-story-link:hover .story-ring{background:var(--az-panel,#0b1628)}
+  .story-page-head{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+  .story-tabs{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
+  .story-tabs a{padding:9px 14px;border:1px solid var(--az-border);border-radius:999px;text-decoration:none;font-size:.85rem}
+  .story-tabs a[aria-current="page"]{background:var(--az-accent);color:var(--az-ink)!important}
+  #storyGuestHelp .btn{display:inline-flex;margin-top:8px}
+  @media(max-width:420px){.home-story-bar{gap:12px;padding-bottom:10px}.story-ring{width:48px;height:48px}.story-ring svg{width:24px;height:24px}}
   </style>
 </head>
 <body>
@@ -776,11 +788,15 @@
 </header>
 <nav class="drawer" id="drawer" aria-hidden="true">
   <div class="drawer-head"><span>منوی اصلی</span><button type="button" class="close-btn" id="closeBtn" aria-label="بستن منو">&times;</button></div>
-  <ul><li><a href="#home">صفحه اصلی</a></li><li><a href="#account">حساب کاربری</a></li><li><a href="?admin=1#account">ورود مدیریت</a></li><li><a href="#feedTitle">مطالب و ایده‌ها</a></li><li><a href="#weeklySection">ایده‌های برتر</a></li><li><a href="#newsSection">اخبار سایت</a></li><li><a href="#storySection">استوری‌ها</a></li><li><a href="#filesSection">فایل‌های من</a></li><li><a href="#clubSection">باشگاه اعضا</a></li><li><a href="#supportSection">ارتباط با مدیران</a></li><li><a href="#notificationPanel">اعلان‌ها</a></li><li><a href="#memberTools">پیام‌رسان و اعلان‌ها</a></li><li><a href="#installSection">نصب برنامه</a></li><li><button type="button" id="appearanceOpen" aria-haspopup="dialog">شخصی‌سازی ظاهر</button></li><li><a href="#about">درباره ما</a></li></ul>
+  <ul><li><a href="#home">صفحه اصلی</a></li><li><a href="#account">حساب کاربری</a></li><li><a href="?admin=1#account">ورود مدیریت</a></li><li><a href="#feedTitle">مطالب و ایده‌ها</a></li><li><a href="#weeklySection">ایده‌های برتر</a></li><li><a href="#newsSection">اخبار سایت</a></li><li><a href="#filesSection">فایل‌های من</a></li><li><a href="#clubSection">باشگاه اعضا</a></li><li><a href="#supportSection">ارتباط با مدیران</a></li><li><a href="#notificationPanel">اعلان‌ها</a></li><li><a href="#memberTools">پیام‌رسان و اعلان‌ها</a></li><li><a href="#installSection">نصب برنامه</a></li><li><button type="button" id="appearanceOpen" aria-haspopup="dialog">شخصی‌سازی ظاهر</button></li><li><a href="#about">درباره ما</a></li></ul>
   <div class="drawer-foot">آزاد اندیشان — ایده‌های برتر</div>
 </nav><div class="overlay" id="overlay"></div>
 <main id="home">
 <div class="hero">
+  <nav id="homeStoryBar" class="home-story-bar" aria-label="دسترسی سریع به استوری‌ها">
+    <a class="home-story-link" href="#myStories"><span class="story-ring story-ring-own" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="8"/><path d="M12 8v8M8 12h8"/></svg></span><span>استوری من</span></a>
+    <a class="home-story-link" href="#storySection"><span class="story-ring" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="3" width="14" height="18" rx="4"/><path d="M8 15l3-3 2 2 3-4"/><circle cx="10" cy="8" r="1"/></svg></span><span>استوری‌ها</span></a>
+  </nav>
   <div class="tablo">
     <img id="siteLogo" class="site-logo" src="./icon.svg?v=2" alt="نشان آزاد اندیشان" width="112" height="112" decoding="async">
     <h1 class="neon-title" id="siteTitle">آزاد اندیشان</h1>
@@ -804,7 +820,7 @@
 </section>
 </div>
 <section class="card" id="newsSection"><h2>اخبار آزاد اندیشان</h2><button id="newsRefresh" type="button" class="btn btn-ghost">به‌روزرسانی</button><div id="newsList"></div></section>
-<section class="card" id="storySection"><h2>استوری‌ها</h2><form id="storyForm" hidden><label for="storyBody">متن استوری (۲۴ ساعت)</label><textarea id="storyBody" maxlength="500" required></textarea><button id="storySave" type="submit" class="btn btn-primary">انتشار استوری</button></form><button id="storyRefresh" type="button" class="btn btn-ghost">به‌روزرسانی</button><div id="storyList"></div></section>
+<section class="card" id="storySection"><div class="story-page-head"><h2 id="storyHeading">استوری‌ها</h2><a class="btn btn-ghost" href="#home">بازگشت به خانه</a></div><nav class="story-tabs" aria-label="انتخاب استوری"><a id="storyPublicTab" href="#storySection">همه استوری‌ها</a><a id="myStories" href="#myStories">استوری من</a></nav><div id="storyGuestHelp" class="notice" hidden><p>برای انتشار و مدیریت استوری خود وارد حساب کاربری شوید.</p><a class="btn btn-ghost" href="#account">حساب کاربری</a></div><form id="storyForm" hidden><label for="storyBody">متن استوری (۲۴ ساعت)</label><textarea id="storyBody" maxlength="500" required></textarea><button id="storySave" type="submit" class="btn btn-primary">انتشار استوری</button></form><button id="storyRefresh" type="button" class="btn btn-ghost">به‌روزرسانی</button><div id="storyList"></div></section>
 <section class="card" id="filesSection"><h2>فایل‌های من</h2><p id="fileAccessHelp" class="muted">برای مشاهده فایل‌های خود وارد حساب شوید.</p><div id="fileMemberTools" hidden><button id="filesRefresh" class="btn btn-ghost" type="button">به‌روزرسانی</button><a class="btn btn-ghost" href="#home">انتشار مطلب و پیوست</a><p class="muted">پیوست‌ها همراه مطلب یا پیام مدیریت می‌شوند. حذف مطلب یا پیام، پیوست مربوط را نیز از نمایش خارج می‌کند.</p><div id="fileList"></div></div></section>
 <section class="card" id="clubSection"><h2>باشگاه اعضا</h2><div id="clubPersonal" hidden><h3 id="clubScore">امتیاز من</h3><label><input id="clubShowRank" type="checkbox"> نمایش نام مستعار و امتیاز من در رتبه‌بندی عمومی</label><button id="clubSaveRank" type="button" class="btn btn-ghost">ذخیره انتخاب</button><h3>معرفی دوستان</h3><p id="clubReferralCode" dir="ltr"></p><button id="clubCopyCode" type="button" class="btn btn-ghost">کپی کد دعوت</button><form id="clubReferralForm"><label for="clubReferralInput">کد معرف (فقط یک بار)</label><input id="clubReferralInput" dir="ltr" maxlength="36" required><button id="clubReferralSave" type="submit" class="btn btn-ghost">ثبت معرف</button></form><h3>سوابق امتیازها</h3><div id="clubChart"></div><div id="clubHistory"></div></div><h3>رتبه‌بندی اعضای برتر</h3><button id="clubRefresh" type="button" class="btn btn-ghost">به‌روزرسانی</button><div id="clubRanks"></div></section>
 <section class="card" id="supportSection"><h2>ارتباط با مدیران</h2><p id="supportAccess" class="muted">برای ارسال پیام وارد حساب شوید.</p><div id="supportMemberTools" hidden><form id="supportNewForm"><label for="supportSubject">موضوع</label><input id="supportSubject" minlength="3" maxlength="120" required><label for="supportInitial">پیام</label><textarea id="supportInitial" maxlength="4000" required></textarea><button id="supportNew" class="btn btn-primary" type="submit">ارسال پیام</button></form><button id="supportRefresh" class="btn btn-ghost" type="button">گفت‌وگوهای من</button><div id="supportList"></div><div id="supportDetail" hidden><div id="supportMessages"></div><form id="supportReplyForm"><label for="supportReplyBody">پاسخ</label><textarea id="supportReplyBody" maxlength="4000" required></textarea><button id="supportReply" class="btn btn-primary" type="submit">ارسال</button></form></div></div></section>
