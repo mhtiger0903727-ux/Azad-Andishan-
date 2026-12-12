@@ -64,6 +64,13 @@ try{
  assert(status?.status.includes('مطالب عمومی را مشاهده می‌کنید.'),'preview boot did not complete: '+JSON.stringify(status)+' '+exceptions.slice(-3).join('; '));
  const result=await evaluate(`(()=>{try{const $=id=>document.getElementById(id);for(const id of ['loginBtn','signupBtn','resetRequest','mediaFiles','dmFiles','groupFiles','pushEnable'])if(!$(id).disabled)throw Error('gate open: '+id);for(const id of ['memberTools','composePanel','moderationPanel'])if(!$(id).hidden)throw Error('private panel visible: '+id);$('menuBtn').click();if($('menuBtn').getAttribute('aria-expanded')!=='true')throw Error('menu open failed');$('closeBtn').click();if($('menuBtn').getAttribute('aria-expanded')!=='false')throw Error('menu close failed');if(document.documentElement.scrollWidth>document.documentElement.clientWidth+2)throw Error('horizontal overflow: '+document.documentElement.scrollWidth+'/'+document.documentElement.clientWidth);return {ok:true};}catch(e){return {ok:false,reason:e.message};}})()`);
  assert(result?.ok,result?.reason||'browser assertions incomplete');
+ const dates=await evaluate("({clock:document.getElementById('clock').textContent,persian:document.getElementById('jDate').textContent,gregorian:document.getElementById('gDate').textContent,credit:document.querySelector('.management-credit').textContent})");
+ assert(dates?.clock&&dates.persian.startsWith('شمسی: ')&&dates.gregorian.startsWith('میلادی: ')&&dates.credit.includes('محمد حسین تقی پور'),'header calendar regression: '+JSON.stringify(dates));
+ await cdp('Emulation.setDeviceMetricsOverride',{width:320,height:740,deviceScaleFactor:1,mobile:true});
+ const narrow=await evaluate("({width:document.documentElement.clientWidth,scroll:document.documentElement.scrollWidth})");
+ assert(narrow.scroll<=narrow.width+2,'320px horizontal overflow: '+JSON.stringify(narrow));
+ await cdp('Emulation.setDeviceMetricsOverride',{width:390,height:844,deviceScaleFactor:1,mobile:true});
+
  const publicViews=await evaluate(`(()=>{const $=id=>document.getElementById(id);const visible=id=>getComputedStyle($(id)).display!=='none'&&$(id).getClientRects().length>0;return {home:document.body.dataset.view==='home',feed:visible('feedSection'),account:visible('account'),weekly:visible('weeklySection'),about:visible('about'),install:visible('installSection'),quiet:$('status').classList.contains('status-quiet'),filters:document.querySelector('.feed-filters').open};})()`);
  assert(publicViews?.home&&publicViews.feed&&publicViews.quiet&&!publicViews.account&&!publicViews.weekly&&!publicViews.about&&!publicViews.install&&!publicViews.filters,'public home clutter regression: '+JSON.stringify(publicViews));
  await evaluate("location.hash='account'");
