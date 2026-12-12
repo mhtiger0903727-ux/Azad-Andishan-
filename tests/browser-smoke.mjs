@@ -127,15 +127,26 @@ try{
  appearance=await appearanceState();assert(appearance.theme==='forest'&&appearance.layout==='compact'&&appearance.size==='large','guest appearance must persist after navigation');
  await evaluate("document.getElementById('email').value='owner@example.invalid';document.getElementById('password').value='mock-only-password';document.getElementById('loginForm').requestSubmit()");
  let signedIn=null;
- for(let i=0;i<80;i++){signedIn=await evaluate("({panel:!document.getElementById('moderationPanel').hidden,owner:!document.getElementById('ownerTools').hidden,caseText:document.getElementById('staffCase').textContent,mail:document.getElementById('staffEmailList').textContent,stats:document.getElementById('dashboardStats').children.length,member:document.getElementById('memberTools').hidden,password:!document.getElementById('passwordSettings').hidden})");if(signedIn?.panel&&signedIn.caseText.includes('200001')&&signedIn.stats===6)break;await delay(200);}
- assert(signedIn?.panel&&signedIn.owner&&signedIn.member&&signedIn.password&&signedIn.caseText.includes('200001')&&signedIn.mail.includes('owner@example.invalid')&&signedIn.stats===6,'staff dashboard login failed: '+JSON.stringify(signedIn));
+ const adminState=()=>evaluate("({panel:!document.getElementById('moderationPanel').hidden,dashboard:!document.getElementById('adminDashboard').hidden,view:document.body.dataset.adminView,visible:[...document.querySelectorAll('[data-admin-page]')].filter(e=>e.getClientRects().length).map(e=>e.dataset.adminPage),tiles:[...document.querySelectorAll('[data-admin-target]')].filter(e=>!e.hidden).length,account:document.getElementById('account').getClientRects().length>0,member:document.getElementById('memberTools').hidden})");
+ for(let i=0;i<80;i++){signedIn=await adminState();if(signedIn?.panel&&signedIn.dashboard)break;await delay(200);}
+ assert(signedIn?.panel&&signedIn.dashboard&&signedIn.tiles===19&&signedIn.visible.length===0&&!signedIn.account&&signedIn.member,'admin dashboard must display only navigation: '+JSON.stringify(signedIn));
+ const navigateAdminTest=async page=>{await evaluate("document.querySelector('[data-admin-target="+page+"]').click()");await delay(180);const state=await adminState();assert(state.view===page&&!state.dashboard&&(page==='security'?state.account&&state.visible.length===0:!state.account&&state.visible.length===1&&state.visible[0]===page),'admin page isolation: '+JSON.stringify(state));assert((await evaluate("location.hash"))==='#admin-'+page,'admin URL route');};
+ const backAdminTest=async()=>{await evaluate("document.getElementById('adminBack').click()");await delay(100);const state=await adminState();assert(state.dashboard&&state.visible.length===0&&!state.account,'return to dashboard failed');};
+ for(const page of ['profile','stories','notifications','archive','invites','settings','staff','support','points','members','files','news','health','analytics','suspensions','deletions','reports','audit','security']){
+  await navigateAdminTest(page);
+  if(page==='profile')assert((await evaluate("document.getElementById('staffCase').textContent")).includes('200001'),'staff profile failed');
+  if(page==='staff')assert((await evaluate("document.getElementById('staffEmailList').textContent")).includes('owner@example.invalid'),'staff directory failed');
+  if(page==='analytics')assert.equal(await evaluate("document.getElementById('dashboardStats').children.length"),6,'dashboard stats failed');
+  await backAdminTest();
+ }
+ await navigateAdminTest('news');await backAdminTest();await evaluate("history.back()");await delay(250);assert.equal((await adminState()).view,'news','browser back route failed');await backAdminTest();
  appearance=await appearanceState();assert(appearance.theme==='violet'&&appearance.layout==='soft','account appearance did not load');
  await openAppearance();await evaluate("document.querySelector('[data-theme-option=ocean]').click();document.querySelector('[data-layout-option=magazine]').click();document.getElementById('appearanceSave').click()");await delay(300);
  appearance=await appearanceState();assert(!appearance.open&&appearance.theme==='ocean'&&appearance.layout==='magazine','account appearance save failed');
  const stored=await evaluate("JSON.parse(localStorage.getItem('azad.appearance.v1.account.11111111-1111-4111-8111-111111111111'))");assert(stored.theme==='ocean','account local fallback missing');
  await openAppearance();await evaluate("window.__testAppearanceOffline=true;document.querySelector('[data-theme-option=sand]').click();document.getElementById('appearanceSave').click()");await delay(200);
  const pending=await evaluate("localStorage.getItem('azad.appearance.v1.account.11111111-1111-4111-8111-111111111111.pending')");assert.equal(pending,'1','failed sync must keep pending selection');
- await evaluate("document.getElementById('signOut').click()");
+ await evaluate("document.getElementById('adminLogout').click()");
  let signedOut=null;for(let i=0;i<40;i++){signedOut=await evaluate("({panel:document.getElementById('moderationPanel').hidden,owner:document.getElementById('ownerTools').hidden,mail:document.getElementById('staffEmailList').textContent,caseText:document.getElementById('staffCase').textContent})");if(signedOut?.panel&&signedOut.owner&&!signedOut.mail&&!signedOut.caseText)break;await delay(200);}
  assert(signedOut?.panel&&signedOut.owner&&!signedOut.mail&&!signedOut.caseText,'staff signout did not clear private data: '+JSON.stringify(signedOut));
  appearance=await appearanceState();assert(appearance.theme==='forest'&&appearance.layout==='compact','guest appearance not restored on logout');
@@ -144,7 +155,7 @@ try{
  assert(!appearance.private&&appearance.theme==='sand','unsynced selection was overwritten at next login');
  await openAppearance();await evaluate("window.__testAppearanceOffline=false;document.getElementById('appearanceSave').click()");await delay(300);
  assert.equal(await evaluate("localStorage.getItem('azad.appearance.v1.account.11111111-1111-4111-8111-111111111111.pending')"),null,'retry did not clear pending status');
- await evaluate("document.getElementById('signOut').click()");
+ await evaluate("document.getElementById('adminLogout').click()");
  console.log('Public and staff login/logout mobile smoke passed with mock SDK; no live account, email, media, or push tests.');
 }finally{
  if(socket)socket.close();
