@@ -115,6 +115,7 @@
   function writeAdminRoute(page,replace=false){if(!adminMode)return;const hash=page==='dashboard'?'#account':'#admin-'+page;if(location.hash!==hash)history[replace?'replaceState':'pushState'](null,'',location.pathname+location.search+hash);}
   async function loadAdminPage(page){if(!adminPageAllowed(page))return;const loaders={profile:loadStaffProfile,stories:loadAdminStories,notifications:loadStaffNotifications,invites:loadStaffInvites,settings:loadSiteSettings,staff:loadStaffDirectory,support:()=>loadSupport(true),members:loadMemberCases,files:loadPublicFiles,news:loadAdminNews,health:loadSiteHealth,analytics:async()=>{await Promise.all([run(loadAdminExtras),run(loadDashboard)]);},deletions:loadAdminExtras,reports:loadReportQueue,audit:loadAuditQueue};if(loaders[page])await run(loaders[page]);}
   async function navigateAdmin(page,{historyMode='push',load=true}={}){
+    maskPasswords();
     if(!staffAccess())return;
     if(!adminPageAllowed(page))page='dashboard';
     activeAdminPage=page;const rev=++adminRouteRevision;renderAdminPage();
@@ -162,7 +163,31 @@
     if(!u||!u.email_confirmed_at||u.is_anonymous){await db.auth.signOut({scope:'local'});throw Error('confirmed email required');}
     return u;
   }
+  // Visibility is temporary and independent per field; never store the password.
+  const passwordToggles=[...document.querySelectorAll('[data-password-toggle]')];
+  function setPasswordVisibility(toggle,visible){
+    const input=$(toggle.dataset.passwordToggle);if(!input)return;
+    const label=input.autocomplete==='new-password'?'رمز جدید':'رمز عبور';
+    input.type=visible?'text':'password';
+    toggle.setAttribute('aria-pressed',String(visible));
+    toggle.setAttribute('aria-label',(visible?'پنهان کردن ':'نمایش ')+label);
+    toggle.title=(visible?'پنهان کردن ':'نمایش ')+label;
+  }
+  function maskPasswords(){for(const toggle of passwordToggles)setPasswordVisibility(toggle,false);}
+  for(const toggle of passwordToggles){
+    const input=$(toggle.dataset.passwordToggle);if(!input)continue;
+    setPasswordVisibility(toggle,false);toggle.hidden=false;
+    toggle.addEventListener('click',()=>setPasswordVisibility(toggle,input.type==='password'));
+    input.form?.addEventListener('submit',()=>setPasswordVisibility(toggle,false),true);
+    input.form?.addEventListener('reset',()=>setPasswordVisibility(toggle,false));
+  }
+  document.addEventListener('visibilitychange',()=>{if(document.hidden)maskPasswords();});
+  window.addEventListener('pagehide',maskPasswords);
+  window.addEventListener('hashchange',maskPasswords);
+  window.addEventListener('popstate',maskPasswords);
+
   async function loginOrSignup(signup){
+    maskPasswords();
     if(signup&&!publicAccounts)return;
     const email=validEmail(),password=$('password').value;
     if(!email||!password||(signup&&!validNewPassword(password)))return notice('ایمیل معتبر و رمز مناسب وارد کنید؛ رمز جدید ۱۲ تا ۱۲۸ کاراکتر است.');
@@ -178,7 +203,7 @@
         try{user=await checkedUser();await refreshSecurity();if(!mustVerify)await loadProfile();if(adminMode){notice(staffAccess()?'ورود مدیریت انجام شد.':mustVerify?'رمز دومرحله‌ای را وارد کنید.':'ابتدا رمزساز را راه‌اندازی و تأیید کنید.');if(staffAccess())await navigateAdmin(requestedAdminPage(),{historyMode:'replace'});}else{await refresh();notice(mustVerify?'برای ادامه رمز دومرحله‌ای را وارد کنید.':'ورود انجام شد.');}}
         catch(e){await db.auth.signOut({scope:'local'});user=null;profile=null;clearSecurity();accountView();throw e;}
       }
-    }finally{$('password').value='';}
+    }finally{$('password').value='';maskPasswords();}
   }
   $('loginForm').addEventListener('submit',e=>{e.preventDefault();authOperation(()=>loginOrSignup(false));});
   $('signupBtn').addEventListener('click',()=>authOperation(()=>loginOrSignup(true)));
@@ -287,6 +312,7 @@
   }
 
   function clearSecurity(){
+    maskPasswords();
     activeAdminPage='dashboard';adminRouteRevision++;if(adminMode)writeAdminRoute('dashboard',true);$('siteHealth').replaceChildren();$('siteActivity').replaceChildren();$('deletionQueue').replaceChildren();$('suspendForm').reset();
     resetNewsEditor();$('newsAdminList').replaceChildren();$('storyAdminList').replaceChildren();$('publicFilesList').replaceChildren();$('fileList').replaceChildren();$('memberCaseList').replaceChildren();$('memberCaseDetail').replaceChildren();$('memberCaseSearch').value='';$('clubHistory').replaceChildren();$('clubChart').replaceChildren();$('clubReferralCode').textContent='';$('clubReferralInput').value='';$('clubScore').textContent='امتیاز من';$('pointsForm').reset();memberSupportId=null;adminSupportId=null;for(const id of ['supportList','supportMessages','supportAdminList','supportAdminMessages','staffNotifyList','dashboardStats','dashboardTrend','dashboardInsights','staffInviteList','staffEmailList','staffRoleHistory','archiveList'])$(id).replaceChildren();$('siteSettingsForm').reset();$('staffAvatar').hidden=true;$('staffAvatar').removeAttribute('src');$('staffCase').textContent='';$('staffProfileForm').reset();$('staffInviteForm').reset();$('staffRoleForm').reset();$('supportDetail').hidden=true;$('supportAdminDetail').hidden=true;$('supportNewForm').reset();$('supportReplyBody').value='';$('supportAdminBody').value='';$('storyBody').value='';
     staffRole=null;staffPasswordOnly=false;staffIsOwner=false;assurance=null;pendingFactor=null;mustVerify=false;recoveryPending=false;
@@ -338,7 +364,7 @@
   $('passwordChangeForm').addEventListener('submit',e=>{e.preventDefault();run(async()=>{
     if(!user||mustVerify)return;const password=$('newPassword').value;
     if(!validNewPassword(password))return notice('رمز جدید باید ۱۲ تا ۱۲۸ کاراکتر باشد.');const nonce=$('passwordNonce').value.trim();if(nonce&&!validOtp(nonce))return notice('کد تأیید باید شش‌رقمی باشد.');
-    try{result(await db.auth.updateUser(nonce?{password,nonce}:{password}));const signed=await db.auth.signOut({scope:'global'});if(signed.error){await db.auth.signOut({scope:'local'});notice('رمز تغییر کرد؛ خروج سایر نشست‌ها نیازمند بررسی است.');}else notice('رمز تغییر کرد. دوباره وارد شوید.');user=null;profile=null;clearSecurity();accountView();await refresh();}finally{$('newPassword').value='';$('passwordNonce').value='';}
+    try{result(await db.auth.updateUser(nonce?{password,nonce}:{password}));const signed=await db.auth.signOut({scope:'global'});if(signed.error){await db.auth.signOut({scope:'local'});notice('رمز تغییر کرد؛ خروج سایر نشست‌ها نیازمند بررسی است.');}else notice('رمز تغییر کرد. دوباره وارد شوید.');user=null;profile=null;clearSecurity();accountView();await refresh();}finally{$('newPassword').value='';$('passwordNonce').value='';maskPasswords();}
   },$('passwordChange'));});
 
   let editingNews=null;
