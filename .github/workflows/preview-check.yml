@@ -3,7 +3,7 @@ on:
   pull_request:
     branches: [main]
   push:
-    branches: [feature/social-core]
+    branches: [main, feature/social-core]
 permissions:
   contents: read
 jobs:
