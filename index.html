@@ -578,11 +578,56 @@
     .social-shell .post-text,.social-shell .message-row{font-size:15px}
   }
   @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+
+  /* Stage 1: compact, accessible public homepage */
+  :root{--surface:#0c172a;--line:#29465b}
+  html{scroll-padding-top:96px}
+  body{background:radial-gradient(ellipse at 82% 0%,#12304a 0%,#080f20 42%,#060b15 100%)}
+  body::before{animation:none;opacity:.35}
+  .topbar{padding:10px clamp(12px,3vw,30px);gap:12px;background:#091425f5;box-shadow:0 6px 24px #0005}
+  .brand-home{color:#eafaff;text-decoration:none;font-size:clamp(.95rem,2.4vw,1.3rem);font-weight:800;white-space:nowrap;display:flex;align-items:center;gap:8px}
+  .brand-home img{width:32px;height:32px}
+  .topbar-side{margin-inline-start:auto;min-width:0}
+  .clock{font-size:1.04rem;animation:none;color:#91f5ff;filter:none;background:none}
+  .date{font-size:.68rem}
+  .skip-link{position:fixed;top:8px;right:8px;z-index:100;transform:translateY(-180%);padding:12px;background:#eefcff;color:#071522;border-radius:10px}
+  .skip-link:focus{transform:translateY(0)}
+  .hero{min-height:0;max-width:1180px;margin:auto;padding:100px clamp(12px,3vw,24px) 18px;display:block}
+  .tablo{padding:clamp(22px,5vw,48px);text-align:start;border-radius:24px;animation:none;box-shadow:0 12px 40px #0004;background:radial-gradient(ellipse at 8% 10%,#15304c,transparent 58%),linear-gradient(145deg,#10273b,#0a1427)}
+  .hero-kicker{display:inline-block;font-size:.8rem;color:#91e8e9;letter-spacing:0;border-bottom:1px solid #347a85;padding-bottom:5px;margin-bottom:12px}
+  .neon-title{font-size:clamp(2rem,6.8vw,4rem);line-height:1.35;animation:none;color:#eaffff;background:none;filter:none}
+  .neon-sub{font-size:clamp(1rem,3vw,1.35rem);letter-spacing:0;animation:none;text-shadow:none;color:#9be9e4}
+  .hero-copy{max-width:46rem;line-height:1.95;color:#c5d7e5;font-size:.94rem;margin:14px 0 20px}
+  .hero-actions{display:flex;gap:10px;flex-wrap:wrap}
+  .hero-actions a,.quick-nav a{display:inline-flex;align-items:center;justify-content:center;text-decoration:none;min-height:44px}
+  .hero-actions .btn-primary{box-shadow:none;background:#80e7dc;color:#07252c}
+  .quick-nav{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+  .quick-nav a{flex:1 1 125px;color:#d9eef6;border:1px solid var(--line);border-radius:12px;padding:8px 10px;background:#0b172a;font-size:.83rem}
+  .quick-nav a:hover,.quick-nav a:focus-visible{border-color:#80e7dc;color:#fff}
+  .social-shell{max-width:1180px;padding-bottom:40px}
+  .public-layout{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:16px;align-items:start}
+  .public-layout>*{min-width:0}
+  .social-shell .card{border-color:var(--line);background:#0b1628;box-shadow:0 8px 26px #0003;border-radius:20px}
+  .social-shell h2{font-size:1.25rem}
+  .social-shell h3{font-size:1rem}
+  .social-shell .muted{text-align:start;color:#b5c9d8}
+  #searchForm{grid-template-columns:repeat(2,minmax(0,1fr));align-items:center;gap:8px 12px}
+  #searchForm label{margin:0}
+  #searchForm button{grid-column:auto}
+  #feed{margin-top:16px}
+  #emptyFeed{margin-top:14px;padding:22px;border:1px dashed var(--line);border-radius:14px;text-align:center}
+  .site-footer{max-width:1180px;margin:auto;padding:16px 24px 32px;border-top:1px solid var(--line);color:#adc3d3;font-size:.82rem;display:flex;gap:12px;flex-wrap:wrap;justify-content:space-between}
+  .site-footer a{color:#9be9e4;text-decoration:underline}
+  .drawer{height:100dvh}
+  @media(max-width:760px){.public-layout{grid-template-columns:minmax(0,1fr);gap:0}.hero{padding-top:88px}.hero-actions a{flex:1 1 130px}.topbar{gap:8px}.menu-btn{width:44px;height:44px;padding:0 9px}.brand-home img{width:26px;height:26px}.date{font-size:.6rem}.clock{font-size:.9rem}.social-shell h2{font-size:1.1rem}}
+  @media(max-width:360px){.brand-home img{display:none}.date{display:none}.hero-actions a{flex-basis:100%}#searchForm{grid-template-columns:minmax(0,1fr)}}
   </style>
 </head>
 <body>
+<a class="skip-link" href="#feedTitle">رفتن به مطالب</a>
 <header class="topbar">
   <button type="button" class="menu-btn" id="menuBtn" aria-label="باز کردن منو" aria-expanded="false" aria-controls="drawer"><span></span><span></span><span></span></button>
+  <a class="brand-home" href="#home"><img src="./icon.svg" alt="" width="32" height="32">آزاد اندیشان</a>
   <div class="topbar-side"><div><div class="clock" id="clock"></div><div class="date" id="jDate"></div></div></div>
 </header>
 <nav class="drawer" id="drawer" aria-hidden="true">
@@ -592,29 +637,30 @@
 </nav><div class="overlay" id="overlay"></div>
 <main id="home">
 <div class="hero">
-        <div class="tablo">
-          <div class="sweep"></div>
-          <div class="sweep sweep-2"></div>
-          <div class="corner tl"></div>
-          <div class="corner tr"></div>
-          <div class="corner bl"></div>
-          <div class="corner br"></div>
-
-          <h1 class="neon-title">آزاد اندیشان</h1>
-          <h2 class="neon-sub">( ایده های برتر )</h2>
-
-          <div class="lights">
-            <span></span><span></span><span></span><span></span><span></span>
-            <span></span><span></span><span></span><span></span><span></span>
-            <span></span><span></span>
-          </div>
-        </div>
-      </div>
-
-      
+  <div class="tablo">
+    <p class="hero-kicker">شبکه اجتماعی آزاد اندیشان</p>
+    <h1 class="neon-title">آزاد اندیشان</h1>
+    <h2 class="neon-sub">ایده‌های برتر، گفت‌وگوی سازنده</h2>
+    <p class="hero-copy">دیدگاه‌های متفاوت را بخوانید، ایده‌های تازه را کشف کنید و در فضایی همراه با احترام به دیگران گفت‌وگو کنید.</p>
+    <div class="hero-actions"><a class="btn btn-primary" href="#feedTitle">مشاهده مطالب</a><a class="btn btn-ghost" href="#account">حساب کاربری</a></div>
+  </div>
+  <nav class="quick-nav" aria-label="دسترسی سریع"><a href="#feedTitle">آخرین مطالب</a><a href="#weeklySection">ایده‌های برتر هفته</a><a href="#installSection">نصب برنامه</a><a href="#about">درباره ما</a></nav>
+</div>
 <div class="social-shell">
 <noscript><p class="notice">برای استفاده از امکانات تعاملی، جاوااسکریپت باید فعال باشد.</p></noscript>
 <p id="status" role="status" class="notice" aria-live="polite">در حال بررسی اتصال...</p>
+<div class="public-layout">
+<section class="card">
+  <h2 id="feedTitle">آخرین مطالب</h2>
+  <form id="searchForm"><label for="search">جستجو در متن مطالب</label><input id="search" type="search" maxlength="150"><label for="feedCategory">دسته‌بندی</label><select id="feedCategory"><option value="">همه دسته‌ها</option><option value="general">عمومی</option><option value="science">علمی</option><option value="culture">فرهنگی</option><option value="society">اجتماعی</option><option value="philosophy">فلسفی</option><option value="art">هنری</option><option value="technology">فناوری</option></select><label for="feedKind">تالار</label><select id="feedKind"><option value="">همه مطالب</option><option value="idea">ایده‌ها</option><option value="debate">مناظره‌ها</option><option value="poll">نظرسنجی‌ها</option></select><label for="feedTag">هشتگ</label><input id="feedTag" maxlength="30"><button id="searchBtn" type="submit" class="btn btn-ghost">جستجو</button><button id="savedBtn" type="button" class="btn btn-ghost" hidden>مطالب ذخیره‌شده</button><button id="allFeedBtn" type="button" class="btn btn-ghost">همه مطالب</button></form>
+  <p id="emptyFeed" class="muted" hidden>مطلبی پیدا نشد.</p>
+  <div id="feed"></div><button id="moreBtn" class="btn btn-ghost" type="button" hidden>مطالب بیشتر</button>
+</section>
+<section class="card" id="weeklySection">
+<h2>ایده‌های برتر هفته</h2><p class="muted">بر اساس تعداد پسندیدن؛ این رتبه‌بندی نشانه درستی یا اعتبار علمی ایده نیست.</p><button id="weeklyBtn" type="button" class="btn btn-ghost">به‌روزرسانی</button><div id="weeklyList"></div>
+<h3>مشارکت سازنده</h3><div id="participationList"></div>
+</section>
+</div>
 <section class="card" id="account">
   <h2>حساب کاربری</h2><p class="muted">برای بیان دیدگاه‌ها می‌توانید از نام مستعار استفاده کنید. پروفایل، پست‌ها، نظرها و پسندیدن‌ها عمومی هستند؛ اطلاعات حساس شخصی منتشر نکنید.</p>
   <div id="authPanel">
@@ -678,16 +724,6 @@
   <h2>ایده‌ات را به اشتراک بگذار</h2>
   <form id="postForm"><label for="postKind">نوع مطلب</label><select id="postKind"><option value="post">مطلب</option><option value="idea">پیشنهاد و ایده</option><option value="debate">مناظره</option><option value="poll">نظرسنجی</option></select><label for="postCategory">دسته‌بندی</label><select id="postCategory"><option value="general">عمومی</option><option value="science">علمی</option><option value="culture">فرهنگی</option><option value="society">اجتماعی</option><option value="philosophy">فلسفی</option><option value="art">هنری</option><option value="technology">فناوری</option></select><label for="postTags">هشتگ (حداکثر ۵ مورد با ویرگول)</label><input id="postTags" maxlength="150"><div id="pollOptionsWrap" hidden><label for="pollOptions">گزینه‌های رأی‌گیری (۲ تا ۴ سطر)</label><textarea id="pollOptions" maxlength="400"></textarea><p class="muted">رأی‌گیری ۷ روزه، هر عضو یک رأی، هویت رأی‌دهنده خصوصی است.</p></div><label for="mediaFiles">پیوست عمومی (عکس، فیلم، موسیقی و PDF)</label><input id="mediaFiles" type="file" accept="image/jpeg,image/png,image/webp,video/mp4,audio/mpeg,audio/mp4,audio/ogg,application/pdf" multiple disabled><p id="mediaHelp" class="muted">تا تأیید سرویس اسکن، ارسال فایل غیرفعال است. پس از فعال‌سازی: حداکثر چهار فایل، هر فایل ۲۰ مگابایت.</p><label for="postBody">متن مطلب عمومی</label><textarea id="postBody" maxlength="10000" required></textarea><button id="publishBtn" type="submit" class="btn btn-primary">انتشار عمومی</button></form>
 </section>
-<section class="card">
-  <h2 id="feedTitle">آخرین مطالب</h2>
-  <form id="searchForm"><label for="search">جستجو در متن مطالب</label><input id="search" type="search" maxlength="150"><label for="feedCategory">دسته‌بندی</label><select id="feedCategory"><option value="">همه دسته‌ها</option><option value="general">عمومی</option><option value="science">علمی</option><option value="culture">فرهنگی</option><option value="society">اجتماعی</option><option value="philosophy">فلسفی</option><option value="art">هنری</option><option value="technology">فناوری</option></select><label for="feedKind">تالار</label><select id="feedKind"><option value="">همه مطالب</option><option value="idea">ایده‌ها</option><option value="debate">مناظره‌ها</option><option value="poll">نظرسنجی‌ها</option></select><label for="feedTag">هشتگ</label><input id="feedTag" maxlength="30"><button id="searchBtn" type="submit" class="btn btn-ghost">جستجو</button><button id="savedBtn" type="button" class="btn btn-ghost" hidden>مطالب ذخیره‌شده</button><button id="allFeedBtn" type="button" class="btn btn-ghost">همه مطالب</button></form>
-  <p id="emptyFeed" class="muted" hidden>مطلبی پیدا نشد.</p>
-  <div id="feed"></div><button id="moreBtn" class="btn btn-ghost" type="button" hidden>مطالب بیشتر</button>
-</section>
-<section class="card" id="weeklySection">
-<h2>ایده‌های برتر هفته</h2><p class="muted">بر اساس تعداد پسندیدن؛ این رتبه‌بندی نشانه درستی یا اعتبار علمی ایده نیست.</p><button id="weeklyBtn" type="button" class="btn btn-ghost">به‌روزرسانی</button><div id="weeklyList"></div>
-<h3>مشارکت سازنده</h3><div id="participationList"></div>
-</section>
 <div id="memberTools" hidden>
 <section class="card">
 <h2>حریم خصوصی</h2><p class="muted">پست‌ها و نام مستعار عمومی هستند. پیام خصوصی و دعوت گروه به‌صورت پیش‌فرض بسته‌اند.</p>
@@ -713,4 +749,4 @@
 </section>
 </div>
 <section class="card" id="installSection"><h2>نصب آزاد اندیشان روی گوشی</h2><p id="installHelp" class="muted">در مرورگر سازگار می‌توانید از منوی مرورگر گزینه نصب برنامه یا افزودن به صفحه اصلی را انتخاب کنید.</p><button id="installApp" class="btn btn-primary" type="button" hidden>نصب برنامه</button></section><section class="card" id="about"><h2>درباره آزاد اندیشان</h2><p class="muted">فضایی برای گفت‌وگو، تبادل ایده‌ها و احترام به دیدگاه‌های متفاوت. نقد آزادانه، با احترام به حریم خصوصی و امنیت دیگران.</p></section>
-</div></main><script src="./app.js" defer></script></body></html>
+</div></main><footer class="site-footer"><span>آزاد اندیشان · نسخه آزمایشی</span><a href="#about">درباره جامعه</a><a href="#home">بازگشت به بالا</a></footer><script src="./app.js" defer></script></body></html>
