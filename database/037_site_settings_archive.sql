@@ -37,16 +37,16 @@ insert into public.site_settings(id) values(1);
 create view public.admin_archive_entries with(security_invoker=true) as
 select x.kind,x.ref_id,x.label,x.occurred_at,(x.occurred_at at time zone 'Asia/Tehran')::date as event_day
 from (
- select 'member'::text as kind,r.user_id as ref_id,('پرونده '||r.case_number::text) as label,r.created_at as occurred_at from public.member_records r
- union all select 'news',n.id,n.title,n.created_at from public.site_news n
- union all select 'story',s.id,'استوری ثبت‌شده',s.created_at from public.member_stories s
- union all select 'support',s.id,s.subject,s.created_at from public.support_threads s
- union all select 'report',r.id,'گزارش تخلف',r.created_at from public.reports r
- union all select 'points',p.id,('تغییر امتیاز: '||p.delta::text),p.created_at from public.club_points p
- union all select 'moderation',a.id,a.action,a.created_at from public.moderation_audit a
- union all select 'staff_role',a.id,a.role_after,a.created_at from public.staff_role_changes a
- union all select 'settings',a.id,'تغییر تنظیمات سایت',a.created_at from public.site_settings_history a
- union all select 'post',p.id,'مطلب منتشرشده',p.created_at from public.posts p
+ select 'member'::text as kind,r.user_id::text as ref_id,('پرونده '||r.case_number::text) as label,r.created_at as occurred_at from public.member_records r
+ union all select 'news',n.id::text,n.title,n.created_at from public.site_news n
+ union all select 'story',s.id::text,'استوری ثبت‌شده',s.created_at from public.member_stories s
+ union all select 'support',s.id::text,s.subject,s.created_at from public.support_threads s
+ union all select 'report',r.id::text,'گزارش تخلف',r.created_at from public.reports r
+ union all select 'points',p.id::text,('تغییر امتیاز: '||p.delta::text),p.created_at from public.club_points p
+ union all select 'moderation',a.id::text,a.action,a.created_at from public.moderation_audit a
+ union all select 'staff_role',a.id::text,a.role_after,a.created_at from public.staff_role_changes a
+ union all select 'settings',a.id::text,'تغییر تنظیمات سایت',a.created_at from public.site_settings_history a
+ union all select 'post',p.id::text,'مطلب منتشرشده',p.created_at from public.posts p
 ) x
 where (select azad_private.staff_assurance_ok()) and exists(select 1 from public.staff_roles r where r.user_id=(select auth.uid()) and r.role='admin');
 revoke all on public.admin_archive_entries from public,anon,authenticated;
