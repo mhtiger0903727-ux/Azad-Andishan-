@@ -36,7 +36,7 @@
   $('closeBtn').addEventListener('click',()=>menu(false)); $('overlay').addEventListener('click',()=>menu(false));
   document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('drawer').classList.contains('open'))menu(false);});
   $('drawer').querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>menu(false)));
-  if(adminMode){for(const a of $('drawer').querySelectorAll('a[href^="#"]')){const hash=a.getAttribute('href');if(hash!=='#account')a.href='./'+hash;}}
+  if(adminMode){document.querySelector('.brand-home').href='./#home';for(const a of $('drawer').querySelectorAll('a[href^="#"]')){const hash=a.getAttribute('href');if(hash!=='#account')a.href='./'+hash;}}
   function notice(t){$('status').classList.remove('status-quiet');$('status').textContent=t;const local=$('accountFeedback');if(authBusy||recoveryPending||$('account').contains(document.activeElement)){local.textContent=t;local.hidden=false;}}
   function result(r){if(r.error) throw r.error;return r.data;}
   function button(label, fn){const b=el('button',label,'btn btn-ghost');b.type='button';b.addEventListener('click',()=>run(fn,b));return b;}
