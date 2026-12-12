@@ -7,6 +7,16 @@
   const publicAccounts=config.enableAccounts&&!adminMode;
   const loginAllowed=publicAccounts||adminMode;
   if(adminMode){document.body.classList.add('admin-mode');$('accountTitle').textContent='ورود مدیریت';$('accountIntro').textContent='ورود فقط برای مدیر یا ناظر مجاز؛ دسترسی طبق تنظیمات امنیتی حساب بررسی می‌شود.';$('accountHelp').textContent='ایمیل و رمز حساب مدیریتی را وارد کنید.';$('adminReturn').hidden=false;$('signupBtn').hidden=true;$('resetRequest').hidden=true;$('loginBtn').textContent='ورود مدیریت';document.title='مدیریت | آزاد اندیشان';}
+  function updateView(){
+    if(adminMode)return;
+    const hash=location.hash.slice(1);
+    const views={account:'account',weeklySection:'weekly',memberTools:'messages',installSection:'install',about:'about'};
+    document.body.classList.add('public-mode');
+    document.body.dataset.view=views[hash]||'home';
+    $('messagesUnavailable').hidden=!!profile&&!mustVerify&&!recoveryPending;
+    if(hash!=='feedTitle')window.scrollTo(0,0);
+  }
+  window.addEventListener('hashchange',updateView);
   function authButtons(){for(const id of ['signupBtn','resetRequest','confirmEmailBtn','resendEmailBtn','recoverBtn'])$(id).disabled=authBusy||!publicAccounts;$('loginBtn').disabled=authBusy||!loginAllowed||!db;}
   const el = (tag, text, cls) => {const node=document.createElement(tag); if(text!==undefined) node.textContent=text; if(cls) node.className=cls; return node;};
   let db=null, user=null, profile=null, offset=0, generation=0, busy=false;
@@ -26,13 +36,13 @@
   $('closeBtn').addEventListener('click',()=>menu(false)); $('overlay').addEventListener('click',()=>menu(false));
   document.addEventListener('keydown',e=>{if(e.key==='Escape')menu(false);});
   $('drawer').querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>menu(false)));
-  function notice(t){$('status').textContent=t;const local=$('accountFeedback');if(authBusy||recoveryPending||$('account').contains(document.activeElement)){local.textContent=t;local.hidden=false;}}
+  function notice(t){$('status').classList.remove('status-quiet');$('status').textContent=t;const local=$('accountFeedback');if(authBusy||recoveryPending||$('account').contains(document.activeElement)){local.textContent=t;local.hidden=false;}}
   function result(r){if(r.error) throw r.error;return r.data;}
   function button(label, fn){const b=el('button',label,'btn btn-ghost');b.type='button';b.addEventListener('click',()=>run(fn,b));return b;}
   async function run(fn, btn){if(btn)btn.disabled=true;try{await fn();}catch(e){notice(e && e.code==='23505'?'این مورد قبلاً ثبت شده.':e && e.code==='P0001'?'تعداد عملیات زیاد است؛ یک دقیقه دیگر تلاش کنید.':'عملیات انجام نشد. اتصال، دسترسی و اطلاعات واردشده را بررسی کنید.');}finally{if(btn)btn.disabled=false;}}
   function requireMember(){if(!publicAccounts||!db||!user||!profile||mustVerify||recoveryPending){notice('ابتدا وارد حساب شوید و نام نمایشی خود را ثبت کنید.');return false;}return true;}
   function staffAccess(){return !!user&&!mustVerify&&!recoveryPending&&['admin','moderator'].includes(staffRole)&&(assurance==='aal2'||(assurance==='aal1'&&staffRole==='admin'&&staffPasswordOnly));}
-  function accountView(){ $('memberTools').hidden=!profile||mustVerify||recoveryPending; $('recoveryNotice').hidden=!recoveryPending; $('passwordChangeForm').hidden=mustVerify; $('savedBtn').hidden=!profile||mustVerify; $('adminExtras').hidden=staffRole!=='admin'||!staffAccess(); $('authPanel').hidden=!!user; $('profilePanel').hidden=!publicAccounts||!user||mustVerify||recoveryPending; $('composePanel').hidden=!profile||mustVerify||recoveryPending; $('securityPanel').hidden=!user||(adminMode&&staffPasswordOnly&&staffAccess()); $('moderationPanel').hidden=!staffAccess(); $('signOut').hidden=!user; $('accountName').textContent=profile?profile.display_name:''; $('displayName').value=profile?profile.display_name:''; $('bio').value=profile?profile.bio:''; updateBioCount(); }
+  function accountView(){ $('memberTools').hidden=!profile||mustVerify||recoveryPending; $('recoveryNotice').hidden=!recoveryPending; $('passwordChangeForm').hidden=mustVerify; $('savedBtn').hidden=!profile||mustVerify; $('adminExtras').hidden=staffRole!=='admin'||!staffAccess(); $('authPanel').hidden=!!user; $('profilePanel').hidden=!publicAccounts||!user||mustVerify||recoveryPending; $('composePanel').hidden=!profile||mustVerify||recoveryPending; $('securityPanel').hidden=!user||(adminMode&&staffPasswordOnly&&staffAccess()); $('moderationPanel').hidden=!staffAccess(); $('signOut').hidden=!user; $('accountName').textContent=profile?profile.display_name:''; $('displayName').value=profile?profile.display_name:''; $('bio').value=profile?profile.bio:''; updateBioCount();updateView(); }
   async function loadProfile(){profile=publicAccounts&&user&&!recoveryPending&&!mustVerify?result(await db.from('profiles').select('id,display_name,bio').eq('id',user.id).maybeSingle()):null;accountView();if(profile&&!mustVerify)await loadMemberSettings();}
   async function refresh(){generation++;offset=0;$('moreBtn').hidden=true;$('emptyFeed').hidden=true;$('feed').replaceChildren();await loadFeed();}
   const validEmail=()=>{const v=$('email').value.trim();return $('email').validity.valid&&v?v:'';};
@@ -263,7 +273,7 @@
   async function loadWeekly(){
     if(!db)return;
     const rows=result(await db.from('weekly_ideas').select('id,body,category,likes_count,comments_count').order('likes_count',{ascending:false}).order('comments_count',{ascending:false}).order('created_at',{ascending:false}).limit(10))||[];
-    $('weeklyList').replaceChildren();for(const p of rows){const a=el('article',undefined,'comment');a.append(el('p',p.body),el('p',(catNames[p.category]||'عمومی')+' • '+p.likes_count+' پسند • '+p.comments_count+' نظر'),button('مشاهده ایده',async()=>{sharedPost=p.id;savedOnly=false;$('search').value='';$('feedCategory').value='';$('feedKind').value='';$('feedTag').value='';await refresh();$('feedTitle').scrollIntoView();}));$('weeklyList').append(a);}
+    $('weeklyList').replaceChildren();for(const p of rows){const a=el('article',undefined,'comment');a.append(el('p',p.body),el('p',(catNames[p.category]||'عمومی')+' • '+p.likes_count+' پسند • '+p.comments_count+' نظر'),button('مشاهده ایده',async()=>{sharedPost=p.id;savedOnly=false;$('search').value='';$('feedCategory').value='';$('feedKind').value='';$('feedTag').value='';await refresh();location.hash='feedTitle';requestAnimationFrame(()=>$('feedTitle').scrollIntoView());}));$('weeklyList').append(a);}
     if(!rows.length)$('weeklyList').append(el('p','هنوز ایده‌ای برای این هفته ثبت نشده.'));
     const stats=result(await db.from('idea_participation').select('author_id,ideas_count,received_likes,received_comments').order('received_likes',{ascending:false}).limit(10))||[];
     const names=await namesFor(stats.map(x=>x.author_id));$('participationList').replaceChildren();
@@ -490,14 +500,14 @@
     if(location.hash.includes('access_token=')||location.hash.includes('refresh_token='))history.replaceState(null,'',location.pathname+location.search);
     if(!/^https:\/\/[a-z0-9]+\.supabase\.co$/.test(config.url)||!config.publishableKey.startsWith('sb_publishable_')){
       $('loginBtn').disabled=true;$('signupBtn').disabled=true;$('searchBtn').disabled=true;$('emptyFeed').hidden=true;
-      notice('پیش‌نمایش توسعه: تا اتصال پایگاه داده مستقل، ورود و انتشار غیرفعال است.');return;
+      notice('اتصال به سرور برقرار نیست.');return;
     }
     // Preview only: production must self-host an integrity-verified SDK bundle.
     const {createClient}=await import('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/+esm');
     db=createClient(config.url,config.publishableKey,{auth:{persistSession:false,autoRefreshToken:true,detectSessionInUrl:false}});
     db.auth.onAuthStateChange((event)=>{if(event==='SIGNED_OUT'&&user){user=null;profile=null;clearSecurity();accountView();setTimeout(()=>run(refresh),0);}});
     if(!adminMode){await refresh();await loadWeekly();}authButtons();
-    if(adminMode)notice('ورود مدیریت آماده است؛ دسترسی پنل مستلزم نقش مدیریتی مجاز است.');else if(!publicAccounts)notice('پیش‌نمایش متصل به دیتابیس؛ ورود و انتشار تا تکمیل تنظیمات امنیتی غیرفعال است.');else {$('accountHelp').textContent='برای ثبت‌نام، ایمیل معتبر و رمز قوی وارد کنید.';notice('مطالب عمومی را مشاهده می‌کنید.');}
+    if(adminMode)notice('ورود مدیریت آماده است؛ دسترسی پنل مستلزم نقش مدیریتی مجاز است.');else {if(publicAccounts)$('accountHelp').textContent='برای ثبت‌نام، ایمیل معتبر و رمز قوی وارد کنید.';notice('مطالب عمومی را مشاهده می‌کنید.');$('status').classList.add('status-quiet');}
   }
   boot().catch(()=>notice('اتصال به سرور برقرار نشد.'));
 })();
