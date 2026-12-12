@@ -361,6 +361,7 @@
     }finally{$('recoveryCode').value='';}
   });});
   const mediaTypes=new Set(['image/jpeg','image/png','image/webp','video/mp4','audio/mpeg','audio/mp4','audio/ogg','application/pdf']);
+  function validateSelection(input,allowed){const files=Array.from(input.files||[]);if(files.length&&(!config.enableMedia||files.length>4||files.some(f=>f.size<1||f.size>20*1024*1024||!allowed.has(f.type)))){input.value='';notice('حداکثر چهار فایل مجاز، هر فایل تا ۲۰ مگابایت؛ ارسال رسانه باید فعال باشد.');return false;}return true;}
   const mediaLabel=t=>t.startsWith('image/')?'تصویر':t.startsWith('video/')?'فیلم':t.startsWith('audio/')?'صدا':'PDF';
   async function mediaCall(postId,file,action,kind='post'){
     if(!config.enableMedia||!requireMember()||!uuidOk(postId))throw Error('media gated');
@@ -368,16 +369,17 @@
     const r=await fetch(config.url+'/functions/v1/azad-media',{method:'POST',headers:{Authorization:'Bearer '+session.access_token,apikey:config.publishableKey,'Content-Type':file?file.type:'application/json','X-Post-ID':postId,'X-Action':action,'X-Media-Kind':kind},body:file||'{}',cache:'no-store',redirect:'error'});if(!r.ok)throw Error('upload unavailable');return r.json();
   }
   async function uploadMedia(postId,file){return mediaCall(postId,file,'upload');}
-  $('mediaFiles').disabled=!config.enableMedia;if(config.enableMedia)$('mediaHelp').textContent='پیوست‌ها عمومی‌اند؛ قبل از انتشار اسکن می‌شوند. فایل حساس ارسال نکنید.';
+  $('mediaFiles').disabled=!config.enableMedia;$('mediaFiles').addEventListener('change',()=>validateSelection($('mediaFiles'),mediaTypes));if(config.enableMedia)$('mediaHelp').textContent='پیوست‌ها عمومی‌اند؛ قبل از انتشار اسکن می‌شوند. فایل حساس ارسال نکنید.';
 
   const voiceState={dm:{},group:{}};
   const chatMediaTypes=new Set([...mediaTypes,'audio/webm']);
   function resetVoice(prefix){const st=voiceState[prefix];st.cancelled=true;if(st.recorder&&st.recorder.state!=='inactive')st.recorder.stop();st.stream?.getTracks().forEach(t=>t.stop());clearTimeout(st.timer);voiceState[prefix]={};$(prefix+'Files').value='';$(prefix+'Record').disabled=!config.enableMedia||!navigator.mediaDevices||!window.MediaRecorder;$(prefix+'Stop').disabled=true;$(prefix+'Discard').hidden=true;$(prefix+'AudioStatus').textContent=config.enableMedia?'آماده ارسال پیوست یا پیام صوتی.':'ارسال فایل و صدا پس از راه‌اندازی اسکن امنیتی فعال می‌شود.';}
   for(const prefix of ['dm','group']){
     $(prefix+'Files').disabled=!config.enableMedia;
+    $(prefix+'Files').addEventListener('change',()=>validateSelection($(prefix+'Files'),chatMediaTypes));
     resetVoice(prefix);
     $(prefix+'Record').addEventListener('click',()=>run(async()=>{
-      if(!config.enableMedia||!requireMember()||!navigator.mediaDevices||!window.MediaRecorder)return;
+      if(!config.enableMedia||!requireMember()||!navigator.mediaDevices||!window.MediaRecorder||voiceState[prefix].recorder?.state==='recording')return;
       resetVoice(prefix);const uid=user.id,peer=prefix==='dm'?activePeer?.id:activeGroup?.id;if(!peer)return;
       const stream=await navigator.mediaDevices.getUserMedia({audio:true});
       if(user?.id!==uid||(prefix==='dm'?activePeer?.id:activeGroup?.id)!==peer){stream.getTracks().forEach(t=>t.stop());return;}
@@ -390,7 +392,7 @@
       st.recorder.onerror=()=>resetVoice(prefix);
       st.recorder.start(500);st.timer=setTimeout(()=>{if(st.recorder.state!=='inactive')st.recorder.stop();},120000);
       $(prefix+'Record').disabled=true;$(prefix+'Stop').disabled=false;$(prefix+'AudioStatus').textContent='در حال ضبط — حداکثر دو دقیقه.';
-    },$(prefix+'Record')));
+    }).finally(()=>{$(prefix+'Record').disabled=!config.enableMedia||!navigator.mediaDevices||!window.MediaRecorder||voiceState[prefix].recorder?.state==='recording';}));
     $(prefix+'Stop').addEventListener('click',()=>{const r=voiceState[prefix].recorder;if(r&&r.state!=='inactive')r.stop();});
     $(prefix+'Discard').addEventListener('click',()=>resetVoice(prefix));
   }
@@ -403,7 +405,7 @@
     if(files.length&&!confirm('پیوست‌ها برای اسکن امنیتی به سرویس اسکن مورد تأیید سایت ارسال و سپس در گفت‌وگو قرار می‌گیرند. ادامه می‌دهید؟'))return;
     const sender=user?.id,target=Object.values(fields)[0];
     const m=result(await db.from(table).insert({...fields,body:body||'پیوست'}).select('id').single());
-    let failed=0;for(const f of files){try{await mediaCall(m.id,f,'upload',kind);}catch{failed++;}}
+    let failed=0;for(const f of files){if(user?.id!==sender||(prefix==='dm'?activePeer?.id:activeGroup?.id)!==target)break;try{await mediaCall(m.id,f,'upload',kind);}catch{failed++;}}
     if(user?.id!==sender||(prefix==='dm'?activePeer?.id:activeGroup?.id)!==target)return;
     $(prefix+'Body').value='';resetVoice(prefix);notice(failed?'پیام ثبت شد؛ '+failed+' پیوست ارسال نشد.':'پیام ارسال شد.');
   }
