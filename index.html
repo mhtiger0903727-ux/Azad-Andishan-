@@ -745,11 +745,12 @@
     <label for="mfaCode">رمز ۶ رقمی</label><input id="mfaCode" type="text" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" required>
     <button id="mfaVerify" class="btn btn-primary" type="submit">تأیید دومرحله‌ای</button>
   </form>
-  <form id="passwordChangeForm">
+
+</section>
+<details id="passwordSettings" class="admin-module" hidden><summary>تغییر رمز عبور</summary>  <form id="passwordChangeForm">
     <label for="newPassword">رمز جدید (حداقل ۱۲ کاراکتر)</label><input id="newPassword" type="password" minlength="12" maxlength="128" autocomplete="new-password" required>
     <label for="passwordNonce">کد تأیید تغییر رمز (در صورت درخواست)</label><input id="passwordNonce" inputmode="numeric" autocomplete="one-time-code" maxlength="6"><button id="passwordNonceRequest" type="button" class="btn btn-ghost">ارسال کد تغییر رمز</button><button id="passwordChange" type="submit" class="btn btn-ghost">تغییر رمز</button>
-  </form>
-</section>
+  </form></details>
 <button id="signOut" class="btn btn-ghost" type="button" hidden>خروج</button>
 </section>
 <section class="card" id="moderationPanel" hidden>
