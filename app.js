@@ -1,7 +1,7 @@
 'use strict';
 (() => {
   // Public client configuration only. Never put a secret/service_role key here.
-  const config = Object.freeze({url:'https://ouqojodxcipwfmdywmsb.supabase.co', publishableKey:"sb_publishable_Ne_99-zqSB9ln1k3XRfbvA_WyxZPhKK", enableAccounts:false, enableMedia:false, enableDeletion:false, enablePush:false, vapidPublic:''});
+  const config = Object.freeze({url:'https://ouqojodxcipwfmdywmsb.supabase.co', publishableKey:"sb_publishable_Ne_99-zqSB9ln1k3XRfbvA_WyxZPhKK", enableAccounts:false,captchaSiteKey:'', enableMedia:false, enableDeletion:false, enablePush:false, vapidPublic:''});
   const $ = id => document.getElementById(id);
   const adminMode=new URLSearchParams(location.search).get('admin')==='1';
   const publicAccounts=config.enableAccounts&&!adminMode;
@@ -58,6 +58,18 @@
   const validNewPassword=p=>p.length>=12&&p.length<=128;
   const normalizeOtp=v=>v.trim().replace(/[۰-۹]/g,c=>String(c.charCodeAt(0)-1776)).replace(/[٠-٩]/g,c=>String(c.charCodeAt(0)-1632));
   const validOtp=v=>/^\d{6}$/.test(v);
+  let captchaToken='',captchaWidgetId=null,captchaLoading=false;
+  function setupCaptcha(){
+    if(!config.captchaSiteKey||captchaLoading||captchaWidgetId!==null)return;
+    $('captchaWrap').hidden=false;captchaLoading=true;
+    const script=el('script');script.src='https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';script.async=true;
+    script.onload=()=>{try{window.turnstile.ready(()=>{captchaWidgetId=window.turnstile.render('#captchaWidget',{sitekey:config.captchaSiteKey,theme:'dark',callback:token=>{captchaToken=token;$('captchaHelp').textContent='';},'expired-callback':()=>{captchaToken='';},'error-callback':()=>{captchaToken='';$('captchaHelp').textContent='محافظت ضدربات در دسترس نیست؛ دوباره تلاش کنید.';}});});}catch{ $('captchaHelp').textContent='محافظت ضدربات بارگذاری نشد.';}};
+    script.onerror=()=>{$('captchaHelp').textContent='محافظت ضدربات بارگذاری نشد؛ صفحه را تازه‌سازی کنید.';};
+    document.head.append(script);
+  }
+  function captchaOptions(){if(!config.captchaSiteKey)return {};if(!captchaToken)throw Error('captcha required');return {captchaToken};}
+  function resetCaptcha(){captchaToken='';if(captchaWidgetId!==null)try{window.turnstile.reset(captchaWidgetId);}catch{}}
+
   for(const id of ['confirmEmailCode','recoveryCode','mfaCode','passwordNonce'])$(id).addEventListener('input',()=>{$(id).value=normalizeOtp($(id).value);});
   const updateBioCount=()=>{$('bioCount').textContent=$('bio').value.length.toLocaleString('fa-IR')+' / ۵۰۰ نویسه';};
   $('bio').addEventListener('input',updateBioCount);
@@ -65,7 +77,7 @@
     if(!db||!loginAllowed||authBusy)return;authBusy=true;
     for(const id of ['loginBtn','signupBtn','resetRequest','confirmEmailBtn','resendEmailBtn','recoverBtn'])$(id).disabled=true;
     try{await fn();}catch(e){notice(e?.status===429?'درخواست‌های زیادی ارسال شد؛ کمی بعد تلاش کنید.':'احراز هویت انجام نشد. اطلاعات، کد و اتصال را بررسی کنید.');}
-    finally{authBusy=false;authButtons();}
+    finally{resetCaptcha();authBusy=false;authButtons();}
   }
   async function checkedUser(){
     const u=result(await db.auth.getUser()).user;
@@ -79,12 +91,12 @@
     try{
       if(signup){
         $('recoveryForm').hidden=true;$('recoveryCode').value='';
-        const r=result(await db.auth.signUp({email,password}));
+        const r=result(await db.auth.signUp({email,password,options:captchaOptions()}));
         if(r.session){await db.auth.signOut({scope:'local'});notice('ثبت‌نام فعلاً قابل تکمیل نیست؛ تنظیمات تأیید ایمیل باید بررسی شود.');return;}
         $('confirmEmailForm').hidden=false;$('resendEmailBtn').hidden=false;
         notice('اگر ثبت‌نام پذیرفته شده باشد، کد تأیید ایمیل ارسال می‌شود.');
       }else{
-        result(await db.auth.signInWithPassword({email,password}));
+        result(await db.auth.signInWithPassword({email,password,options:captchaOptions()}));
         try{user=await checkedUser();await refreshSecurity();if(!mustVerify)await loadProfile();if(adminMode){notice(staffAccess()?'ورود مدیریت انجام شد.':mustVerify?'رمز دومرحله‌ای را وارد کنید.':'ابتدا رمزساز را راه‌اندازی و تأیید کنید.');if(staffAccess())await run(loadModeration);}else{await refresh();notice(mustVerify?'برای ادامه رمز دومرحله‌ای را وارد کنید.':'ورود انجام شد.');}}
         catch(e){await db.auth.signOut({scope:'local'});user=null;profile=null;clearSecurity();accountView();throw e;}
       }
@@ -96,7 +108,7 @@
     if(!publicAccounts)return;const email=validEmail(),token=$('confirmEmailCode').value.trim();if(!email||!validOtp(token))return notice('ایمیل و کد شش‌رقمی وارد کنید.');
     try{result(await db.auth.verifyOtp({email,token,type:'email'}));await checkedUser();result(await db.auth.signOut({scope:'local'}));$('confirmEmailForm').hidden=true;$('resendEmailBtn').hidden=true;notice('ایمیل تأیید شد. با رمز عبور وارد شوید.');}finally{$('confirmEmailCode').value='';}
   });});
-  $('resendEmailBtn').addEventListener('click',()=>authOperation(async()=>{if(!publicAccounts)return;const email=validEmail();if(!email)return notice('ایمیل معتبر وارد کنید.');result(await db.auth.resend({type:'signup',email}));notice('در صورت امکان، کد جدید ارسال شد.');}));
+  $('resendEmailBtn').addEventListener('click',()=>authOperation(async()=>{if(!publicAccounts)return;const email=validEmail();if(!email)return notice('ایمیل معتبر وارد کنید.');result(await db.auth.resend({type:'signup',email,options:captchaOptions()}));notice('در صورت امکان، کد جدید ارسال شد.');}));
   $('signOut').addEventListener('click',()=>run(async()=>{
     if(!db)return;await revokeLocalPush();result(await db.auth.signOut({scope:'local'}));user=null;profile=null;clearSecurity();accountView();if(!adminMode)await refresh();notice('خارج شدید.');
   },$('signOut')));
@@ -409,7 +421,7 @@
   }
   $('suspendForm').addEventListener('submit',e=>{e.preventDefault();run(async()=>{if(staffRole!=='admin'||!staffAccess())return;const uid=$('suspendUser').value.trim(),days=Number($('suspendDays').value),reason=$('suspendReason').value.trim();if(!uuidOk(uid)||!Number.isInteger(days)||days<1||days>90||reason.length<5||uid===user.id)return notice('اطلاعات تعلیق معتبر نیست.');if(!confirm('حساب کاربر موقتاً از ارسال محتوا محروم شود؟'))return;const values={until_at:new Date(Date.now()+days*86400000).toISOString(),reason};const old=result(await db.from('suspensions').select('user_id').eq('user_id',uid).maybeSingle());result(await(old?db.from('suspensions').update(values).eq('user_id',uid):db.from('suspensions').insert({user_id:uid,...values})));await loadModeration();notice('تعلیق ثبت شد.');},$('suspendBtn'));});
   $('unsuspendBtn').addEventListener('click',()=>run(async()=>{if(staffRole!=='admin'||!staffAccess())return;const uid=$('suspendUser').value.trim();if(!uuidOk(uid)||!confirm('تعلیق لغو شود؟'))return;result(await db.from('suspensions').delete().eq('user_id',uid));await loadModeration();notice('تعلیق لغو شد.');},$('unsuspendBtn')));
-  $('resetRequest').addEventListener('click',()=>authOperation(async()=>{if(!publicAccounts)return;const email=validEmail();if(!email)return notice('ایمیل معتبر وارد کنید.');result(await db.auth.resetPasswordForEmail(email));$('confirmEmailForm').hidden=true;$('resendEmailBtn').hidden=true;$('confirmEmailCode').value='';$('recoveryForm').hidden=false;notice('اگر حساب موجود باشد، کد بازیابی ارسال می‌شود.');}));
+  $('resetRequest').addEventListener('click',()=>authOperation(async()=>{if(!publicAccounts)return;const email=validEmail();if(!email)return notice('ایمیل معتبر وارد کنید.');result(await db.auth.resetPasswordForEmail(email,captchaOptions()));$('confirmEmailForm').hidden=true;$('resendEmailBtn').hidden=true;$('confirmEmailCode').value='';$('recoveryForm').hidden=false;notice('اگر حساب موجود باشد، کد بازیابی ارسال می‌شود.');}));
   $('recoveryForm').addEventListener('submit',e=>{e.preventDefault();authOperation(async()=>{
     if(!publicAccounts)return;const email=validEmail(),token=$('recoveryCode').value.trim();if(!email||!validOtp(token))return notice('ایمیل و کد شش‌رقمی وارد کنید.');
     try{
@@ -546,7 +558,7 @@
     const {createClient}=await import('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/+esm');
     db=createClient(config.url,config.publishableKey,{auth:{persistSession:false,autoRefreshToken:true,detectSessionInUrl:false}});
     db.auth.onAuthStateChange((event)=>{if(event==='SIGNED_OUT'&&user){user=null;profile=null;clearSecurity();accountView();if(!adminMode)setTimeout(()=>run(refresh),0);}});
-    authButtons();
+    authButtons();if(loginAllowed)setupCaptcha();
     if(adminMode)notice('ورود مدیریت آماده است؛ دسترسی پنل مستلزم نقش مدیریتی مجاز است.');else {if(publicAccounts)$('accountHelp').textContent='برای ثبت‌نام، ایمیل معتبر و رمز قوی وارد کنید.';notice('مطالب عمومی را مشاهده می‌کنید.');$('status').classList.add('status-quiet');
       const [feedResult,weeklyResult]=await Promise.allSettled([refresh(),loadWeekly()]);
       if(location.hash==='#newsSection')await run(loadNews);if(location.hash==='#storySection')await run(loadStories);
