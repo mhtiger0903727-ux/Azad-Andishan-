@@ -64,7 +64,17 @@ try{
  assert(status?.status.includes('پیش‌نمایش متصل'),'preview boot did not complete: '+JSON.stringify(status)+' '+exceptions.slice(-3).join('; '));
  const result=await evaluate(`(()=>{try{const $=id=>document.getElementById(id);for(const id of ['loginBtn','signupBtn','resetRequest','mediaFiles','dmFiles','groupFiles','pushEnable'])if(!$(id).disabled)throw Error('gate open: '+id);for(const id of ['memberTools','composePanel','moderationPanel'])if(!$(id).hidden)throw Error('private panel visible: '+id);$('menuBtn').click();if($('menuBtn').getAttribute('aria-expanded')!=='true')throw Error('menu open failed');$('closeBtn').click();if($('menuBtn').getAttribute('aria-expanded')!=='false')throw Error('menu close failed');if(document.documentElement.scrollWidth>document.documentElement.clientWidth+2)throw Error('horizontal overflow: '+document.documentElement.scrollWidth+'/'+document.documentElement.clientWidth);return {ok:true};}catch(e){return {ok:false,reason:e.message};}})()`);
  assert(result?.ok,result?.reason||'browser assertions incomplete');
- console.log('Mobile browser smoke passed with a local mock SDK; no live account, email, media, or push tests.');
+ const adminNav=await cdp('Page.navigate',{url:target+'?admin=1#account'});
+ assert(!adminNav.errorText,'admin navigation failed: '+adminNav.errorText);
+ let admin=null;
+ for(let i=0;i<80;i++){try{admin=await evaluate("({ready:document.readyState,mode:document.body?.classList.contains('admin-mode'),status:document.getElementById('status')?.textContent||'',login:document.getElementById('loginBtn')?.disabled,signup:document.getElementById('signupBtn')?.disabled,reset:document.getElementById('resetRequest')?.disabled,panel:document.getElementById('moderationPanel')?.hidden,member:document.getElementById('memberTools')?.hidden})");if(admin?.mode&&admin.status.includes('ورود مدیریت آماده است'))break;}catch{}await delay(200);}
+ assert(admin?.mode&&admin.status.includes('ورود مدیریت آماده است'),'admin boot failed: '+JSON.stringify(admin));
+ assert.equal(admin.login,false,'staff login unavailable');
+ assert.equal(admin.signup,true,'public signup enabled');
+ assert.equal(admin.reset,true,'public recovery enabled');
+ assert.equal(admin.panel,true,'admin data visible before sign-in');
+ assert.equal(admin.member,true,'member tools visible');
+ console.log('Public and staff-entry mobile smoke passed with mock SDK; no live account, MFA, email, media, or push tests.');
 }finally{
  if(socket)socket.close();
  if(browser&&browser.exitCode===null){browser.kill('SIGTERM');await Promise.race([new Promise(resolve=>browser.once('close',resolve)),delay(2000)]);if(browser.exitCode===null)browser.kill('SIGKILL');}
