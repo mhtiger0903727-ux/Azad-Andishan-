@@ -7,6 +7,7 @@
   const publicAccounts=config.enableAccounts&&!adminMode;
   const loginAllowed=publicAccounts||adminMode;
   if(adminMode){document.body.classList.add('admin-mode');$('accountTitle').textContent='ورود مدیریت';$('accountIntro').textContent='ورود فقط برای مدیر یا ناظر مجاز؛ دسترسی طبق تنظیمات امنیتی حساب بررسی می‌شود.';$('accountHelp').textContent='ایمیل و رمز حساب مدیریتی را وارد کنید.';$('adminReturn').hidden=false;$('signupBtn').hidden=true;$('resetRequest').hidden=true;$('loginBtn').textContent='ورود مدیریت';document.title='مدیریت | آزاد اندیشان';}
+  if('scrollRestoration' in history)history.scrollRestoration='manual';
   function updateView(navigate=false){
     if(adminMode)return;
     const hash=location.hash.slice(1);
@@ -17,9 +18,10 @@
     if(navigate&&hash==='newsSection'&&db)run(loadNews);
     if(navigate&&hash==='storySection'&&db)run(loadStories);
     if(navigate&&hash==='filesSection'&&db&&profile)run(loadMyFiles);
-    if(navigate)requestAnimationFrame(()=>{if(hash==='feedTitle')$('feedTitle').scrollIntoView({block:'start'});else window.scrollTo({top:0,behavior:'instant'});});
+    if(navigate)requestAnimationFrame(()=>window.scrollTo({top:0,behavior:'instant'}));
   }
   window.addEventListener('hashchange',()=>updateView(true));
+  window.addEventListener('pageshow',e=>{if(e.persisted&&!adminMode)updateView(true);});
   function authButtons(){for(const id of ['signupBtn','resetRequest','confirmEmailBtn','resendEmailBtn','recoverBtn'])$(id).disabled=authBusy||!publicAccounts;$('loginBtn').disabled=authBusy||!loginAllowed||!db;}
   const el = (tag, text, cls) => {const node=document.createElement(tag); if(text!==undefined) node.textContent=text; if(cls) node.className=cls; return node;};
   let db=null, user=null, profile=null, offset=0, generation=0, busy=false;
@@ -41,7 +43,7 @@
   $('menuBtn').addEventListener('click',()=>menu(!$('drawer').classList.contains('open')));
   $('closeBtn').addEventListener('click',()=>menu(false)); $('overlay').addEventListener('click',()=>menu(false));
   document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('drawer').classList.contains('open'))menu(false);});
-  $('drawer').querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>menu(false)));
+  $('drawer').querySelectorAll('a').forEach(a=>a.addEventListener('click',e=>{menu(false);const href=a.getAttribute('href');if(!adminMode&&href?.startsWith('#')&&href===location.hash){e.preventDefault();updateView(true);}}));
   if(adminMode){document.querySelector('.brand-home').href='./#home';for(const a of $('drawer').querySelectorAll('a[href^="#"]')){const hash=a.getAttribute('href');if(hash!=='#account')a.href='./'+hash;}}
   function notice(t){$('status').classList.remove('status-quiet');$('status').textContent=t;const local=$('accountFeedback');if(authBusy||recoveryPending||$('account').contains(document.activeElement)){local.textContent=t;local.hidden=false;}}
   function result(r){if(r.error) throw r.error;return r.data;}
@@ -533,7 +535,7 @@
   window.matchMedia('(display-mode: standalone)').addEventListener?.('change',updateInstallState);
   if('serviceWorker' in navigator&&window.isSecureContext)navigator.serviceWorker.register('./sw.js',{scope:'./'}).catch(()=>{});
   async function boot(){
-    accountView();
+    accountView();updateView(true);
     if(!config.enableAccounts){$('loginBtn').disabled=true;$('signupBtn').disabled=true;}
     if(location.hash.includes('access_token=')||location.hash.includes('refresh_token='))history.replaceState(null,'',location.pathname+location.search);
     if(!/^https:\/\/[a-z0-9]+\.supabase\.co$/.test(config.url)||!config.publishableKey.startsWith('sb_publishable_')){
