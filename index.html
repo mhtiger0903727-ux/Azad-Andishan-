@@ -662,6 +662,7 @@
   .admin-module{border:1px solid var(--line);border-radius:14px;padding:12px;margin:12px 0}.admin-module summary{cursor:pointer;min-height:44px;line-height:44px;color:#b9e8ed}.news-body{white-space:pre-wrap;overflow-wrap:anywhere}
   body.admin-mode #storySection,body.public-mode:not([data-view="stories"]) #storySection{display:none!important}
   body.admin-mode #filesSection,body.public-mode:not([data-view="files"]) #filesSection{display:none!important}
+  .profile-avatar{width:72px;height:72px;border-radius:50%;object-fit:cover;border:1px solid #347a85}.avatar img{width:100%;height:100%;border-radius:50%;object-fit:cover}
   </style>
 </head>
 <body>
@@ -725,7 +726,7 @@
     </form>
   </div>
   <div id="profilePanel" hidden>
-    <div class="comment"><h3 id="accountName"></h3><p id="memberSummary" class="muted">پنل شخصی عضو</p><nav class="admin-links" aria-label="دسترسی پنل شخصی"><a href="#home">انتشار مطلب</a><a href="#storySection">استوری‌های من</a><a href="#filesSection">فایل‌های من</a><a href="#memberTools">پیام‌رسان و اعلان‌ها</a></nav></div>
+    <div class="comment"><img id="profileAvatar" class="profile-avatar" alt="عکس پروفایل" hidden><h3 id="accountName"></h3><div id="avatarControls" hidden><a href="#filesSection">انتخاب عکس از فایل‌های من</a><button type="button" class="btn btn-ghost" id="avatarRemove">حذف عکس پروفایل</button></div><p id="memberSummary" class="muted">پنل شخصی عضو</p><nav class="admin-links" aria-label="دسترسی پنل شخصی"><a href="#home">انتشار مطلب</a><a href="#storySection">استوری‌های من</a><a href="#filesSection">فایل‌های من</a><a href="#memberTools">پیام‌رسان و اعلان‌ها</a></nav></div>
     <form id="profileForm"><label for="displayName">نام نمایشی عمومی</label><input id="displayName" minlength="2" maxlength="60" required>
       <label for="bio">درباره من (عمومی)</label><textarea id="bio" maxlength="500" aria-describedby="bioCount"></textarea><p id="bioCount" class="muted">۰ / ۵۰۰ نویسه</p>
       <button id="saveProfile" class="btn btn-primary" type="submit">ذخیره پروفایل</button>
