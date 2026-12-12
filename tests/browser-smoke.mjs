@@ -45,8 +45,8 @@ try{
  browser=spawn(chrome,args,{stdio:['ignore','ignore','pipe']});
  let err='',launchError=null;browser.stderr.on('data',d=>err=(err+d).slice(-2000));browser.on('error',e=>launchError=e);
  let port=null;
- for(let i=0;i<80;i++){if(launchError)throw launchError;if(browser.exitCode!==null)throw Error('Chrome exited: '+err);try{const p=await readFile(join(profile,'DevToolsActivePort'),'utf8');port=Number(p.split('\n')[0]);if(port)break;}catch{}await delay(100);}
- assert(port,'Chrome DevTools did not start: '+err);
+ for(let i=0;i<300;i++){if(launchError)throw launchError;if(browser.exitCode!==null)throw Error('Chrome exited: '+err);try{const p=await readFile(join(profile,'DevToolsActivePort'),'utf8');port=Number(p.split('\n')[0]);if(port)break;}catch{}await delay(100);}
+ assert(port,'Chrome DevTools did not start within 30 seconds: '+err);
  const tabs=await (await fetch('http://127.0.0.1:'+port+'/json/list')).json();
  const tab=tabs.find(t=>t.type==='page');assert(tab?.webSocketDebuggerUrl,'no Chrome page');
  socket=new WebSocket(tab.webSocketDebuggerUrl);
