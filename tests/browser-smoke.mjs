@@ -125,6 +125,13 @@ try{
  assert.equal(admin.panel,true,'admin data visible before sign-in');
  assert.equal(admin.member,true,'member tools visible');
  appearance=await appearanceState();assert(appearance.theme==='forest'&&appearance.layout==='compact'&&appearance.size==='large','guest appearance must persist after navigation');
+ const passwordState=id=>evaluate("(()=>{const input=document.getElementById("+JSON.stringify(id)+");const toggle=document.querySelector('[data-password-toggle="+id+"]');return {type:input.type,value:input.value,pressed:toggle.getAttribute('aria-pressed'),buttonType:toggle.type,autocomplete:input.autocomplete,visible:toggle.getClientRects().length>0}})()");
+ let pw=await passwordState('password');assert(pw.type==='password'&&pw.pressed==='false'&&pw.visible&&pw.buttonType==='button'&&pw.autocomplete==='current-password','initial login password controls');
+ await evaluate("document.getElementById('password').value='mock-only-password';document.querySelector('[data-password-toggle=password]').click()");
+ pw=await passwordState('password');assert(pw.type==='text'&&pw.pressed==='true'&&pw.value==='mock-only-password','show login password');
+ await evaluate("document.querySelector('[data-password-toggle=password]').click()");
+ pw=await passwordState('password');assert(pw.type==='password'&&pw.pressed==='false'&&pw.value==='mock-only-password','hide login password');
+ await evaluate("document.querySelector('[data-password-toggle=password]').click()");
  await evaluate("document.getElementById('email').value='owner@example.invalid';document.getElementById('password').value='mock-only-password';document.getElementById('loginForm').requestSubmit()");
  let signedIn=null;
  const adminState=()=>evaluate("({panel:!document.getElementById('moderationPanel').hidden,dashboard:!document.getElementById('adminDashboard').hidden,view:document.body.dataset.adminView,visible:[...document.querySelectorAll('[data-admin-page]')].filter(e=>e.getClientRects().length).map(e=>e.dataset.adminPage),tiles:[...document.querySelectorAll('[data-admin-target]')].filter(e=>!e.hidden).length,account:document.getElementById('account').getClientRects().length>0,member:document.getElementById('memberTools').hidden})");
@@ -137,6 +144,16 @@ try{
   if(page==='profile')assert((await evaluate("document.getElementById('staffCase').textContent")).includes('200001'),'staff profile failed');
   if(page==='staff')assert((await evaluate("document.getElementById('staffEmailList').textContent")).includes('owner@example.invalid'),'staff directory failed');
   if(page==='analytics')assert.equal(await evaluate("document.getElementById('dashboardStats').children.length"),6,'dashboard stats failed');
+  if(page==='security'){
+   let pw=await passwordState('newPassword');assert(pw.type==='password'&&pw.visible&&pw.autocomplete==='new-password','new password starts hidden');
+   await evaluate("document.getElementById('newPassword').value='mock-new-password';document.querySelector('[data-password-toggle=newPassword]').click()");
+   pw=await passwordState('newPassword');assert(pw.type==='text'&&pw.pressed==='true'&&pw.value==='mock-new-password','new password reveal failed');
+   assert((await passwordState('password')).type==='password','password reveal must be independent');
+   await backAdminTest();
+   assert((await passwordState('newPassword')).type==='password','navigation must remask new password');
+   await evaluate("document.getElementById('newPassword').value=''");
+   continue;
+  }
   await backAdminTest();
  }
  await navigateAdminTest('news');await backAdminTest();await evaluate("history.back()");await delay(250);assert.equal((await adminState()).view,'news','browser back route failed');await backAdminTest();
