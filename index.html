@@ -663,10 +663,12 @@
 </div>
 <section class="card" id="account">
   <h2>حساب کاربری</h2><p class="muted">برای بیان دیدگاه‌ها می‌توانید از نام مستعار استفاده کنید. پروفایل، پست‌ها، نظرها و پسندیدن‌ها عمومی هستند؛ اطلاعات حساس شخصی منتشر نکنید.</p>
+  <p id="accountFeedback" class="notice" role="status" hidden></p>
   <div id="authPanel">
     <form id="loginForm">
-      <label for="email">ایمیل</label><input id="email" type="email" maxlength="254" autocomplete="email" required>
-      <label for="password">رمز عبور</label><input id="password" type="password" minlength="12" maxlength="128" autocomplete="current-password" required>
+      <label for="email">ایمیل</label><input dir="ltr" id="email" type="email" maxlength="254" autocomplete="email" required>
+      <label for="password">رمز عبور (حداقل ۱۲ کاراکتر برای ثبت‌نام)</label><input dir="ltr" id="password" type="password" minlength="12" maxlength="128" autocomplete="current-password" aria-describedby="accountHelp" required>
+      <p class="muted" id="accountHelp">نسخه آزمایشی: ثبت‌نام و ورود تا تکمیل آزمون ایمیل و محافظت ضدربات بسته است.</p>
       <div class="row-btns"><button id="loginBtn" class="btn btn-primary" type="submit" disabled>ورود</button><button id="signupBtn" class="btn btn-ghost" type="button" disabled>ثبت‌نام</button></div>
     </form>
     <form id="confirmEmailForm" hidden>
@@ -684,7 +686,7 @@
   <div id="profilePanel" hidden>
     <p id="accountName"></p>
     <form id="profileForm"><label for="displayName">نام نمایشی عمومی</label><input id="displayName" minlength="2" maxlength="60" required>
-      <label for="bio">درباره من (عمومی)</label><textarea id="bio" maxlength="500"></textarea>
+      <label for="bio">درباره من (عمومی)</label><textarea id="bio" maxlength="500" aria-describedby="bioCount"></textarea><p id="bioCount" class="muted">۰ / ۵۰۰ نویسه</p>
       <button id="saveProfile" class="btn btn-primary" type="submit">ذخیره پروفایل</button>
     </form>
   </div>
