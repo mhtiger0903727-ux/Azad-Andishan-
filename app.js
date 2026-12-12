@@ -524,9 +524,13 @@
   let notificationsBusy=false;
   setInterval(async()=>{if(document.visibilityState!=='visible'||!profile||mustVerify||notificationsBusy)return;notificationsBusy=true;try{await loadNotifications();}catch(e){reportHealthError('notifications',e);}finally{notificationsBusy=false;}},30000);
   let installPrompt=null;
-  window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();installPrompt=e;$('installApp').hidden=false;});
+  const standalone=()=>window.matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+  function updateInstallState(){if(standalone()){$('installApp').hidden=true;$('installHelp').textContent='برنامه روی این دستگاه نصب شده است.';}else{$('installApp').hidden=!installPrompt;$('installHelp').textContent=installPrompt?'برای نصب آزاد اندیشان روی دستگاه، دکمه زیر را بزنید.':'از راهنمای نصب زیر استفاده کنید.';}}
+  updateInstallState();
+  window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();installPrompt=e;updateInstallState();});
   $('installApp').addEventListener('click',()=>run(async()=>{if(!installPrompt)return;const promptEvent=installPrompt;installPrompt=null;$('installApp').hidden=true;await promptEvent.prompt();const choice=await promptEvent.userChoice;$('installHelp').textContent=choice.outcome==='accepted'?'درخواست نصب پذیرفته شد.':'از منوی مرورگر هم می‌توانید برنامه را نصب کنید.';},$('installApp')));
-  window.addEventListener('appinstalled',()=>{$('installApp').hidden=true;$('installHelp').textContent='برنامه نصب شد.';});
+  window.addEventListener('appinstalled',()=>{installPrompt=null;$('installApp').hidden=true;$('installHelp').textContent='برنامه نصب شد.';});
+  window.matchMedia('(display-mode: standalone)').addEventListener?.('change',updateInstallState);
   if('serviceWorker' in navigator&&window.isSecureContext)navigator.serviceWorker.register('./sw.js',{scope:'./'}).catch(()=>{});
   async function boot(){
     accountView();
