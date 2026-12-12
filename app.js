@@ -7,16 +7,16 @@
   const publicAccounts=config.enableAccounts&&!adminMode;
   const loginAllowed=publicAccounts||adminMode;
   if(adminMode){document.body.classList.add('admin-mode');$('accountTitle').textContent='ورود مدیریت';$('accountIntro').textContent='ورود فقط برای مدیر یا ناظر مجاز؛ دسترسی طبق تنظیمات امنیتی حساب بررسی می‌شود.';$('accountHelp').textContent='ایمیل و رمز حساب مدیریتی را وارد کنید.';$('adminReturn').hidden=false;$('signupBtn').hidden=true;$('resetRequest').hidden=true;$('loginBtn').textContent='ورود مدیریت';document.title='مدیریت | آزاد اندیشان';}
-  function updateView(){
+  function updateView(navigate=false){
     if(adminMode)return;
     const hash=location.hash.slice(1);
     const views={account:'account',weeklySection:'weekly',memberTools:'messages',installSection:'install',about:'about'};
     document.body.classList.add('public-mode');
     document.body.dataset.view=views[hash]||'home';
     $('messagesUnavailable').hidden=!!profile&&!mustVerify&&!recoveryPending;
-    if(hash!=='feedTitle')window.scrollTo(0,0);
+    if(navigate)requestAnimationFrame(()=>{if(hash==='feedTitle')$('feedTitle').scrollIntoView({block:'start'});else window.scrollTo({top:0,behavior:'instant'});});
   }
-  window.addEventListener('hashchange',updateView);
+  window.addEventListener('hashchange',()=>updateView(true));
   function authButtons(){for(const id of ['signupBtn','resetRequest','confirmEmailBtn','resendEmailBtn','recoverBtn'])$(id).disabled=authBusy||!publicAccounts;$('loginBtn').disabled=authBusy||!loginAllowed||!db;}
   const el = (tag, text, cls) => {const node=document.createElement(tag); if(text!==undefined) node.textContent=text; if(cls) node.className=cls; return node;};
   let db=null, user=null, profile=null, offset=0, generation=0, busy=false;
@@ -34,8 +34,9 @@
   function menu(open){$('drawer').classList.toggle('open',open);$('overlay').classList.toggle('show',open);$('menuBtn').setAttribute('aria-expanded',String(open));$('drawer').setAttribute('aria-hidden',String(!open));$('drawer').inert=!open;if(open)$('closeBtn').focus();else $('menuBtn').focus();}
   $('menuBtn').addEventListener('click',()=>menu(!$('drawer').classList.contains('open')));
   $('closeBtn').addEventListener('click',()=>menu(false)); $('overlay').addEventListener('click',()=>menu(false));
-  document.addEventListener('keydown',e=>{if(e.key==='Escape')menu(false);});
+  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('drawer').classList.contains('open'))menu(false);});
   $('drawer').querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>menu(false)));
+  if(adminMode){for(const a of $('drawer').querySelectorAll('a[href^="#"]')){const hash=a.getAttribute('href');if(hash!=='#account')a.href='./'+hash;}}
   function notice(t){$('status').classList.remove('status-quiet');$('status').textContent=t;const local=$('accountFeedback');if(authBusy||recoveryPending||$('account').contains(document.activeElement)){local.textContent=t;local.hidden=false;}}
   function result(r){if(r.error) throw r.error;return r.data;}
   function button(label, fn){const b=el('button',label,'btn btn-ghost');b.type='button';b.addEventListener('click',()=>run(fn,b));return b;}
@@ -76,7 +77,7 @@
         notice('اگر ثبت‌نام پذیرفته شده باشد، کد تأیید ایمیل ارسال می‌شود.');
       }else{
         result(await db.auth.signInWithPassword({email,password}));
-        try{user=await checkedUser();await refreshSecurity();if(!mustVerify)await loadProfile();if(adminMode){notice(staffAccess()?'ورود مدیریت انجام شد.':mustVerify?'رمز دومرحله‌ای را وارد کنید.':'ابتدا رمزساز را راه‌اندازی و تأیید کنید.');}else{await refresh();notice(mustVerify?'برای ادامه رمز دومرحله‌ای را وارد کنید.':'ورود انجام شد.');}}
+        try{user=await checkedUser();await refreshSecurity();if(!mustVerify)await loadProfile();if(adminMode){notice(staffAccess()?'ورود مدیریت انجام شد.':mustVerify?'رمز دومرحله‌ای را وارد کنید.':'ابتدا رمزساز را راه‌اندازی و تأیید کنید.');if(staffAccess())await run(loadModeration);}else{await refresh();notice(mustVerify?'برای ادامه رمز دومرحله‌ای را وارد کنید.':'ورود انجام شد.');}}
         catch(e){await db.auth.signOut({scope:'local'});user=null;profile=null;clearSecurity();accountView();throw e;}
       }
     }finally{$('password').value='';}
@@ -89,7 +90,7 @@
   });});
   $('resendEmailBtn').addEventListener('click',()=>authOperation(async()=>{if(!publicAccounts)return;const email=validEmail();if(!email)return notice('ایمیل معتبر وارد کنید.');result(await db.auth.resend({type:'signup',email}));notice('در صورت امکان، کد جدید ارسال شد.');}));
   $('signOut').addEventListener('click',()=>run(async()=>{
-    if(!db)return;await revokeLocalPush();result(await db.auth.signOut({scope:'local'}));user=null;profile=null;clearSecurity();accountView();await refresh();notice('خارج شدید.');
+    if(!db)return;await revokeLocalPush();result(await db.auth.signOut({scope:'local'}));user=null;profile=null;clearSecurity();accountView();if(!adminMode)await refresh();notice('خارج شدید.');
   },$('signOut')));
   $('profileForm').addEventListener('submit',e=>{e.preventDefault();run(async()=>{
     if(!publicAccounts||!db||!user||mustVerify||recoveryPending)return;
@@ -139,7 +140,7 @@
     if(g!==generation)return;
     posts.forEach(p=>$('feed').append(postCard(p,liked.has(p.id),followed.has(p.author_id),bookmarked.has(p.id),voted.get(p.id))));
     offset=start+posts.length;$('moreBtn').hidden=posts.length<pageSize;
-    $('emptyFeed').hidden=offset!==0;
+    $('emptyFeed').textContent='هنوز مطلبی برای نمایش وجود ندارد.';$('emptyFeed').hidden=offset!==0;
     }finally{if(g===generation)feed.setAttribute('aria-busy','false');}
   }
   function postCard(p,liked,following,bookmarked,voted){
@@ -230,7 +231,7 @@
     try{
       result(await db.auth.mfa.challengeAndVerify({factorId,code}));
       pendingFactor=null;$('mfaSecret').textContent='';$('mfaSetup').hidden=true;
-      await refreshSecurity();if(!mustVerify&&!recoveryPending)await loadProfile();if(!recoveryPending&&!adminMode)await refresh();notice(recoveryPending?'تأیید انجام شد؛ رمز جدید را تعیین کنید.':'تأیید دومرحله‌ای انجام شد.');
+      await refreshSecurity();if(!mustVerify&&!recoveryPending)await loadProfile();if(!recoveryPending&&!adminMode)await refresh();if(adminMode&&staffAccess())await run(loadModeration);notice(recoveryPending?'تأیید انجام شد؛ رمز جدید را تعیین کنید.':'تأیید دومرحله‌ای انجام شد.');
     }finally{$('mfaCode').value='';}
   },$('mfaVerify'));});
   $('passwordNonceRequest').addEventListener('click',()=>run(async()=>{if(!user||mustVerify)return;result(await db.auth.reauthenticate());notice('کد تأیید تغییر رمز را در ایمیل بررسی کنید.');},$('passwordNonceRequest')));
@@ -505,9 +506,13 @@
     // Preview only: production must self-host an integrity-verified SDK bundle.
     const {createClient}=await import('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/+esm');
     db=createClient(config.url,config.publishableKey,{auth:{persistSession:false,autoRefreshToken:true,detectSessionInUrl:false}});
-    db.auth.onAuthStateChange((event)=>{if(event==='SIGNED_OUT'&&user){user=null;profile=null;clearSecurity();accountView();setTimeout(()=>run(refresh),0);}});
-    if(!adminMode){await refresh();await loadWeekly();}authButtons();
-    if(adminMode)notice('ورود مدیریت آماده است؛ دسترسی پنل مستلزم نقش مدیریتی مجاز است.');else {if(publicAccounts)$('accountHelp').textContent='برای ثبت‌نام، ایمیل معتبر و رمز قوی وارد کنید.';notice('مطالب عمومی را مشاهده می‌کنید.');$('status').classList.add('status-quiet');}
+    db.auth.onAuthStateChange((event)=>{if(event==='SIGNED_OUT'&&user){user=null;profile=null;clearSecurity();accountView();if(!adminMode)setTimeout(()=>run(refresh),0);}});
+    authButtons();
+    if(adminMode)notice('ورود مدیریت آماده است؛ دسترسی پنل مستلزم نقش مدیریتی مجاز است.');else {if(publicAccounts)$('accountHelp').textContent='برای ثبت‌نام، ایمیل معتبر و رمز قوی وارد کنید.';notice('مطالب عمومی را مشاهده می‌کنید.');$('status').classList.add('status-quiet');
+      const [feedResult,weeklyResult]=await Promise.allSettled([refresh(),loadWeekly()]);
+      if(feedResult.status==='rejected'){ $('emptyFeed').hidden=false;$('emptyFeed').textContent='بارگذاری مطالب انجام نشد. دوباره تلاش کنید.';notice('بارگذاری مطالب انجام نشد؛ از گزینه همه مطالب دوباره تلاش کنید.'); }
+      if(weeklyResult.status==='rejected'){ $('weeklyList').replaceChildren(el('p','بارگذاری ایده‌های برتر انجام نشد. دوباره تلاش کنید.','muted')); }
+    }
   }
   boot().catch(()=>notice('اتصال به سرور برقرار نشد.'));
 })();
