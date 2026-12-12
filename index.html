@@ -631,6 +631,28 @@
   body.admin-mode .brand-home{pointer-events:none}
   #moderationPanel h3{margin-top:20px;border-top:1px solid #29465b;padding-top:12px}
   #adminExtras{margin-top:12px}
+  /* Minimal home; other sections remain available through the menu. */
+  .hero{max-width:760px;padding-bottom:12px}
+  .tablo{text-align:center;padding:clamp(20px,4vw,36px);border-radius:20px}
+  .neon-title{font-size:clamp(2rem,7vw,3rem)}
+  .neon-sub{margin-top:5px;font-size:1rem}
+  .social-shell{max-width:760px;padding-bottom:24px}
+  .public-layout{display:block}
+  .feed-filters{margin:8px 0 14px;border:1px solid var(--line);border-radius:12px;padding:0 12px}
+  .feed-filters summary{cursor:pointer;min-height:44px;line-height:44px;color:#b9e8ed;font-size:.86rem}
+  .feed-filters[open] form{padding:10px 0 14px}
+  .site-footer{justify-content:center;padding:12px;font-size:.72rem}
+  .status-quiet{position:absolute!important;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;margin:0!important;padding:0!important;border:0!important}
+  body.public-mode:not([data-view="home"]) .hero{display:none}
+  body.public-mode:not([data-view="home"]) .social-shell{padding-top:110px}
+  body.public-mode:not([data-view="home"]) #feedSection,body.public-mode:not([data-view="home"]) #composePanel{display:none}
+  body.public-mode:not([data-view="weekly"]) #weeklySection,body.public-mode:not([data-view="account"]) #account,body.public-mode:not([data-view="account"]) #moderationPanel,body.public-mode:not([data-view="messages"]) #memberTools,body.public-mode:not([data-view="install"]) #installSection,body.public-mode:not([data-view="about"]) #about,body.public-mode:not([data-view="messages"]) #messagesUnavailable{display:none}
+  body.public-mode:not([data-view="home"]):not([data-view="weekly"]) .public-layout{display:none}
+  .topbar{position:sticky;top:0}
+  .hero,body.admin-mode .social-shell,body.public-mode:not([data-view="home"]) .social-shell{padding-top:16px}
+  html{scroll-padding-top:105px}
+  .topbar-side>div{min-width:0}
+  @media(max-width:420px){.brand-home{font-size:.86rem;gap:4px}.brand-home img{display:none}.management-credit{font-size:.59rem}.topbar{gap:7px}.hero{padding-top:14px}.topbar-side{flex:1;justify-content:flex-end;text-align:left}}
   </style>
 </head>
 <body>
@@ -642,28 +664,25 @@
 </header>
 <nav class="drawer" id="drawer" aria-hidden="true">
   <div class="drawer-head"><span>منوی اصلی</span><button type="button" class="close-btn" id="closeBtn" aria-label="بستن منو">&times;</button></div>
-  <ul><li><a href="#home">صفحه اصلی</a></li><li><a href="#account">حساب کاربری</a></li><li><a href="?admin=1#account">ورود مدیریت</a></li><li><a href="#feedTitle">مطالب و ایده‌ها</a></li><li><a href="#weeklySection">ایده‌های برتر</a></li><li><a href="#memberTools">پیام‌رسان و اعلان‌ها</a></li><li><a href="#about">درباره ما</a></li></ul>
+  <ul><li><a href="#home">صفحه اصلی</a></li><li><a href="#account">حساب کاربری</a></li><li><a href="?admin=1#account">ورود مدیریت</a></li><li><a href="#feedTitle">مطالب و ایده‌ها</a></li><li><a href="#weeklySection">ایده‌های برتر</a></li><li><a href="#memberTools">پیام‌رسان و اعلان‌ها</a></li><li><a href="#installSection">نصب برنامه</a></li><li><a href="#about">درباره ما</a></li></ul>
   <div class="drawer-foot">آزاد اندیشان — ایده‌های برتر</div>
 </nav><div class="overlay" id="overlay"></div>
 <main id="home">
 <div class="hero">
   <div class="tablo">
-    <p class="hero-kicker">شبکه اجتماعی آزاد اندیشان</p>
     <h1 class="neon-title">آزاد اندیشان</h1>
-    <h2 class="neon-sub">ایده‌های برتر، گفت‌وگوی سازنده</h2>
-    <p class="hero-copy">دیدگاه‌های متفاوت را بخوانید، ایده‌های تازه را کشف کنید و در فضایی همراه با احترام به دیگران گفت‌وگو کنید.</p>
-    <div class="hero-actions"><a class="btn btn-primary" href="#feedTitle">مشاهده مطالب</a><a class="btn btn-ghost" href="#account">حساب کاربری</a></div>
+    <p class="neon-sub">ایده‌های برتر</p>
   </div>
-  <nav class="quick-nav" aria-label="دسترسی سریع"><a href="#feedTitle">آخرین مطالب</a><a href="#weeklySection">ایده‌های برتر هفته</a><a href="#installSection">نصب برنامه</a><a href="#about">درباره ما</a></nav>
 </div>
 <div class="social-shell">
 <noscript><p class="notice">برای استفاده از امکانات تعاملی، جاوااسکریپت باید فعال باشد.</p></noscript>
 <p id="status" role="status" class="notice" aria-live="polite">در حال بررسی اتصال...</p>
 <div class="public-layout">
-<section class="card">
+<section class="card" id="feedSection">
   <h2 id="feedTitle">آخرین مطالب</h2>
-  <form id="searchForm"><label for="search">جستجو در متن مطالب</label><input id="search" type="search" maxlength="150"><label for="feedCategory">دسته‌بندی</label><select id="feedCategory"><option value="">همه دسته‌ها</option><option value="general">عمومی</option><option value="science">علمی</option><option value="culture">فرهنگی</option><option value="society">اجتماعی</option><option value="philosophy">فلسفی</option><option value="art">هنری</option><option value="technology">فناوری</option></select><label for="feedKind">تالار</label><select id="feedKind"><option value="">همه مطالب</option><option value="idea">ایده‌ها</option><option value="debate">مناظره‌ها</option><option value="poll">نظرسنجی‌ها</option></select><label for="feedTag">هشتگ</label><input id="feedTag" maxlength="30"><button id="searchBtn" type="submit" class="btn btn-ghost">جستجو</button><button id="savedBtn" type="button" class="btn btn-ghost" hidden>مطالب ذخیره‌شده</button><button id="allFeedBtn" type="button" class="btn btn-ghost">همه مطالب</button></form>
-  <p id="emptyFeed" class="muted" hidden>مطلبی پیدا نشد.</p>
+  <details class="feed-filters"><summary>جستجو و فیلتر مطالب</summary>
+  <form id="searchForm"><label for="search">جستجو در متن مطالب</label><input id="search" type="search" maxlength="150"><label for="feedCategory">دسته‌بندی</label><select id="feedCategory"><option value="">همه دسته‌ها</option><option value="general">عمومی</option><option value="science">علمی</option><option value="culture">فرهنگی</option><option value="society">اجتماعی</option><option value="philosophy">فلسفی</option><option value="art">هنری</option><option value="technology">فناوری</option></select><label for="feedKind">تالار</label><select id="feedKind"><option value="">همه مطالب</option><option value="idea">ایده‌ها</option><option value="debate">مناظره‌ها</option><option value="poll">نظرسنجی‌ها</option></select><label for="feedTag">هشتگ</label><input id="feedTag" maxlength="30"><button id="searchBtn" type="submit" class="btn btn-ghost">جستجو</button><button id="savedBtn" type="button" class="btn btn-ghost" hidden>مطالب ذخیره‌شده</button><button id="allFeedBtn" type="button" class="btn btn-ghost">همه مطالب</button></form></details>
+  <p id="emptyFeed" class="muted" hidden>هنوز مطلبی برای نمایش وجود ندارد.</p>
   <div id="feed"></div><button id="moreBtn" class="btn btn-ghost" type="button" hidden>مطالب بیشتر</button>
 </section>
 <section class="card" id="weeklySection">
@@ -678,7 +697,7 @@
     <form id="loginForm">
       <label for="email">ایمیل</label><input dir="ltr" id="email" type="email" maxlength="254" autocomplete="email" required>
       <label for="password">رمز عبور (حداقل ۱۲ کاراکتر برای ثبت‌نام)</label><input dir="ltr" id="password" type="password" minlength="12" maxlength="128" autocomplete="current-password" aria-describedby="accountHelp" required>
-      <p class="muted" id="accountHelp">نسخه آزمایشی: ثبت‌نام و ورود تا تکمیل آزمون ایمیل و محافظت ضدربات بسته است.</p>
+      <p class="muted" id="accountHelp">ثبت‌نام و ورود عمومی هنوز فعال نشده است.</p>
       <div class="row-btns"><button id="loginBtn" class="btn btn-primary" type="submit" disabled>ورود</button><button id="signupBtn" class="btn btn-ghost" type="button" disabled>ثبت‌نام</button></div>
     </form>
     <form id="confirmEmailForm" hidden>
@@ -736,6 +755,7 @@
   <h2>ایده‌ات را به اشتراک بگذار</h2>
   <form id="postForm"><label for="postKind">نوع مطلب</label><select id="postKind"><option value="post">مطلب</option><option value="idea">پیشنهاد و ایده</option><option value="debate">مناظره</option><option value="poll">نظرسنجی</option></select><label for="postCategory">دسته‌بندی</label><select id="postCategory"><option value="general">عمومی</option><option value="science">علمی</option><option value="culture">فرهنگی</option><option value="society">اجتماعی</option><option value="philosophy">فلسفی</option><option value="art">هنری</option><option value="technology">فناوری</option></select><label for="postTags">هشتگ (حداکثر ۵ مورد با ویرگول)</label><input id="postTags" maxlength="150"><div id="pollOptionsWrap" hidden><label for="pollOptions">گزینه‌های رأی‌گیری (۲ تا ۴ سطر)</label><textarea id="pollOptions" maxlength="400"></textarea><p class="muted">رأی‌گیری ۷ روزه، هر عضو یک رأی، هویت رأی‌دهنده خصوصی است.</p></div><label for="mediaFiles">پیوست عمومی (عکس، فیلم، موسیقی و PDF)</label><input id="mediaFiles" type="file" accept="image/jpeg,image/png,image/webp,video/mp4,audio/mpeg,audio/mp4,audio/ogg,application/pdf" multiple disabled><p id="mediaHelp" class="muted">تا تأیید سرویس اسکن، ارسال فایل غیرفعال است. پس از فعال‌سازی: حداکثر چهار فایل، هر فایل ۲۰ مگابایت.</p><label for="postBody">متن مطلب عمومی</label><textarea id="postBody" maxlength="10000" required></textarea><button id="publishBtn" type="submit" class="btn btn-primary">انتشار عمومی</button></form>
 </section>
+<section class="card" id="messagesUnavailable" hidden><h2>پیام‌رسان</h2><p class="muted">پیام‌رسان پس از ورود و فعال شدن حساب در دسترس است.</p><a class="btn btn-ghost" href="#account">حساب کاربری</a></section>
 <div id="memberTools" hidden>
 <section class="card">
 <h2>حریم خصوصی</h2><p class="muted">پست‌ها و نام مستعار عمومی هستند. پیام خصوصی و دعوت گروه به‌صورت پیش‌فرض بسته‌اند.</p>
@@ -761,4 +781,4 @@
 </section>
 </div>
 <section class="card" id="installSection"><h2>نصب آزاد اندیشان روی گوشی</h2><p id="installHelp" class="muted">در مرورگر سازگار می‌توانید از منوی مرورگر گزینه نصب برنامه یا افزودن به صفحه اصلی را انتخاب کنید.</p><button id="installApp" class="btn btn-primary" type="button" hidden>نصب برنامه</button></section><section class="card" id="about"><h2>درباره آزاد اندیشان</h2><p class="muted">فضایی برای گفت‌وگو، تبادل ایده‌ها و احترام به دیدگاه‌های متفاوت. نقد آزادانه، با احترام به حریم خصوصی و امنیت دیگران.</p></section>
-</div></main><footer class="site-footer"><span>آزاد اندیشان · نسخه آزمایشی</span><a href="#about">درباره جامعه</a><a href="#home">بازگشت به بالا</a><a href="?admin=1#account">ورود مدیریت</a></footer><script src="./app.js" defer></script></body></html>
+</div></main><footer class="site-footer"><span>آزاد اندیشان</span></footer><script src="./app.js" defer></script></body></html>
