@@ -805,9 +805,9 @@
   <h2 id="accountTitle">حساب کاربری</h2><a id="adminReturn" href="./" hidden>بازگشت به سایت</a><p class="muted" id="accountIntro">برای بیان دیدگاه‌ها می‌توانید از نام مستعار استفاده کنید. پروفایل، پست‌ها، نظرها و پسندیدن‌ها عمومی هستند؛ اطلاعات حساس شخصی منتشر نکنید.</p>
   <p id="accountFeedback" class="notice" role="status" hidden></p>
   <div id="authPanel"><div id="captchaWrap" hidden><div id="captchaWidget"></div><p id="captchaHelp" class="muted" role="status"></p></div>
-    <form id="loginForm">
-      <label for="email">ایمیل</label><input dir="ltr" id="email" type="email" maxlength="254" autocomplete="email" required>
-      <label for="password">رمز عبور (حداقل ۱۲ کاراکتر برای ثبت‌نام)</label><input dir="ltr" id="password" type="password" minlength="12" maxlength="128" autocomplete="current-password" aria-describedby="accountHelp" required>
+    <form id="loginForm" method="post" autocomplete="on">
+      <label for="email">ایمیل</label><input dir="ltr" id="email" name="username" type="email" maxlength="254" autocomplete="username" autocapitalize="none" spellcheck="false" required>
+      <label for="password">رمز عبور (حداقل ۱۲ کاراکتر برای ثبت‌نام)</label><input dir="ltr" id="password" name="password" type="password" minlength="12" maxlength="128" autocomplete="current-password" aria-describedby="accountHelp" required>
       <p class="muted" id="accountHelp">ثبت‌نام و ورود عمومی هنوز فعال نشده است.</p>
       <div class="row-btns"><button id="loginBtn" class="btn btn-primary" type="submit" disabled>ورود</button><button id="signupBtn" class="btn btn-ghost" type="button" disabled>ثبت‌نام</button></div>
     </form>
@@ -846,7 +846,7 @@
 
 </section>
 <details id="passwordSettings" class="admin-module" hidden><summary>تغییر رمز عبور</summary>  <form id="passwordChangeForm">
-    <label for="newPassword">رمز جدید (حداقل ۱۲ کاراکتر)</label><input id="newPassword" type="password" minlength="12" maxlength="128" autocomplete="new-password" required>
+    <label for="newPassword">رمز جدید (حداقل ۱۲ کاراکتر)</label><input id="newPassword" name="new-password" type="password" minlength="12" maxlength="128" autocomplete="new-password" required>
     <label for="passwordNonce">کد تأیید تغییر رمز (در صورت درخواست)</label><input id="passwordNonce" inputmode="numeric" autocomplete="one-time-code" maxlength="6"><button id="passwordNonceRequest" type="button" class="btn btn-ghost">ارسال کد تغییر رمز</button><button id="passwordChange" type="submit" class="btn btn-ghost">تغییر رمز</button>
   </form></details>
 <div id="adminAccountActions" class="row-btns"><button id="signOut" class="btn btn-ghost" type="button" hidden>خروج</button></div>
