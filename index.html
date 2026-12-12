@@ -653,6 +653,11 @@
   html{scroll-padding-top:105px}
   .topbar-side>div{min-width:0}
   @media(max-width:420px){.brand-home{font-size:.86rem;gap:4px}.brand-home img{display:none}.management-credit{font-size:.59rem}.topbar{gap:7px}.hero{padding-top:14px}.topbar-side{flex:1;justify-content:flex-end;text-align:left}}
+  #clock{font-variant-numeric:tabular-nums;white-space:nowrap}
+  #jDate,#gDate{line-height:1.45}
+  #gDate{color:#b5c9d8}
+  .topbar-side{min-width:0}
+  @media(max-width:420px){#jDate,#gDate{font-size:.59rem}.management-credit{line-height:1.35}.brand-home{flex-shrink:0}}
   </style>
 </head>
 <body>
@@ -660,7 +665,7 @@
 <header class="topbar">
   <button type="button" class="menu-btn" id="menuBtn" aria-label="باز کردن منو" aria-expanded="false" aria-controls="drawer"><span></span><span></span><span></span></button>
   <a class="brand-home" href="#home"><img src="./icon.svg" alt="" width="32" height="32">آزاد اندیشان</a>
-  <div class="topbar-side"><div><div class="clock" id="clock"></div><div class="date" id="jDate"></div><div class="management-credit">با مدیریت محمد حسین تقی پور</div></div></div>
+  <div class="topbar-side"><div><div class="clock" id="clock"></div><div class="date" id="jDate" aria-label="تاریخ شمسی"></div><div class="date" id="gDate" aria-label="تاریخ میلادی"></div><div class="management-credit">با مدیریت محمد حسین تقی پور</div></div></div>
 </header>
 <nav class="drawer" id="drawer" aria-hidden="true">
   <div class="drawer-head"><span>منوی اصلی</span><button type="button" class="close-btn" id="closeBtn" aria-label="بستن منو">&times;</button></div>
