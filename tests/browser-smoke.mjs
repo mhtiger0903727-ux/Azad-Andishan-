@@ -39,8 +39,9 @@ const delay=ms=>new Promise(resolve=>setTimeout(resolve,ms));
 let browser=null,socket=null;
 try{
  const chrome=process.env.CHROME_BIN||'google-chrome';
- const target='http://127.0.0.1:'+server.address().port+'/';
- const args=['--headless=new','--disable-gpu','--disable-dev-shm-usage','--no-first-run','--no-default-browser-check','--disable-background-networking','--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE localhost','--remote-debugging-address=127.0.0.1','--remote-debugging-port=0','--user-data-dir='+profile,'about:blank'];
+ const target='http://127.0.0.1:'+server.address().port+'/index.html';
+ const probe=await fetch(target);assert.equal(probe.status,200,'local preview HTTP response');assert((await probe.text()).includes('id="status"'),'local preview HTML missing');
+ const args=['--headless=new','--disable-gpu','--disable-dev-shm-usage','--no-first-run','--no-default-browser-check','--disable-background-networking','--no-proxy-server','--host-resolver-rules=EXCLUDE 127.0.0.1, EXCLUDE localhost, MAP * ~NOTFOUND','--remote-debugging-address=127.0.0.1','--remote-debugging-port=0','--user-data-dir='+profile,'about:blank'];
  browser=spawn(chrome,args,{stdio:['ignore','ignore','pipe']});
  let err='',launchError=null;browser.stderr.on('data',d=>err=(err+d).slice(-2000));browser.on('error',e=>launchError=e);
  let port=null;
@@ -56,9 +57,10 @@ try{
  const evaluate=async expression=>(await cdp('Runtime.evaluate',{expression,returnByValue:true})).result?.value;
  await cdp('Runtime.enable');await cdp('Page.enable');
  await cdp('Emulation.setDeviceMetricsOverride',{width:390,height:844,deviceScaleFactor:1,mobile:true});
- await cdp('Page.navigate',{url:target});
+ const navigation=await cdp('Page.navigate',{url:target});
+ assert(!navigation.errorText,'Chrome navigation failed: '+navigation.errorText);
  let status=null;
- for(let i=0;i<80;i++){try{status=await evaluate("({ready:document.readyState,status:document.getElementById('status')?.textContent||'',smoke:document.documentElement?.dataset.smoke||'',reason:document.documentElement?.dataset.reason||''})");if(status?.status.includes('پیش‌نمایش متصل'))break;}catch{}await delay(200);}
+ for(let i=0;i<80;i++){try{status=await evaluate("({url:location.href,title:document.title,ready:document.readyState,status:document.getElementById('status')?.textContent||'',smoke:document.documentElement?.dataset.smoke||'',reason:document.documentElement?.dataset.reason||''})");if(status?.status.includes('پیش‌نمایش متصل'))break;}catch{}await delay(200);}
  assert(status?.status.includes('پیش‌نمایش متصل'),'preview boot did not complete: '+JSON.stringify(status)+' '+exceptions.slice(-3).join('; '));
  const result=await evaluate(`(()=>{try{const $=id=>document.getElementById(id);for(const id of ['loginBtn','signupBtn','resetRequest','mediaFiles','dmFiles','groupFiles','pushEnable'])if(!$(id).disabled)throw Error('gate open: '+id);for(const id of ['memberTools','composePanel','moderationPanel'])if(!$(id).hidden)throw Error('private panel visible: '+id);$('menuBtn').click();if($('menuBtn').getAttribute('aria-expanded')!=='true')throw Error('menu open failed');$('closeBtn').click();if($('menuBtn').getAttribute('aria-expanded')!=='false')throw Error('menu close failed');if(document.documentElement.scrollWidth>document.documentElement.clientWidth+2)throw Error('horizontal overflow: '+document.documentElement.scrollWidth+'/'+document.documentElement.clientWidth);return {ok:true};}catch(e){return {ok:false,reason:e.message};}})()`);
  assert(result?.ok,result?.reason||'browser assertions incomplete');
