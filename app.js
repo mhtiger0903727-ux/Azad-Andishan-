@@ -10,10 +10,11 @@
   function updateView(navigate=false){
     if(adminMode)return;
     const hash=location.hash.slice(1);
-    const views={account:'account',weeklySection:'weekly',memberTools:'messages',installSection:'install',about:'about'};
+    const views={account:'account',weeklySection:'weekly',memberTools:'messages',installSection:'install',about:'about',newsSection:'news'};
     document.body.classList.add('public-mode');
     document.body.dataset.view=views[hash]||'home';
     $('messagesUnavailable').hidden=!!profile&&!mustVerify&&!recoveryPending;
+    if(navigate&&hash==='newsSection'&&db)run(loadNews);
     if(navigate)requestAnimationFrame(()=>{if(hash==='feedTitle')$('feedTitle').scrollIntoView({block:'start'});else window.scrollTo({top:0,behavior:'instant'});});
   }
   window.addEventListener('hashchange',()=>updateView(true));
@@ -192,6 +193,7 @@
   }
 
   function clearSecurity(){
+    resetNewsEditor();$('newsAdminList').replaceChildren();
     staffRole=null;staffPasswordOnly=false;assurance=null;pendingFactor=null;mustVerify=false;recoveryPending=false;
     clearMemberData();
     $('mfaSecret').textContent='';$('mfaSetup').hidden=true;$('mfaCode').value='';$('mfaFactor').replaceChildren();$('mfaForm').hidden=true;$('newPassword').value='';$('passwordNonce').value='';$('confirmEmailCode').value='';$('recoveryCode').value='';$('recoveryForm').hidden=true;
@@ -243,10 +245,21 @@
     if(!validNewPassword(password))return;const nonce=$('passwordNonce').value.trim();if(nonce&&!validOtp(nonce))return notice('کد تأیید باید شش‌رقمی باشد.');
     try{result(await db.auth.updateUser(nonce?{password,nonce}:{password}));const signed=await db.auth.signOut({scope:'global'});if(signed.error){await db.auth.signOut({scope:'local'});notice('رمز تغییر کرد؛ خروج سایر نشست‌ها نیازمند بررسی است.');}else notice('رمز تغییر کرد. دوباره وارد شوید.');user=null;profile=null;clearSecurity();accountView();await refresh();}finally{$('newPassword').value='';$('passwordNonce').value='';}
   },$('passwordChange'));});
+
+  let editingNews=null;
+  function resetNewsEditor(){editingNews=null;$('newsForm').reset();}
+  function newsCard(n){const row=el('article',undefined,'post');row.append(el('h3',n.title),el('small',dateFormat.format(new Date(n.created_at))),el('p',n.body,'news-body'));return row;}
+  async function loadNews(){if(!db)return;const rows=result(await db.from('site_news').select('id,title,body,created_at').eq('published',true).order('created_at',{ascending:false}).limit(50))||[];const root=$('newsList');root.replaceChildren();for(const n of rows)root.append(newsCard(n));if(!rows.length)root.append(el('p','هنوز خبری منتشر نشده است.','muted'));}
+  async function loadAdminNews(){if(!staffAccess()||staffRole!=='admin')return;const uid=user.id;const rows=result(await db.from('site_news').select('id,title,body,published,created_at').order('created_at',{ascending:false}).limit(100))||[];if(user?.id!==uid||!staffAccess()||staffRole!=='admin')return;const root=$('newsAdminList');root.replaceChildren();for(const n of rows){const row=newsCard(n);row.append(el('p',n.published?'منتشرشده':'پیش‌نویس','tagline'),button('ویرایش',async()=>{if(!staffAccess()||staffRole!=='admin')return;editingNews=n.id;$('newsTitle').value=n.title;$('newsBody').value=n.body;$('newsPublished').checked=n.published;$('newsTitle').focus();}),button('حذف خبر',async()=>{if(!staffAccess()||staffRole!=='admin'||!confirm('خبر حذف شود؟'))return;result(await db.from('site_news').delete().eq('id',n.id).select('id').single());resetNewsEditor();await loadAdminNews();notice('خبر حذف شد.');}));root.append(row);}if(!rows.length)root.append(el('p','خبری ثبت نشده است.','muted'));}
+  $('newsRefresh').addEventListener('click',()=>run(loadNews,$('newsRefresh')));
+  $('newsAdminRefresh').addEventListener('click',()=>run(loadAdminNews,$('newsAdminRefresh')));
+  $('newsCancel').addEventListener('click',resetNewsEditor);
+  $('newsForm').addEventListener('submit',e=>{e.preventDefault();run(async()=>{if(!staffAccess()||staffRole!=='admin')return;const v={title:$('newsTitle').value.trim(),body:$('newsBody').value.trim(),published:$('newsPublished').checked};if(v.title.length<3||v.title.length>160||!v.body||v.body.length>20000)return notice('عنوان و متن خبر را بررسی کنید.');result(await(editingNews?db.from('site_news').update(v).eq('id',editingNews):db.from('site_news').insert(v)).select('id').single());resetNewsEditor();await loadAdminNews();notice('خبر ذخیره شد.');},$('newsSave'));});
+
   async function loadModeration(){
     await refreshSecurity();if(!user||!staffAccess()||mustVerify||recoveryPending)return;
     const uid=user.id,role=staffRole;
-    if(role==='admin')await loadAdminExtras();
+    if(role==='admin'){await loadAdminExtras();await run(loadAdminNews);}
     const reports=result(await db.from('reports').select('id,post_id,reason,status,created_at,posts(body)').eq('status','open').order('created_at',{ascending:true}).limit(50))||[];
     const audit=result(await db.from('moderation_audit').select('id,action,target_id,previous_status,new_status,created_at').order('created_at',{ascending:false}).limit(50))||[];
     if(user?.id!==uid||staffRole!==role||!staffAccess()||mustVerify||recoveryPending)return;
@@ -513,6 +526,7 @@
     authButtons();
     if(adminMode)notice('ورود مدیریت آماده است؛ دسترسی پنل مستلزم نقش مدیریتی مجاز است.');else {if(publicAccounts)$('accountHelp').textContent='برای ثبت‌نام، ایمیل معتبر و رمز قوی وارد کنید.';notice('مطالب عمومی را مشاهده می‌کنید.');$('status').classList.add('status-quiet');
       const [feedResult,weeklyResult]=await Promise.allSettled([refresh(),loadWeekly()]);
+      if(location.hash==='#newsSection')await run(loadNews);
       if(feedResult.status==='rejected'){ $('emptyFeed').hidden=false;$('emptyFeed').textContent='بارگذاری مطالب انجام نشد. دوباره تلاش کنید.';notice('بارگذاری مطالب انجام نشد؛ از گزینه همه مطالب دوباره تلاش کنید.'); }
       if(weeklyResult.status==='rejected'){ $('weeklyList').replaceChildren(el('p','بارگذاری ایده‌های برتر انجام نشد. دوباره تلاش کنید.','muted')); }
     }
