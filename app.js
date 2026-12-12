@@ -28,7 +28,7 @@
   function requireMember(){if(!db||!user||!profile||mustVerify||recoveryPending){notice('ابتدا وارد حساب شوید و نام نمایشی خود را ثبت کنید.');return false;}return true;}
   function accountView(){ $('memberTools').hidden=!profile||mustVerify||recoveryPending; $('recoveryNotice').hidden=!recoveryPending; $('passwordChangeForm').hidden=mustVerify; $('savedBtn').hidden=!profile||mustVerify; $('adminExtras').hidden=staffRole!=='admin'||assurance!=='aal2'; $('authPanel').hidden=!!user; $('profilePanel').hidden=!user||mustVerify||recoveryPending; $('composePanel').hidden=!profile||mustVerify||recoveryPending; $('securityPanel').hidden=!user; $('moderationPanel').hidden=!staffRole||assurance!=='aal2'; $('signOut').hidden=!user; $('accountName').textContent=profile?profile.display_name:''; $('displayName').value=profile?profile.display_name:''; $('bio').value=profile?profile.bio:''; updateBioCount(); }
   async function loadProfile(){profile=user&&!recoveryPending&&!mustVerify?result(await db.from('profiles').select('id,display_name,bio').eq('id',user.id).maybeSingle()):null;accountView();if(profile&&!mustVerify)await loadMemberSettings();}
-  async function refresh(){offset=0;$('feed').replaceChildren();await loadFeed();}
+  async function refresh(){generation++;offset=0;$('moreBtn').hidden=true;$('emptyFeed').hidden=true;$('feed').replaceChildren();await loadFeed();}
   const validEmail=()=>{const v=$('email').value.trim();return $('email').validity.valid&&v?v:'';};
   const validNewPassword=p=>p.length>=12&&p.length<=128;
   const normalizeOtp=v=>v.trim().replace(/[۰-۹]/g,c=>String(c.charCodeAt(0)-1776)).replace(/[٠-٩]/g,c=>String(c.charCodeAt(0)-1632));
@@ -100,12 +100,14 @@
   async function loadFeed(){
     if(!db)return;
     const g=++generation, start=offset, search=$('search').value.trim();
+    const feed=$('feed');feed.setAttribute('aria-busy','true');
+    try{
     let q=db.from('posts').select('id,body,created_at,author_id,kind,category,tags,profiles(display_name),likes(count),comments(count),polls(options,counts,closes_at),post_media(object_path,mime_type,bytes,scan_status)').order('created_at',{ascending:false}).order('id',{ascending:false}).range(start,start+pageSize-1);
     if(search)q=q.ilike('body','%'+search.replace(/[%_]/g,'')+'%');
     const category=$('feedCategory').value,kind=$('feedKind').value,tag=$('feedTag').value.trim().replace(/^#/,'');
     if(category)q=q.eq('category',category);if(kind)q=q.eq('kind',kind);if(tag)q=q.contains('tags',[tag]);if(sharedPost)q=q.eq('id',sharedPost);
     if(savedOnly&&profile){const saved=result(await db.from('bookmarks').select('post_id').order('created_at',{ascending:false}).limit(1000))||[];
-      if(!saved.length){$('emptyFeed').hidden=false;$('moreBtn').hidden=true;return;}q=q.in('id',saved.map(x=>x.post_id));}
+      if(g!==generation)return;if(!saved.length){$('emptyFeed').hidden=false;$('moreBtn').hidden=true;return;}q=q.in('id',saved.map(x=>x.post_id));}
     const posts=result(await q)||[];
     const ids=posts.map(p=>p.id);
     let liked=new Set(),followed=new Set(),bookmarked=new Set(),voted=new Map();
@@ -121,11 +123,13 @@
     posts.forEach(p=>$('feed').append(postCard(p,liked.has(p.id),followed.has(p.author_id),bookmarked.has(p.id),voted.get(p.id))));
     offset=start+posts.length;$('moreBtn').hidden=posts.length<pageSize;
     $('emptyFeed').hidden=offset!==0;
+    }finally{if(g===generation)feed.setAttribute('aria-busy','false');}
   }
   function postCard(p,liked,following,bookmarked,voted){
     const card=el('article',undefined,'post');
     const head=el('header',undefined,'post-head');
     const who=el('div',undefined,'who');
+    const avatar=el('span',(p.profiles?.display_name||'کاربر').trim().slice(0,1)||'آ','avatar');avatar.setAttribute('aria-hidden','true');head.append(avatar);
     who.append(el('b',p.profiles?.display_name||'کاربر'),el('small',dateFormat.format(new Date(p.created_at))));
     head.append(who);card.append(head,el('p',(kindNames[p.kind]||'مطلب')+' • '+(catNames[p.category]||'عمومی'),'tagline'),el('div',p.body,'post-text'));
     if(p.tags?.length)card.append(el('p',p.tags.map(t=>'#'+t).join(' '),'tagline'));
