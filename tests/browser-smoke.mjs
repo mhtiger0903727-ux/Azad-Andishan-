@@ -77,6 +77,14 @@ try{
  await delay(400);
  const accountView=await evaluate("({view:document.body.dataset.view,account:document.getElementById('account').getClientRects().length>0,feed:document.getElementById('feedSection').getClientRects().length>0})");
  assert(accountView?.view==='account'&&accountView.account&&!accountView.feed,'account navigation failed: '+JSON.stringify(accountView));
+
+ for(const [hash,view,id] of [['newsSection','news','newsSection'],['storySection','stories','storySection'],['filesSection','files','filesSection'],['installSection','install','installSection']]){
+  await evaluate("location.hash="+JSON.stringify(hash));await delay(400);
+  const state=await evaluate("({view:document.body.dataset.view,visible:document.getElementById("+JSON.stringify(id)+").getClientRects().length>0,feed:document.getElementById('feedSection').getClientRects().length>0,top:window.scrollY})");
+  assert(state?.view===view&&state.visible&&!state.feed&&state.top===0,'navigation regression '+hash+': '+JSON.stringify(state));
+ }
+ const privateFiles=await evaluate("document.getElementById('fileMemberTools').hidden");
+ assert(privateFiles,'private file panel visible to guest');
  const adminNav=await cdp('Page.navigate',{url:target+'?admin=1#account'});
  assert(!adminNav.errorText,'admin navigation failed: '+adminNav.errorText);
  let admin=null;
