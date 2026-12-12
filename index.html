@@ -660,6 +660,7 @@
   @media(max-width:420px){#jDate,#gDate{font-size:.59rem}.management-credit{line-height:1.35}.brand-home{flex-shrink:0}}
   body.admin-mode #newsSection,body.public-mode:not([data-view="news"]) #newsSection{display:none!important}
   .admin-module{border:1px solid var(--line);border-radius:14px;padding:12px;margin:12px 0}.admin-module summary{cursor:pointer;min-height:44px;line-height:44px;color:#b9e8ed}.news-body{white-space:pre-wrap;overflow-wrap:anywhere}
+  body.admin-mode #storySection,body.public-mode:not([data-view="stories"]) #storySection{display:none!important}
   </style>
 </head>
 <body>
@@ -671,7 +672,7 @@
 </header>
 <nav class="drawer" id="drawer" aria-hidden="true">
   <div class="drawer-head"><span>منوی اصلی</span><button type="button" class="close-btn" id="closeBtn" aria-label="بستن منو">&times;</button></div>
-  <ul><li><a href="#home">صفحه اصلی</a></li><li><a href="#account">حساب کاربری</a></li><li><a href="?admin=1#account">ورود مدیریت</a></li><li><a href="#feedTitle">مطالب و ایده‌ها</a></li><li><a href="#weeklySection">ایده‌های برتر</a></li><li><a href="#newsSection">اخبار سایت</a></li><li><a href="#memberTools">پیام‌رسان و اعلان‌ها</a></li><li><a href="#installSection">نصب برنامه</a></li><li><a href="#about">درباره ما</a></li></ul>
+  <ul><li><a href="#home">صفحه اصلی</a></li><li><a href="#account">حساب کاربری</a></li><li><a href="?admin=1#account">ورود مدیریت</a></li><li><a href="#feedTitle">مطالب و ایده‌ها</a></li><li><a href="#weeklySection">ایده‌های برتر</a></li><li><a href="#newsSection">اخبار سایت</a></li><li><a href="#storySection">استوری‌ها</a></li><li><a href="#memberTools">پیام‌رسان و اعلان‌ها</a></li><li><a href="#installSection">نصب برنامه</a></li><li><a href="#about">درباره ما</a></li></ul>
   <div class="drawer-foot">آزاد اندیشان — ایده‌های برتر</div>
 </nav><div class="overlay" id="overlay"></div>
 <main id="home">
@@ -698,6 +699,7 @@
 </section>
 </div>
 <section class="card" id="newsSection"><h2>اخبار آزاد اندیشان</h2><button id="newsRefresh" type="button" class="btn btn-ghost">به‌روزرسانی</button><div id="newsList"></div></section>
+<section class="card" id="storySection"><h2>استوری‌ها</h2><form id="storyForm" hidden><label for="storyBody">متن استوری (۲۴ ساعت)</label><textarea id="storyBody" maxlength="500" required></textarea><button id="storySave" type="submit" class="btn btn-primary">انتشار استوری</button></form><button id="storyRefresh" type="button" class="btn btn-ghost">به‌روزرسانی</button><div id="storyList"></div></section>
 <section class="card" id="account">
   <h2 id="accountTitle">حساب کاربری</h2><a id="adminReturn" href="./" hidden>بازگشت به سایت</a><p class="muted" id="accountIntro">برای بیان دیدگاه‌ها می‌توانید از نام مستعار استفاده کنید. پروفایل، پست‌ها، نظرها و پسندیدن‌ها عمومی هستند؛ اطلاعات حساس شخصی منتشر نکنید.</p>
   <p id="accountFeedback" class="notice" role="status" hidden></p>
@@ -750,7 +752,7 @@
 <section class="card" id="moderationPanel" hidden>
   <h2>پنل مدیریت آزاد اندیشان</h2><p class="muted">دسترسی فقط برای مدیر یا ناظر مجاز طبق تنظیمات امنیتی حساب.</p><nav class="admin-links" aria-label="بخش‌های مدیریت"><a href="#reportList">گزارش‌ها</a><a href="#auditList">سوابق مدیریت</a></nav><p id="staffStatus" class="muted"></p>
   <button id="reloadReports" class="btn btn-ghost" type="button">به‌روزرسانی گزارش‌ها و سوابق</button>
-  <section id="adminExtras" hidden>
+  <details class="admin-module"><summary>مدیریت استوری‌ها</summary><button id="storyAdminRefresh" type="button" class="btn btn-ghost">نمایش استوری‌ها</button><div id="storyAdminList"></div></details><section id="adminExtras" hidden>
 <details class="admin-module"><summary>مدیریت اخبار سایت</summary><form id="newsForm"><label for="newsTitle">عنوان خبر</label><input id="newsTitle" minlength="3" maxlength="160" required><label for="newsBody">متن خبر</label><textarea id="newsBody" minlength="1" maxlength="20000" required></textarea><label><input id="newsPublished" type="checkbox"> انتشار عمومی</label><button id="newsSave" class="btn btn-primary" type="submit">ذخیره خبر</button><button id="newsCancel" class="btn btn-ghost" type="button">فرم جدید</button></form><button id="newsAdminRefresh" type="button" class="btn btn-ghost">نمایش اخبار</button><div id="newsAdminList"></div></details>
 <h3>مرکز سلامت سایت</h3><p class="muted">نتایج تجمیعی و بدون متن پیام، رمز یا اطلاعات حساس. پشتیبان‌گیری فقط پس از آزمون بازیابی تأیید می‌شود.</p><div id="siteHealth" role="status"></div><button id="healthRefresh" class="btn btn-ghost" type="button">بررسی سلامت</button><h3>آمار فعالیت سایت</h3><div id="siteActivity"></div>
 <h3>تعلیق و رفع تعلیق</h3><p class="muted">شناسه عمومی کاربر از بخش جستجوی اعضا قابل مشاهده است.</p>
