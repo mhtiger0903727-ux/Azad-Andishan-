@@ -8,7 +8,7 @@ const sdk=`export function createClient(){
  const uid='11111111-1111-4111-8111-111111111111';let signed=false;
  const data={appearance_preferences:{theme:'violet',layout:'soft',text_size:'normal'},staff_roles:{role:'admin',password_only:true,is_owner:true},staff_records:{case_number:200001,display_name:'مدیر آزمون',avatar_media_id:null,created_at:'2026-12-01T10:00:00Z'},site_settings:{site_name:'آزاد اندیشان',tagline:'ایده‌های برتر',about_text:'آزمون'},site_health:{summary:{checked_at:'2026-12-12T10:00:00Z',public_tables:40,rls_tables:40,private_media_buckets:2,pending_push:0,recent_errors:0,error_counts:{},backup_verified:false}},site_activity:{profiles_count:0,posts_count:0,comments_count:0,posts_last_week:0,open_reports:0}};
  const list={staff_email_directory:[{user_id:uid,email:'owner@example.invalid',email_verified:true,role:'admin',is_owner:true,case_number:200001,display_name:'مدیر آزمون'}],admin_daily_activity:[{day:'2026-12-12',new_members:0,posts:2,comments:1,support:0,reports:0,news:0}]};
- const chain=table=>new Proxy({}, {get(_target,key){if(key==='then')return resolve=>Promise.resolve({data:list[table]||[],error:null}).then(resolve);if(key==='upsert')return value=>{if(table==='appearance_preferences'&&signed&&value.user_id===uid){data[table]={theme:value.theme,layout:value.layout,text_size:value.text_size};return Promise.resolve({data:null,error:null});}return Promise.resolve({data:null,error:{message:'not allowed'}});};if(key==='maybeSingle'||key==='single')return ()=>Promise.resolve({data:table==='site_settings'||signed?data[table]||null:null,error:null});return ()=>chain(table);}});
+ const chain=table=>new Proxy({}, {get(_target,key){if(key==='then')return resolve=>Promise.resolve({data:list[table]||[],error:null}).then(resolve);if(key==='upsert')return value=>{if(table==='appearance_preferences'&&signed&&value.user_id===uid){if(window.__testAppearanceOffline)return {abortSignal:()=>Promise.resolve({data:null,error:{message:'offline'}})};data[table]={theme:value.theme,layout:value.layout,text_size:value.text_size};return {abortSignal:()=>Promise.resolve({data:null,error:null})};}return {abortSignal:()=>Promise.resolve({data:null,error:{message:'not allowed'}})};};if(key==='maybeSingle'||key==='single')return ()=>Promise.resolve({data:table==='site_settings'||signed?data[table]||null:null,error:null});return ()=>chain(table);}});
  return {from:table=>chain(table),auth:{onAuthStateChange:()=>({data:{subscription:{unsubscribe(){}}}}),signInWithPassword:async()=>{signed=true;return {data:{},error:null};},getUser:async()=>({data:{user:signed?{id:uid,email_confirmed_at:'2026-12-01T10:00:00Z',is_anonymous:false}:null},error:null}),signOut:async()=>{signed=false;return {error:null};},mfa:{getAuthenticatorAssuranceLevel:async()=>({data:{currentLevel:'aal1',nextLevel:'aal1'},error:null}),listFactors:async()=>({data:{totp:[]},error:null})}}};
 }`;
 const checks=`(()=>{
@@ -102,6 +102,11 @@ try{
   appearance=await appearanceState();assert(theme==='system'?['light','neon'].includes(appearance.theme):appearance.theme===theme,'theme preview failed: '+theme);
   assert(appearance.private&&appearance.scroll<=appearance.width+2,'theme changed protected view or overflowed');
  }
+ await cdp('Emulation.setDeviceMetricsOverride',{width:320,height:740,deviceScaleFactor:1,mobile:true});
+ await evaluate("document.querySelector('[data-size-option=larger]').click()");
+ const dialogFit=await evaluate("({width:document.getElementById('appearanceDialog').clientWidth,scroll:document.getElementById('appearanceDialog').scrollWidth})");
+ assert(dialogFit.scroll<=dialogFit.width+2,'appearance dialog horizontal overflow at 320px');
+ await cdp('Emulation.setDeviceMetricsOverride',{width:390,height:844,deviceScaleFactor:1,mobile:true});
  await evaluate("document.querySelector('[data-theme-option=forest]').click();document.querySelector('[data-layout-option=compact]').click();document.querySelector('[data-size-option=large]').click();document.getElementById('appearanceSave').click()");
  appearance=await appearanceState();assert(!appearance.open&&appearance.theme==='forest'&&appearance.layout==='compact'&&appearance.size==='large','save appearance failed');
  await openAppearance();await evaluate("document.querySelector('[data-theme-option=sand]').click();document.getElementById('appearanceClose').click()");await delay(100);
@@ -126,10 +131,18 @@ try{
  await openAppearance();await evaluate("document.querySelector('[data-theme-option=ocean]').click();document.querySelector('[data-layout-option=magazine]').click();document.getElementById('appearanceSave').click()");await delay(300);
  appearance=await appearanceState();assert(!appearance.open&&appearance.theme==='ocean'&&appearance.layout==='magazine','account appearance save failed');
  const stored=await evaluate("JSON.parse(localStorage.getItem('azad.appearance.v1.account.11111111-1111-4111-8111-111111111111'))");assert(stored.theme==='ocean','account local fallback missing');
+ await openAppearance();await evaluate("window.__testAppearanceOffline=true;document.querySelector('[data-theme-option=sand]').click();document.getElementById('appearanceSave').click()");await delay(200);
+ const pending=await evaluate("localStorage.getItem('azad.appearance.v1.account.11111111-1111-4111-8111-111111111111.pending')");assert.equal(pending,'1','failed sync must keep pending selection');
  await evaluate("document.getElementById('signOut').click()");
  let signedOut=null;for(let i=0;i<40;i++){signedOut=await evaluate("({panel:document.getElementById('moderationPanel').hidden,owner:document.getElementById('ownerTools').hidden,mail:document.getElementById('staffEmailList').textContent,caseText:document.getElementById('staffCase').textContent})");if(signedOut?.panel&&signedOut.owner&&!signedOut.mail&&!signedOut.caseText)break;await delay(200);}
  assert(signedOut?.panel&&signedOut.owner&&!signedOut.mail&&!signedOut.caseText,'staff signout did not clear private data: '+JSON.stringify(signedOut));
  appearance=await appearanceState();assert(appearance.theme==='forest'&&appearance.layout==='compact','guest appearance not restored on logout');
+ await evaluate("document.getElementById('email').value='owner@example.invalid';document.getElementById('password').value='mock-only-password';document.getElementById('loginForm').requestSubmit()");
+ for(let i=0;i<80;i++){appearance=await appearanceState();if(!appearance.private&&appearance.theme==='sand')break;await delay(200);}
+ assert(!appearance.private&&appearance.theme==='sand','unsynced selection was overwritten at next login');
+ await openAppearance();await evaluate("window.__testAppearanceOffline=false;document.getElementById('appearanceSave').click()");await delay(300);
+ assert.equal(await evaluate("localStorage.getItem('azad.appearance.v1.account.11111111-1111-4111-8111-111111111111.pending')"),null,'retry did not clear pending status');
+ await evaluate("document.getElementById('signOut').click()");
  console.log('Public and staff login/logout mobile smoke passed with mock SDK; no live account, email, media, or push tests.');
 }finally{
  if(socket)socket.close();
