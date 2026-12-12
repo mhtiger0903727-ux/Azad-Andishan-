@@ -28,7 +28,10 @@
   const kindNames={post:'مطلب',idea:'ایده',debate:'مناظره',poll:'نظرسنجی'};
   const pageSize=20;
   const dateFormat=new Intl.DateTimeFormat('fa-IR-u-ca-persian',{dateStyle:'medium',timeStyle:'short',timeZone:'Asia/Tehran'});
-  function tick(){ $('clock').textContent=new Intl.DateTimeFormat('fa-IR',{timeZone:'Asia/Tehran',timeStyle:'medium'}).format(new Date()); $('jDate').textContent=dateFormat.format(new Date()); }
+  const clockFormat=new Intl.DateTimeFormat('fa-IR',{timeZone:'Asia/Tehran',hour:'2-digit',minute:'2-digit',second:'2-digit',hourCycle:'h23'});
+  const persianHeaderDate=new Intl.DateTimeFormat('fa-IR-u-ca-persian',{timeZone:'Asia/Tehran',weekday:'long',year:'numeric',month:'long',day:'numeric'});
+  const gregorianHeaderDate=new Intl.DateTimeFormat('fa-IR-u-ca-gregory',{timeZone:'Asia/Tehran',year:'numeric',month:'long',day:'numeric'});
+  function tick(){const now=new Date();$('clock').textContent=clockFormat.format(now);$('jDate').textContent='شمسی: '+persianHeaderDate.format(now);$('gDate').textContent='میلادی: '+gregorianHeaderDate.format(now);}
   tick(); setInterval(()=>{if(document.visibilityState==='visible')tick();},1000);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')tick();});
   $('drawer').inert=true;
   function menu(open){$('drawer').classList.toggle('open',open);$('overlay').classList.toggle('show',open);$('menuBtn').setAttribute('aria-expanded',String(open));$('drawer').setAttribute('aria-hidden',String(!open));$('drawer').inert=!open;if(open)$('closeBtn').focus();else $('menuBtn').focus();}
