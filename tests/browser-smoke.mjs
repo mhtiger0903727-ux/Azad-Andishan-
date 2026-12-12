@@ -93,6 +93,15 @@ try{
   const state=await evaluate("({view:document.body.dataset.view,visible:document.getElementById("+JSON.stringify(id)+").getClientRects().length>0,feed:document.getElementById('feedSection').getClientRects().length>0,top:window.scrollY})");
   assert(state?.view===view&&state.visible&&!state.feed&&state.top===0,'navigation regression '+hash+': '+JSON.stringify(state));
  }
+ await evaluate("location.hash='home'");await delay(200);
+ const storyShortcuts=await evaluate("(()=>{const bar=document.getElementById('homeStoryBar');return {visible:bar.getClientRects().length>0,links:[...bar.querySelectorAll('a')].map(a=>a.getAttribute('href')),drawer:!!document.querySelector('#drawer a[href=\\\"#storySection\\\"]'),top:bar.getBoundingClientRect().top,banner:document.querySelector('.tablo').getBoundingClientRect().top}})()");
+ assert(storyShortcuts.visible&&storyShortcuts.links.includes('#myStories')&&storyShortcuts.links.includes('#storySection')&&!storyShortcuts.drawer&&storyShortcuts.top<storyShortcuts.banner,'homepage story shortcuts failed: '+JSON.stringify(storyShortcuts));
+ await evaluate("document.querySelector('#homeStoryBar a[href=\\\"#myStories\\\"]').click()");await delay(250);
+ const myStory=await evaluate("({view:document.body.dataset.view,title:document.getElementById('storyHeading').textContent,guest:!document.getElementById('storyGuestHelp').hidden,form:document.getElementById('storyForm').hidden,bar:document.getElementById('homeStoryBar').getClientRects().length>0})");
+ assert(myStory.view==='stories'&&myStory.title==='استوری من'&&myStory.guest&&myStory.form&&!myStory.bar,'guest own-story route failed: '+JSON.stringify(myStory));
+ await evaluate("document.getElementById('storyPublicTab').click()");await delay(250);
+ const publicStory=await evaluate("({hash:location.hash,title:document.getElementById('storyHeading').textContent,guest:document.getElementById('storyGuestHelp').hidden,form:document.getElementById('storyForm').hidden})");
+ assert(publicStory.hash==='#storySection'&&publicStory.title==='استوری‌ها'&&publicStory.guest&&publicStory.form,'public stories route failed');
  const privateFiles=await evaluate("document.getElementById('fileMemberTools').hidden");
  assert(privateFiles,'private file panel visible to guest');
  const openAppearance=()=>evaluate("document.getElementById('menuBtn').click();document.getElementById('appearanceOpen').click()");
