@@ -728,6 +728,15 @@
   #appearanceStatus{font-size:.76rem;line-height:1.8;margin-top:12px;text-align:right}
   @media(max-width:580px){.appearance-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.appearance-head,.appearance-foot{padding:12px}.appearance-body{padding:12px}.theme-sample{height:62px}}
   @media(max-width:420px){html[data-text-size] .topbar .clock{font-size:.9rem}html[data-text-size] .topbar .date{font-size:.59rem}html[data-text-size] .topbar .brand-home{font-size:.86rem}html[data-text-size] .management-credit{font-size:.59rem}}
+  /* Keep large-text headers readable and avoid truncated controls on narrow phones. */
+  html[data-text-size="large"] .social-shell input,html[data-text-size="large"] .social-shell select,html[data-text-size="large"] .social-shell textarea{font-size:18px}
+  html[data-text-size="larger"] .social-shell input,html[data-text-size="larger"] .social-shell select,html[data-text-size="larger"] .social-shell textarea{font-size:20px}
+  #appearanceDialog .appearance-head button{flex:0 0 auto;min-width:44px;min-height:44px}
+  #appearanceDialog .appearance-foot button{min-height:44px;min-width:0;white-space:normal;overflow-wrap:anywhere}
+  #appearanceDialog .theme-choice,#appearanceDialog .layout-choice{overflow-wrap:anywhere}
+  html[data-theme] .social-shell .tag{color:var(--az-accent);background:var(--az-raised);border-color:var(--az-border)}
+  html[data-theme] .social-shell .btn-danger{color:#fff;background:#a33249;border-color:#a33249}
+  @media(max-width:420px){html[data-text-size] .topbar{gap:5px}html[data-text-size] .topbar .brand-home{flex-shrink:1;max-width:37%;min-width:0}html[data-text-size] .topbar-side{min-width:0}html[data-text-size] .topbar .clock{font-size:14px}html[data-text-size] .topbar .date,html[data-text-size] .management-credit{font-size:10px}}
   </style>
 </head>
 <body>
