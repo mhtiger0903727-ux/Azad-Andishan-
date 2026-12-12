@@ -222,11 +222,13 @@
     try{result(await db.auth.updateUser(nonce?{password,nonce}:{password}));const signed=await db.auth.signOut({scope:'global'});if(signed.error){await db.auth.signOut({scope:'local'});notice('رمز تغییر کرد؛ خروج سایر نشست‌ها نیازمند بررسی است.');}else notice('رمز تغییر کرد. دوباره وارد شوید.');user=null;profile=null;clearSecurity();accountView();await refresh();}finally{$('newPassword').value='';$('passwordNonce').value='';}
   },$('passwordChange'));});
   async function loadModeration(){
-    await refreshSecurity();if(!staffRole||assurance!=='aal2')return;
-    if(staffRole==='admin')await loadAdminExtras();
+    await refreshSecurity();if(!user||!staffRole||assurance!=='aal2'||mustVerify||recoveryPending)return;
+    const uid=user.id,role=staffRole;
+    if(role==='admin')await loadAdminExtras();
     const reports=result(await db.from('reports').select('id,post_id,reason,status,created_at,posts(body)').eq('status','open').order('created_at',{ascending:true}).limit(50))||[];
     const audit=result(await db.from('moderation_audit').select('id,action,target_id,previous_status,new_status,created_at').order('created_at',{ascending:false}).limit(50))||[];
-    $('reportList').replaceChildren();$('auditList').replaceChildren();
+    if(user?.id!==uid||staffRole!==role||assurance!=='aal2'||mustVerify||recoveryPending)return;
+    $('reportList').replaceChildren(el('p',reports.length.toLocaleString('fa-IR')+' گزارش باز در این صفحه','tagline'));$('auditList').replaceChildren();
     for(const report of reports){
       const row=el('article',undefined,'comment');row.append(el('b','دلیل گزارش'),el('p',report.reason),el('p',report.posts?.body||'مطلب در دسترس نیست'));
       for(const [label,status] of [['بررسی شد','reviewed'],['رد گزارش','dismissed']]){
@@ -342,11 +344,13 @@
   $('groupInviteForm').addEventListener('submit',e=>{e.preventDefault();run(async()=>{if(!requireMember()||!activeGroup)return;const target=$('inviteUser').value.trim();if(!uuidOk(target))return notice('شناسه معتبر وارد کنید.');result(await db.from('group_members').insert({group_id:activeGroup.id,user_id:target}));$('inviteUser').value='';await loadGroupChat();},$('groupInvite'));});
   $('groupSendForm').addEventListener('submit',e=>{e.preventDefault();run(async()=>{if(!requireMember()||!activeGroup)return;await sendChat('group','group','group_messages',{group_id:activeGroup.id});await loadGroupChat();},$('groupSend'));});
   async function loadAdminExtras(){
+    if(!user||staffRole!=='admin'||assurance!=='aal2'||mustVerify||recoveryPending)return;const uid=user.id;
     await loadSiteHealth();
-    if(staffRole!=='admin'||assurance!=='aal2')return;
-    const stats=result(await db.from('site_activity').select('*').maybeSingle());$('siteActivity').replaceChildren();
+    if(user?.id!==uid||staffRole!=='admin'||assurance!=='aal2'||mustVerify||recoveryPending)return;
+    const stats=result(await db.from('site_activity').select('*').maybeSingle());if(user?.id!==uid||staffRole!=='admin'||assurance!=='aal2'||mustVerify||recoveryPending)return;$('siteActivity').replaceChildren();
     if(stats)for(const [k,label] of Object.entries({profiles_count:'تعداد اعضا',posts_count:'تعداد مطالب',comments_count:'تعداد نظرها',posts_last_week:'مطالب هفته',open_reports:'گزارش باز'}))$('siteActivity').append(el('p',label+': '+stats[k]));
-    const requests=result(await db.from('account_deletion_requests').select('user_id,created_at').order('created_at').limit(50))||[];$('deletionQueue').replaceChildren();
+    const requests=result(await db.from('account_deletion_requests').select('user_id,created_at').order('created_at').limit(50))||[];if(user?.id!==uid||staffRole!=='admin'||assurance!=='aal2'||mustVerify||recoveryPending)return;$('deletionQueue').replaceChildren();
+    if(!requests.length)$('deletionQueue').append(el('p','درخواست حذف حساب در صف نیست.','muted'));
     for(const r of requests)$('deletionQueue').append(el('p',r.user_id+' — '+dateFormat.format(new Date(r.created_at))+' — نیازمند بررسی و حذف امن سرور'));
   }
   $('suspendForm').addEventListener('submit',e=>{e.preventDefault();run(async()=>{if(staffRole!=='admin'||assurance!=='aal2')return;const uid=$('suspendUser').value.trim(),days=Number($('suspendDays').value),reason=$('suspendReason').value.trim();if(!uuidOk(uid)||!Number.isInteger(days)||days<1||days>90||reason.length<5||uid===user.id)return notice('اطلاعات تعلیق معتبر نیست.');if(!confirm('حساب کاربر موقتاً از ارسال محتوا محروم شود؟'))return;const values={until_at:new Date(Date.now()+days*86400000).toISOString(),reason};const old=result(await db.from('suspensions').select('user_id').eq('user_id',uid).maybeSingle());result(await(old?db.from('suspensions').update(values).eq('user_id',uid):db.from('suspensions').insert({user_id:uid,...values})));await loadModeration();notice('تعلیق ثبت شد.');},$('suspendBtn'));});
