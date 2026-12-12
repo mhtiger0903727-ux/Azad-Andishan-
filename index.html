@@ -621,6 +621,9 @@
   .drawer{height:100dvh}
   @media(max-width:760px){.public-layout{grid-template-columns:minmax(0,1fr);gap:0}.hero{padding-top:88px}.hero-actions a{flex:1 1 130px}.topbar{gap:8px}.menu-btn{width:44px;height:44px;padding:0 9px}.brand-home img{width:26px;height:26px}.date{font-size:.6rem}.clock{font-size:.9rem}.social-shell h2{font-size:1.1rem}}
   @media(max-width:360px){.brand-home img{display:none}.date{display:none}.hero-actions a{flex-basis:100%}#searchForm{grid-template-columns:minmax(0,1fr)}}
+  .management-credit{font-size:.64rem;line-height:1.55;color:#b5c9d8;margin-top:3px;overflow-wrap:anywhere}
+  @media(max-width:760px){.management-credit{font-size:.59rem}.topbar-side>div{min-width:0}.hero{padding-top:96px}}
+  @media(max-width:360px){.topbar-side .date{display:block;font-size:.57rem}.management-credit{font-size:.57rem}.hero{padding-top:108px}}
   </style>
 </head>
 <body>
@@ -628,7 +631,7 @@
 <header class="topbar">
   <button type="button" class="menu-btn" id="menuBtn" aria-label="باز کردن منو" aria-expanded="false" aria-controls="drawer"><span></span><span></span><span></span></button>
   <a class="brand-home" href="#home"><img src="./icon.svg" alt="" width="32" height="32">آزاد اندیشان</a>
-  <div class="topbar-side"><div><div class="clock" id="clock"></div><div class="date" id="jDate"></div></div></div>
+  <div class="topbar-side"><div><div class="clock" id="clock"></div><div class="date" id="jDate"></div><div class="management-credit">با مدیریت محمد حسین تقی پور</div></div></div>
 </header>
 <nav class="drawer" id="drawer" aria-hidden="true">
   <div class="drawer-head"><span>منوی اصلی</span><button type="button" class="close-btn" id="closeBtn" aria-label="بستن منو">&times;</button></div>
