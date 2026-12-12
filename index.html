@@ -5,7 +5,7 @@
   <meta name="referrer" content="no-referrer">
   <meta name="theme-color" content="#080f24">
   <link rel="manifest" href="./manifest.webmanifest">
-  <link rel="icon" href="./icon.svg" type="image/svg+xml">
+  <link rel="icon" href="./icon.svg?v=2" type="image/svg+xml">
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="description" content="آزاد اندیشان - ایده های برتر">
@@ -737,13 +737,17 @@
   html[data-theme] .social-shell .tag{color:var(--az-accent);background:var(--az-raised);border-color:var(--az-border)}
   html[data-theme] .social-shell .btn-danger{color:#fff;background:#a33249;border-color:#a33249}
   @media(max-width:420px){html[data-text-size] .topbar{gap:5px}html[data-text-size] .topbar .brand-home{flex-shrink:1;max-width:37%;min-width:0}html[data-text-size] .topbar-side{min-width:0}html[data-text-size] .topbar .clock{font-size:14px}html[data-text-size] .topbar .date,html[data-text-size] .management-credit{font-size:10px}}
+  .site-logo{display:block;width:112px;height:112px;object-fit:contain;margin:0 auto 8px;border-radius:16px;background:#fff;box-shadow:0 3px 14px #0002}
+  .brand-home img{border-radius:8px;object-fit:contain;background:#fff}
+  @media(max-width:640px){.site-logo{width:88px;height:88px;margin-bottom:6px;border-radius:12px}}
+  html[data-layout="compact"] .site-logo{width:72px;height:72px}
   </style>
 </head>
 <body>
 <a class="skip-link" href="#feedTitle">رفتن به مطالب</a>
 <header class="topbar">
   <button type="button" class="menu-btn" id="menuBtn" aria-label="باز کردن منو" aria-expanded="false" aria-controls="drawer"><span></span><span></span><span></span></button>
-  <a class="brand-home" href="#home"><img src="./icon.svg" alt="" width="32" height="32"><span id="brandName">آزاد اندیشان</span></a>
+  <a class="brand-home" href="#home"><img src="./icon.svg?v=2" alt="" width="32" height="32"><span id="brandName">آزاد اندیشان</span></a>
   <div class="topbar-side"><div><div class="clock" id="clock"></div><div class="date" id="jDate" aria-label="تاریخ شمسی"></div><div class="management-credit">با مدیریت محمد حسین تقی پور</div></div></div>
 </header>
 <nav class="drawer" id="drawer" aria-hidden="true">
@@ -754,6 +758,7 @@
 <main id="home">
 <div class="hero">
   <div class="tablo">
+    <img id="siteLogo" class="site-logo" src="./icon.svg?v=2" alt="نشان آزاد اندیشان" width="112" height="112" decoding="async">
     <h1 class="neon-title" id="siteTitle">آزاد اندیشان</h1>
     <p class="neon-sub" id="siteTagline">ایده‌های برتر</p>
   </div>
