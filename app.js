@@ -291,9 +291,9 @@
     await db.auth.signOut({scope:'local'});user=null;profile=null;clearSecurity();accountView();await refresh();notice('حساب حذف شد.');
   },$('eraseAccount')));
   async function loadNotifications(){
-    if(!requireMember())return;const uid=user.id;const rows=result(await db.from('notifications').select('id,kind,created_at,is_read').order('created_at',{ascending:false}).limit(50))||[];if(user?.id!==uid)return;
+    if(!requireMember())return;const uid=user.id;const rows=result(await db.from('notifications').select('id,kind,created_at,is_read').order('created_at',{ascending:false}).limit(50))||[];if(user?.id!==uid||mustVerify||recoveryPending)return;
     const labels={comment:'نظر جدید',like:'پسندیدن مطلب',follow:'دنبال‌کننده جدید',message:'پیام خصوصی',group_invite:'دعوت گروه',group_message:'پیام گروهی'};
-    $('notificationList').replaceChildren();for(const n of rows){const r=el('div',undefined,'comment');r.append(el('b',(n.is_read?'':'● ')+(labels[n.kind]||'اعلان')),el('p',dateFormat.format(new Date(n.created_at))));if(!n.is_read)r.append(button('خوانده شد',async()=>{if(!requireMember())return;result(await db.from('notifications').update({is_read:true}).eq('id',n.id));await loadNotifications();}));$('notificationList').append(r);}if(!rows.length)$('notificationList').append(el('p','اعلان جدیدی نیست.'));
+    $('notificationList').replaceChildren();const unread=rows.filter(n=>!n.is_read).length;$('notificationList').append(el('p',unread.toLocaleString('fa-IR')+' اعلان خوانده‌نشده در ۵۰ اعلان اخیر','tagline'));for(const n of rows){const r=el('div',undefined,'comment');r.append(el('b',(n.is_read?'خوانده‌شده · ':'جدید · ')+(labels[n.kind]||'اعلان')),el('p',dateFormat.format(new Date(n.created_at))));if(!n.is_read)r.append(button('خوانده شد',async()=>{if(!requireMember())return;result(await db.from('notifications').update({is_read:true}).eq('id',n.id));await loadNotifications();}));$('notificationList').append(r);}if(!rows.length)$('notificationList').append(el('p','اعلانی ثبت نشده.'));
   }
   $('notifyRefresh').addEventListener('click',()=>run(loadNotifications,$('notifyRefresh')));
   $('memberSearchForm').addEventListener('submit',e=>{e.preventDefault();run(async()=>{if(!requireMember())return;const uid=user.id,term=$('memberSearch').value.trim().replace(/[%_]/g,'');if(!term)return;
