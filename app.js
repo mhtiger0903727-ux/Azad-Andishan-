@@ -10,12 +10,13 @@
   function updateView(navigate=false){
     if(adminMode)return;
     const hash=location.hash.slice(1);
-    const views={account:'account',weeklySection:'weekly',memberTools:'messages',installSection:'install',about:'about',newsSection:'news',storySection:'stories'};
+    const views={account:'account',weeklySection:'weekly',memberTools:'messages',installSection:'install',about:'about',newsSection:'news',storySection:'stories',filesSection:'files'};
     document.body.classList.add('public-mode');
     document.body.dataset.view=views[hash]||'home';
     $('messagesUnavailable').hidden=!!profile&&!mustVerify&&!recoveryPending;
     if(navigate&&hash==='newsSection'&&db)run(loadNews);
     if(navigate&&hash==='storySection'&&db)run(loadStories);
+    if(navigate&&hash==='filesSection'&&db&&profile)run(loadMyFiles);
     if(navigate)requestAnimationFrame(()=>{if(hash==='feedTitle')$('feedTitle').scrollIntoView({block:'start'});else window.scrollTo({top:0,behavior:'instant'});});
   }
   window.addEventListener('hashchange',()=>updateView(true));
@@ -48,7 +49,7 @@
   async function run(fn, btn){if(btn)btn.disabled=true;try{await fn();}catch(e){notice(e && e.code==='23505'?'این مورد قبلاً ثبت شده.':e && e.code==='P0001'?'تعداد عملیات زیاد است؛ یک دقیقه دیگر تلاش کنید.':'عملیات انجام نشد. اتصال، دسترسی و اطلاعات واردشده را بررسی کنید.');}finally{if(btn)btn.disabled=false;}}
   function requireMember(){if(!publicAccounts||!db||!user||!profile||mustVerify||recoveryPending){notice('ابتدا وارد حساب شوید و نام نمایشی خود را ثبت کنید.');return false;}return true;}
   function staffAccess(){return !!user&&!mustVerify&&!recoveryPending&&['admin','moderator'].includes(staffRole)&&(assurance==='aal2'||(assurance==='aal1'&&staffRole==='admin'&&staffPasswordOnly));}
-  function accountView(){ $('storyForm').hidden=!publicAccounts||!profile||mustVerify||recoveryPending; $('memberTools').hidden=!profile||mustVerify||recoveryPending; $('recoveryNotice').hidden=!recoveryPending; $('passwordChangeForm').hidden=mustVerify; $('savedBtn').hidden=!profile||mustVerify; $('adminExtras').hidden=staffRole!=='admin'||!staffAccess(); $('authPanel').hidden=!!user; $('profilePanel').hidden=!publicAccounts||!user||mustVerify||recoveryPending; $('composePanel').hidden=!profile||mustVerify||recoveryPending; $('securityPanel').hidden=!user||(adminMode&&staffPasswordOnly&&staffAccess()); $('moderationPanel').hidden=!staffAccess(); $('signOut').hidden=!user; $('accountName').textContent=profile?profile.display_name:''; $('displayName').value=profile?profile.display_name:''; $('bio').value=profile?profile.bio:''; updateBioCount();updateView(); }
+  function accountView(){ $('fileMemberTools').hidden=!publicAccounts||!profile||mustVerify||recoveryPending;$('fileAccessHelp').hidden=!$('fileMemberTools').hidden; $('storyForm').hidden=!publicAccounts||!profile||mustVerify||recoveryPending; $('memberTools').hidden=!profile||mustVerify||recoveryPending; $('recoveryNotice').hidden=!recoveryPending; $('passwordChangeForm').hidden=mustVerify; $('savedBtn').hidden=!profile||mustVerify; $('adminExtras').hidden=staffRole!=='admin'||!staffAccess(); $('authPanel').hidden=!!user; $('profilePanel').hidden=!publicAccounts||!user||mustVerify||recoveryPending; $('composePanel').hidden=!profile||mustVerify||recoveryPending; $('securityPanel').hidden=!user||(adminMode&&staffPasswordOnly&&staffAccess()); $('moderationPanel').hidden=!staffAccess(); $('signOut').hidden=!user; $('accountName').textContent=profile?profile.display_name:''; $('displayName').value=profile?profile.display_name:''; $('bio').value=profile?profile.bio:''; updateBioCount();updateView(); }
   async function loadProfile(){profile=publicAccounts&&user&&!recoveryPending&&!mustVerify?result(await db.from('profiles').select('id,display_name,bio').eq('id',user.id).maybeSingle()):null;accountView();if(profile&&!mustVerify)await loadMemberSettings();}
   async function refresh(){generation++;offset=0;$('moreBtn').hidden=true;$('emptyFeed').hidden=true;$('feed').replaceChildren();await loadFeed();}
   const validEmail=()=>{const v=$('email').value.trim();return $('email').validity.valid&&v?v:'';};
@@ -194,7 +195,7 @@
   }
 
   function clearSecurity(){
-    resetNewsEditor();$('newsAdminList').replaceChildren();$('storyAdminList').replaceChildren();$('storyBody').value='';
+    resetNewsEditor();$('newsAdminList').replaceChildren();$('storyAdminList').replaceChildren();$('publicFilesList').replaceChildren();$('fileList').replaceChildren();$('storyBody').value='';
     staffRole=null;staffPasswordOnly=false;assurance=null;pendingFactor=null;mustVerify=false;recoveryPending=false;
     clearMemberData();
     $('mfaSecret').textContent='';$('mfaSetup').hidden=true;$('mfaCode').value='';$('mfaFactor').replaceChildren();$('mfaForm').hidden=true;$('newPassword').value='';$('passwordNonce').value='';$('confirmEmailCode').value='';$('recoveryCode').value='';$('recoveryForm').hidden=true;
@@ -265,10 +266,17 @@
   $('storyAdminRefresh').addEventListener('click',()=>run(loadAdminStories,$('storyAdminRefresh')));
   $('storyForm').addEventListener('submit',e=>{e.preventDefault();run(async()=>{if(!requireMember())return;const body=$('storyBody').value.trim();if(!body||body.length>500)return notice('متن استوری را بررسی کنید.');result(await db.from('member_stories').insert({body}).select('id').single());$('storyBody').value='';await loadStories();notice('استوری منتشر شد.');},$('storySave'));});
 
+
+  function fileCard(m,bucket,kind){const row=el('article',undefined,'comment');row.append(el('b',mediaLabel(m.mime_type)),el('p',kind+' • '+(m.bytes/1048576).toFixed(2)+' مگابایت'),el('small',dateFormat.format(new Date(m.created_at))));row.append(button('دریافت فایل',async()=>{if(!(staffAccess()&&staffRole==='admin'&&bucket==='azad-media')&&!requireMember())return;const r=result(await db.storage.from(bucket).createSignedUrl(m.object_path,120));const url=new URL(r.signedUrl,config.url);if(url.origin!==config.url)throw Error('invalid media origin');const a=el('a','باز کردن فایل');a.href=url.href;a.target='_blank';a.rel='noopener noreferrer';row.append(a);}));return row;}
+  async function loadMyFiles(){if(!requireMember())return;const uid=user.id;const [post,chat]=await Promise.all([db.from('post_media').select('id,object_path,mime_type,bytes,created_at').eq('uploader_id',uid).eq('scan_status','clean').order('created_at',{ascending:false}).limit(100),db.from('message_media').select('id,object_path,mime_type,bytes,created_at').eq('uploader_id',uid).order('created_at',{ascending:false}).limit(100)]);const posts=result(post)||[],chats=result(chat)||[];if(user?.id!==uid||!profile||mustVerify||recoveryPending)return;const root=$('fileList');root.replaceChildren();for(const m of posts)root.append(fileCard(m,'azad-media','عمومی'));for(const m of chats)root.append(fileCard(m,'azad-chat-media','خصوصی'));if(!posts.length&&!chats.length)root.append(el('p','فایلی برای نمایش وجود ندارد.','muted'));}
+  async function loadPublicFiles(){if(!staffAccess()||staffRole!=='admin')return;const uid=user.id;const rows=result(await db.from('post_media').select('id,object_path,mime_type,bytes,created_at').eq('scan_status','clean').order('created_at',{ascending:false}).limit(100))||[];if(user?.id!==uid||!staffAccess()||staffRole!=='admin')return;const root=$('publicFilesList');root.replaceChildren();for(const m of rows)root.append(fileCard(m,'azad-media','عمومی'));if(!rows.length)root.append(el('p','فایل عمومی تأییدشده‌ای وجود ندارد.','muted'));}
+  $('filesRefresh').addEventListener('click',()=>run(loadMyFiles,$('filesRefresh')));
+  $('publicFilesRefresh').addEventListener('click',()=>run(loadPublicFiles,$('publicFilesRefresh')));
+
   async function loadModeration(){
     await refreshSecurity();if(!user||!staffAccess()||mustVerify||recoveryPending)return;
     const uid=user.id,role=staffRole;
-    if(role==='admin'){await loadAdminExtras();await run(loadAdminNews);}await run(loadAdminStories);
+    if(role==='admin'){await loadAdminExtras();await run(loadAdminNews);await run(loadPublicFiles);}await run(loadAdminStories);
     const reports=result(await db.from('reports').select('id,post_id,reason,status,created_at,posts(body)').eq('status','open').order('created_at',{ascending:true}).limit(50))||[];
     const audit=result(await db.from('moderation_audit').select('id,action,target_id,previous_status,new_status,created_at').order('created_at',{ascending:false}).limit(50))||[];
     if(user?.id!==uid||staffRole!==role||!staffAccess()||mustVerify||recoveryPending)return;
