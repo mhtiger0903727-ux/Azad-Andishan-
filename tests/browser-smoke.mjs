@@ -11,7 +11,7 @@ const sdk=`export function createClient(){
 const checks=`(()=>{
  const done=()=>{try{
  const $=id=>document.getElementById(id);
- if(!$('status').textContent.includes('پیش‌نمایش متصل'))throw Error('preview boot incomplete: '+$('status').textContent);
+ if(!$('status').textContent.includes('مطالب عمومی را مشاهده می‌کنید.'))throw Error('preview boot incomplete: '+$('status').textContent);
  for(const id of ['loginBtn','signupBtn','resetRequest','mediaFiles','dmFiles','groupFiles','pushEnable'])if(!$(id).disabled)throw Error('gate open: '+id);
  for(const id of ['memberTools','composePanel','moderationPanel'])if(!$(id).hidden)throw Error('private panel visible: '+id);
  $('menuBtn').click();if($('menuBtn').getAttribute('aria-expanded')!=='true')throw Error('menu open failed');
@@ -60,10 +60,16 @@ try{
  const navigation=await cdp('Page.navigate',{url:target});
  assert(!navigation.errorText,'Chrome navigation failed: '+navigation.errorText);
  let status=null;
- for(let i=0;i<80;i++){try{status=await evaluate("({url:location.href,title:document.title,ready:document.readyState,status:document.getElementById('status')?.textContent||'',smoke:document.documentElement?.dataset.smoke||'',reason:document.documentElement?.dataset.reason||''})");if(status?.status.includes('پیش‌نمایش متصل'))break;}catch{}await delay(200);}
- assert(status?.status.includes('پیش‌نمایش متصل'),'preview boot did not complete: '+JSON.stringify(status)+' '+exceptions.slice(-3).join('; '));
+ for(let i=0;i<80;i++){try{status=await evaluate("({url:location.href,title:document.title,ready:document.readyState,status:document.getElementById('status')?.textContent||'',smoke:document.documentElement?.dataset.smoke||'',reason:document.documentElement?.dataset.reason||''})");if(status?.status.includes('مطالب عمومی را مشاهده می‌کنید.'))break;}catch{}await delay(200);}
+ assert(status?.status.includes('مطالب عمومی را مشاهده می‌کنید.'),'preview boot did not complete: '+JSON.stringify(status)+' '+exceptions.slice(-3).join('; '));
  const result=await evaluate(`(()=>{try{const $=id=>document.getElementById(id);for(const id of ['loginBtn','signupBtn','resetRequest','mediaFiles','dmFiles','groupFiles','pushEnable'])if(!$(id).disabled)throw Error('gate open: '+id);for(const id of ['memberTools','composePanel','moderationPanel'])if(!$(id).hidden)throw Error('private panel visible: '+id);$('menuBtn').click();if($('menuBtn').getAttribute('aria-expanded')!=='true')throw Error('menu open failed');$('closeBtn').click();if($('menuBtn').getAttribute('aria-expanded')!=='false')throw Error('menu close failed');if(document.documentElement.scrollWidth>document.documentElement.clientWidth+2)throw Error('horizontal overflow: '+document.documentElement.scrollWidth+'/'+document.documentElement.clientWidth);return {ok:true};}catch(e){return {ok:false,reason:e.message};}})()`);
  assert(result?.ok,result?.reason||'browser assertions incomplete');
+ const publicViews=await evaluate(`(()=>{const $=id=>document.getElementById(id);const visible=id=>getComputedStyle($(id)).display!=='none'&&$(id).getClientRects().length>0;return {home:document.body.dataset.view==='home',feed:visible('feedSection'),account:visible('account'),weekly:visible('weeklySection'),about:visible('about'),install:visible('installSection'),quiet:$('status').classList.contains('status-quiet'),filters:document.querySelector('.feed-filters').open};})()`);
+ assert(publicViews?.home&&publicViews.feed&&publicViews.quiet&&!publicViews.account&&!publicViews.weekly&&!publicViews.about&&!publicViews.install&&!publicViews.filters,'public home clutter regression: '+JSON.stringify(publicViews));
+ await evaluate("location.hash='account'");
+ await delay(400);
+ const accountView=await evaluate("({view:document.body.dataset.view,account:document.getElementById('account').getClientRects().length>0,feed:document.getElementById('feedSection').getClientRects().length>0})");
+ assert(accountView?.view==='account'&&accountView.account&&!accountView.feed,'account navigation failed: '+JSON.stringify(accountView));
  const adminNav=await cdp('Page.navigate',{url:target+'?admin=1#account'});
  assert(!adminNav.errorText,'admin navigation failed: '+adminNav.errorText);
  let admin=null;
