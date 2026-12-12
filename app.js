@@ -88,7 +88,48 @@
 
   function requireMember(){if(!publicAccounts||!db||!user||!profile||mustVerify||recoveryPending){notice('ابتدا وارد حساب شوید و نام نمایشی خود را ثبت کنید.');return false;}return true;}
   function staffAccess(){return !!user&&!mustVerify&&!recoveryPending&&['admin','moderator'].includes(staffRole)&&(assurance==='aal2'||(assurance==='aal1'&&staffRole==='admin'&&staffPasswordOnly));}
-  function accountView(){ void refreshAppearanceScope(); $('ownerTools').hidden=!staffAccess()||!staffIsOwner;for(const opt of $('staffInviteRole').options)opt.disabled=opt.value!=='member'&&!staffIsOwner;if(!staffIsOwner)$('staffInviteRole').value='member'; $('supportMemberTools').hidden=!publicAccounts||!profile||mustVerify||recoveryPending;$('supportAccess').hidden=!$('supportMemberTools').hidden; $('clubPersonal').hidden=!publicAccounts||!profile||mustVerify||recoveryPending; $('memberCase').hidden=true;$('memberCase').textContent='';if(profile&&!mustVerify&&!recoveryPending)run(loadOwnCase); $('avatarControls').hidden=!profile||mustVerify||recoveryPending;const av=$('profileAvatar');av.hidden=true;av.removeAttribute('src');if(profile?.avatar_media_id&&!mustVerify&&!recoveryPending)attachAvatar(av,profile.avatar_media_id,true); $('fileMemberTools').hidden=!publicAccounts||!profile||mustVerify||recoveryPending;$('fileAccessHelp').hidden=!$('fileMemberTools').hidden; $('storyForm').hidden=!publicAccounts||!profile||mustVerify||recoveryPending; $('memberTools').hidden=!profile||mustVerify||recoveryPending; $('recoveryNotice').hidden=!recoveryPending; $('passwordSettings').hidden=!user||mustVerify;$('passwordChangeForm').hidden=mustVerify;if(recoveryPending)$('passwordSettings').open=true; $('savedBtn').hidden=!profile||mustVerify; $('adminExtras').hidden=staffRole!=='admin'||!staffAccess(); $('authPanel').hidden=!!user; $('profilePanel').hidden=!publicAccounts||!user||mustVerify||recoveryPending; $('composePanel').hidden=!profile||mustVerify||recoveryPending; $('securityPanel').hidden=!user||(adminMode&&staffPasswordOnly&&staffAccess()); $('moderationPanel').hidden=!staffAccess(); $('signOut').hidden=!user; $('accountName').textContent=profile?profile.display_name:'تکمیل پروفایل';$('memberSummary').textContent=profile?'پنل شخصی شما':'نام نمایشی خود را برای فعال شدن پنل ثبت کنید.'; $('displayName').value=profile?profile.display_name:''; $('bio').value=profile?profile.bio:''; updateBioCount();updateView(); }
+
+  // Internal admin pages retain the existing in-memory authenticated session.
+  const adminPageButtons=[...document.querySelectorAll('[data-admin-target]')];
+  const adminPages=[...document.querySelectorAll('[data-admin-page]')];
+  let activeAdminPage='dashboard',adminRouteRevision=0;
+  function adminPageAllowed(page){if(!staffAccess())return false;if(page==='dashboard')return true;const b=adminPageButtons.find(x=>x.dataset.adminTarget===page);if(!b)return false;return b.dataset.adminRole==='staff'||(staffRole==='admin'&&(b.dataset.adminRole==='admin'||(b.dataset.adminRole==='owner'&&staffIsOwner)));}
+  function renderAdminPage(){
+    const allowed=staffAccess();
+    document.body.classList.toggle('admin-authenticated',adminMode&&allowed);
+    if(!adminPageAllowed(activeAdminPage))activeAdminPage='dashboard';
+    document.body.dataset.adminView=activeAdminPage;
+    for(const b of adminPageButtons)b.hidden=!adminPageAllowed(b.dataset.adminTarget);
+    for(const page of adminPages)page.hidden=!allowed||page.dataset.adminPage!==activeAdminPage||!adminPageAllowed(page.dataset.adminPage);
+    $('adminDashboard').hidden=!allowed||activeAdminPage!=='dashboard';
+    $('adminPageNav').hidden=!allowed||activeAdminPage==='dashboard';
+    $('adminSessionBar').hidden=!allowed;
+    $('adminPageLabel').textContent=adminPageButtons.find(b=>b.dataset.adminTarget===activeAdminPage)?.querySelector('strong')?.textContent||'';
+    $('adminExtras').hidden=!allowed||staffRole!=='admin';
+    $('ownerTools').hidden=!allowed||!staffIsOwner;
+    if(adminMode&&allowed&&activeAdminPage==='security')$('passwordSettings').open=true;
+    // Keep MFA controls available to staff; password-only owners need not enroll.
+    if(adminMode&&allowed&&activeAdminPage==='security'&&!staffPasswordOnly)$('securityPanel').hidden=false;
+  }
+  function requestedAdminPage(){const hash=location.hash.slice(1);return hash.startsWith('admin-')?hash.slice(6):'dashboard';}
+  function writeAdminRoute(page,replace=false){if(!adminMode)return;const hash=page==='dashboard'?'#account':'#admin-'+page;if(location.hash!==hash)history[replace?'replaceState':'pushState'](null,'',location.pathname+location.search+hash);}
+  async function loadAdminPage(page){if(!adminPageAllowed(page))return;const loaders={profile:loadStaffProfile,stories:loadAdminStories,notifications:loadStaffNotifications,invites:loadStaffInvites,settings:loadSiteSettings,staff:loadStaffDirectory,support:()=>loadSupport(true),members:loadMemberCases,files:loadPublicFiles,news:loadAdminNews,health:loadSiteHealth,analytics:async()=>{await Promise.all([run(loadAdminExtras),run(loadDashboard)]);},deletions:loadAdminExtras,reports:loadReportQueue,audit:loadAuditQueue};if(loaders[page])await run(loaders[page]);}
+  async function navigateAdmin(page,{historyMode='push',load=true}={}){
+    if(!staffAccess())return;
+    if(!adminPageAllowed(page))page='dashboard';
+    activeAdminPage=page;const rev=++adminRouteRevision;renderAdminPage();
+    if(historyMode!=='none')writeAdminRoute(page,historyMode==='replace');
+    requestAnimationFrame(()=>{if(rev===adminRouteRevision){window.scrollTo({top:0,behavior:'instant'});if(page==='security')$('newPassword').focus({preventScroll:true});else if(page!=='dashboard')$('adminBack').focus({preventScroll:true});}});
+    if(load)await loadAdminPage(page);
+  }
+  for(const b of adminPageButtons)b.addEventListener('click',()=>void navigateAdmin(b.dataset.adminTarget));
+  $('adminBack').addEventListener('click',()=>void navigateAdmin('dashboard'));
+  $('adminLogout').addEventListener('click',()=>$('signOut').click());
+  function syncAdminRoute(){if(adminMode&&staffAccess())void navigateAdmin(requestedAdminPage(),{historyMode:'replace'});}
+  window.addEventListener('popstate',syncAdminRoute);
+  window.addEventListener('hashchange',syncAdminRoute);
+
+  function accountView(){ void refreshAppearanceScope(); $('ownerTools').hidden=!staffAccess()||!staffIsOwner;for(const opt of $('staffInviteRole').options)opt.disabled=opt.value!=='member'&&!staffIsOwner;if(!staffIsOwner)$('staffInviteRole').value='member'; $('supportMemberTools').hidden=!publicAccounts||!profile||mustVerify||recoveryPending;$('supportAccess').hidden=!$('supportMemberTools').hidden; $('clubPersonal').hidden=!publicAccounts||!profile||mustVerify||recoveryPending; $('memberCase').hidden=true;$('memberCase').textContent='';if(profile&&!mustVerify&&!recoveryPending)run(loadOwnCase); $('avatarControls').hidden=!profile||mustVerify||recoveryPending;const av=$('profileAvatar');av.hidden=true;av.removeAttribute('src');if(profile?.avatar_media_id&&!mustVerify&&!recoveryPending)attachAvatar(av,profile.avatar_media_id,true); $('fileMemberTools').hidden=!publicAccounts||!profile||mustVerify||recoveryPending;$('fileAccessHelp').hidden=!$('fileMemberTools').hidden; $('storyForm').hidden=!publicAccounts||!profile||mustVerify||recoveryPending; $('memberTools').hidden=!profile||mustVerify||recoveryPending; $('recoveryNotice').hidden=!recoveryPending; $('passwordSettings').hidden=!user||mustVerify;$('passwordChangeForm').hidden=mustVerify;if(recoveryPending)$('passwordSettings').open=true; $('savedBtn').hidden=!profile||mustVerify; $('adminExtras').hidden=staffRole!=='admin'||!staffAccess(); $('authPanel').hidden=!!user; $('profilePanel').hidden=!publicAccounts||!user||mustVerify||recoveryPending; $('composePanel').hidden=!profile||mustVerify||recoveryPending; $('securityPanel').hidden=!user||(adminMode&&staffPasswordOnly&&staffAccess()); $('moderationPanel').hidden=!staffAccess(); $('signOut').hidden=!user; $('accountName').textContent=profile?profile.display_name:'تکمیل پروفایل';$('memberSummary').textContent=profile?'پنل شخصی شما':'نام نمایشی خود را برای فعال شدن پنل ثبت کنید.'; $('displayName').value=profile?profile.display_name:''; $('bio').value=profile?profile.bio:''; updateBioCount();updateView();renderAdminPage(); }
   async function loadProfile(){profile=publicAccounts&&user&&!recoveryPending&&!mustVerify?result(await db.from('profiles').select('id,display_name,bio,avatar_media_id').eq('id',user.id).maybeSingle()):null;accountView();if(profile&&!mustVerify)await loadMemberSettings();}
   async function refresh(){generation++;offset=0;$('moreBtn').hidden=true;$('emptyFeed').hidden=true;$('feed').replaceChildren();await loadFeed();}
   const validEmail=()=>{const v=$('email').value.trim();return $('email').validity.valid&&v?v:'';};
@@ -134,7 +175,7 @@
         notice('اگر ثبت‌نام پذیرفته شده باشد، کد تأیید ایمیل ارسال می‌شود.');
       }else{
         result(await db.auth.signInWithPassword({email,password,options:captchaOptions()}));
-        try{user=await checkedUser();await refreshSecurity();if(!mustVerify)await loadProfile();if(adminMode){notice(staffAccess()?'ورود مدیریت انجام شد.':mustVerify?'رمز دومرحله‌ای را وارد کنید.':'ابتدا رمزساز را راه‌اندازی و تأیید کنید.');if(staffAccess())await run(loadModeration);}else{await refresh();notice(mustVerify?'برای ادامه رمز دومرحله‌ای را وارد کنید.':'ورود انجام شد.');}}
+        try{user=await checkedUser();await refreshSecurity();if(!mustVerify)await loadProfile();if(adminMode){notice(staffAccess()?'ورود مدیریت انجام شد.':mustVerify?'رمز دومرحله‌ای را وارد کنید.':'ابتدا رمزساز را راه‌اندازی و تأیید کنید.');if(staffAccess())await navigateAdmin(requestedAdminPage(),{historyMode:'replace'});}else{await refresh();notice(mustVerify?'برای ادامه رمز دومرحله‌ای را وارد کنید.':'ورود انجام شد.');}}
         catch(e){await db.auth.signOut({scope:'local'});user=null;profile=null;clearSecurity();accountView();throw e;}
       }
     }finally{$('password').value='';}
@@ -246,6 +287,7 @@
   }
 
   function clearSecurity(){
+    activeAdminPage='dashboard';adminRouteRevision++;if(adminMode)writeAdminRoute('dashboard',true);$('siteHealth').replaceChildren();$('siteActivity').replaceChildren();$('deletionQueue').replaceChildren();$('suspendForm').reset();
     resetNewsEditor();$('newsAdminList').replaceChildren();$('storyAdminList').replaceChildren();$('publicFilesList').replaceChildren();$('fileList').replaceChildren();$('memberCaseList').replaceChildren();$('memberCaseDetail').replaceChildren();$('memberCaseSearch').value='';$('clubHistory').replaceChildren();$('clubChart').replaceChildren();$('clubReferralCode').textContent='';$('clubReferralInput').value='';$('clubScore').textContent='امتیاز من';$('pointsForm').reset();memberSupportId=null;adminSupportId=null;for(const id of ['supportList','supportMessages','supportAdminList','supportAdminMessages','staffNotifyList','dashboardStats','dashboardTrend','dashboardInsights','staffInviteList','staffEmailList','staffRoleHistory','archiveList'])$(id).replaceChildren();$('siteSettingsForm').reset();$('staffAvatar').hidden=true;$('staffAvatar').removeAttribute('src');$('staffCase').textContent='';$('staffProfileForm').reset();$('staffInviteForm').reset();$('staffRoleForm').reset();$('supportDetail').hidden=true;$('supportAdminDetail').hidden=true;$('supportNewForm').reset();$('supportReplyBody').value='';$('supportAdminBody').value='';$('storyBody').value='';
     staffRole=null;staffPasswordOnly=false;staffIsOwner=false;assurance=null;pendingFactor=null;mustVerify=false;recoveryPending=false;
     clearMemberData();
@@ -289,7 +331,7 @@
     try{
       result(await db.auth.mfa.challengeAndVerify({factorId,code}));
       pendingFactor=null;$('mfaSecret').textContent='';$('mfaSetup').hidden=true;
-      await refreshSecurity();if(!mustVerify&&!recoveryPending)await loadProfile();if(!recoveryPending&&!adminMode)await refresh();if(adminMode&&staffAccess())await run(loadModeration);notice(recoveryPending?'تأیید انجام شد؛ رمز جدید را تعیین کنید.':'تأیید دومرحله‌ای انجام شد.');
+      await refreshSecurity();if(!mustVerify&&!recoveryPending)await loadProfile();if(!recoveryPending&&!adminMode)await refresh();if(adminMode&&staffAccess())await navigateAdmin(requestedAdminPage(),{historyMode:'replace'});notice(recoveryPending?'تأیید انجام شد؛ رمز جدید را تعیین کنید.':'تأیید دومرحله‌ای انجام شد.');
     }finally{$('mfaCode').value='';}
   },$('mfaVerify'));});
   $('passwordNonceRequest').addEventListener('click',()=>run(async()=>{if(!user||mustVerify)return;result(await db.auth.reauthenticate());notice('کد تأیید تغییر رمز را در ایمیل بررسی کنید.');},$('passwordNonceRequest')));
@@ -348,7 +390,7 @@
   let memberSupportId=null,adminSupportId=null;
   const supportAllowed=admin=>admin?(staffAccess()&&staffRole==='admin'):!!(publicAccounts&&profile&&user&&!mustVerify&&!recoveryPending);
   async function loadSupport(admin){if(!supportAllowed(admin))return;const uid=user.id;let q=db.from('support_threads').select('id,member_id,subject,status,updated_at,profiles(display_name)').order('updated_at',{ascending:false}).limit(100);if(!admin)q=q.eq('member_id',uid);const rows=result(await q)||[];if(user?.id!==uid||!supportAllowed(admin))return;const root=$(admin?'supportAdminList':'supportList');root.replaceChildren();for(const t of rows){const line=el('article',undefined,'comment');line.append(el('b',t.subject),el('p',(admin?(t.profiles?.display_name||'عضو')+' · ':'')+(t.status==='open'?'باز':'بسته')),el('small',dateFormat.format(new Date(t.updated_at))),button('مشاهده گفتگو',()=>openSupport(t.id,admin)));root.append(line);}if(!rows.length)root.append(el('p','پیامی ثبت نشده است.','muted'));}
-  async function openSupport(id,admin){if(!supportAllowed(admin)||!uuidOk(id))return;const uid=user.id;if(admin){adminSupportId=id;$('supportAdminBody').value='';$('supportAdminPanel').open=true;}else{memberSupportId=id;$('supportReplyBody').value='';}
+  async function openSupport(id,admin){if(!supportAllowed(admin)||!uuidOk(id))return;const uid=user.id;if(admin){if(activeAdminPage!=='support')await navigateAdmin('support',{load:false});adminSupportId=id;$('supportAdminBody').value='';}else{memberSupportId=id;$('supportReplyBody').value='';}
     const t=result(await db.from('support_threads').select('id,member_id,subject,initial_body,status,created_at').eq('id',id).maybeSingle());if(!t||(!admin&&t.member_id!==uid))return;
     const rows=result(await db.from('support_messages').select('id,from_staff,body,created_at').eq('thread_id',id).order('created_at',{ascending:true}).limit(200))||[];
     if(user?.id!==uid||!supportAllowed(admin)||(admin?adminSupportId:memberSupportId)!==id)return;
@@ -387,28 +429,31 @@
   $('archiveFrom').value=archiveToday();$('archiveTo').value=archiveToday();
   $('archiveForm').addEventListener('submit',e=>{e.preventDefault();run(loadArchive,$('archiveSearch'));});
 
-  async function loadModeration(){
-    await refreshSecurity();if(!user||!staffAccess()||mustVerify||recoveryPending)return;
-    const uid=user.id,role=staffRole;
-    if(role==='admin'){await run(loadAdminExtras);await run(loadAdminNews);await run(loadDashboard);await run(loadPublicFiles);await run(loadStaffInvites);if(staffIsOwner){await run(loadStaffDirectory);await run(loadSiteSettings);}await run(()=>loadSupport(true));}await run(loadAdminStories);await run(loadStaffNotifications);await run(loadStaffProfile);
+  async function loadReportQueue(){
+    await refreshSecurity();if(!staffAccess())return;const uid=user.id,role=staffRole;
     const reports=result(await db.from('reports').select('id,post_id,reason,status,created_at,posts(body)').eq('status','open').order('created_at',{ascending:true}).limit(50))||[];
-    const audit=result(await db.from('moderation_audit').select('id,action,target_id,previous_status,new_status,created_at').order('created_at',{ascending:false}).limit(50))||[];
     if(user?.id!==uid||staffRole!==role||!staffAccess()||mustVerify||recoveryPending)return;
-    $('reportList').replaceChildren(el('p',reports.length.toLocaleString('fa-IR')+' گزارش باز در این صفحه','tagline'));$('auditList').replaceChildren();
+    $('reportList').replaceChildren(el('p',reports.length.toLocaleString('fa-IR')+' گزارش باز در این صفحه','tagline'));
     for(const report of reports){
       const row=el('article',undefined,'comment');row.append(el('b','دلیل گزارش'),el('p',report.reason),el('p',report.posts?.body||'مطلب در دسترس نیست'));
       for(const [label,status] of [['بررسی شد','reviewed'],['رد گزارش','dismissed']]){
-        row.append(button(label,async()=>{if(!confirm('وضعیت گزارش تغییر کند؟'))return;result(await db.from('reports').update({status}).eq('id',report.id).eq('status','open'));await loadModeration();}));
+        row.append(button(label,async()=>{if(!confirm('وضعیت گزارش تغییر کند؟'))return;result(await db.from('reports').update({status}).eq('id',report.id).eq('status','open'));await loadReportQueue();}));
       }
-      row.append(button('حذف مطلب متخلف',async()=>{if(!confirm('مطلب حذف شود؟ این اقدام در سوابق ثبت می‌شود.'))return;result(await db.from('posts').delete().eq('id',report.post_id));await loadModeration();await refresh();}));
+      row.append(button('حذف مطلب متخلف',async()=>{if(!confirm('مطلب حذف شود؟ این اقدام در سوابق ثبت می‌شود.'))return;result(await db.from('posts').delete().eq('id',report.post_id));await loadReportQueue();if(!adminMode)await refresh();}));
       $('reportList').append(row);
     }
     if(!reports.length)$('reportList').append(el('p','گزارش باز وجود ندارد.'));
+  }
+  async function loadAuditQueue(){
+    await refreshSecurity();if(!staffAccess())return;const uid=user.id,role=staffRole;
+    const audit=result(await db.from('moderation_audit').select('id,action,target_id,previous_status,new_status,created_at').order('created_at',{ascending:false}).limit(50))||[];
+    if(user?.id!==uid||staffRole!==role||!staffAccess()||mustVerify||recoveryPending)return;
+    $('auditList').replaceChildren();
     for(const a of audit){const row=el('div',undefined,'comment');row.append(el('b',({'post_delete':'حذف مطلب','comment_delete':'حذف نظر','report_status':'تغییر وضعیت گزارش','suspend':'تعلیق حساب','unsuspend':'رفع تعلیق'})[a.action]||a.action),el('p',dateFormat.format(new Date(a.created_at))),el('p',a.target_id));if(a.new_status)row.append(el('p',a.previous_status+' ← '+a.new_status));$('auditList').append(row);}
     if(!audit.length)$('auditList').append(el('p','سابقه‌ای ثبت نشده است.'));
   }
-  $('reloadReports').addEventListener('click',()=>run(loadModeration,$('reloadReports')));
-
+  $('reloadReports').addEventListener('click',()=>run(loadReportQueue,$('reloadReports')));
+  $('reloadAudit').addEventListener('click',()=>run(loadAuditQueue,$('reloadAudit')));
 
   $('postKind').addEventListener('change',()=>{$('pollOptionsWrap').hidden=$('postKind').value!=='poll';});
   $('savedBtn').addEventListener('click',()=>run(async()=>{if(!requireMember())return;savedOnly=true;sharedPost=null;await refresh();},$('savedBtn')));
@@ -519,8 +564,8 @@
     if(!requests.length)$('deletionQueue').append(el('p','درخواست حذف حساب در صف نیست.','muted'));
     for(const r of requests)$('deletionQueue').append(el('p',r.user_id+' — '+dateFormat.format(new Date(r.created_at))+' — نیازمند بررسی و حذف امن سرور'));
   }
-  $('suspendForm').addEventListener('submit',e=>{e.preventDefault();run(async()=>{if(staffRole!=='admin'||!staffAccess())return;const uid=$('suspendUser').value.trim(),days=Number($('suspendDays').value),reason=$('suspendReason').value.trim();if(!uuidOk(uid)||!Number.isInteger(days)||days<1||days>90||reason.length<5||uid===user.id)return notice('اطلاعات تعلیق معتبر نیست.');if(!confirm('حساب کاربر موقتاً از ارسال محتوا محروم شود؟'))return;const values={until_at:new Date(Date.now()+days*86400000).toISOString(),reason};const old=result(await db.from('suspensions').select('user_id').eq('user_id',uid).maybeSingle());result(await(old?db.from('suspensions').update(values).eq('user_id',uid):db.from('suspensions').insert({user_id:uid,...values})));await loadModeration();notice('تعلیق ثبت شد.');},$('suspendBtn'));});
-  $('unsuspendBtn').addEventListener('click',()=>run(async()=>{if(staffRole!=='admin'||!staffAccess())return;const uid=$('suspendUser').value.trim();if(!uuidOk(uid)||!confirm('تعلیق لغو شود؟'))return;result(await db.from('suspensions').delete().eq('user_id',uid));await loadModeration();notice('تعلیق لغو شد.');},$('unsuspendBtn')));
+  $('suspendForm').addEventListener('submit',e=>{e.preventDefault();run(async()=>{if(staffRole!=='admin'||!staffAccess())return;const uid=$('suspendUser').value.trim(),days=Number($('suspendDays').value),reason=$('suspendReason').value.trim();if(!uuidOk(uid)||!Number.isInteger(days)||days<1||days>90||reason.length<5||uid===user.id)return notice('اطلاعات تعلیق معتبر نیست.');if(!confirm('حساب کاربر موقتاً از ارسال محتوا محروم شود؟'))return;const values={until_at:new Date(Date.now()+days*86400000).toISOString(),reason};const old=result(await db.from('suspensions').select('user_id').eq('user_id',uid).maybeSingle());result(await(old?db.from('suspensions').update(values).eq('user_id',uid):db.from('suspensions').insert({user_id:uid,...values})));await loadAuditQueue();notice('تعلیق ثبت شد.');},$('suspendBtn'));});
+  $('unsuspendBtn').addEventListener('click',()=>run(async()=>{if(staffRole!=='admin'||!staffAccess())return;const uid=$('suspendUser').value.trim();if(!uuidOk(uid)||!confirm('تعلیق لغو شود؟'))return;result(await db.from('suspensions').delete().eq('user_id',uid));await loadAuditQueue();notice('تعلیق لغو شد.');},$('unsuspendBtn')));
   $('resetRequest').addEventListener('click',()=>authOperation(async()=>{if(!publicAccounts)return;const email=validEmail();if(!email)return notice('ایمیل معتبر وارد کنید.');result(await db.auth.resetPasswordForEmail(email,captchaOptions()));$('confirmEmailForm').hidden=true;$('resendEmailBtn').hidden=true;$('confirmEmailCode').value='';$('recoveryForm').hidden=false;notice('اگر حساب موجود باشد، کد بازیابی ارسال می‌شود.');}));
   $('recoveryForm').addEventListener('submit',e=>{e.preventDefault();authOperation(async()=>{
     if(!publicAccounts)return;const email=validEmail(),token=$('recoveryCode').value.trim();if(!email||!validOtp(token))return notice('ایمیل و کد شش‌رقمی وارد کنید.');
