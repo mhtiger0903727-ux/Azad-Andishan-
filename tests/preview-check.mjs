@@ -4,6 +4,23 @@ import { Script } from 'node:vm';
 import { createHash } from 'node:crypto';
 const h=readFileSync('index.html','utf8'),js=readFileSync('app.js','utf8'),sw=readFileSync('sw.js','utf8');
 new Script(js);new Script(sw);
+const persianCore=js.split('// BEGIN PERSIAN DATE CORE (also exercised by source tests)')[1]?.split('// END PERSIAN DATE CORE')[0];assert(persianCore,'missing shared Persian date core');
+const cal=new Script(persianCore+';({jalaliISO,parseJalali,isoToJalaliText,jalaliMonthLength})').runInNewContext();
+assert.equal(cal.jalaliISO(1403,1,1),'2024-03-20','Nowruz 1403');
+assert.equal(cal.jalaliISO(1404,1,1),'2025-03-21','Nowruz 1404');
+assert.equal(cal.jalaliISO(1403,12,30),'2025-03-20','leap Esfand');
+assert.equal(cal.jalaliISO(1404,12,30),null,'reject non-leap Esfand');
+assert.equal(cal.parseJalali('۱۴۰۵/۰۹/۲۲').iso,'2026-12-13','Persian digits');
+assert.equal(cal.parseJalali('١٤٠٥/٩/٢٢').iso,'2026-12-13','Arabic digits');
+assert.equal(cal.parseJalali('14050922').iso,'2026-12-13','numeric keyboard input');
+assert.equal(cal.isoToJalaliText('2026-12-13'),'۱۴۰۵/۰۹/۲۲','ISO edit roundtrip');
+assert.equal(cal.parseJalali('1405/07/31'),null,'invalid autumn day');
+assert.equal(cal.parseJalali('2026-12-13'),null,'reject Gregorian input');
+assert.equal(cal.jalaliMonthLength(1403,12),30);
+assert.equal(cal.jalaliMonthLength(1404,12),29);
+for(const id of ['archiveFrom','archiveTo','musicRelease']){assert(h.includes('id="'+id+'" type="text" data-jalali-date'),'missing Persian input '+id);assert(h.includes('data-jalali-target="'+id+'"'),'missing calendar button '+id);}
+assert(!/<input\b[^>]*type="(?:date|datetime-local|month|week)"/i.test(h),'unexpected native Gregorian date field');
+
 const ids=[...h.matchAll(/\bid="([^"]+)"/g)].map(m=>m[1]);
 const used=[...new Set([...js.matchAll(/\$\('([^']+)'\)/g)].map(m=>m[1]))];
 assert.equal(new Set(ids).size,ids.length,'duplicate IDs');
