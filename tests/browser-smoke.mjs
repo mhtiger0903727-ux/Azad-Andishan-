@@ -211,7 +211,7 @@ try{
   if(page==='archive'){
     assert(await evaluate("document.getElementById('archiveFrom').value.includes('/')&&document.getElementById('archiveTo').value.includes('/')"),'archive defaults to Persian today');
     await evaluate("document.querySelector('[data-jalali-target=archiveFrom]').click()");
-    assert(await evaluate("document.getElementById('jalaliDialog').open&&!document.getElementById('jalaliClear').getClientRects().length"),'required Persian calendar');
+    assert(await evaluate("!document.getElementById('jalaliDialog').hidden&&!document.getElementById('jalaliClear').getClientRects().length"),'required Persian calendar');
     await evaluate("document.getElementById('jalaliYear').value='1403';document.getElementById('jalaliYear').dispatchEvent(new Event('change'));document.getElementById('jalaliMonth').value='12';document.getElementById('jalaliMonth').dispatchEvent(new Event('change'))");
     assert.equal(await evaluate("document.querySelectorAll('#jalaliDays button').length"),30,'leap month days');
     await evaluate("document.querySelectorAll('#jalaliDays button')[29].click()");
@@ -223,9 +223,18 @@ try{
     assert((await evaluate("document.getElementById('musicAdminList').textContent")).includes('هنوز آهنگی ثبت نشده'),'music manager load failed');
     assert.equal(await evaluate("document.getElementById('musicArtist').value"),'محمد حسین تقی پور');
     await evaluate("document.querySelector('[data-jalali-target=musicRelease]').click()");
-    assert(await evaluate("document.getElementById('jalaliDialog').open&&!document.getElementById('jalaliClear').hidden"),'optional music date calendar');
+    assert(await evaluate("!document.getElementById('jalaliDialog').hidden&&!document.getElementById('jalaliClear').hidden"),'optional music date calendar');
     await evaluate("document.getElementById('jalaliYear').value='1405';document.getElementById('jalaliYear').dispatchEvent(new Event('change'));document.getElementById('jalaliMonth').value='9';document.getElementById('jalaliMonth').dispatchEvent(new Event('change'));document.querySelectorAll('#jalaliDays button')[21].click()");
     assert.equal(await evaluate("document.getElementById('musicRelease').value"),'۱۴۰۵/۰۹/۲۲','music date selection');
+    assert(await evaluate("document.getElementById('jalaliDialog').hidden"),'calendar closes after selection');
+    await evaluate("document.getElementById('musicRelease').value='14050922';document.getElementById('musicRelease').dispatchEvent(new Event('input',{bubbles:true}))");
+    assert.equal(await evaluate("document.getElementById('musicRelease').value"),'1405/09/22','auto date separators');
+    await evaluate("document.getElementById('musicRelease').value='۱۴۰۵٫۰۹٫۲۲';document.getElementById('musicRelease').dispatchEvent(new Event('blur'))");
+    assert.equal(await evaluate("document.getElementById('musicRelease').value"),'۱۴۰۵/۰۹/۲۲','decimal separators normalized');
+    await evaluate("document.getElementById('musicRelease').click()");
+    assert(await evaluate("!document.getElementById('jalaliDialog').hidden&&document.getElementById('musicForm').contains(document.getElementById('jalaliDialog'))&&document.getElementById('jalaliDialog').getBoundingClientRect().height>0"),'date field opens visible inline calendar');
+    await evaluate("document.getElementById('jalaliClose').click()");
+
 
     await evaluate("(()=>{document.getElementById('musicTitle').value='QA track';document.getElementById('musicLyrics').value='Synthetic lyric';const a=new DataTransfer(),c=new DataTransfer();a.items.add(new File([new Uint8Array([73,68,51,3,0,0,0,0,0,0])],'test.mp3',{type:'audio/mpeg'}));c.items.add(new File([new Uint8Array([255,216,255,217])],'test.jpg',{type:'image/jpeg'}));document.getElementById('musicAudio').files=a.files;document.getElementById('musicCover').files=c.files;document.getElementById('musicForm').requestSubmit()})()");
     let musicText='';for(let i=0;i<30;i++){musicText=await evaluate("document.getElementById('musicAdminList').textContent");if(musicText.includes('QA track'))break;await delay(100);}
