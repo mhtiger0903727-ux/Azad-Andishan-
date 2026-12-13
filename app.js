@@ -61,7 +61,7 @@
   }
   function jalaliDigits(s){return String(s).replace(/[۰-۹]/g,c=>String(c.charCodeAt(0)-1776)).replace(/[٠-٩]/g,c=>String(c.charCodeAt(0)-1632));}
   function jalaliText(p){return [String(p.y).padStart(4,'0'),String(p.m).padStart(2,'0'),String(p.d).padStart(2,'0')].join('/').replace(/[0-9]/g,c=>'۰۱۲۳۴۵۶۷۸۹'[Number(c)]);}
-  function parseJalali(raw){const text=jalaliDigits(raw).trim();const match=/^(\d{4})[/-](\d{1,2})[/-](\d{1,2})$/.exec(text)||/^(\d{4})(\d{2})(\d{2})$/.exec(text);if(!match)return null;const p={y:Number(match[1]),m:Number(match[2]),d:Number(match[3])};if(p.y<jalaliMin||p.y>jalaliMax)return null;const iso=jalaliISO(p.y,p.m,p.d);return iso?{...p,iso}:null;}
+  function parseJalali(raw){const text=jalaliDigits(raw).trim().replace(/[.٫⁄／]/g,'/');const match=/^(\d{4})[/-](\d{1,2})[/-](\d{1,2})$/.exec(text)||/^(\d{4})(\d{2})(\d{2})$/.exec(text);if(!match)return null;const p={y:Number(match[1]),m:Number(match[2]),d:Number(match[3])};if(p.y<jalaliMin||p.y>jalaliMax)return null;const iso=jalaliISO(p.y,p.m,p.d);return iso?{...p,iso}:null;}
   function isoToJalaliText(iso){if(!/^\d{4}-\d{2}-\d{2}$/.test(iso||''))return '';const date=new Date(iso+'T00:00:00Z');if(!Number.isFinite(date.getTime())||date.toISOString().slice(0,10)!==iso)return '';return jalaliText(jalaliParts(date));}
   function jalaliMonthLength(y,m){const start=jalaliISO(y,m,1),next=jalaliISO(m===12?y+1:y,m===12?1:m+1,1);return Math.round((Date.parse(next)-Date.parse(start))/dayMs);}
   // END PERSIAN DATE CORE
@@ -69,23 +69,34 @@
   const todayJalali=()=>jalaliParts(new Date(),jalaliPartsTehran);
   function readJalaliField(input){const raw=input.value.trim(),p=parseJalali(raw);input.setCustomValidity(!raw?(input.required?'تاریخ شمسی را انتخاب کنید.':''):p?'':'تاریخ شمسی معتبر بین سال‌های ۱۲۰۰ تا ۱۶۰۰ وارد کنید.');if(p)input.value=jalaliText(p);return p?.iso||null;}
   function setJalaliField(input,p){input.value=p?jalaliText(p):'';input.setCustomValidity('');}
-  const jalaliDialog=$('jalaliDialog');let jalaliTarget=null,jalaliYear=1405,jalaliMonth=1;
+  const jalaliDialog=$('jalaliDialog'),jalaliHome=jalaliDialog.parentNode;let jalaliTarget=null,jalaliYear=1405,jalaliMonth=1;
+  function closeJalali(){jalaliDialog.hidden=true;for(const b of document.querySelectorAll('[data-jalali-target]'))b.setAttribute('aria-expanded','false');jalaliHome.append(jalaliDialog);jalaliTarget=null;}
   for(let y=jalaliMax;y>=jalaliMin;y--){const o=document.createElement('option');o.value=String(y);o.textContent=y.toLocaleString('fa-IR',{useGrouping:false});$('jalaliYear').append(o);}
   jalaliMonths.forEach((name,i)=>{const o=document.createElement('option');o.value=String(i+1);o.textContent=name;$('jalaliMonth').append(o);});
   function renderJalali(){
     $('jalaliYear').value=String(jalaliYear);$('jalaliMonth').value=String(jalaliMonth);$('jalaliPrev').disabled=jalaliYear===jalaliMin&&jalaliMonth===1;$('jalaliNext').disabled=jalaliYear===jalaliMax&&jalaliMonth===12;
     const selected=parseJalali(jalaliTarget?.value||''),today=todayJalali(),first=jalaliISO(jalaliYear,jalaliMonth,1),offset=(new Date(first+'T00:00:00Z').getUTCDay()+1)%7,root=$('jalaliDays');root.replaceChildren();
     for(let i=0;i<offset;i++){const blank=document.createElement('span');blank.setAttribute('aria-hidden','true');root.append(blank);}
-    for(let d=1;d<=jalaliMonthLength(jalaliYear,jalaliMonth);d++){const p={y:jalaliYear,m:jalaliMonth,d},b=document.createElement('button');b.type='button';b.textContent=d.toLocaleString('fa-IR');b.setAttribute('aria-label',d.toLocaleString('fa-IR')+' '+jalaliMonths[p.m-1]+' '+p.y.toLocaleString('fa-IR',{useGrouping:false}));b.setAttribute('aria-pressed',String(!!selected&&jalaliKey(selected)===jalaliKey(p)));b.dataset.today=String(jalaliKey(today)===jalaliKey(p));b.addEventListener('click',()=>{if(jalaliTarget)setJalaliField(jalaliTarget,p);jalaliDialog.close();});root.append(b);}
+    for(let d=1;d<=jalaliMonthLength(jalaliYear,jalaliMonth);d++){const p={y:jalaliYear,m:jalaliMonth,d},b=document.createElement('button');b.type='button';b.textContent=d.toLocaleString('fa-IR');b.setAttribute('aria-label',d.toLocaleString('fa-IR')+' '+jalaliMonths[p.m-1]+' '+p.y.toLocaleString('fa-IR',{useGrouping:false}));b.setAttribute('aria-pressed',String(!!selected&&jalaliKey(selected)===jalaliKey(p)));b.dataset.today=String(jalaliKey(today)===jalaliKey(p));b.addEventListener('click',()=>{if(jalaliTarget)setJalaliField(jalaliTarget,p);closeJalali();});root.append(b);}
   }
-  function openJalali(input){jalaliTarget=input;const p=parseJalali(input.value)||todayJalali();jalaliYear=Math.min(jalaliMax,Math.max(jalaliMin,p.y));jalaliMonth=p.m;$('jalaliClear').hidden=input.required;renderJalali();if(!jalaliDialog.open)jalaliDialog.showModal();}
+  function openJalali(input){if(!input)return;if(jalaliTarget===input&&!jalaliDialog.hidden)return;closeJalali();jalaliTarget=input;const p=parseJalali(input.value)||todayJalali();jalaliYear=Math.min(jalaliMax,Math.max(jalaliMin,p.y));jalaliMonth=p.m;$('jalaliClear').hidden=input.required;input.closest('.jalali-field').after(jalaliDialog);renderJalali();jalaliDialog.hidden=false;for(const b of document.querySelectorAll('[data-jalali-target]'))b.setAttribute('aria-expanded',String(b.dataset.jalaliTarget===input.id));}
   function stepJalali(delta){let m=jalaliMonth+delta,y=jalaliYear;if(m===0){m=12;y--;}if(m===13){m=1;y++;}if(y<jalaliMin||y>jalaliMax)return;jalaliYear=y;jalaliMonth=m;renderJalali();}
   for(const input of document.querySelectorAll('[data-jalali-date]')){
-    input.addEventListener('input',()=>input.setCustomValidity(''));input.addEventListener('blur',()=>readJalaliField(input));input.form?.addEventListener('reset',()=>input.setCustomValidity(''));
+    input.addEventListener('input',()=>{
+      input.setCustomValidity('');
+      const raw=jalaliDigits(input.value).replace(/[.٫⁄／]/g,'/');
+      // Numeric keyboards may omit slash; accept a compact date and insert separators.
+      if(/^\d{5,8}$/.test(raw))input.value=raw.slice(0,4)+'/'+raw.slice(4,6)+(raw.length>6?'/'+raw.slice(6):'');
+      else if(/^\d{4}\/\d{3,4}$/.test(raw))input.value=raw.slice(0,7)+'/'+raw.slice(7);
+      const p=parseJalali(input.value);if(p&&jalaliTarget===input&&!jalaliDialog.hidden){jalaliYear=p.y;jalaliMonth=p.m;renderJalali();}
+    });
+    input.addEventListener('click',()=>openJalali(input));
+    input.addEventListener('blur',()=>readJalaliField(input));
+    input.form?.addEventListener('reset',()=>{input.setCustomValidity('');if(jalaliTarget===input)closeJalali();});
   }
-  for(const b of document.querySelectorAll('[data-jalali-target]'))b.addEventListener('click',()=>openJalali($(b.dataset.jalaliTarget)));
+  for(const b of document.querySelectorAll('[data-jalali-target]'))b.addEventListener('click',()=>{const input=$(b.dataset.jalaliTarget);if(jalaliTarget===input&&!jalaliDialog.hidden)closeJalali();else openJalali(input);});
   $('jalaliYear').addEventListener('change',()=>{jalaliYear=Number($('jalaliYear').value);renderJalali();});$('jalaliMonth').addEventListener('change',()=>{jalaliMonth=Number($('jalaliMonth').value);renderJalali();});
-  $('jalaliPrev').addEventListener('click',()=>stepJalali(-1));$('jalaliNext').addEventListener('click',()=>stepJalali(1));$('jalaliClose').addEventListener('click',()=>jalaliDialog.close());$('jalaliToday').addEventListener('click',()=>{if(jalaliTarget)setJalaliField(jalaliTarget,todayJalali());jalaliDialog.close();});$('jalaliClear').addEventListener('click',()=>{if(jalaliTarget&&!jalaliTarget.required)setJalaliField(jalaliTarget,null);jalaliDialog.close();});jalaliDialog.addEventListener('close',()=>{jalaliTarget=null;});
+  $('jalaliPrev').addEventListener('click',()=>stepJalali(-1));$('jalaliNext').addEventListener('click',()=>stepJalali(1));$('jalaliClose').addEventListener('click',()=>closeJalali());$('jalaliToday').addEventListener('click',()=>{if(jalaliTarget)setJalaliField(jalaliTarget,todayJalali());closeJalali();});$('jalaliClear').addEventListener('click',()=>{if(jalaliTarget&&!jalaliTarget.required)setJalaliField(jalaliTarget,null);closeJalali();});jalaliDialog.addEventListener('keydown',e=>{if(e.key==='Escape'){e.preventDefault();closeJalali();}});
 
   const dateFormat=new Intl.DateTimeFormat('fa-IR-u-ca-persian',{dateStyle:'medium',timeStyle:'short',timeZone:'Asia/Tehran'});
   const clockFormat=new Intl.DateTimeFormat('fa-IR',{timeZone:'Asia/Tehran',hour:'2-digit',minute:'2-digit',second:'2-digit',hourCycle:'h23'});
@@ -167,7 +178,7 @@
   function writeAdminRoute(page,replace=false){if(!adminMode)return;const hash=page==='dashboard'?'#account':'#admin-'+page;if(location.hash!==hash)history[replace?'replaceState':'pushState'](null,'',location.pathname+location.search+hash);}
   async function loadAdminPage(page){if(!adminPageAllowed(page))return;const loaders={music:loadMusicAdmin,profile:loadStaffProfile,stories:loadAdminStories,notifications:loadStaffNotifications,invites:loadStaffInvites,settings:loadSiteSettings,staff:loadStaffDirectory,support:()=>loadSupport(true),members:loadMemberCases,files:loadPublicFiles,news:loadAdminNews,health:loadSiteHealth,analytics:async()=>{await Promise.all([run(loadAdminExtras),run(loadDashboard)]);},deletions:loadAdminExtras,reports:loadReportQueue,audit:loadAuditQueue};if(loaders[page])await run(loaders[page]);}
   async function navigateAdmin(page,{historyMode='push',load=true}={}){
-    if(jalaliDialog.open)jalaliDialog.close();
+    if(!jalaliDialog.hidden)closeJalali();
     maskPasswords();
     if(!staffAccess())return;
     if(!adminPageAllowed(page))page='dashboard';
@@ -365,7 +376,7 @@
   }
 
   function clearSecurity(){
-    if(jalaliDialog.open)jalaliDialog.close();
+    if(!jalaliDialog.hidden)closeJalali();
     if($('storyViewer').open)$('storyViewer').close();homeStoryRevision++;$('homeStoryPeople').replaceChildren();
     pauseMusic();musicReadRevision++;resetMusicEditor();$('musicAdminList').replaceChildren();$('musicList').replaceChildren();
     maskPasswords();
