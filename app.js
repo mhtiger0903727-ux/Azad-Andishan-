@@ -15,6 +15,8 @@
     document.body.classList.add('public-mode');
     document.body.dataset.view=views[hash]||'home';
     $('messagesUnavailable').hidden=!!profile&&!mustVerify&&!recoveryPending;
+    if(navigate&&document.body.dataset.view==='home'&&db)void loadHomeStories();
+    if(navigate&&$('storyViewer').open)$('storyViewer').close();
     if(navigate&&hash==='newsSection'&&db)run(loadNews);
     if(navigate&&hash==='musicSection'&&db)run(loadMusic);
     if(hash!=='musicSection')pauseMusic();
@@ -322,6 +324,7 @@
   }
 
   function clearSecurity(){
+    if($('storyViewer').open)$('storyViewer').close();homeStoryRevision++;$('homeStoryPeople').replaceChildren();
     pauseMusic();musicReadRevision++;resetMusicEditor();$('musicAdminList').replaceChildren();$('musicList').replaceChildren();
     maskPasswords();
     activeAdminPage='dashboard';adminRouteRevision++;if(adminMode)writeAdminRoute('dashboard',true);$('siteHealth').replaceChildren();$('siteActivity').replaceChildren();$('deletionQueue').replaceChildren();$('suspendForm').reset();
@@ -390,6 +393,28 @@
 
 
   function storyCard(n){const row=el('article',undefined,'post');row.append(el('h3',n.profiles?.display_name||'عضو'),el('small',dateFormat.format(new Date(n.created_at))),el('p',n.body,'news-body'));return row;}
+  // Public stories are grouped by author, never by private account data.
+  let storyViewerItems=[],storyViewerIndex=0,homeStoryRevision=0;
+  const seenStoryIds=new Set();
+  function storyName(n){return n.profiles?.display_name||'عضو';}
+  function storyInitial(n){return Array.from(storyName(n).trim())[0]||'•';}
+  function storyGroups(rows){const groups=new Map();for(const n of rows){if(Date.parse(n.expires_at)<=Date.now()||n.hidden_by_staff)continue;if(!groups.has(n.author_id))groups.set(n.author_id,[]);groups.get(n.author_id).push(n);}return [...groups.values()];}
+  function storySeenState(){for(const b of $('homeStoryPeople').querySelectorAll('[data-story-ids]'))b.dataset.seen=String(b.dataset.storyIds.split(',').every(id=>seenStoryIds.has(id)));}
+  function renderStoryViewer(){
+    const n=storyViewerItems[storyViewerIndex];if(!n||Date.parse(n.expires_at)<=Date.now()){$('storyViewer').close();return;}
+    seenStoryIds.add(n.id);storySeenState();
+    $('storyViewerName').textContent=storyName(n);$('storyViewerAvatar').textContent=storyInitial(n);$('storyViewerDate').textContent=dateFormat.format(new Date(n.created_at));$('storyViewerBody').textContent=n.body;
+    $('storyProgress').replaceChildren();for(let i=0;i<storyViewerItems.length;i++)$('storyProgress').append(el('span',undefined,i<=storyViewerIndex?'active':''));
+    $('storyPrev').disabled=storyViewerIndex===0;$('storyNext').textContent=storyViewerIndex===storyViewerItems.length-1?'پایان':'بعدی';
+  }
+  function openStoryViewer(rows,index=0){storyViewerItems=rows.filter(n=>!n.hidden_by_staff&&Date.parse(n.expires_at)>Date.now());storyViewerIndex=index;if(!storyViewerItems.length)return;if(!$('storyViewer').open)$('storyViewer').showModal();renderStoryViewer();}
+  function advanceStory(){if(storyViewerIndex+1>=storyViewerItems.length)$('storyViewer').close();else{storyViewerIndex++;renderStoryViewer();}}
+  $('storyViewerClose').addEventListener('click',()=>$('storyViewer').close());$('storyNext').addEventListener('click',advanceStory);$('storyPrev').addEventListener('click',()=>{if(storyViewerIndex>0){storyViewerIndex--;renderStoryViewer();}});
+  $('storyViewer').addEventListener('keydown',e=>{if(e.key==='ArrowLeft'){e.preventDefault();advanceStory();}else if(e.key==='ArrowRight'&&storyViewerIndex>0){e.preventDefault();storyViewerIndex--;renderStoryViewer();}});
+  $('storyViewer').addEventListener('close',()=>{storyViewerItems=[];$('storyViewerBody').textContent='';});
+  function storyRing(group){const n=group[0],b=el('button',undefined,'story-person'),ring=el('span',undefined,'story-ring'),inside=el('span',storyInitial(n),'story-ring-inner');b.type='button';b.dataset.storyIds=group.map(x=>x.id).join(',');b.setAttribute('aria-label','مشاهده استوری '+storyName(n));ring.append(inside);b.append(ring,el('span',storyName(n),'story-name'));b.addEventListener('click',()=>openStoryViewer(group));return b;}
+  async function loadHomeStories(){if(!db||adminMode)return;const rev=++homeStoryRevision;try{const rows=result(await db.from('member_stories').select('id,author_id,body,created_at,expires_at,hidden_by_staff,profiles(display_name)').eq('hidden_by_staff',false).gt('expires_at',new Date().toISOString()).order('created_at',{ascending:false}).limit(100))||[];if(rev!==homeStoryRevision)return;$('homeStoryPeople').replaceChildren(...storyGroups(rows).map(storyRing));storySeenState();}catch{if(rev===homeStoryRevision)$('homeStoryPeople').replaceChildren();}}
+
   async function loadStories(){
     if(!db||adminMode)return;
     const hash=location.hash,own=hash==='#myStories',uid=user?.id;
@@ -400,6 +425,7 @@
     const rows=result(await q)||[];
     if(user?.id!==uid||location.hash!==hash||(own&&(!profile||mustVerify||recoveryPending)))return;
     const root=$('storyList');root.replaceChildren();
+    if(!own){const groups=storyGroups(rows);const rings=el('div',undefined,'story-people');rings.style.flexWrap='wrap';for(const group of groups)rings.append(storyRing(group));if(groups.length)root.append(rings);else root.append(el('p','استوری فعالی وجود ندارد.','muted'));return;}
     for(const n of rows){const row=storyCard(n);
       if(own)row.append(el('p',n.hidden_by_staff?'پنهان‌شده توسط مدیریت':Date.parse(n.expires_at)<=Date.now()?'منقضی‌شده':'فعال','tagline'));
       if(member&&n.author_id===uid)row.append(button('حذف استوری',async()=>{if(!requireMember()||user.id!==uid||!confirm('استوری حذف شود؟'))return;result(await db.from('member_stories').delete().eq('id',n.id).eq('author_id',uid).select('id').single());await loadStories();}));root.append(row);}
@@ -467,7 +493,7 @@
   async function loadAdminStories(){if(!staffAccess())return;const uid=user.id;const rows=result(await db.from('member_stories').select('id,author_id,body,created_at,expires_at,hidden_by_staff,profiles(display_name)').order('created_at',{ascending:false}).limit(100))||[];if(user?.id!==uid||!staffAccess())return;const root=$('storyAdminList');root.replaceChildren();for(const n of rows){const row=storyCard(n);row.append(el('p',n.hidden_by_staff?'پنهان‌شده':Date.parse(n.expires_at)<=Date.now()?'منقضی‌شده':'فعال','tagline'),button(n.hidden_by_staff?'رفع پنهان‌سازی':'پنهان کردن',async()=>{if(!staffAccess()||!confirm('وضعیت نمایش استوری تغییر کند؟'))return;result(await db.from('member_stories').update({hidden_by_staff:!n.hidden_by_staff}).eq('id',n.id).select('id').single());await loadAdminStories();}));root.append(row);}if(!rows.length)root.append(el('p','استوری ثبت نشده است.','muted'));}
   $('storyRefresh').addEventListener('click',()=>run(loadStories,$('storyRefresh')));
   $('storyAdminRefresh').addEventListener('click',()=>run(loadAdminStories,$('storyAdminRefresh')));
-  $('storyForm').addEventListener('submit',e=>{e.preventDefault();run(async()=>{if(!requireMember())return;const body=$('storyBody').value.trim();if(!body||body.length>500)return notice('متن استوری را بررسی کنید.');result(await db.from('member_stories').insert({body}).select('id').single());$('storyBody').value='';await loadStories();notice('استوری منتشر شد.');},$('storySave'));});
+  $('storyForm').addEventListener('submit',e=>{e.preventDefault();run(async()=>{if(!requireMember())return;const body=$('storyBody').value.trim();if(!body||body.length>500)return notice('متن استوری را بررسی کنید.');result(await db.from('member_stories').insert({body}).select('id').single());$('storyBody').value='';await loadStories();void loadHomeStories();notice('استوری منتشر شد.');},$('storySave'));});
 
 
 
@@ -815,7 +841,7 @@
     db.auth.onAuthStateChange((event)=>{if(event==='SIGNED_OUT'&&user){user=null;profile=null;clearSecurity();accountView();if(!adminMode)setTimeout(()=>run(refresh),0);}});
     authButtons();if(loginAllowed)setupCaptcha();void loadSiteSettings().catch(()=>{});
     if(adminMode)notice('ورود مدیریت آماده است؛ دسترسی پنل مستلزم نقش مدیریتی مجاز است.');else {if(publicAccounts)$('accountHelp').textContent='برای ثبت‌نام، ایمیل معتبر و رمز قوی وارد کنید.';notice('مطالب عمومی را مشاهده می‌کنید.');$('status').classList.add('status-quiet');
-      const [feedResult,weeklyResult]=await Promise.allSettled([refresh(),loadWeekly()]);
+      const [feedResult,weeklyResult]=await Promise.allSettled([refresh(),loadWeekly(),loadHomeStories()]);
       if(location.hash==='#musicSection')await run(loadMusic);if(location.hash==='#newsSection')await run(loadNews);if(['#storySection','#myStories'].includes(location.hash))await run(loadStories);if(location.hash==='#clubSection')await run(loadClub);
       if(feedResult.status==='rejected'){ $('emptyFeed').hidden=false;$('emptyFeed').textContent='بارگذاری مطالب انجام نشد. دوباره تلاش کنید.';notice('بارگذاری مطالب انجام نشد؛ از گزینه همه مطالب دوباره تلاش کنید.'); }
       if(weeklyResult.status==='rejected'){ $('weeklyList').replaceChildren(el('p','بارگذاری ایده‌های برتر انجام نشد. دوباره تلاش کنید.','muted')); }
