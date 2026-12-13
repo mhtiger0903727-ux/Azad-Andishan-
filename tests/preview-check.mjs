@@ -4,6 +4,17 @@ import { Script } from 'node:vm';
 import { createHash } from 'node:crypto';
 const h=readFileSync('index.html','utf8'),js=readFileSync('app.js','utf8'),sw=readFileSync('sw.js','utf8');
 new Script(js);new Script(sw);
+assert(js.includes('musicAudioLimit=50000000,musicCoverLimit=10000000'),'music upload limit alignment');
+assert(sw.includes("cache:'no-cache'")&&sw.includes('self.skipWaiting()'),'navigation cache refresh');
+const retrySource=js.slice(js.indexOf('  async function reliableReadFetch('),js.indexOf('  let sdkAttempt='));
+assert(retrySource.includes('async function reliableReadFetch'),'read recovery function missing');
+let attempts=0,mode='read';
+const retryFn=new Script(retrySource+';reliableReadFetch').runInNewContext({URL,AbortController,DOMException,config:{url:'https://test.supabase.co'},setTimeout,clearTimeout,fetch:async()=>{attempts++;return {status:mode==='read'&&attempts===2?200:503,body:{cancel:async()=>{}}}}});
+assert.equal((await retryFn('https://test.supabase.co/rest/v1/posts')).status,200,'transient read retries');
+assert.equal(attempts,2);
+attempts=0;mode='write';await retryFn('https://test.supabase.co/rest/v1/posts',{method:'POST'});assert.equal(attempts,1,'never retry a mutation');
+attempts=0;await retryFn('https://test.supabase.co/storage/v1/object/azad-music-audio/a',{method:'POST'});assert.equal(attempts,1,'never retry an upload');
+
 const persianCore=js.split('// BEGIN PERSIAN DATE CORE (also exercised by source tests)')[1]?.split('// END PERSIAN DATE CORE')[0];assert(persianCore,'missing shared Persian date core');
 const cal=new Script(persianCore+';({jalaliISO,parseJalali,isoToJalaliText,jalaliMonthLength})').runInNewContext();
 assert.equal(cal.jalaliISO(1403,1,1),'2024-03-20','Nowruz 1403');
