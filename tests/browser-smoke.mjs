@@ -114,6 +114,15 @@ try{
  await evaluate("location.hash='musicSection'");await delay(350);
  const catalog=await evaluate("({count:document.querySelectorAll('#musicList .music-card').length,featured:document.getElementById('musicFeatured').textContent,private:document.getElementById('musicList').textContent.includes('QA private draft')})");
  assert(catalog.count===2&&catalog.featured.includes('QA latest')&&!catalog.private,'modern catalog visibility: '+JSON.stringify(catalog));
+ assert(await evaluate("!document.getElementById('musicHeroPlay').hidden&&document.querySelectorAll('#musicAlbumRail .music-album-chip').length===2"),'premium music hero and album rail');
+ await evaluate("document.querySelector('#musicAlbumRail [data-album=\\\"Album B\\\"]').click()");
+ assert(await evaluate("document.getElementById('musicAlbumFilter').value==='Album B'&&document.querySelector('#musicList h3').textContent==='QA older'"),'album collection shortcut');
+ await evaluate("document.querySelector('#musicList .music-card-info').click()");
+ assert(await evaluate("document.getElementById('musicDetailDialog').open&&document.getElementById('musicDetailTitle').textContent==='QA older'&&document.getElementById('musicDetailText').textContent.includes('Second lyric')"),'immersive lyrics/details');
+ await evaluate("document.getElementById('musicDetailClose').click()");await delay(100);
+ assert(await evaluate("!document.getElementById('musicDetailDialog').open"),'close detail dialog');
+ await evaluate("document.querySelector('#musicAlbumRail [data-album=\\\"Album B\\\"]').click()");
+
  await evaluate("document.getElementById('musicAlbumFilter').value='Album B';document.getElementById('musicAlbumFilter').dispatchEvent(new Event('change'))");
  assert.equal(await evaluate("document.querySelectorAll('#musicList .music-card').length"),1,'album filter');
  await evaluate("document.getElementById('musicAlbumFilter').value='';document.getElementById('musicAlbumFilter').dispatchEvent(new Event('change'));document.getElementById('musicSearch').value='older';document.getElementById('musicSearch').dispatchEvent(new Event('input'))");
@@ -127,6 +136,10 @@ try{
  assert(await evaluate("!document.getElementById('musicPlayer').hidden&&document.getElementById('musicNowTitle').textContent==='QA latest'&&document.getElementById('musicAudioPlayer').src.includes('test-a.mp3')"),'single music player selection');
  await evaluate("document.getElementById('musicPrev').click()");await delay(200);
  assert.equal(await evaluate("document.getElementById('musicNowTitle').textContent"),'QA older','previous track navigation');
+ await evaluate("document.getElementById('musicPlayerExpand').click()");
+ assert(await evaluate("document.getElementById('musicDetailDialog').open&&document.getElementById('musicDetailTitle').textContent==='QA older'"),'now playing expanded details');
+ await evaluate("document.getElementById('musicDetailClose').click()");
+
  assert(await evaluate("document.documentElement.scrollWidth<=document.documentElement.clientWidth+2"),'music page mobile overflow');
  await evaluate("document.getElementById('musicPlayerClose').click()");
  assert(await evaluate("document.getElementById('musicPlayer').hidden&&!document.getElementById('musicAudioPlayer').hasAttribute('src')"),'player close cleanup');
