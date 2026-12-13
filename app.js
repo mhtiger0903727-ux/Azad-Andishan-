@@ -47,6 +47,46 @@
   const catNames={general:'عمومی',science:'علمی',culture:'فرهنگی',society:'اجتماعی',philosophy:'فلسفی',art:'هنری',technology:'فناوری'};
   const kindNames={post:'مطلب',idea:'ایده',debate:'مناظره',poll:'نظرسنجی'};
   const pageSize=20;
+  // BEGIN PERSIAN DATE CORE (also exercised by source tests)
+  const jalaliMin=1200,jalaliMax=1600,dayMs=86400000;
+  const jalaliPartsUTC=new Intl.DateTimeFormat('en-US-u-ca-persian-nu-latn',{timeZone:'UTC',year:'numeric',month:'numeric',day:'numeric'});
+  const jalaliPartsTehran=new Intl.DateTimeFormat('en-US-u-ca-persian-nu-latn',{timeZone:'Asia/Tehran',year:'numeric',month:'numeric',day:'numeric'});
+  const jalaliMonths=['فروردین','اردیبهشت','خرداد','تیر','مرداد','شهریور','مهر','آبان','آذر','دی','بهمن','اسفند'];
+  function jalaliParts(date,formatter=jalaliPartsUTC){const p=formatter.formatToParts(date),get=k=>Number(p.find(x=>x.type===k).value);return {y:get('year'),m:get('month'),d:get('day')};}
+  function jalaliKey(p){return p.y*10000+p.m*100+p.d;}
+  function jalaliISO(y,m,d){
+    if(!Number.isInteger(y)||y<jalaliMin-1||y>jalaliMax+1||!Number.isInteger(m)||m<1||m>12||!Number.isInteger(d)||d<1||d>31)return null;
+    const target=jalaliKey({y,m,d});let lo=Math.floor(Date.UTC(y+621,0,1)/dayMs),hi=Math.floor(Date.UTC(y+623,0,1)/dayMs);
+    while(lo<=hi){const mid=Math.floor((lo+hi)/2),date=new Date(mid*dayMs),key=jalaliKey(jalaliParts(date));if(key===target)return date.toISOString().slice(0,10);if(key<target)lo=mid+1;else hi=mid-1;}return null;
+  }
+  function jalaliDigits(s){return String(s).replace(/[۰-۹]/g,c=>String(c.charCodeAt(0)-1776)).replace(/[٠-٩]/g,c=>String(c.charCodeAt(0)-1632));}
+  function jalaliText(p){return [String(p.y).padStart(4,'0'),String(p.m).padStart(2,'0'),String(p.d).padStart(2,'0')].join('/').replace(/[0-9]/g,c=>'۰۱۲۳۴۵۶۷۸۹'[Number(c)]);}
+  function parseJalali(raw){const text=jalaliDigits(raw).trim();const match=/^(\d{4})[/-](\d{1,2})[/-](\d{1,2})$/.exec(text)||/^(\d{4})(\d{2})(\d{2})$/.exec(text);if(!match)return null;const p={y:Number(match[1]),m:Number(match[2]),d:Number(match[3])};if(p.y<jalaliMin||p.y>jalaliMax)return null;const iso=jalaliISO(p.y,p.m,p.d);return iso?{...p,iso}:null;}
+  function isoToJalaliText(iso){if(!/^\d{4}-\d{2}-\d{2}$/.test(iso||''))return '';const date=new Date(iso+'T00:00:00Z');if(!Number.isFinite(date.getTime())||date.toISOString().slice(0,10)!==iso)return '';return jalaliText(jalaliParts(date));}
+  function jalaliMonthLength(y,m){const start=jalaliISO(y,m,1),next=jalaliISO(m===12?y+1:y,m===12?1:m+1,1);return Math.round((Date.parse(next)-Date.parse(start))/dayMs);}
+  // END PERSIAN DATE CORE
+  const jalaliDateOnly=new Intl.DateTimeFormat('fa-IR-u-ca-persian',{dateStyle:'long',timeZone:'UTC'});
+  const todayJalali=()=>jalaliParts(new Date(),jalaliPartsTehran);
+  function readJalaliField(input){const raw=input.value.trim(),p=parseJalali(raw);input.setCustomValidity(!raw?(input.required?'تاریخ شمسی را انتخاب کنید.':''):p?'':'تاریخ شمسی معتبر بین سال‌های ۱۲۰۰ تا ۱۶۰۰ وارد کنید.');if(p)input.value=jalaliText(p);return p?.iso||null;}
+  function setJalaliField(input,p){input.value=p?jalaliText(p):'';input.setCustomValidity('');}
+  const jalaliDialog=$('jalaliDialog');let jalaliTarget=null,jalaliYear=1405,jalaliMonth=1;
+  for(let y=jalaliMax;y>=jalaliMin;y--){const o=document.createElement('option');o.value=String(y);o.textContent=y.toLocaleString('fa-IR',{useGrouping:false});$('jalaliYear').append(o);}
+  jalaliMonths.forEach((name,i)=>{const o=document.createElement('option');o.value=String(i+1);o.textContent=name;$('jalaliMonth').append(o);});
+  function renderJalali(){
+    $('jalaliYear').value=String(jalaliYear);$('jalaliMonth').value=String(jalaliMonth);$('jalaliPrev').disabled=jalaliYear===jalaliMin&&jalaliMonth===1;$('jalaliNext').disabled=jalaliYear===jalaliMax&&jalaliMonth===12;
+    const selected=parseJalali(jalaliTarget?.value||''),today=todayJalali(),first=jalaliISO(jalaliYear,jalaliMonth,1),offset=(new Date(first+'T00:00:00Z').getUTCDay()+1)%7,root=$('jalaliDays');root.replaceChildren();
+    for(let i=0;i<offset;i++){const blank=document.createElement('span');blank.setAttribute('aria-hidden','true');root.append(blank);}
+    for(let d=1;d<=jalaliMonthLength(jalaliYear,jalaliMonth);d++){const p={y:jalaliYear,m:jalaliMonth,d},b=document.createElement('button');b.type='button';b.textContent=d.toLocaleString('fa-IR');b.setAttribute('aria-label',d.toLocaleString('fa-IR')+' '+jalaliMonths[p.m-1]+' '+p.y.toLocaleString('fa-IR',{useGrouping:false}));b.setAttribute('aria-pressed',String(!!selected&&jalaliKey(selected)===jalaliKey(p)));b.dataset.today=String(jalaliKey(today)===jalaliKey(p));b.addEventListener('click',()=>{if(jalaliTarget)setJalaliField(jalaliTarget,p);jalaliDialog.close();});root.append(b);}
+  }
+  function openJalali(input){jalaliTarget=input;const p=parseJalali(input.value)||todayJalali();jalaliYear=Math.min(jalaliMax,Math.max(jalaliMin,p.y));jalaliMonth=p.m;$('jalaliClear').hidden=input.required;renderJalali();if(!jalaliDialog.open)jalaliDialog.showModal();}
+  function stepJalali(delta){let m=jalaliMonth+delta,y=jalaliYear;if(m===0){m=12;y--;}if(m===13){m=1;y++;}if(y<jalaliMin||y>jalaliMax)return;jalaliYear=y;jalaliMonth=m;renderJalali();}
+  for(const input of document.querySelectorAll('[data-jalali-date]')){
+    input.addEventListener('input',()=>input.setCustomValidity(''));input.addEventListener('blur',()=>readJalaliField(input));input.form?.addEventListener('reset',()=>input.setCustomValidity(''));
+  }
+  for(const b of document.querySelectorAll('[data-jalali-target]'))b.addEventListener('click',()=>openJalali($(b.dataset.jalaliTarget)));
+  $('jalaliYear').addEventListener('change',()=>{jalaliYear=Number($('jalaliYear').value);renderJalali();});$('jalaliMonth').addEventListener('change',()=>{jalaliMonth=Number($('jalaliMonth').value);renderJalali();});
+  $('jalaliPrev').addEventListener('click',()=>stepJalali(-1));$('jalaliNext').addEventListener('click',()=>stepJalali(1));$('jalaliClose').addEventListener('click',()=>jalaliDialog.close());$('jalaliToday').addEventListener('click',()=>{if(jalaliTarget)setJalaliField(jalaliTarget,todayJalali());jalaliDialog.close();});$('jalaliClear').addEventListener('click',()=>{if(jalaliTarget&&!jalaliTarget.required)setJalaliField(jalaliTarget,null);jalaliDialog.close();});jalaliDialog.addEventListener('close',()=>{jalaliTarget=null;});
+
   const dateFormat=new Intl.DateTimeFormat('fa-IR-u-ca-persian',{dateStyle:'medium',timeStyle:'short',timeZone:'Asia/Tehran'});
   const clockFormat=new Intl.DateTimeFormat('fa-IR',{timeZone:'Asia/Tehran',hour:'2-digit',minute:'2-digit',second:'2-digit',hourCycle:'h23'});
   const persianHeaderDate=new Intl.DateTimeFormat('fa-IR-u-ca-persian',{timeZone:'Asia/Tehran',weekday:'long',year:'numeric',month:'long',day:'numeric'});
@@ -127,6 +167,7 @@
   function writeAdminRoute(page,replace=false){if(!adminMode)return;const hash=page==='dashboard'?'#account':'#admin-'+page;if(location.hash!==hash)history[replace?'replaceState':'pushState'](null,'',location.pathname+location.search+hash);}
   async function loadAdminPage(page){if(!adminPageAllowed(page))return;const loaders={music:loadMusicAdmin,profile:loadStaffProfile,stories:loadAdminStories,notifications:loadStaffNotifications,invites:loadStaffInvites,settings:loadSiteSettings,staff:loadStaffDirectory,support:()=>loadSupport(true),members:loadMemberCases,files:loadPublicFiles,news:loadAdminNews,health:loadSiteHealth,analytics:async()=>{await Promise.all([run(loadAdminExtras),run(loadDashboard)]);},deletions:loadAdminExtras,reports:loadReportQueue,audit:loadAuditQueue};if(loaders[page])await run(loaders[page]);}
   async function navigateAdmin(page,{historyMode='push',load=true}={}){
+    if(jalaliDialog.open)jalaliDialog.close();
     maskPasswords();
     if(!staffAccess())return;
     if(!adminPageAllowed(page))page='dashboard';
@@ -324,6 +365,7 @@
   }
 
   function clearSecurity(){
+    if(jalaliDialog.open)jalaliDialog.close();
     if($('storyViewer').open)$('storyViewer').close();homeStoryRevision++;$('homeStoryPeople').replaceChildren();
     pauseMusic();musicReadRevision++;resetMusicEditor();$('musicAdminList').replaceChildren();$('musicList').replaceChildren();
     maskPasswords();
@@ -494,7 +536,7 @@
     cover.replaceChildren(el('span','♫'));void showMusicCover(cover,t);
     $('musicDetailTitle').textContent=t.title;$('musicDetailArtist').textContent=[t.artist,t.album,t.genre].filter(Boolean).join(' · ');
     $('musicDetailAction').replaceChildren(musicPlayButton(t,true));text.replaceChildren();
-    for(const [label,value] of [['متن ترانه',t.lyrics],['درباره آهنگ',t.description],['عوامل اثر',t.credits],['تاریخ انتشار',t.release_date&&dateFormat.format(new Date(t.release_date+'T12:00:00Z'))]])if(value){const block=el('section');block.append(el('h4',label),el('p',value,label==='متن ترانه'?'music-lyrics':undefined));text.append(block);}
+    for(const [label,value] of [['متن ترانه',t.lyrics],['درباره آهنگ',t.description],['عوامل اثر',t.credits],['تاریخ انتشار',t.release_date&&jalaliDateOnly.format(new Date(t.release_date+'T00:00:00Z'))]])if(value){const block=el('section');block.append(el('h4',label),el('p',value,label==='متن ترانه'?'music-lyrics':undefined));text.append(block);}
     if(!text.children.length)text.append(el('p','توضیحات تکمیلی این آهنگ هنوز ثبت نشده است.','muted'));
     if(!dialog.open)dialog.showModal();syncMusicPlayer();
   }
@@ -532,7 +574,7 @@
   $('musicSearch').addEventListener('input',renderMusicCatalog);$('musicAlbumFilter').addEventListener('change',renderMusicCatalog);$('musicSort').addEventListener('change',renderMusicCatalog);
   $('musicViewMode').addEventListener('click',()=>{musicListMode=!musicListMode;$('musicViewMode').setAttribute('aria-pressed',String(musicListMode));$('musicViewMode').textContent=musicListMode?'نمای کاورها':'نمای فهرست';renderMusicCatalog();});
   function resetMusicEditor(){editingMusic=null;$('musicForm').reset();$('musicArtist').value='محمد حسین تقی پور';$('musicEditorTitle').textContent='افزودن آهنگ جدید';$('musicExistingAssets').textContent='';$('musicEditorStatus').textContent='';$('musicAudio').required=true;}
-  function editMusic(t){if(!musicOwner()||musicBusy)return;editingMusic=t;for(const [k,id] of Object.entries(musicInputs))$(id).value=t[k]||'';$('musicAudio').value='';$('musicCover').value='';$('musicAudio').required=false;$('musicPublish').checked=t.published;$('musicEditorTitle').textContent='ویرایش '+t.title;$('musicExistingAssets').textContent='فایل صوتی موجود است.'+(t.cover_path?' کاور موجود است.':' کاور ثبت نشده است.')+' برای نگه‌داشتن فایل فعلی، انتخاب فایل جدید لازم نیست.';$('musicEditorStatus').textContent='';$('musicTitle').focus();}
+  function editMusic(t){if(!musicOwner()||musicBusy)return;editingMusic=t;for(const [k,id] of Object.entries(musicInputs))$(id).value=k==='release_date'?isoToJalaliText(t[k]):t[k]||'';$('musicRelease').setCustomValidity('');$('musicAudio').value='';$('musicCover').value='';$('musicAudio').required=false;$('musicPublish').checked=t.published;$('musicEditorTitle').textContent='ویرایش '+t.title;$('musicExistingAssets').textContent='فایل صوتی موجود است.'+(t.cover_path?' کاور موجود است.':' کاور ثبت نشده است.')+' برای نگه‌داشتن فایل فعلی، انتخاب فایل جدید لازم نیست.';$('musicEditorStatus').textContent='';$('musicTitle').focus();}
   async function removeMusicAsset(bucket,path){if(!path)return true;try{result(await db.storage.from(bucket).remove([path]));return true;}catch{return false;}}
   async function loadMusicAdmin(){if(!musicOwner())return;const uid=user.id;const rows=result(await db.from('music_tracks').select(musicFields).order('created_at',{ascending:false}).limit(100))||[];if(!musicOwner()||user.id!==uid)return;const list=$('musicAdminList');list.replaceChildren();
     for(const t of rows){const row=el('article',undefined,'comment');row.append(el('b',t.title),el('p',t.artist+' · '+(t.published?'منتشرشده':'پیش‌نویس')),button('ویرایش',async()=>editMusic(t)),button(t.published?'لغو انتشار':'انتشار',async()=>{if(!musicOwner()||musicBusy)return;if(!t.published&&!t.cover_path)return notice('ابتدا کاور آهنگ را اضافه کنید.');if(!confirm(t.published?'آهنگ از فهرست عمومی خارج شود؟':'فایل و متن آهنگ برای عموم منتشر شود؟'))return;result(await db.from('music_tracks').update({published:!t.published}).eq('id',t.id).select('id').single());if(editingMusic?.id===t.id)resetMusicEditor();await loadMusicAdmin();notice('وضعیت انتشار تغییر کرد.');}),button('حذف آهنگ',async()=>{if(!musicOwner()||musicBusy||!confirm('آهنگ و فایل‌های آن حذف شوند؟'))return;result(await db.from('music_tracks').delete().eq('id',t.id).select('id').single());const removed=await Promise.all([removeMusicAsset(audioBucket,t.audio_path),removeMusicAsset(coverBucket,t.cover_path)]);if(editingMusic?.id===t.id)resetMusicEditor();await loadMusicAdmin();notice(removed.every(Boolean)?'آهنگ حذف شد.':'آهنگ از فهرست حذف شد؛ پاک‌سازی فایل نیاز به بررسی دارد.');}));list.append(row);}if(!rows.length)list.append(el('p','هنوز آهنگی ثبت نشده است.','muted'));
@@ -543,7 +585,7 @@
   $('musicAdminRefresh').addEventListener('click',()=>run(loadMusicAdmin,$('musicAdminRefresh')));
   $('musicForm').addEventListener('submit',e=>{e.preventDefault();if(!musicOwner()||musicBusy)return;run(async()=>{
     const uid=user.id,old=editingMusic,id=old?.id||crypto.randomUUID(),audio=$('musicAudio').files[0],cover=$('musicCover').files[0],published=$('musicPublish').checked;
-    const values={};for(const [k,input] of Object.entries(musicInputs))values[k]=$(input).value.trim();values.release_date=values.release_date||null;values.published=published;
+    const values={};for(const [k,input] of Object.entries(musicInputs))values[k]=$(input).value.trim();values.release_date=readJalaliField($('musicRelease'));if($('musicRelease').value.trim()&&!values.release_date){$('musicRelease').reportValidity();return;}values.published=published;
     if(!values.title||!values.artist||(!audio&&!old?.audio_path)||(published&&!cover&&!old?.cover_path))return notice('نام آهنگ، هنرمند، فایل صوتی و برای انتشار کاور لازم است.');
     try{if(audio)checkMusicFile(audio,'audio');if(cover)checkMusicFile(cover,'cover');}catch{return notice('نوع یا حجم فایل مجاز نیست. MP3/M4A/OGG تا ۲۰ و تصویر تا ۳ مگابایت.');}
     if(published&&!confirm('آهنگ، کاور و متن برای همه منتشر شود؟'))return;
@@ -633,8 +675,8 @@
 
   async function loadSiteSettings(){if(!db)return;const r=result(await db.from('site_settings').select('site_name,tagline,about_text').eq('id',1).maybeSingle());if(!r)return;for(const id of ['brandName','siteTitle','siteFooterName'])$(id).textContent=r.site_name;$('siteTagline').textContent=r.tagline;$('siteAboutText').textContent=r.about_text;document.title=(adminMode?'مدیریت | ':'')+r.site_name;if(staffAccess()&&staffIsOwner){$('settingName').value=r.site_name;$('settingTagline').value=r.tagline;$('settingAbout').value=r.about_text;}}
   $('siteSettingsForm').addEventListener('submit',e=>{e.preventDefault();run(async()=>{if(!staffAccess()||!staffIsOwner)return;const v={site_name:$('settingName').value.trim(),tagline:$('settingTagline').value.trim(),about_text:$('settingAbout').value.trim()};if(v.site_name.length<2||v.site_name.length>40||!v.tagline||v.tagline.length>100||!v.about_text||v.about_text.length>2000)return notice('تنظیمات معتبر وارد کنید.');result(await db.from('site_settings').update(v).eq('id',1).select('id').single());await loadSiteSettings();notice('تنظیمات سایت ذخیره شد.');},$('settingsSave'));});
-  function archiveToday(){const parts=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Tehran',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date());return ['year','month','day'].map(k=>parts.find(p=>p.type===k).value).join('-');}
-  async function loadArchive(){if(!staffAccess()||staffRole!=='admin')return;const uid=user.id,from=$('archiveFrom').value,to=$('archiveTo').value,kind=$('archiveKind').value;if(!from||!to||from>to||(Date.parse(to)-Date.parse(from))/86400000>30)return notice('بازه تاریخ معتبر و حداکثر ۳۱ روز انتخاب کنید.');let q=db.from('admin_archive_entries').select('kind,ref_id,label,occurred_at,event_day').gte('event_day',from).lte('event_day',to).order('occurred_at',{ascending:false}).limit(200);if(kind)q=q.eq('kind',kind);const rows=result(await q)||[];if(user?.id!==uid||!staffAccess()||staffRole!=='admin')return;const labels={member:'عضو',news:'اخبار',story:'استوری',support:'پشتیبانی',report:'گزارش',points:'امتیاز',moderation:'مدیریت',staff_role:'نقش مدیر',settings:'تنظیمات',post:'مطلب'};const root=$('archiveList');root.replaceChildren();for(const r of rows){const row=el('div',undefined,'comment');row.append(el('b',labels[r.kind]||r.kind),el('p',r.label),el('small',dateFormat.format(new Date(r.occurred_at))));root.append(row);}if(!rows.length)root.append(el('p','سابقه‌ای در این بازه وجود ندارد.','muted'));if(rows.length===200)root.append(el('p','۲۰۰ مورد آخر؛ برای مشاهده دقیق‌تر بازه را کوتاه کنید.','muted'));}
+  function archiveToday(){return jalaliText(todayJalali());}
+  async function loadArchive(){if(!staffAccess()||staffRole!=='admin')return;const uid=user.id,from=readJalaliField($('archiveFrom')),to=readJalaliField($('archiveTo')),kind=$('archiveKind').value;if(!from||!to){$('archiveForm').reportValidity();return;}if(from>to||(Date.parse(to)-Date.parse(from))/86400000>30)return notice('بازه تاریخ معتبر و حداکثر ۳۱ روز انتخاب کنید.');let q=db.from('admin_archive_entries').select('kind,ref_id,label,occurred_at,event_day').gte('event_day',from).lte('event_day',to).order('occurred_at',{ascending:false}).limit(200);if(kind)q=q.eq('kind',kind);const rows=result(await q)||[];if(user?.id!==uid||!staffAccess()||staffRole!=='admin')return;const labels={member:'عضو',news:'اخبار',story:'استوری',support:'پشتیبانی',report:'گزارش',points:'امتیاز',moderation:'مدیریت',staff_role:'نقش مدیر',settings:'تنظیمات',post:'مطلب'};const root=$('archiveList');root.replaceChildren();for(const r of rows){const row=el('div',undefined,'comment');row.append(el('b',labels[r.kind]||r.kind),el('p',r.label),el('small',dateFormat.format(new Date(r.occurred_at))));root.append(row);}if(!rows.length)root.append(el('p','سابقه‌ای در این بازه وجود ندارد.','muted'));if(rows.length===200)root.append(el('p','۲۰۰ مورد آخر؛ برای مشاهده دقیق‌تر بازه را کوتاه کنید.','muted'));}
   $('archiveFrom').value=archiveToday();$('archiveTo').value=archiveToday();
   $('archiveForm').addEventListener('submit',e=>{e.preventDefault();run(loadArchive,$('archiveSearch'));});
 
