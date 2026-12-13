@@ -9,8 +9,8 @@ const sdk=`export function createClient(){
  const data={appearance_preferences:{theme:'violet',layout:'soft',text_size:'normal'},staff_roles:{role:'admin',password_only:true,is_owner:true},staff_records:{case_number:200001,display_name:'مدیر آزمون',avatar_media_id:null,created_at:'2026-12-01T10:00:00Z'},site_settings:{site_name:'آزاد اندیشان',tagline:'ایده‌های برتر',about_text:'آزمون'},site_health:{summary:{checked_at:'2026-12-12T10:00:00Z',public_tables:40,rls_tables:40,private_media_buckets:2,pending_push:0,recent_errors:0,error_counts:{},backup_verified:false}},site_activity:{profiles_count:0,posts_count:0,comments_count:0,posts_last_week:0,open_reports:0}};
  const list={member_stories:[{id:'33333333-3333-4333-8333-333333333333',author_id:'44444444-4444-4444-8444-444444444444',body:'QA story one',created_at:new Date().toISOString(),expires_at:new Date(Date.now()+3600000).toISOString(),hidden_by_staff:false,profiles:{display_name:'عضو آزمون'}},{id:'55555555-5555-4555-8555-555555555555',author_id:'44444444-4444-4444-8444-444444444444',body:'QA story two',created_at:new Date().toISOString(),expires_at:new Date(Date.now()+3600000).toISOString(),hidden_by_staff:false,profiles:{display_name:'عضو آزمون'}}],staff_email_directory:[{user_id:uid,email:'owner@example.invalid',email_verified:true,role:'admin',is_owner:true,case_number:200001,display_name:'مدیر آزمون'}],admin_daily_activity:[{day:'2026-12-12',new_members:0,posts:2,comments:1,support:0,reports:0,news:0}]};
  const tracks=new URLSearchParams(location.search).get('admin')==='1'?[]:[
- {id:'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',title:'QA latest',artist:'QA artist',album:'Album A',genre:'Pop',lyrics:'QA lyric',description:'QA description',credits:'QA credit',audio_path:'test-a.mp3',cover_path:null,published:true,created_at:'2026-12-13T08:00:00Z'},
- {id:'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb',title:'QA older',artist:'QA artist',album:'Album B',genre:'Pop',lyrics:'Second lyric',audio_path:'test-b.mp3',cover_path:null,published:true,created_at:'2026-12-12T08:00:00Z'},
+ {id:'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',title:'QA latest',artist:'QA artist',album:'Album A',genre:'Pop',lyrics:'QA lyric',description:'QA description',credits:'QA credit',audio_path:'test-a.mp3',cover_path:null,published:true,download_enabled:true,audio_bytes:6424597,music_download_stats:{download_count:0},created_at:'2026-12-13T08:00:00Z'},
+ {id:'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb',title:'QA older',artist:'QA artist',album:'Album B',genre:'Pop',lyrics:'Second lyric',audio_path:'test-b.mp3',cover_path:null,published:true,download_enabled:false,audio_bytes:4656566,created_at:'2026-12-12T08:00:00Z'},
  {id:'cccccccc-cccc-4ccc-8ccc-cccccccccccc',title:'QA private draft',artist:'QA artist',album:'Draft',published:false,created_at:'2026-12-13T08:00:00Z'}
  ],objects=new Set();
  const musicChain=(state={})=>new Proxy({}, {get(_target,key){
@@ -22,12 +22,13 @@ const sdk=`export function createClient(){
   if(key==='insert')return v=>next({insert:v});
   if(key==='update')return v=>next({update:v});
   if(key==='delete')return ()=>next({del:true});
+  if(key==='maybeSingle')return ()=>Promise.resolve({data:visible()[0]||null,error:null});
   if(key==='single')return ()=>Promise.resolve(write());
   return ()=>next({});
  }});
- const storage={from:bucket=>({upload:async(path,file,options)=>{if(!signed||!file.size||options.upsert)return {data:null,error:{message:'upload rejected'}};objects.add(bucket+'/'+path);return {data:{path},error:null};},remove:async(paths)=>{for(const path of paths)objects.delete(bucket+'/'+path);return {data:[],error:null};},createSignedUrl:async(path)=>({data:{signedUrl:'https://ouqojodxcipwfmdywmsb.supabase.co/storage/v1/object/sign/'+bucket+'/'+path+'?token=mock-only'},error:null})})};
+ const storage={from:bucket=>({upload:async(path,file,options)=>{if(!signed||!file.size||options.upsert)return {data:null,error:{message:'upload rejected'}};objects.add(bucket+'/'+path);return {data:{path},error:null};},remove:async(paths)=>{for(const path of paths)objects.delete(bucket+'/'+path);return {data:[],error:null};},createSignedUrl:async(path,seconds,options)=>({data:{signedUrl:'https://ouqojodxcipwfmdywmsb.supabase.co/storage/v1/object/sign/'+bucket+'/'+path+'?token=mock-only'+(options?.download?'&download='+encodeURIComponent(options.download):'')},error:null})})};
  const chain=table=>new Proxy({}, {get(_target,key){if(key==='then')return resolve=>Promise.resolve({data:list[table]||[],error:null}).then(resolve);if(key==='upsert')return value=>{if(table==='appearance_preferences'&&signed&&value.user_id===uid){if(window.__testAppearanceOffline)return {abortSignal:()=>Promise.resolve({data:null,error:{message:'offline'}})};data[table]={theme:value.theme,layout:value.layout,text_size:value.text_size};return {abortSignal:()=>Promise.resolve({data:null,error:null})};}return {abortSignal:()=>Promise.resolve({data:null,error:{message:'not allowed'}})};};if(key==='maybeSingle'||key==='single')return ()=>Promise.resolve({data:table==='site_settings'||signed?data[table]||null:null,error:null});return ()=>chain(table);}});
- window.__testQueries=[];return {from:table=>{window.__testQueries.push(table);return table==='music_tracks'?musicChain():chain(table);},storage,auth:{onAuthStateChange:()=>({data:{subscription:{unsubscribe(){}}}}),signInWithPassword:async()=>{signed=true;return {data:{},error:null};},getUser:async()=>({data:{user:signed?{id:uid,email_confirmed_at:'2026-12-01T10:00:00Z',is_anonymous:false}:null},error:null}),signOut:async()=>{signed=false;return {error:null};},mfa:{getAuthenticatorAssuranceLevel:async()=>({data:{currentLevel:'aal1',nextLevel:'aal1'},error:null}),listFactors:async()=>({data:{totp:[]},error:null})}}};
+ window.__testQueries=[];return {from:table=>{window.__testQueries.push(table);return table==='music_tracks'?musicChain():chain(table);},rpc:async(name,args)=>{const t=tracks.find(t=>t.id===args.p_track&&t.published&&t.download_enabled);if(name!=='record_music_download'||!t)return {data:null,error:null};const count=(t.music_download_stats?.download_count||0)+1;t.music_download_stats={download_count:count};return {data:count,error:null};},storage,auth:{onAuthStateChange:()=>({data:{subscription:{unsubscribe(){}}}}),signInWithPassword:async()=>{signed=true;return {data:{},error:null};},getUser:async()=>({data:{user:signed?{id:uid,email_confirmed_at:'2026-12-01T10:00:00Z',is_anonymous:false}:null},error:null}),signOut:async()=>{signed=false;return {error:null};},mfa:{getAuthenticatorAssuranceLevel:async()=>({data:{currentLevel:'aal1',nextLevel:'aal1'},error:null}),listFactors:async()=>({data:{totp:[]},error:null})}}};
 }`;
 const checks=`(()=>{
  const done=()=>{try{
@@ -115,6 +116,12 @@ try{
  await evaluate("location.hash='musicSection'");await delay(350);
  const catalog=await evaluate("({count:document.querySelectorAll('#musicList .music-card').length,featured:document.getElementById('musicFeatured').textContent,private:document.getElementById('musicList').textContent.includes('QA private draft')})");
  assert(catalog.count===2&&catalog.featured.includes('QA latest')&&!catalog.private,'modern catalog visibility: '+JSON.stringify(catalog));
+ assert(await evaluate("document.querySelectorAll('#musicList [data-download-track]').length===1&&document.querySelector('#musicList .music-download-meta').textContent.includes('MP3')"),'download button permission and metadata');
+ await evaluate("(()=>{const original=HTMLAnchorElement.prototype.click;HTMLAnchorElement.prototype.click=function(){if(this.download){window.__testMusicDownload={href:this.href,name:this.download};return;}return original.call(this);};document.querySelector('#musicList [data-download-track]').click()})()");
+ let downloaded=false;for(let i=0;i<30;i++){downloaded=await evaluate("!!window.__testMusicDownload");if(downloaded)break;await delay(100);}
+ assert(downloaded,'signed download link not opened');
+ assert(await evaluate("window.__testMusicDownload.name.endsWith('.mp3')&&window.__testMusicDownload.href.includes('download=')&&document.querySelector('#musicList .music-download-meta').textContent.includes('۱ درخواست دانلود')"),'download filename and count');
+
  assert(await evaluate("!document.getElementById('musicHeroPlay').hidden&&document.querySelectorAll('#musicAlbumRail .music-album-chip').length===2"),'premium music hero and album rail');
  await evaluate("document.querySelector('#musicAlbumRail [data-album=\\\"Album B\\\"]').click()");
  assert(await evaluate("document.getElementById('musicAlbumFilter').value==='Album B'&&document.querySelector('#musicList h3').textContent==='QA older'"),'album collection shortcut');
@@ -247,6 +254,8 @@ try{
     assert(musicText.includes('QA track')&&musicText.includes('پیش‌نویس'),'mock draft save failed: '+musicText);
     await evaluate("[...document.getElementById('musicAdminList').querySelectorAll('button')].find(b=>b.textContent==='ویرایش').click()");
     assert.equal(await evaluate("document.getElementById('musicRelease').value"),'۱۴۰۵/۰۹/۲۲','stored date roundtrip through editor');
+    assert(await evaluate("document.getElementById('musicDownloadEnabled').checked"),'download permission defaults to enabled and persists');
+
 
     await evaluate("window.confirm=()=>true;[...document.getElementById('musicAdminList').querySelectorAll('button')].find(b=>b.textContent==='انتشار').click()");
     for(let i=0;i<30;i++){musicText=await evaluate("document.getElementById('musicAdminList').textContent");if(musicText.includes('منتشرشده'))break;await delay(100);}
