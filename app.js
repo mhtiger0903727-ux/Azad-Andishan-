@@ -10,21 +10,24 @@
   if('scrollRestoration' in history)history.scrollRestoration='manual';
   function updateView(navigate=false){
     if(adminMode)return;
-    const hash=location.hash.slice(1);
-    const views={account:'account',weeklySection:'weekly',memberTools:'messages',installSection:'install',about:'about',newsSection:'news',musicSection:'music',storySection:'stories',myStories:'stories',filesSection:'files',clubSection:'club',supportSection:'support',notificationPanel:'notifications'};
+    let hash=location.hash.slice(1);
+    // Only completed public pages are released. Re-enable member routes individually after testing.
+    const retired=new Set(['account','memberTools','notificationPanel','filesSection','clubSection','supportSection','myStories']);
+    if(retired.has(hash)){hash=hash==='myStories'?'storySection':'home';history.replaceState(null,'',location.pathname+location.search+'#'+hash);}
+    const views={weeklySection:'weekly',installSection:'install',about:'about',newsSection:'news',musicSection:'music',storySection:'stories'};
     document.body.classList.add('public-mode');
     document.body.dataset.view=views[hash]||'home';
-    $('messagesUnavailable').hidden=!!profile&&!mustVerify&&!recoveryPending;
+    $('messagesUnavailable').hidden=true;
     if(navigate&&document.body.dataset.view==='home'&&db)void loadHomeStories();
     if(navigate&&$('storyViewer').open)$('storyViewer').close();
     if(navigate&&hash==='newsSection'&&db)run(loadNews);
     if(navigate&&hash==='musicSection'&&db)run(loadMusic);
     if(hash!=='musicSection')pauseMusic();
-    const ownStories=hash==='myStories',storyMember=!!(publicAccounts&&user&&profile&&!mustVerify&&!recoveryPending);
+    const ownStories=false,storyMember=false;
     $('storyHeading').textContent=ownStories?'استوری من':'استوری‌ها';
     $('storyPublicTab').setAttribute('aria-current',ownStories?'false':'page');
     $('myStories').setAttribute('aria-current',ownStories?'page':'false');
-    $('storyGuestHelp').hidden=!ownStories||storyMember;
+    $('storyGuestHelp').hidden=true;
     $('storyForm').hidden=!ownStories||!storyMember;
     $('storyRefresh').hidden=ownStories&&!storyMember;
     if(navigate&&(hash==='storySection'||ownStories)){$('storyList').replaceChildren();if(db)run(loadStories);}
@@ -338,12 +341,13 @@
     who.append(el('b',p.profiles?.display_name||'کاربر'),el('small',dateFormat.format(new Date(p.created_at))));
     head.append(who);card.append(head,el('p',(kindNames[p.kind]||'مطلب')+' • '+(catNames[p.category]||'عمومی'),'tagline'),el('div',p.body,'post-text'));
     if(p.tags?.length)card.append(el('p',p.tags.map(t=>'#'+t).join(' '),'tagline'));
-    const poll=Array.isArray(p.polls)?p.polls[0]:p.polls;if(poll){const area=el('section');const closed=Date.parse(poll.closes_at)<=Date.now();area.append(el('p',closed?'رأی‌گیری پایان یافته':'پایان رأی‌گیری: '+dateFormat.format(new Date(poll.closes_at))));poll.options.forEach((option,i)=>{const label=option+' — '+(poll.counts?.[i]||0)+' رأی'+(voted===i+1?' ✓':'');const b=button(label,async()=>{if(!requireMember()||voted||closed)return;result(await db.from('poll_votes').insert({post_id:p.id,choice:i+1}));await refresh();});b.disabled=!!voted||closed||!profile||mustVerify;area.append(b);});card.append(area);}
+    const poll=Array.isArray(p.polls)?p.polls[0]:p.polls;if(poll){const area=el('section');const closed=Date.parse(poll.closes_at)<=Date.now();area.append(el('p',closed?'رأی‌گیری پایان یافته':'پایان رأی‌گیری: '+dateFormat.format(new Date(poll.closes_at))));poll.options.forEach((option,i)=>{const label=option+' — '+(poll.counts?.[i]||0)+' رأی'+(voted===i+1?' ✓':'');if(!publicAccounts||!profile||mustVerify||recoveryPending||closed||voted){area.append(el('p',label,'muted'));return;}const b=button(label,async()=>{if(!requireMember()||voted||closed)return;result(await db.from('poll_votes').insert({post_id:p.id,choice:i+1}));await refresh();});b.disabled=!!voted||closed||!profile||mustVerify;area.append(b);});card.append(area);}
     const cleanMedia=(p.post_media||[]).filter(m=>m.scan_status==='clean');if(cleanMedia.length){const area=el('div');for(const m of cleanMedia)area.append(button('نمایش پیوست '+mediaLabel(m.mime_type),async()=>{const r=result(await db.storage.from('azad-media').createSignedUrl(m.object_path,120));const url=new URL(r.signedUrl,config.url);if(url.origin!==config.url)throw Error('invalid media origin');const target=el('div',undefined,'comment');if(m.mime_type.startsWith('image/')){const im=el('img');im.src=url.href;im.alt='پیوست عمومی';im.loading='lazy';im.style.maxWidth='100%';target.append(im);}else if(m.mime_type.startsWith('audio/')||m.mime_type.startsWith('video/')){const player=el(m.mime_type.startsWith('audio/')?'audio':'video');player.src=url.href;player.controls=true;player.preload='metadata';player.style.maxWidth='100%';target.append(player);}else{const a=el('a','باز کردن PDF');a.href=url.href;a.target='_blank';a.rel='noopener noreferrer';target.append(a);}area.append(target);}));card.append(area);}
     const controls=el('div',undefined,'row-btns');
     controls.append(button('اشتراک‌گذاری',async()=>{const link=new URL(location.origin+location.pathname);link.searchParams.set('post',p.id);try{await navigator.clipboard.writeText(link.href);notice('پیوند مطلب کپی شد.');}catch{prompt('پیوند مطلب',link.href);}}));
     if(profile&&!mustVerify)controls.append(button(bookmarked?'حذف از ذخیره‌ها':'ذخیره مطلب',async()=>{result(await(bookmarked?db.from('bookmarks').delete().eq('user_id',user.id).eq('post_id',p.id):db.from('bookmarks').insert({post_id:p.id})));await refresh();}));
-    controls.append(button((liked?'♥':'♡')+' '+(p.likes?.[0]?.count??0),async()=>{
+    if(!publicAccounts||!profile||mustVerify||recoveryPending)controls.append(el('span','♡ '+(p.likes?.[0]?.count??0),'muted'));
+    else controls.append(button((liked?'♥':'♡')+' '+(p.likes?.[0]?.count??0),async()=>{
       if(!requireMember())return;
       result(await (liked?db.from('likes').delete().eq('post_id',p.id).eq('user_id',user.id):db.from('likes').insert({post_id:p.id})));await refresh();
     }));
@@ -665,7 +669,7 @@
   $('supportRefresh').addEventListener('click',()=>run(()=>loadSupport(false),$('supportRefresh')));
   $('supportAdminRefresh').addEventListener('click',()=>run(()=>loadSupport(true),$('supportAdminRefresh')));
   $('supportClose').addEventListener('click',()=>run(async()=>{if(!supportAllowed(true)||!uuidOk(adminSupportId)||!confirm('این گفتگو بسته شود؟'))return;const id=adminSupportId;result(await db.from('support_threads').update({status:'closed'}).eq('id',id).select('id').single());await openSupport(id,true);await loadSupport(true);notice('گفتگو بسته شد.');},$('supportClose')));
-  async function loadStaffNotifications(){if(!staffAccess())return;const uid=user.id;const rows=result(await db.from('staff_notifications').select('id,kind,ref_id,is_read,created_at').order('created_at',{ascending:false}).limit(100))||[];if(user?.id!==uid||!staffAccess())return;const root=$('staffNotifyList');root.replaceChildren(el('p',rows.filter(n=>!n.is_read).length.toLocaleString('fa-IR')+' اعلان خوانده‌نشده در ۱۰۰ اعلان اخیر','tagline'));for(const n of rows){const row=el('div',undefined,'comment');row.append(el('b',(n.is_read?'خوانده‌شده · ':'جدید · ')+(n.kind==='support'?'پیام پشتیبانی':'گزارش تخلف')),el('small',dateFormat.format(new Date(n.created_at))));if(!n.is_read)row.append(button('خوانده شد',async()=>{if(!staffAccess())return;result(await db.from('staff_notifications').update({is_read:true}).eq('id',n.id));await loadStaffNotifications();}));if(n.kind==='support'&&staffRole==='admin')row.append(button('مشاهده گفتگو',()=>openSupport(n.ref_id,true)));root.append(row);}if(!rows.length)root.append(el('p','اعلانی ثبت نشده است.','muted'));}
+  async function loadStaffNotifications(){if(!staffAccess())return;const uid=user.id;const rows=result(await db.from('staff_notifications').select('id,kind,ref_id,is_read,created_at').order('created_at',{ascending:false}).limit(100))||[];if(user?.id!==uid||!staffAccess())return;const root=$('staffNotifyList');root.replaceChildren(el('p',rows.filter(n=>!n.is_read).length.toLocaleString('fa-IR')+' اعلان خوانده‌نشده در ۱۰۰ اعلان اخیر','tagline'));for(const n of rows){const row=el('div',undefined,'comment');row.append(el('b',(n.is_read?'خوانده‌شده · ':'جدید · ')+(n.kind==='support'?'پیام پشتیبانی':'گزارش تخلف')),el('small',dateFormat.format(new Date(n.created_at))));if(!n.is_read)row.append(button('خوانده شد',async()=>{if(!staffAccess())return;result(await db.from('staff_notifications').update({is_read:true}).eq('id',n.id));await loadStaffNotifications();}));if(n.kind==='support'&&adminPageAllowed('support'))row.append(button('مشاهده گفتگو',()=>openSupport(n.ref_id,true)));root.append(row);}if(!rows.length)root.append(el('p','اعلانی ثبت نشده است.','muted'));}
   $('staffNotifyRefresh').addEventListener('click',()=>run(loadStaffNotifications,$('staffNotifyRefresh')));
 
 
@@ -822,6 +826,7 @@
     if(user?.id!==uid||staffRole!=='admin'||!staffAccess()||mustVerify||recoveryPending)return;
     const stats=result(await db.from('site_activity').select('*').maybeSingle());if(user?.id!==uid||staffRole!=='admin'||!staffAccess()||mustVerify||recoveryPending)return;$('siteActivity').replaceChildren();
     if(stats)for(const [k,label] of Object.entries({profiles_count:'تعداد اعضا',posts_count:'تعداد مطالب',comments_count:'تعداد نظرها',posts_last_week:'مطالب هفته',open_reports:'گزارش باز'}))$('siteActivity').append(el('p',label+': '+stats[k]));
+    if(!adminPageAllowed('deletions'))return;
     const requests=result(await db.from('account_deletion_requests').select('user_id,created_at').order('created_at').limit(50))||[];if(user?.id!==uid||staffRole!=='admin'||!staffAccess()||mustVerify||recoveryPending)return;$('deletionQueue').replaceChildren();
     if(!requests.length)$('deletionQueue').append(el('p','درخواست حذف حساب در صف نیست.','muted'));
     for(const r of requests)$('deletionQueue').append(el('p',r.user_id+' — '+dateFormat.format(new Date(r.created_at))+' — نیازمند بررسی و حذف امن سرور'));
