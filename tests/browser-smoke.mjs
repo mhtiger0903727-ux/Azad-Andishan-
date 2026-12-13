@@ -8,8 +8,22 @@ const sdk=`export function createClient(){
  const uid='11111111-1111-4111-8111-111111111111';let signed=false;
  const data={appearance_preferences:{theme:'violet',layout:'soft',text_size:'normal'},staff_roles:{role:'admin',password_only:true,is_owner:true},staff_records:{case_number:200001,display_name:'مدیر آزمون',avatar_media_id:null,created_at:'2026-12-01T10:00:00Z'},site_settings:{site_name:'آزاد اندیشان',tagline:'ایده‌های برتر',about_text:'آزمون'},site_health:{summary:{checked_at:'2026-12-12T10:00:00Z',public_tables:40,rls_tables:40,private_media_buckets:2,pending_push:0,recent_errors:0,error_counts:{},backup_verified:false}},site_activity:{profiles_count:0,posts_count:0,comments_count:0,posts_last_week:0,open_reports:0}};
  const list={staff_email_directory:[{user_id:uid,email:'owner@example.invalid',email_verified:true,role:'admin',is_owner:true,case_number:200001,display_name:'مدیر آزمون'}],admin_daily_activity:[{day:'2026-12-12',new_members:0,posts:2,comments:1,support:0,reports:0,news:0}]};
+ const tracks=[],objects=new Set();
+ const musicChain=(state={})=>new Proxy({}, {get(_target,key){
+  const visible=()=>tracks.filter(t=>(signed||t.published)&&Object.entries(state.filters||{}).every(([k,v])=>t[k]===v));
+  const next=patch=>musicChain({...state,...patch});
+  const write=()=>{if(!signed)return {data:null,error:{message:'not allowed'}};if(state.insert){const v=state.insert;if(!objects.has('azad-music-audio/'+v.audio_path)||(v.cover_path&&!objects.has('azad-music-cover/'+v.cover_path)))return {data:null,error:{message:'missing asset'}};tracks.push({...v,created_at:'2026-12-13T08:00:00Z'});return {data:{id:v.id},error:null};}const t=visible()[0];if(!t)return {data:null,error:{message:'missing row'}};if(state.update)Object.assign(t,state.update);if(state.del)tracks.splice(tracks.indexOf(t),1);return {data:{id:t.id},error:null};};
+  if(key==='then')return resolve=>Promise.resolve({data:visible(),error:null}).then(resolve);
+  if(key==='eq')return (k,v)=>next({filters:{...state.filters,[k]:v}});
+  if(key==='insert')return v=>next({insert:v});
+  if(key==='update')return v=>next({update:v});
+  if(key==='delete')return ()=>next({del:true});
+  if(key==='single')return ()=>Promise.resolve(write());
+  return ()=>next({});
+ }});
+ const storage={from:bucket=>({upload:async(path,file,options)=>{if(!signed||!file.size||options.upsert)return {data:null,error:{message:'upload rejected'}};objects.add(bucket+'/'+path);return {data:{path},error:null};},remove:async(paths)=>{for(const path of paths)objects.delete(bucket+'/'+path);return {data:[],error:null};},createSignedUrl:async()=>({data:null,error:{message:'no real media in mock'}})})};
  const chain=table=>new Proxy({}, {get(_target,key){if(key==='then')return resolve=>Promise.resolve({data:list[table]||[],error:null}).then(resolve);if(key==='upsert')return value=>{if(table==='appearance_preferences'&&signed&&value.user_id===uid){if(window.__testAppearanceOffline)return {abortSignal:()=>Promise.resolve({data:null,error:{message:'offline'}})};data[table]={theme:value.theme,layout:value.layout,text_size:value.text_size};return {abortSignal:()=>Promise.resolve({data:null,error:null})};}return {abortSignal:()=>Promise.resolve({data:null,error:{message:'not allowed'}})};};if(key==='maybeSingle'||key==='single')return ()=>Promise.resolve({data:table==='site_settings'||signed?data[table]||null:null,error:null});return ()=>chain(table);}});
- return {from:table=>chain(table),auth:{onAuthStateChange:()=>({data:{subscription:{unsubscribe(){}}}}),signInWithPassword:async()=>{signed=true;return {data:{},error:null};},getUser:async()=>({data:{user:signed?{id:uid,email_confirmed_at:'2026-12-01T10:00:00Z',is_anonymous:false}:null},error:null}),signOut:async()=>{signed=false;return {error:null};},mfa:{getAuthenticatorAssuranceLevel:async()=>({data:{currentLevel:'aal1',nextLevel:'aal1'},error:null}),listFactors:async()=>({data:{totp:[]},error:null})}}};
+ return {from:table=>table==='music_tracks'?musicChain():chain(table),storage,auth:{onAuthStateChange:()=>({data:{subscription:{unsubscribe(){}}}}),signInWithPassword:async()=>{signed=true;return {data:{},error:null};},getUser:async()=>({data:{user:signed?{id:uid,email_confirmed_at:'2026-12-01T10:00:00Z',is_anonymous:false}:null},error:null}),signOut:async()=>{signed=false;return {error:null};},mfa:{getAuthenticatorAssuranceLevel:async()=>({data:{currentLevel:'aal1',nextLevel:'aal1'},error:null}),listFactors:async()=>({data:{totp:[]},error:null})}}};
 }`;
 const checks=`(()=>{
  const done=()=>{try{
@@ -150,7 +164,22 @@ try{
  const backAdminTest=async()=>{await evaluate("document.getElementById('adminBack').click()");await delay(100);const state=await adminState();assert(state.dashboard&&state.visible.length===0&&!state.account,'return to dashboard failed');};
  for(const page of ['profile','stories','notifications','archive','invites','settings','staff','support','points','members','files','music','news','health','analytics','suspensions','deletions','reports','audit','security']){
   await navigateAdminTest(page);
-  if(page==='music'){assert((await evaluate("document.getElementById('musicAdminList').textContent")).includes('هنوز آهنگی ثبت نشده'),'music manager load failed');assert.equal(await evaluate("document.getElementById('musicArtist').value"),'محمد حسین تقی پور');}
+  if(page==='music'){
+    assert((await evaluate("document.getElementById('musicAdminList').textContent")).includes('هنوز آهنگی ثبت نشده'),'music manager load failed');
+    assert.equal(await evaluate("document.getElementById('musicArtist').value"),'محمد حسین تقی پور');
+    await evaluate("(()=>{document.getElementById('musicTitle').value='QA track';document.getElementById('musicLyrics').value='Synthetic lyric';const a=new DataTransfer(),c=new DataTransfer();a.items.add(new File([new Uint8Array([73,68,51,3,0,0,0,0,0,0])],'test.mp3',{type:'audio/mpeg'}));c.items.add(new File([new Uint8Array([255,216,255,217])],'test.jpg',{type:'image/jpeg'}));document.getElementById('musicAudio').files=a.files;document.getElementById('musicCover').files=c.files;document.getElementById('musicForm').requestSubmit()})()");
+    let musicText='';for(let i=0;i<30;i++){musicText=await evaluate("document.getElementById('musicAdminList').textContent");if(musicText.includes('QA track'))break;await delay(100);}
+    assert(musicText.includes('QA track')&&musicText.includes('پیش‌نویس'),'mock draft save failed: '+musicText);
+    await evaluate("window.confirm=()=>true;[...document.getElementById('musicAdminList').querySelectorAll('button')].find(b=>b.textContent==='انتشار').click()");
+    for(let i=0;i<30;i++){musicText=await evaluate("document.getElementById('musicAdminList').textContent");if(musicText.includes('منتشرشده'))break;await delay(100);}
+    assert(musicText.includes('منتشرشده'),'mock publication failed: '+musicText);
+    await evaluate("[...document.getElementById('musicAdminList').querySelectorAll('button')].find(b=>b.textContent==='لغو انتشار').click()");
+    for(let i=0;i<30;i++){musicText=await evaluate("document.getElementById('musicAdminList').textContent");if(musicText.includes('پیش‌نویس'))break;await delay(100);}
+    assert(musicText.includes('پیش‌نویس'),'mock unpublish failed');
+    await evaluate("[...document.getElementById('musicAdminList').querySelectorAll('button')].find(b=>b.textContent==='حذف آهنگ').click()");
+    for(let i=0;i<30;i++){musicText=await evaluate("document.getElementById('musicAdminList').textContent");if(musicText.includes('هنوز آهنگی ثبت نشده'))break;await delay(100);}
+    assert(musicText.includes('هنوز آهنگی ثبت نشده'),'mock deletion failed');
+  }
   if(page==='profile')assert((await evaluate("document.getElementById('staffCase').textContent")).includes('200001'),'staff profile failed');
   if(page==='staff')assert((await evaluate("document.getElementById('staffEmailList').textContent")).includes('owner@example.invalid'),'staff directory failed');
   if(page==='analytics')assert.equal(await evaluate("document.getElementById('dashboardStats').children.length"),6,'dashboard stats failed');
