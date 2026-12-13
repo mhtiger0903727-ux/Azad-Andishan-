@@ -27,7 +27,7 @@ const sdk=`export function createClient(){
  }});
  const storage={from:bucket=>({upload:async(path,file,options)=>{if(!signed||!file.size||options.upsert)return {data:null,error:{message:'upload rejected'}};objects.add(bucket+'/'+path);return {data:{path},error:null};},remove:async(paths)=>{for(const path of paths)objects.delete(bucket+'/'+path);return {data:[],error:null};},createSignedUrl:async(path)=>({data:{signedUrl:'https://ouqojodxcipwfmdywmsb.supabase.co/storage/v1/object/sign/'+bucket+'/'+path+'?token=mock-only'},error:null})})};
  const chain=table=>new Proxy({}, {get(_target,key){if(key==='then')return resolve=>Promise.resolve({data:list[table]||[],error:null}).then(resolve);if(key==='upsert')return value=>{if(table==='appearance_preferences'&&signed&&value.user_id===uid){if(window.__testAppearanceOffline)return {abortSignal:()=>Promise.resolve({data:null,error:{message:'offline'}})};data[table]={theme:value.theme,layout:value.layout,text_size:value.text_size};return {abortSignal:()=>Promise.resolve({data:null,error:null})};}return {abortSignal:()=>Promise.resolve({data:null,error:{message:'not allowed'}})};};if(key==='maybeSingle'||key==='single')return ()=>Promise.resolve({data:table==='site_settings'||signed?data[table]||null:null,error:null});return ()=>chain(table);}});
- return {from:table=>table==='music_tracks'?musicChain():chain(table),storage,auth:{onAuthStateChange:()=>({data:{subscription:{unsubscribe(){}}}}),signInWithPassword:async()=>{signed=true;return {data:{},error:null};},getUser:async()=>({data:{user:signed?{id:uid,email_confirmed_at:'2026-12-01T10:00:00Z',is_anonymous:false}:null},error:null}),signOut:async()=>{signed=false;return {error:null};},mfa:{getAuthenticatorAssuranceLevel:async()=>({data:{currentLevel:'aal1',nextLevel:'aal1'},error:null}),listFactors:async()=>({data:{totp:[]},error:null})}}};
+ window.__testQueries=[];return {from:table=>{window.__testQueries.push(table);return table==='music_tracks'?musicChain():chain(table);},storage,auth:{onAuthStateChange:()=>({data:{subscription:{unsubscribe(){}}}}),signInWithPassword:async()=>{signed=true;return {data:{},error:null};},getUser:async()=>({data:{user:signed?{id:uid,email_confirmed_at:'2026-12-01T10:00:00Z',is_anonymous:false}:null},error:null}),signOut:async()=>{signed=false;return {error:null};},mfa:{getAuthenticatorAssuranceLevel:async()=>({data:{currentLevel:'aal1',nextLevel:'aal1'},error:null}),listFactors:async()=>({data:{totp:[]},error:null})}}};
 }`;
 const checks=`(()=>{
  const done=()=>{try{
@@ -50,7 +50,7 @@ const server=createServer(async(req,res)=>{
  const file=files.get(path==='/'?'/index.html':path);if(!file){res.writeHead(404);return res.end();}
  let body=await readFile(file,'utf8');
  if(file==='app.js'){const replaced=body.replace(/https:\/\/cdn\.jsdelivr\.net\/npm\/@supabase\/supabase-js@[^'"]+\/\+esm/,'./mock-sdk.js');assert.notEqual(body,replaced,'SDK mock replacement missing');body=replaced;}
- if(file==='index.html')body=body.replace('</body>','<script src="./smoke-assert.js" defer></script></body>');
+ if(file==='index.html')body=body.replace(/<link rel="modulepreload"[^>]*>/,'').replace('</body>','<script src="./smoke-assert.js" defer></script></body>');
  res.writeHead(200,{'Content-Type':file.endsWith('.html')?'text/html; charset=utf-8':file.endsWith('.js')?'text/javascript; charset=utf-8':file.endsWith('.svg')?'image/svg+xml':'application/manifest+json','Cache-Control':'no-store'});res.end(body);
  }catch(e){res.writeHead(500);res.end(String(e.message));}
 });
@@ -83,6 +83,7 @@ try{
  let status=null;
  for(let i=0;i<80;i++){try{status=await evaluate("({url:location.href,title:document.title,ready:document.readyState,status:document.getElementById('status')?.textContent||'',smoke:document.documentElement?.dataset.smoke||'',reason:document.documentElement?.dataset.reason||''})");if(status?.status.includes('مطالب عمومی را مشاهده می‌کنید.'))break;}catch{}await delay(200);}
  assert(status?.status.includes('مطالب عمومی را مشاهده می‌کنید.'),'preview boot did not complete: '+JSON.stringify(status)+' '+exceptions.slice(-3).join('; '));
+ assert(await evaluate("window.__testQueries.includes('posts')&&!window.__testQueries.includes('weekly_ideas')&&!window.__testQueries.includes('music_tracks')"),'homepage must not fetch unrelated pages at startup');
  const result=await evaluate(`(()=>{try{const $=id=>document.getElementById(id);for(const id of ['loginBtn','signupBtn','resetRequest','mediaFiles','dmFiles','groupFiles','pushEnable'])if(!$(id).disabled)throw Error('gate open: '+id);for(const id of ['memberTools','composePanel','moderationPanel'])if(!$(id).hidden)throw Error('private panel visible: '+id);$('menuBtn').click();if($('menuBtn').getAttribute('aria-expanded')!=='true')throw Error('menu open failed');$('closeBtn').click();if($('menuBtn').getAttribute('aria-expanded')!=='false')throw Error('menu close failed');if(document.documentElement.scrollWidth>document.documentElement.clientWidth+2)throw Error('horizontal overflow: '+document.documentElement.scrollWidth+'/'+document.documentElement.clientWidth);return {ok:true};}catch(e){return {ok:false,reason:e.message};}})()`);
  assert(result?.ok,result?.reason||'browser assertions incomplete');
  const logo=await evaluate("(()=>{const img=document.getElementById('siteLogo');return {loaded:img.complete&&img.naturalWidth>0,visible:img.getClientRects().length>0,width:img.clientWidth}})()");
@@ -177,6 +178,10 @@ try{
  await openAppearance();await evaluate("document.querySelector('[data-theme-option=sand]').click();document.getElementById('appearanceClose').click()");await delay(100);
  appearance=await appearanceState();assert(appearance.theme==='forest'&&!appearance.open,'cancel must restore saved appearance');
  await openAppearance();await evaluate("document.getElementById('appearanceReset').click()");appearance=await appearanceState();assert(appearance.theme==='neon'&&appearance.layout==='classic'&&appearance.size==='normal','reset preview failed');await evaluate("document.getElementById('appearanceClose').click()");await delay(100);
+ const directMusic=await cdp('Page.navigate',{url:target+'?direct=1#musicSection'});assert(!directMusic.errorText,'direct music navigation failed');
+ let directReady=false;for(let i=0;i<60;i++){directReady=await evaluate("document.querySelectorAll('#musicList .music-card').length===2");if(directReady)break;await delay(100);}
+ assert(directReady,'direct music did not load');
+ assert(await evaluate("window.__testQueries.includes('music_tracks')&&!window.__testQueries.includes('posts')&&!window.__testQueries.includes('weekly_ideas')&&!window.__testQueries.includes('member_stories')"),'direct music boot must not request home feed, weekly or stories');
  const adminNav=await cdp('Page.navigate',{url:target+'?admin=1#account'});
  assert(!adminNav.errorText,'admin navigation failed: '+adminNav.errorText);
  let admin=null;
@@ -237,7 +242,7 @@ try{
     await evaluate("document.getElementById('jalaliClose').click()");
 
 
-    await evaluate("(()=>{document.getElementById('musicTitle').value='QA track';document.getElementById('musicLyrics').value='Synthetic lyric';const a=new DataTransfer(),c=new DataTransfer();a.items.add(new File([new Uint8Array([73,68,51,3,0,0,0,0,0,0])],'test.mp3',{type:'audio/mpeg'}));c.items.add(new File([new Uint8Array([255,216,255,217])],'test.jpg',{type:'image/jpeg'}));document.getElementById('musicAudio').files=a.files;document.getElementById('musicCover').files=c.files;document.getElementById('musicForm').requestSubmit()})()");
+    await evaluate("(()=>{document.getElementById('musicTitle').value='QA track';document.getElementById('musicLyrics').value='Synthetic lyric';const a=new DataTransfer(),c=new DataTransfer();a.items.add(new File([new Uint8Array(25000000)],'test.mp3',{type:'audio/mpeg'}));c.items.add(new File([new Uint8Array(4000000)],'test.jpg',{type:'image/jpeg'}));document.getElementById('musicAudio').files=a.files;document.getElementById('musicCover').files=c.files;document.getElementById('musicForm').requestSubmit()})()");
     let musicText='';for(let i=0;i<30;i++){musicText=await evaluate("document.getElementById('musicAdminList').textContent");if(musicText.includes('QA track'))break;await delay(100);}
     assert(musicText.includes('QA track')&&musicText.includes('پیش‌نویس'),'mock draft save failed: '+musicText);
     await evaluate("[...document.getElementById('musicAdminList').querySelectorAll('button')].find(b=>b.textContent==='ویرایش').click()");
