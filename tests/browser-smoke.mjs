@@ -88,14 +88,14 @@ try{
  const accountView=await evaluate("({view:document.body.dataset.view,account:document.getElementById('account').getClientRects().length>0,feed:document.getElementById('feedSection').getClientRects().length>0})");
  assert(accountView?.view==='account'&&accountView.account&&!accountView.feed,'account navigation failed: '+JSON.stringify(accountView));
 
- for(const [hash,view,id] of [['newsSection','news','newsSection'],['storySection','stories','storySection'],['filesSection','files','filesSection'],['installSection','install','installSection']]){
+ for(const [hash,view,id] of [['newsSection','news','newsSection'],['storySection','stories','storySection'],['musicSection','music','musicSection'],['filesSection','files','filesSection'],['installSection','install','installSection']]){
   await evaluate("location.hash="+JSON.stringify(hash));await delay(400);
   const state=await evaluate("({view:document.body.dataset.view,visible:document.getElementById("+JSON.stringify(id)+").getClientRects().length>0,feed:document.getElementById('feedSection').getClientRects().length>0,top:window.scrollY})");
   assert(state?.view===view&&state.visible&&!state.feed&&state.top===0,'navigation regression '+hash+': '+JSON.stringify(state));
  }
  await evaluate("location.hash='home'");await delay(200);
  const storyShortcuts=await evaluate("(()=>{const bar=document.getElementById('homeStoryBar');return {visible:bar.getClientRects().length>0,links:[...bar.querySelectorAll('a')].map(a=>a.getAttribute('href')),drawer:!!document.querySelector('#drawer a[href=\\\"#storySection\\\"]'),top:bar.getBoundingClientRect().top,banner:document.querySelector('.tablo').getBoundingClientRect().top}})()");
- assert(storyShortcuts.visible&&storyShortcuts.links.includes('#myStories')&&storyShortcuts.links.includes('#storySection')&&!storyShortcuts.drawer&&storyShortcuts.top<storyShortcuts.banner,'homepage story shortcuts failed: '+JSON.stringify(storyShortcuts));
+ assert(storyShortcuts.visible&&storyShortcuts.links.includes('#myStories')&&storyShortcuts.links.includes('#storySection')&&storyShortcuts.links.includes('#musicSection')&&!storyShortcuts.drawer&&storyShortcuts.top<storyShortcuts.banner,'homepage story shortcuts failed: '+JSON.stringify(storyShortcuts));
  await evaluate("document.querySelector('#homeStoryBar a[href=\\\"#myStories\\\"]').click()");await delay(250);
  const myStory=await evaluate("({view:document.body.dataset.view,title:document.getElementById('storyHeading').textContent,guest:!document.getElementById('storyGuestHelp').hidden,form:document.getElementById('storyForm').hidden,bar:document.getElementById('homeStoryBar').getClientRects().length>0})");
  assert(myStory.view==='stories'&&myStory.title==='استوری من'&&myStory.guest&&myStory.form&&!myStory.bar,'guest own-story route failed: '+JSON.stringify(myStory));
@@ -145,11 +145,12 @@ try{
  let signedIn=null;
  const adminState=()=>evaluate("({panel:!document.getElementById('moderationPanel').hidden,dashboard:!document.getElementById('adminDashboard').hidden,view:document.body.dataset.adminView,visible:[...document.querySelectorAll('[data-admin-page]')].filter(e=>e.getClientRects().length).map(e=>e.dataset.adminPage),tiles:[...document.querySelectorAll('[data-admin-target]')].filter(e=>!e.hidden).length,account:document.getElementById('account').getClientRects().length>0,member:document.getElementById('memberTools').hidden})");
  for(let i=0;i<80;i++){signedIn=await adminState();if(signedIn?.panel&&signedIn.dashboard)break;await delay(200);}
- assert(signedIn?.panel&&signedIn.dashboard&&signedIn.tiles===19&&signedIn.visible.length===0&&!signedIn.account&&signedIn.member,'admin dashboard must display only navigation: '+JSON.stringify(signedIn));
+ assert(signedIn?.panel&&signedIn.dashboard&&signedIn.tiles===20&&signedIn.visible.length===0&&!signedIn.account&&signedIn.member,'admin dashboard must display only navigation: '+JSON.stringify(signedIn));
  const navigateAdminTest=async page=>{await evaluate("document.querySelector('[data-admin-target="+page+"]').click()");await delay(180);const state=await adminState();assert(state.view===page&&!state.dashboard&&(page==='security'?state.account&&state.visible.length===0:!state.account&&state.visible.length===1&&state.visible[0]===page),'admin page isolation: '+JSON.stringify(state));assert((await evaluate("location.hash"))==='#admin-'+page,'admin URL route');};
  const backAdminTest=async()=>{await evaluate("document.getElementById('adminBack').click()");await delay(100);const state=await adminState();assert(state.dashboard&&state.visible.length===0&&!state.account,'return to dashboard failed');};
- for(const page of ['profile','stories','notifications','archive','invites','settings','staff','support','points','members','files','news','health','analytics','suspensions','deletions','reports','audit','security']){
+ for(const page of ['profile','stories','notifications','archive','invites','settings','staff','support','points','members','files','music','news','health','analytics','suspensions','deletions','reports','audit','security']){
   await navigateAdminTest(page);
+  if(page==='music'){assert((await evaluate("document.getElementById('musicAdminList').textContent")).includes('هنوز آهنگی ثبت نشده'),'music manager load failed');assert.equal(await evaluate("document.getElementById('musicArtist').value"),'محمد حسین تقی پور');}
   if(page==='profile')assert((await evaluate("document.getElementById('staffCase').textContent")).includes('200001'),'staff profile failed');
   if(page==='staff')assert((await evaluate("document.getElementById('staffEmailList').textContent")).includes('owner@example.invalid'),'staff directory failed');
   if(page==='analytics')assert.equal(await evaluate("document.getElementById('dashboardStats').children.length"),6,'dashboard stats failed');
