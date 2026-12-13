@@ -101,12 +101,12 @@ try{
 
  const publicViews=await evaluate(`(()=>{const $=id=>document.getElementById(id);const visible=id=>getComputedStyle($(id)).display!=='none'&&$(id).getClientRects().length>0;return {home:document.body.dataset.view==='home',feed:visible('feedSection'),account:visible('account'),weekly:visible('weeklySection'),about:visible('about'),install:visible('installSection'),quiet:$('status').classList.contains('status-quiet'),filters:document.querySelector('.feed-filters').open};})()`);
  assert(publicViews?.home&&publicViews.feed&&publicViews.quiet&&!publicViews.account&&!publicViews.weekly&&!publicViews.about&&!publicViews.install&&!publicViews.filters,'public home clutter regression: '+JSON.stringify(publicViews));
- await evaluate("location.hash='account'");
- await delay(400);
- const accountView=await evaluate("({view:document.body.dataset.view,account:document.getElementById('account').getClientRects().length>0,feed:document.getElementById('feedSection').getClientRects().length>0})");
- assert(accountView?.view==='account'&&accountView.account&&!accountView.feed,'account navigation failed: '+JSON.stringify(accountView));
-
- for(const [hash,view,id] of [['newsSection','news','newsSection'],['storySection','stories','storySection'],['musicSection','music','musicSection'],['filesSection','files','filesSection'],['installSection','install','installSection']]){
+ const hiddenRoutes=['account','memberTools','notificationPanel','filesSection','clubSection','supportSection'];
+ const menuLinks=await evaluate("Array.from(document.querySelectorAll('#drawer a')).map(a=>a.getAttribute('href'))");
+ assert(hiddenRoutes.every(id=>!menuLinks.includes('#'+id))&&menuLinks.includes('?admin=1#account'),'only released links in public menu');
+ for(const route of hiddenRoutes){await evaluate("location.hash="+JSON.stringify(route));await delay(160);const state=await evaluate("({hash:location.hash,view:document.body.dataset.view,visible:document.getElementById("+JSON.stringify(route)+").getClientRects().length>0})");assert(state.hash==='#home'&&state.view==='home'&&!state.visible,'retired route exposed '+route+': '+JSON.stringify(state));}
+ assert(await evaluate("!document.getElementById('apkAvailability')"),'unavailable APK placeholder removed');
+ for(const [hash,view,id] of [['newsSection','news','newsSection'],['storySection','stories','storySection'],['musicSection','music','musicSection'],['installSection','install','installSection']]){
   await evaluate("location.hash="+JSON.stringify(hash));await delay(400);
   const state=await evaluate("({view:document.body.dataset.view,visible:document.getElementById("+JSON.stringify(id)+").getClientRects().length>0,feed:document.getElementById('feedSection').getClientRects().length>0,top:window.scrollY})");
   assert(state?.view===view&&state.visible&&!state.feed&&state.top===0,'navigation regression '+hash+': '+JSON.stringify(state));
@@ -155,11 +155,7 @@ try{
  await evaluate("document.getElementById('storyNext').click()");await delay(100);
  assert(await evaluate("!document.getElementById('storyViewer').open && document.querySelector('#homeStoryPeople .story-person').dataset.seen==='true'"),'story completion failed');
  await evaluate("location.hash='myStories'");await delay(250);
- const myStory=await evaluate("({view:document.body.dataset.view,title:document.getElementById('storyHeading').textContent,guest:!document.getElementById('storyGuestHelp').hidden,form:document.getElementById('storyForm').hidden,bar:document.getElementById('homeStoryBar').getClientRects().length>0})");
- assert(myStory.view==='stories'&&myStory.title==='استوری من'&&myStory.guest&&myStory.form&&!myStory.bar,'guest own-story route failed: '+JSON.stringify(myStory));
- await evaluate("document.getElementById('storyPublicTab').click()");await delay(250);
- const publicStory=await evaluate("({hash:location.hash,title:document.getElementById('storyHeading').textContent,guest:document.getElementById('storyGuestHelp').hidden,form:document.getElementById('storyForm').hidden})");
- assert(publicStory.hash==='#storySection'&&publicStory.title==='استوری‌ها'&&publicStory.guest&&publicStory.form,'public stories route failed');
+ assert(await evaluate("location.hash==='#storySection'&&document.body.dataset.view==='stories'&&document.getElementById('storyForm').hidden&&document.getElementById('storyGuestHelp').hidden&&!document.getElementById('myStories').getClientRects().length"),'retired personal story route must open public stories');
  const privateFiles=await evaluate("document.getElementById('fileMemberTools').hidden");
  assert(privateFiles,'private file panel visible to guest');
  const openAppearance=()=>evaluate("document.getElementById('menuBtn').click();document.getElementById('appearanceOpen').click()");
@@ -203,10 +199,15 @@ try{
  let signedIn=null;
  const adminState=()=>evaluate("({panel:!document.getElementById('moderationPanel').hidden,dashboard:!document.getElementById('adminDashboard').hidden,view:document.body.dataset.adminView,visible:[...document.querySelectorAll('[data-admin-page]')].filter(e=>e.getClientRects().length).map(e=>e.dataset.adminPage),tiles:[...document.querySelectorAll('[data-admin-target]')].filter(e=>!e.hidden).length,account:document.getElementById('account').getClientRects().length>0,member:document.getElementById('memberTools').hidden})");
  for(let i=0;i<80;i++){signedIn=await adminState();if(signedIn?.panel&&signedIn.dashboard)break;await delay(200);}
- assert(signedIn?.panel&&signedIn.dashboard&&signedIn.tiles===20&&signedIn.visible.length===0&&!signedIn.account&&signedIn.member,'admin dashboard must display only navigation: '+JSON.stringify(signedIn));
+ assert(signedIn?.panel&&signedIn.dashboard&&signedIn.tiles===15&&signedIn.visible.length===0&&!signedIn.account&&signedIn.member,'admin dashboard must display only navigation: '+JSON.stringify(signedIn));
+ for(const page of ['invites','support','points','files','deletions']){
+  assert(await evaluate("!document.querySelector('[data-admin-target="+page+"]')"),'unreleased admin tile still visible: '+page);
+  await evaluate("location.hash="+JSON.stringify('admin-'+page));await delay(180);
+  const state=await adminState();assert(state.dashboard&&state.view==='dashboard'&&state.visible.length===0,'retired admin route exposed: '+page);
+ }
  const navigateAdminTest=async page=>{await evaluate("document.querySelector('[data-admin-target="+page+"]').click()");await delay(180);const state=await adminState();assert(state.view===page&&!state.dashboard&&(page==='security'?state.account&&state.visible.length===0:!state.account&&state.visible.length===1&&state.visible[0]===page),'admin page isolation: '+JSON.stringify(state));assert((await evaluate("location.hash"))==='#admin-'+page,'admin URL route');};
  const backAdminTest=async()=>{await evaluate("document.getElementById('adminBack').click()");await delay(100);const state=await adminState();assert(state.dashboard&&state.visible.length===0&&!state.account,'return to dashboard failed');};
- for(const page of ['profile','stories','notifications','archive','invites','settings','staff','support','points','members','files','music','news','health','analytics','suspensions','deletions','reports','audit','security']){
+ for(const page of ['profile','stories','notifications','archive','settings','staff','members','music','news','health','analytics','suspensions','reports','audit','security']){
   await navigateAdminTest(page);
   if(page==='archive'){
     assert(await evaluate("document.getElementById('archiveFrom').value.includes('/')&&document.getElementById('archiveTo').value.includes('/')"),'archive defaults to Persian today');
