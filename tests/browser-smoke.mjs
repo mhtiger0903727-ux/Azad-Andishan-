@@ -8,7 +8,11 @@ const sdk=`export function createClient(){
  const uid='11111111-1111-4111-8111-111111111111';let signed=false;
  const data={appearance_preferences:{theme:'violet',layout:'soft',text_size:'normal'},staff_roles:{role:'admin',password_only:true,is_owner:true},staff_records:{case_number:200001,display_name:'مدیر آزمون',avatar_media_id:null,created_at:'2026-12-01T10:00:00Z'},site_settings:{site_name:'آزاد اندیشان',tagline:'ایده‌های برتر',about_text:'آزمون'},site_health:{summary:{checked_at:'2026-12-12T10:00:00Z',public_tables:40,rls_tables:40,private_media_buckets:2,pending_push:0,recent_errors:0,error_counts:{},backup_verified:false}},site_activity:{profiles_count:0,posts_count:0,comments_count:0,posts_last_week:0,open_reports:0}};
  const list={member_stories:[{id:'33333333-3333-4333-8333-333333333333',author_id:'44444444-4444-4444-8444-444444444444',body:'QA story one',created_at:new Date().toISOString(),expires_at:new Date(Date.now()+3600000).toISOString(),hidden_by_staff:false,profiles:{display_name:'عضو آزمون'}},{id:'55555555-5555-4555-8555-555555555555',author_id:'44444444-4444-4444-8444-444444444444',body:'QA story two',created_at:new Date().toISOString(),expires_at:new Date(Date.now()+3600000).toISOString(),hidden_by_staff:false,profiles:{display_name:'عضو آزمون'}}],staff_email_directory:[{user_id:uid,email:'owner@example.invalid',email_verified:true,role:'admin',is_owner:true,case_number:200001,display_name:'مدیر آزمون'}],admin_daily_activity:[{day:'2026-12-12',new_members:0,posts:2,comments:1,support:0,reports:0,news:0}]};
- const tracks=[],objects=new Set();
+ const tracks=new URLSearchParams(location.search).get('admin')==='1'?[]:[
+ {id:'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',title:'QA latest',artist:'QA artist',album:'Album A',genre:'Pop',lyrics:'QA lyric',description:'QA description',credits:'QA credit',audio_path:'test-a.mp3',cover_path:null,published:true,created_at:'2026-12-13T08:00:00Z'},
+ {id:'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb',title:'QA older',artist:'QA artist',album:'Album B',genre:'Pop',lyrics:'Second lyric',audio_path:'test-b.mp3',cover_path:null,published:true,created_at:'2026-12-12T08:00:00Z'},
+ {id:'cccccccc-cccc-4ccc-8ccc-cccccccccccc',title:'QA private draft',artist:'QA artist',album:'Draft',published:false,created_at:'2026-12-13T08:00:00Z'}
+ ],objects=new Set();
  const musicChain=(state={})=>new Proxy({}, {get(_target,key){
   const visible=()=>tracks.filter(t=>(signed||t.published)&&Object.entries(state.filters||{}).every(([k,v])=>t[k]===v));
   const next=patch=>musicChain({...state,...patch});
@@ -21,7 +25,7 @@ const sdk=`export function createClient(){
   if(key==='single')return ()=>Promise.resolve(write());
   return ()=>next({});
  }});
- const storage={from:bucket=>({upload:async(path,file,options)=>{if(!signed||!file.size||options.upsert)return {data:null,error:{message:'upload rejected'}};objects.add(bucket+'/'+path);return {data:{path},error:null};},remove:async(paths)=>{for(const path of paths)objects.delete(bucket+'/'+path);return {data:[],error:null};},createSignedUrl:async()=>({data:null,error:{message:'no real media in mock'}})})};
+ const storage={from:bucket=>({upload:async(path,file,options)=>{if(!signed||!file.size||options.upsert)return {data:null,error:{message:'upload rejected'}};objects.add(bucket+'/'+path);return {data:{path},error:null};},remove:async(paths)=>{for(const path of paths)objects.delete(bucket+'/'+path);return {data:[],error:null};},createSignedUrl:async(path)=>({data:{signedUrl:'https://ouqojodxcipwfmdywmsb.supabase.co/storage/v1/object/sign/'+bucket+'/'+path+'?token=mock-only'},error:null})})};
  const chain=table=>new Proxy({}, {get(_target,key){if(key==='then')return resolve=>Promise.resolve({data:list[table]||[],error:null}).then(resolve);if(key==='upsert')return value=>{if(table==='appearance_preferences'&&signed&&value.user_id===uid){if(window.__testAppearanceOffline)return {abortSignal:()=>Promise.resolve({data:null,error:{message:'offline'}})};data[table]={theme:value.theme,layout:value.layout,text_size:value.text_size};return {abortSignal:()=>Promise.resolve({data:null,error:null})};}return {abortSignal:()=>Promise.resolve({data:null,error:{message:'not allowed'}})};};if(key==='maybeSingle'||key==='single')return ()=>Promise.resolve({data:table==='site_settings'||signed?data[table]||null:null,error:null});return ()=>chain(table);}});
  return {from:table=>table==='music_tracks'?musicChain():chain(table),storage,auth:{onAuthStateChange:()=>({data:{subscription:{unsubscribe(){}}}}),signInWithPassword:async()=>{signed=true;return {data:{},error:null};},getUser:async()=>({data:{user:signed?{id:uid,email_confirmed_at:'2026-12-01T10:00:00Z',is_anonymous:false}:null},error:null}),signOut:async()=>{signed=false;return {error:null};},mfa:{getAuthenticatorAssuranceLevel:async()=>({data:{currentLevel:'aal1',nextLevel:'aal1'},error:null}),listFactors:async()=>({data:{totp:[]},error:null})}}};
 }`;
@@ -107,6 +111,25 @@ try{
   const state=await evaluate("({view:document.body.dataset.view,visible:document.getElementById("+JSON.stringify(id)+").getClientRects().length>0,feed:document.getElementById('feedSection').getClientRects().length>0,top:window.scrollY})");
   assert(state?.view===view&&state.visible&&!state.feed&&state.top===0,'navigation regression '+hash+': '+JSON.stringify(state));
  }
+ await evaluate("location.hash='musicSection'");await delay(350);
+ const catalog=await evaluate("({count:document.querySelectorAll('#musicList .music-card').length,featured:document.getElementById('musicFeatured').textContent,private:document.getElementById('musicList').textContent.includes('QA private draft')})");
+ assert(catalog.count===2&&catalog.featured.includes('QA latest')&&!catalog.private,'modern catalog visibility: '+JSON.stringify(catalog));
+ await evaluate("document.getElementById('musicAlbumFilter').value='Album B';document.getElementById('musicAlbumFilter').dispatchEvent(new Event('change'))");
+ assert.equal(await evaluate("document.querySelectorAll('#musicList .music-card').length"),1,'album filter');
+ await evaluate("document.getElementById('musicAlbumFilter').value='';document.getElementById('musicAlbumFilter').dispatchEvent(new Event('change'));document.getElementById('musicSearch').value='older';document.getElementById('musicSearch').dispatchEvent(new Event('input'))");
+ assert.equal(await evaluate("document.querySelector('#musicList h3').textContent"),'QA older','music search');
+ await evaluate("document.getElementById('musicSearch').value='';document.getElementById('musicSearch').dispatchEvent(new Event('input'));document.getElementById('musicViewMode').click()");
+ assert(await evaluate("document.getElementById('musicList').classList.contains('is-list')"),'list view switch');
+ await evaluate("document.getElementById('musicViewMode').click();document.getElementById('musicSort').value='old';document.getElementById('musicSort').dispatchEvent(new Event('change'))");
+ assert.equal(await evaluate("document.querySelector('#musicList h3').textContent"),'QA older','music sort');
+ await evaluate("(()=>{const a=document.getElementById('musicAudioPlayer');a.play=async()=>{};a.load=()=>{};document.querySelector('#musicFeatured button').click()})()");
+ await delay(250);
+ assert(await evaluate("!document.getElementById('musicPlayer').hidden&&document.getElementById('musicNowTitle').textContent==='QA latest'&&document.getElementById('musicAudioPlayer').src.includes('test-a.mp3')"),'single music player selection');
+ await evaluate("document.getElementById('musicPrev').click()");await delay(200);
+ assert.equal(await evaluate("document.getElementById('musicNowTitle').textContent"),'QA older','previous track navigation');
+ assert(await evaluate("document.documentElement.scrollWidth<=document.documentElement.clientWidth+2"),'music page mobile overflow');
+ await evaluate("document.getElementById('musicPlayerClose').click()");
+ assert(await evaluate("document.getElementById('musicPlayer').hidden&&!document.getElementById('musicAudioPlayer').hasAttribute('src')"),'player close cleanup');
  await evaluate("location.hash='home'");await delay(200);
  const storyShortcuts=await evaluate("(()=>{const bar=document.getElementById('homeStoryBar');return {visible:bar.getClientRects().length>0,links:[...bar.querySelectorAll('a')].map(a=>a.getAttribute('href')),drawer:!!document.querySelector('#drawer a[href=\\\"#storySection\\\"]'),top:bar.getBoundingClientRect().top,banner:document.querySelector('.tablo').getBoundingClientRect().top}})()");
  assert(storyShortcuts.visible&&!storyShortcuts.links.includes('#myStories')&&storyShortcuts.links.includes('#storySection')&&storyShortcuts.links.includes('#musicSection')&&!storyShortcuts.drawer&&storyShortcuts.top<storyShortcuts.banner,'homepage story shortcuts failed: '+JSON.stringify(storyShortcuts));
