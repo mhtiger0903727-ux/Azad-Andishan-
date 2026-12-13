@@ -208,12 +208,31 @@ try{
  const backAdminTest=async()=>{await evaluate("document.getElementById('adminBack').click()");await delay(100);const state=await adminState();assert(state.dashboard&&state.visible.length===0&&!state.account,'return to dashboard failed');};
  for(const page of ['profile','stories','notifications','archive','invites','settings','staff','support','points','members','files','music','news','health','analytics','suspensions','deletions','reports','audit','security']){
   await navigateAdminTest(page);
+  if(page==='archive'){
+    assert(await evaluate("document.getElementById('archiveFrom').value.includes('/')&&document.getElementById('archiveTo').value.includes('/')"),'archive defaults to Persian today');
+    await evaluate("document.querySelector('[data-jalali-target=archiveFrom]').click()");
+    assert(await evaluate("document.getElementById('jalaliDialog').open&&!document.getElementById('jalaliClear').getClientRects().length"),'required Persian calendar');
+    await evaluate("document.getElementById('jalaliYear').value='1403';document.getElementById('jalaliYear').dispatchEvent(new Event('change'));document.getElementById('jalaliMonth').value='12';document.getElementById('jalaliMonth').dispatchEvent(new Event('change'))");
+    assert.equal(await evaluate("document.querySelectorAll('#jalaliDays button').length"),30,'leap month days');
+    await evaluate("document.querySelectorAll('#jalaliDays button')[29].click()");
+    assert.equal(await evaluate("document.getElementById('archiveFrom').value"),'۱۴۰۳/۱۲/۳۰','Persian picker selection');
+    await evaluate("document.getElementById('archiveFrom').value='۱۴۰۳/۱۲/۳۰';document.getElementById('archiveTo').value='۱۴۰۴/۰۱/۰۱';document.getElementById('archiveForm').requestSubmit()");
+    await delay(120);
+  }
   if(page==='music'){
     assert((await evaluate("document.getElementById('musicAdminList').textContent")).includes('هنوز آهنگی ثبت نشده'),'music manager load failed');
     assert.equal(await evaluate("document.getElementById('musicArtist').value"),'محمد حسین تقی پور');
+    await evaluate("document.querySelector('[data-jalali-target=musicRelease]').click()");
+    assert(await evaluate("document.getElementById('jalaliDialog').open&&!document.getElementById('jalaliClear').hidden"),'optional music date calendar');
+    await evaluate("document.getElementById('jalaliYear').value='1405';document.getElementById('jalaliYear').dispatchEvent(new Event('change'));document.getElementById('jalaliMonth').value='9';document.getElementById('jalaliMonth').dispatchEvent(new Event('change'));document.querySelectorAll('#jalaliDays button')[21].click()");
+    assert.equal(await evaluate("document.getElementById('musicRelease').value"),'۱۴۰۵/۰۹/۲۲','music date selection');
+
     await evaluate("(()=>{document.getElementById('musicTitle').value='QA track';document.getElementById('musicLyrics').value='Synthetic lyric';const a=new DataTransfer(),c=new DataTransfer();a.items.add(new File([new Uint8Array([73,68,51,3,0,0,0,0,0,0])],'test.mp3',{type:'audio/mpeg'}));c.items.add(new File([new Uint8Array([255,216,255,217])],'test.jpg',{type:'image/jpeg'}));document.getElementById('musicAudio').files=a.files;document.getElementById('musicCover').files=c.files;document.getElementById('musicForm').requestSubmit()})()");
     let musicText='';for(let i=0;i<30;i++){musicText=await evaluate("document.getElementById('musicAdminList').textContent");if(musicText.includes('QA track'))break;await delay(100);}
     assert(musicText.includes('QA track')&&musicText.includes('پیش‌نویس'),'mock draft save failed: '+musicText);
+    await evaluate("[...document.getElementById('musicAdminList').querySelectorAll('button')].find(b=>b.textContent==='ویرایش').click()");
+    assert.equal(await evaluate("document.getElementById('musicRelease').value"),'۱۴۰۵/۰۹/۲۲','stored date roundtrip through editor');
+
     await evaluate("window.confirm=()=>true;[...document.getElementById('musicAdminList').querySelectorAll('button')].find(b=>b.textContent==='انتشار').click()");
     for(let i=0;i<30;i++){musicText=await evaluate("document.getElementById('musicAdminList').textContent");if(musicText.includes('منتشرشده'))break;await delay(100);}
     assert(musicText.includes('منتشرشده'),'mock publication failed: '+musicText);
