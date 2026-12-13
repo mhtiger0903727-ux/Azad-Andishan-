@@ -18,10 +18,9 @@
     document.body.classList.add('public-mode');
     document.body.dataset.view=views[hash]||'home';
     $('messagesUnavailable').hidden=true;
-    if(navigate&&document.body.dataset.view==='home'&&db)void loadHomeStories();
+    // Load only the requested page, without waiting for unrelated public queries.
     if(navigate&&$('storyViewer').open)$('storyViewer').close();
-    if(navigate&&hash==='newsSection'&&db)run(loadNews);
-    if(navigate&&hash==='musicSection'&&db)run(loadMusic);
+
     if(hash!=='musicSection')pauseMusic();
     const ownStories=false,storyMember=false;
     $('storyHeading').textContent=ownStories?'استوری من':'استوری‌ها';
@@ -30,13 +29,24 @@
     $('storyGuestHelp').hidden=true;
     $('storyForm').hidden=!ownStories||!storyMember;
     $('storyRefresh').hidden=ownStories&&!storyMember;
-    if(navigate&&(hash==='storySection'||ownStories)){$('storyList').replaceChildren();if(db)run(loadStories);}
+    if(navigate&&db)loadPublicRoute();
     if(ownStories&&!storyMember)$('storyList').replaceChildren();
     if(navigate&&hash==='filesSection'&&db&&profile)run(loadMyFiles);
     if(navigate&&hash==='clubSection'&&db)run(loadClub);
     if(navigate&&hash==='supportSection'&&db&&profile)run(()=>loadSupport(false));
     if(navigate&&hash==='notificationPanel'&&db&&profile)run(loadNotifications);
     if(navigate)requestAnimationFrame(()=>window.scrollTo({top:0,behavior:'instant'}));
+  }
+  function loadPublicRoute(){
+    if(!db||adminMode)return;
+    const view=document.body.dataset.view;
+    if(view==='home'){
+      void refresh().catch(()=>{$('emptyFeed').hidden=false;$('emptyFeed').textContent='بارگذاری مطالب انجام نشد. از جستجو دوباره تلاش کنید.';});
+      void loadHomeStories();
+    }else if(view==='music')void loadMusic();
+    else if(view==='news')void loadNews().catch(()=>{$('newsList').replaceChildren(el('p','بارگذاری اخبار انجام نشد. دوباره این صفحه را باز کنید.','muted'));});
+    else if(view==='stories')void loadStories().catch(()=>{$('storyList').replaceChildren(el('p','بارگذاری استوری انجام نشد. به‌روزرسانی را بزنید.','muted'));});
+    else if(view==='weekly')void loadWeekly().catch(()=>{$('weeklyList').replaceChildren(el('p','بارگذاری ایده‌های برتر انجام نشد. دوباره تلاش کنید.','muted'));});
   }
   window.addEventListener('hashchange',()=>updateView(true));
   window.addEventListener('pageshow',e=>{if(e.persisted&&!adminMode)updateView(true);});
@@ -382,7 +392,7 @@
   function clearSecurity(){
     if(!jalaliDialog.hidden)closeJalali();
     if($('storyViewer').open)$('storyViewer').close();homeStoryRevision++;$('homeStoryPeople').replaceChildren();
-    pauseMusic();musicReadRevision++;resetMusicEditor();$('musicAdminList').replaceChildren();$('musicList').replaceChildren();
+    pauseMusic();musicReadRevision++;musicCoverRequests.clear();resetMusicEditor();$('musicAdminList').replaceChildren();$('musicList').replaceChildren();
     maskPasswords();
     activeAdminPage='dashboard';adminRouteRevision++;if(adminMode)writeAdminRoute('dashboard',true);$('siteHealth').replaceChildren();$('siteActivity').replaceChildren();$('deletionQueue').replaceChildren();$('suspendForm').reset();
     resetNewsEditor();$('newsAdminList').replaceChildren();$('storyAdminList').replaceChildren();$('publicFilesList').replaceChildren();$('fileList').replaceChildren();$('memberCaseList').replaceChildren();$('memberCaseDetail').replaceChildren();$('memberCaseSearch').value='';$('clubHistory').replaceChildren();$('clubChart').replaceChildren();$('clubReferralCode').textContent='';$('clubReferralInput').value='';$('clubScore').textContent='امتیاز من';$('pointsForm').reset();memberSupportId=null;adminSupportId=null;for(const id of ['supportList','supportMessages','supportAdminList','supportAdminMessages','staffNotifyList','dashboardStats','dashboardTrend','dashboardInsights','staffInviteList','staffEmailList','staffRoleHistory','archiveList'])$(id).replaceChildren();$('siteSettingsForm').reset();$('staffAvatar').hidden=true;$('staffAvatar').removeAttribute('src');$('staffCase').textContent='';$('staffProfileForm').reset();$('staffInviteForm').reset();$('staffRoleForm').reset();$('supportDetail').hidden=true;$('supportAdminDetail').hidden=true;$('supportNewForm').reset();$('supportReplyBody').value='';$('supportAdminBody').value='';$('storyBody').value='';
@@ -512,7 +522,12 @@
   }
   function pauseMusic(){if($('musicDetailDialog').open&&location.hash!=='#musicSection')$('musicDetailDialog').close();musicPlayRevision++;musicLoading=false;musicPlayer.pause();musicPlayer.removeAttribute('src');musicPlayer.load();musicCurrent=null;musicSignedAt=0;$('musicPlayer').hidden=true;$('musicPlaybackStatus').textContent='';document.body.classList.remove('music-player-active');$('musicToggle').disabled=false;syncMusicPlayer();}
   async function musicUrl(bucket,path,seconds=1800){const data=result(await db.storage.from(bucket).createSignedUrl(path,seconds));const u=new URL(data.signedUrl,config.url);if(u.origin!==config.url||!u.pathname.startsWith('/storage/v1/object/sign/'+bucket+'/'))throw Error('invalid music URL');return u.href;}
-  async function showMusicCover(box,t){box.dataset.coverTrack=t.id;if(!t.cover_path)return;try{const url=await musicUrl(coverBucket,t.cover_path);if(!box.isConnected||box.dataset.coverTrack!==t.id)return;const img=el('img');img.alt='کاور '+t.title;img.loading='lazy';img.src=url;box.replaceChildren(img);img.addEventListener('error',()=>{if(box.dataset.coverTrack===t.id)box.replaceChildren(el('span','♫'));},{once:true});}catch{}}
+  // Reuse a signed cover URL briefly in memory, not localStorage or the offline cache.
+  const musicCoverRequests=new Map();
+  function musicCoverUrl(path){const old=musicCoverRequests.get(path);if(old&&old.until>Date.now())return old.promise;
+    if(musicCoverRequests.size>=200)musicCoverRequests.delete(musicCoverRequests.keys().next().value);
+    const entry={until:Date.now()+120000,promise:null};entry.promise=musicUrl(coverBucket,path,300).catch(err=>{if(musicCoverRequests.get(path)===entry)musicCoverRequests.delete(path);throw err;});musicCoverRequests.set(path,entry);return entry.promise;}
+  async function showMusicCover(box,t){box.dataset.coverTrack=t.id;if(!t.cover_path)return;try{const url=await musicCoverUrl(t.cover_path);if(!box.isConnected||box.dataset.coverTrack!==t.id)return;const img=el('img');img.alt='کاور '+t.title;img.loading='lazy';img.src=url;box.replaceChildren(img);img.addEventListener('error',()=>{if(box.dataset.coverTrack===t.id)box.replaceChildren(el('span','♫'));},{once:true});}catch{}}
 
   async function selectMusic(t,force=false){
     if(adminMode||location.hash!=='#musicSection'||!t)return;
@@ -578,7 +593,7 @@
   async function loadMusic(){if(!db||adminMode)return;const rev=++musicReadRevision;$('musicList').replaceChildren(el('p','در حال بارگذاری موسیقی‌ها…','muted'));
     try{const rows=result(await db.from('music_tracks').select(musicFields).eq('published',true).order('created_at',{ascending:false}).limit(100))||[];
       if(rev!==musicReadRevision||location.hash!=='#musicSection')return;
-      musicCatalog=rows.filter(t=>t.published===true);
+      musicCatalog=rows.filter(t=>t.published===true);musicCoverRequests.clear();
       if(musicCurrent&&!musicCatalog.some(t=>t.id===musicCurrent.id))pauseMusic();
       const filter=$('musicAlbumFilter'),previous=filter.value;filter.replaceChildren();const all=el('option','همه آلبوم‌ها');all.value='';filter.append(all);
       for(const album of [...new Set(musicCatalog.map(t=>t.album).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'fa'))){const o=el('option',album);o.value=album;filter.append(o);}filter.value=[...filter.options].some(o=>o.value===previous)?previous:'';
@@ -594,7 +609,8 @@
   async function loadMusicAdmin(){if(!musicOwner())return;const uid=user.id;const rows=result(await db.from('music_tracks').select(musicFields).order('created_at',{ascending:false}).limit(100))||[];if(!musicOwner()||user.id!==uid)return;const list=$('musicAdminList');list.replaceChildren();
     for(const t of rows){const row=el('article',undefined,'comment');row.append(el('b',t.title),el('p',t.artist+' · '+(t.published?'منتشرشده':'پیش‌نویس')),button('ویرایش',async()=>editMusic(t)),button(t.published?'لغو انتشار':'انتشار',async()=>{if(!musicOwner()||musicBusy)return;if(!t.published&&!t.cover_path)return notice('ابتدا کاور آهنگ را اضافه کنید.');if(!confirm(t.published?'آهنگ از فهرست عمومی خارج شود؟':'فایل و متن آهنگ برای عموم منتشر شود؟'))return;result(await db.from('music_tracks').update({published:!t.published}).eq('id',t.id).select('id').single());if(editingMusic?.id===t.id)resetMusicEditor();await loadMusicAdmin();notice('وضعیت انتشار تغییر کرد.');}),button('حذف آهنگ',async()=>{if(!musicOwner()||musicBusy||!confirm('آهنگ و فایل‌های آن حذف شوند؟'))return;result(await db.from('music_tracks').delete().eq('id',t.id).select('id').single());const removed=await Promise.all([removeMusicAsset(audioBucket,t.audio_path),removeMusicAsset(coverBucket,t.cover_path)]);if(editingMusic?.id===t.id)resetMusicEditor();await loadMusicAdmin();notice(removed.every(Boolean)?'آهنگ حذف شد.':'آهنگ از فهرست حذف شد؛ پاک‌سازی فایل نیاز به بررسی دارد.');}));list.append(row);}if(!rows.length)list.append(el('p','هنوز آهنگی ثبت نشده است.','muted'));
   }
-  function checkMusicFile(file,kind){const ext=file.name.split('.').pop().toLowerCase(),allowed=kind==='audio'?['mp3','m4a','ogg']:['jpg','jpeg','png','webp'];if(!allowed.includes(ext)||file.size<1||file.size>(kind==='audio'?20971520:3145728)||(file.type&&file.type!==musicTypes[ext]))throw Error('invalid music file');return {ext:ext==='jpeg'?'jpg':ext,mime:musicTypes[ext]};}
+  const musicAudioLimit=50000000,musicCoverLimit=10000000;
+  function checkMusicFile(file,kind){const ext=file.name.split('.').pop().toLowerCase(),allowed=kind==='audio'?['mp3','m4a','ogg']:['jpg','jpeg','png','webp'];if(!allowed.includes(ext)||file.size<1||file.size>(kind==='audio'?musicAudioLimit:musicCoverLimit)||(file.type&&file.type!==musicTypes[ext]))throw Error('invalid music file');return {ext:ext==='jpeg'?'jpg':ext,mime:musicTypes[ext]};}
   async function uploadMusicAsset(bucket,id,file,kind){const {ext,mime}=checkMusicFile(file,kind),path=id+'/'+crypto.randomUUID()+'.'+ext;result(await db.storage.from(bucket).upload(path,file,{contentType:mime,upsert:false,cacheControl:'60'}));return path;}
   $('musicCancel').addEventListener('click',()=>{if(!musicBusy)resetMusicEditor();});
   $('musicAdminRefresh').addEventListener('click',()=>run(loadMusicAdmin,$('musicAdminRefresh')));
@@ -602,7 +618,7 @@
     const uid=user.id,old=editingMusic,id=old?.id||crypto.randomUUID(),audio=$('musicAudio').files[0],cover=$('musicCover').files[0],published=$('musicPublish').checked;
     const values={};for(const [k,input] of Object.entries(musicInputs))values[k]=$(input).value.trim();values.release_date=readJalaliField($('musicRelease'));if($('musicRelease').value.trim()&&!values.release_date){$('musicRelease').reportValidity();return;}values.published=published;
     if(!values.title||!values.artist||(!audio&&!old?.audio_path)||(published&&!cover&&!old?.cover_path))return notice('نام آهنگ، هنرمند، فایل صوتی و برای انتشار کاور لازم است.');
-    try{if(audio)checkMusicFile(audio,'audio');if(cover)checkMusicFile(cover,'cover');}catch{return notice('نوع یا حجم فایل مجاز نیست. MP3/M4A/OGG تا ۲۰ و تصویر تا ۳ مگابایت.');}
+    try{if(audio)checkMusicFile(audio,'audio');if(cover)checkMusicFile(cover,'cover');}catch{return notice('نوع یا حجم فایل مجاز نیست. MP3/M4A/OGG تا ۵۰ و تصویر تا ۱۰ مگابایت.');}
     if(published&&!confirm('آهنگ، کاور و متن برای همه منتشر شود؟'))return;
     musicBusy=true;$('musicCancel').disabled=true;const uploaded=[];let committed=false;
     try{
@@ -957,26 +973,48 @@
   $('installApp').addEventListener('click',()=>run(async()=>{if(!installPrompt)return;const promptEvent=installPrompt;installPrompt=null;$('installApp').hidden=true;await promptEvent.prompt();const choice=await promptEvent.userChoice;$('installHelp').textContent=choice.outcome==='accepted'?'درخواست نصب پذیرفته شد.':'از منوی مرورگر هم می‌توانید برنامه را نصب کنید.';},$('installApp')));
   window.addEventListener('appinstalled',()=>{installPrompt=null;$('installApp').hidden=true;$('installHelp').textContent='برنامه نصب شد.';});
   window.matchMedia('(display-mode: standalone)').addEventListener?.('change',updateInstallState);
-  if('serviceWorker' in navigator&&window.isSecureContext)navigator.serviceWorker.register('./sw.js',{scope:'./'}).catch(()=>{});
-  async function boot(){
-    accountView();updateView(true);
-    if(!config.enableAccounts){$('loginBtn').disabled=true;$('signupBtn').disabled=true;}
-    if(location.hash.includes('access_token=')||location.hash.includes('refresh_token='))history.replaceState(null,'',location.pathname+location.search);
-    if(!/^https:\/\/[a-z0-9]+\.supabase\.co$/.test(config.url)||!config.publishableKey.startsWith('sb_publishable_')){
-      $('loginBtn').disabled=true;$('signupBtn').disabled=true;$('searchBtn').disabled=true;$('emptyFeed').hidden=true;
-      notice('اتصال به سرور برقرار نیست.');return;
-    }
-    // Preview only: production must self-host an integrity-verified SDK bundle.
-    const {createClient}=await import('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/+esm');
-    db=createClient(config.url,config.publishableKey,{auth:{persistSession:false,autoRefreshToken:true,detectSessionInUrl:false}});
-    db.auth.onAuthStateChange((event)=>{if(event==='SIGNED_OUT'&&user){user=null;profile=null;clearSecurity();accountView();if(!adminMode)setTimeout(()=>run(refresh),0);}});
-    authButtons();if(loginAllowed)setupCaptcha();void loadSiteSettings().catch(()=>{});
-    if(adminMode)notice('ورود مدیریت آماده است؛ دسترسی پنل مستلزم نقش مدیریتی مجاز است.');else {if(publicAccounts)$('accountHelp').textContent='برای ثبت‌نام، ایمیل معتبر و رمز قوی وارد کنید.';notice('مطالب عمومی را مشاهده می‌کنید.');$('status').classList.add('status-quiet');
-      const [feedResult,weeklyResult]=await Promise.allSettled([refresh(),loadWeekly(),loadHomeStories()]);
-      if(location.hash==='#musicSection')await run(loadMusic);if(location.hash==='#newsSection')await run(loadNews);if(['#storySection','#myStories'].includes(location.hash))await run(loadStories);if(location.hash==='#clubSection')await run(loadClub);
-      if(feedResult.status==='rejected'){ $('emptyFeed').hidden=false;$('emptyFeed').textContent='بارگذاری مطالب انجام نشد. دوباره تلاش کنید.';notice('بارگذاری مطالب انجام نشد؛ از گزینه همه مطالب دوباره تلاش کنید.'); }
-      if(weeklyResult.status==='rejected'){ $('weeklyList').replaceChildren(el('p','بارگذاری ایده‌های برتر انجام نشد. دوباره تلاش کنید.','muted')); }
+  if('serviceWorker' in navigator&&window.isSecureContext)navigator.serviceWorker.register('./sw.js',{scope:'./',updateViaCache:'none'}).catch(()=>{});
+  // Retry safe read requests only. Writes, authentication and uploads are never replayed.
+  async function reliableReadFetch(input,init={}){
+    const url=new URL(typeof input==='string'||input instanceof URL?String(input):input.url,config.url);
+    const method=(init.method||input?.method||'GET').toUpperCase();
+    if(url.origin!==config.url||!url.pathname.startsWith('/rest/v1/')||!['GET','HEAD'].includes(method))return fetch(input,init);
+    const signal=init.signal||input?.signal;
+    for(let attempt=0;attempt<2;attempt++){
+      if(signal?.aborted)throw signal.reason||new DOMException('Aborted','AbortError');
+      const ctrl=new AbortController(),abort=()=>ctrl.abort(signal.reason);signal?.addEventListener('abort',abort,{once:true});
+      const timer=setTimeout(()=>ctrl.abort(),10000);
+      try{
+        const response=await fetch(input,{...init,cache:'no-store',signal:ctrl.signal});
+        if(attempt===1||![408,502,503,504].includes(response.status))return response;
+        try{await response.body?.cancel();}catch{}
+      }catch(err){if(signal?.aborted||attempt===1)throw err;}
+      finally{clearTimeout(timer);signal?.removeEventListener('abort',abort);}
+      await new Promise(resolve=>setTimeout(resolve,350));
     }
   }
-  boot().catch(()=>notice('اتصال به سرور برقرار نشد.'));
+  let sdkAttempt=0,bootBusy=false;
+  async function loadSdk(){
+    const suffix=sdkAttempt++?'?retry='+sdkAttempt:'';
+    let timer;try{return await Promise.race([import('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/+esm'+suffix),new Promise((_,reject)=>{timer=setTimeout(()=>reject(Error('SDK timeout')),12000);})]);}finally{clearTimeout(timer);}
+  }
+  async function boot(){
+    if(bootBusy||db)return;bootBusy=true;$('connectionRetry').hidden=true;
+    try{
+      accountView();updateView(true);
+      if(!config.enableAccounts){$('loginBtn').disabled=true;$('signupBtn').disabled=true;}
+      if(location.hash.includes('access_token=')||location.hash.includes('refresh_token='))history.replaceState(null,'',location.pathname+location.search);
+      if(!/^https:\/\/[a-z0-9]+\.supabase\.co$/.test(config.url)||!config.publishableKey.startsWith('sb_publishable_'))throw Error('invalid configuration');
+      let sdk;try{sdk=await loadSdk();}catch{notice('در حال تلاش دوباره برای اتصال…');sdk=await loadSdk();}
+      db=sdk.createClient(config.url,config.publishableKey,{global:{fetch:reliableReadFetch},auth:{persistSession:false,autoRefreshToken:true,detectSessionInUrl:false}});
+      db.auth.onAuthStateChange((event)=>{if(event==='SIGNED_OUT'&&user){user=null;profile=null;clearSecurity();accountView();if(!adminMode)setTimeout(()=>run(refresh),0);}});
+      authButtons();if(loginAllowed)setupCaptcha();void loadSiteSettings().catch(()=>{});
+      if(adminMode)notice('ورود مدیریت آماده است؛ دسترسی پنل مستلزم نقش مدیریتی مجاز است.');
+      else{notice('مطالب عمومی را مشاهده می‌کنید.');$('status').classList.add('status-quiet');loadPublicRoute();}
+    }catch{db=null;authButtons();notice('اتصال به سرور برقرار نشد. بدون تازه‌سازی صفحه، دوباره تلاش کنید.');$('connectionRetry').hidden=false;}
+    finally{bootBusy=false;}
+  }
+  $('connectionRetry').addEventListener('click',()=>void boot());
+  window.addEventListener('online',()=>{if(!db)void boot();});
+  boot();
 })();
