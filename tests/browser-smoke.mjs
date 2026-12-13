@@ -7,7 +7,7 @@ import {spawn} from 'node:child_process';
 const sdk=`export function createClient(){
  const uid='11111111-1111-4111-8111-111111111111';let signed=false;
  const data={appearance_preferences:{theme:'violet',layout:'soft',text_size:'normal'},staff_roles:{role:'admin',password_only:true,is_owner:true},staff_records:{case_number:200001,display_name:'مدیر آزمون',avatar_media_id:null,created_at:'2026-12-01T10:00:00Z'},site_settings:{site_name:'آزاد اندیشان',tagline:'ایده‌های برتر',about_text:'آزمون'},site_health:{summary:{checked_at:'2026-12-12T10:00:00Z',public_tables:40,rls_tables:40,private_media_buckets:2,pending_push:0,recent_errors:0,error_counts:{},backup_verified:false}},site_activity:{profiles_count:0,posts_count:0,comments_count:0,posts_last_week:0,open_reports:0}};
- const list={staff_email_directory:[{user_id:uid,email:'owner@example.invalid',email_verified:true,role:'admin',is_owner:true,case_number:200001,display_name:'مدیر آزمون'}],admin_daily_activity:[{day:'2026-12-12',new_members:0,posts:2,comments:1,support:0,reports:0,news:0}]};
+ const list={member_stories:[{id:'33333333-3333-4333-8333-333333333333',author_id:'44444444-4444-4444-8444-444444444444',body:'QA story one',created_at:new Date().toISOString(),expires_at:new Date(Date.now()+3600000).toISOString(),hidden_by_staff:false,profiles:{display_name:'عضو آزمون'}},{id:'55555555-5555-4555-8555-555555555555',author_id:'44444444-4444-4444-8444-444444444444',body:'QA story two',created_at:new Date().toISOString(),expires_at:new Date(Date.now()+3600000).toISOString(),hidden_by_staff:false,profiles:{display_name:'عضو آزمون'}}],staff_email_directory:[{user_id:uid,email:'owner@example.invalid',email_verified:true,role:'admin',is_owner:true,case_number:200001,display_name:'مدیر آزمون'}],admin_daily_activity:[{day:'2026-12-12',new_members:0,posts:2,comments:1,support:0,reports:0,news:0}]};
  const tracks=[],objects=new Set();
  const musicChain=(state={})=>new Proxy({}, {get(_target,key){
   const visible=()=>tracks.filter(t=>(signed||t.published)&&Object.entries(state.filters||{}).every(([k,v])=>t[k]===v));
@@ -109,8 +109,16 @@ try{
  }
  await evaluate("location.hash='home'");await delay(200);
  const storyShortcuts=await evaluate("(()=>{const bar=document.getElementById('homeStoryBar');return {visible:bar.getClientRects().length>0,links:[...bar.querySelectorAll('a')].map(a=>a.getAttribute('href')),drawer:!!document.querySelector('#drawer a[href=\\\"#storySection\\\"]'),top:bar.getBoundingClientRect().top,banner:document.querySelector('.tablo').getBoundingClientRect().top}})()");
- assert(storyShortcuts.visible&&storyShortcuts.links.includes('#myStories')&&storyShortcuts.links.includes('#storySection')&&storyShortcuts.links.includes('#musicSection')&&!storyShortcuts.drawer&&storyShortcuts.top<storyShortcuts.banner,'homepage story shortcuts failed: '+JSON.stringify(storyShortcuts));
- await evaluate("document.querySelector('#homeStoryBar a[href=\\\"#myStories\\\"]').click()");await delay(250);
+ assert(storyShortcuts.visible&&!storyShortcuts.links.includes('#myStories')&&storyShortcuts.links.includes('#storySection')&&storyShortcuts.links.includes('#musicSection')&&!storyShortcuts.drawer&&storyShortcuts.top<storyShortcuts.banner,'homepage story shortcuts failed: '+JSON.stringify(storyShortcuts));
+ const storyRingCount=await evaluate("document.querySelectorAll('#homeStoryPeople .story-person').length");
+ assert.equal(storyRingCount,1,'stories from same author should share a ring');
+ await evaluate("document.querySelector('#homeStoryPeople .story-person').click()");
+ assert(await evaluate("document.getElementById('storyViewer').open && document.getElementById('storyViewerBody').textContent==='QA story one'"),'story viewer failed');
+ await evaluate("document.getElementById('storyNext').click()");
+ assert(await evaluate("document.getElementById('storyViewerBody').textContent==='QA story two'"),'next story failed');
+ await evaluate("document.getElementById('storyNext').click()");await delay(100);
+ assert(await evaluate("!document.getElementById('storyViewer').open && document.querySelector('#homeStoryPeople .story-person').dataset.seen==='true'"),'story completion failed');
+ await evaluate("location.hash='myStories'");await delay(250);
  const myStory=await evaluate("({view:document.body.dataset.view,title:document.getElementById('storyHeading').textContent,guest:!document.getElementById('storyGuestHelp').hidden,form:document.getElementById('storyForm').hidden,bar:document.getElementById('homeStoryBar').getClientRects().length>0})");
  assert(myStory.view==='stories'&&myStory.title==='استوری من'&&myStory.guest&&myStory.form&&!myStory.bar,'guest own-story route failed: '+JSON.stringify(myStory));
  await evaluate("document.getElementById('storyPublicTab').click()");await delay(250);
