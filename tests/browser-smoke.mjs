@@ -93,7 +93,7 @@ try{
  let status=null;
  for(let i=0;i<80;i++){try{status=await evaluate("({url:location.href,title:document.title,ready:document.readyState,status:document.getElementById('status')?.textContent||'',smoke:document.documentElement?.dataset.smoke||'',reason:document.documentElement?.dataset.reason||''})");if(status?.status.includes('مطالب عمومی را مشاهده می‌کنید.'))break;}catch{}await delay(200);}
  assert(status?.status.includes('مطالب عمومی را مشاهده می‌کنید.'),'preview boot did not complete: '+JSON.stringify(status)+' '+exceptions.slice(-3).join('; '));
- assert(await evaluate("window.__testQueries.includes('posts')&&!window.__testQueries.includes('weekly_ideas')&&!window.__testQueries.includes('music_tracks')"),'homepage must not fetch unrelated pages at startup');
+ assert(await evaluate("!window.__testQueries&&!window.QRCode"),'landing page must not load SDK, feed or QR');
  const result=await evaluate(`(()=>{try{const $=id=>document.getElementById(id);for(const id of ['loginBtn','signupBtn','resetRequest','mediaFiles','dmFiles','groupFiles','pushEnable'])if(!$(id).disabled)throw Error('gate open: '+id);for(const id of ['memberTools','composePanel','moderationPanel'])if(!$(id).hidden)throw Error('private panel visible: '+id);$('menuBtn').click();if($('menuBtn').getAttribute('aria-expanded')!=='true')throw Error('menu open failed');$('closeBtn').click();if($('menuBtn').getAttribute('aria-expanded')!=='false')throw Error('menu close failed');if(document.documentElement.scrollWidth>document.documentElement.clientWidth+2)throw Error('horizontal overflow: '+document.documentElement.scrollWidth+'/'+document.documentElement.clientWidth);return {ok:true};}catch(e){return {ok:false,reason:e.message};}})()`);
  assert(result?.ok,result?.reason||'browser assertions incomplete');
  const logo=await evaluate("(()=>{const img=document.getElementById('siteLogo');return {loaded:img.complete&&img.naturalWidth>0,visible:img.getClientRects().length>0,width:img.clientWidth}})()");
@@ -111,12 +111,15 @@ try{
  await cdp('Emulation.setDeviceMetricsOverride',{width:390,height:844,deviceScaleFactor:1,mobile:true});
 
  const publicViews=await evaluate(`(()=>{const $=id=>document.getElementById(id);const visible=id=>getComputedStyle($(id)).display!=='none'&&$(id).getClientRects().length>0;return {home:document.body.dataset.view==='home',feed:visible('feedSection'),account:visible('account'),weekly:visible('weeklySection'),about:visible('about'),install:visible('installSection'),quiet:$('status').classList.contains('status-quiet'),filters:document.querySelector('.feed-filters').open};})()`);
- assert(publicViews?.home&&publicViews.feed&&publicViews.quiet&&!publicViews.account&&!publicViews.weekly&&!publicViews.about&&!publicViews.install&&!publicViews.filters,'public home clutter regression: '+JSON.stringify(publicViews));
+ assert(publicViews?.home&&!publicViews.feed&&publicViews.quiet&&!publicViews.account&&!publicViews.weekly&&!publicViews.about&&!publicViews.install&&!publicViews.filters,'public home clutter regression: '+JSON.stringify(publicViews));
  const hiddenRoutes=['account','memberTools','notificationPanel','filesSection','clubSection','supportSection'];
  const menuLinks=await evaluate("Array.from(document.querySelectorAll('#drawer a')).map(a=>a.getAttribute('href'))");
- assert(hiddenRoutes.every(id=>!menuLinks.includes('#'+id))&&menuLinks.includes('?admin=1#account'),'only released links in public menu');
+ assert(hiddenRoutes.every(id=>!menuLinks.includes('#'+id))&&menuLinks.includes('?admin=1#account')&&['#feedTitle','#musicSection','#storySection','#newsSection','#weeklySection','#installSection','#about'].every(x=>menuLinks.includes(x)),'all released modules have separate menu routes');
  for(const route of hiddenRoutes){await evaluate("location.hash="+JSON.stringify(route));await delay(160);const state=await evaluate("({hash:location.hash,view:document.body.dataset.view,visible:document.getElementById("+JSON.stringify(route)+").getClientRects().length>0})");assert(state.hash==='#home'&&state.view==='home'&&!state.visible,'retired route exposed '+route+': '+JSON.stringify(state));}
  assert(await evaluate("!document.getElementById('apkAvailability')"),'unavailable APK placeholder removed');
+ await evaluate("location.hash='feedTitle'");
+ let feedReady=false;for(let i=0;i<60;i++){feedReady=await evaluate("window.__testQueries?.includes('posts')&&document.body.dataset.view==='feed'");if(feedReady)break;await delay(100);}
+ assert(feedReady&&await evaluate("!window.__testQueries.includes('member_stories')&&!window.__testQueries.includes('music_tracks')&&document.getElementById('feedSection').getClientRects().length>0"),'feed loads only on its own route');
  for(const [hash,view,id] of [['newsSection','news','newsSection'],['storySection','stories','storySection'],['musicSection','music','musicSection'],['installSection','install','installSection']]){
   await evaluate("location.hash="+JSON.stringify(hash));await delay(400);
   const state=await evaluate("({view:document.body.dataset.view,visible:document.getElementById("+JSON.stringify(id)+").getClientRects().length>0,feed:document.getElementById('feedSection').getClientRects().length>0,top:window.scrollY})");
@@ -206,7 +209,9 @@ try{
  assert(await evaluate("document.getElementById('musicRepeat').dataset.mode==='off'&&document.getElementById('musicRepeat').getAttribute('aria-pressed')==='false'"),'repeat returns to off');
  await evaluate("document.getElementById('musicPlayerExpand').click()");
  assert(await evaluate("document.getElementById('musicDetailDialog').open&&document.getElementById('musicDetailTitle').textContent==='QA older'"),'now playing expanded details');
- await evaluate("[...document.querySelectorAll('#musicDetailDialog button')].find(b=>b.textContent==='QR Code').click()");await delay(100);
+ assert(await evaluate("!window.QRCode"),'QR library remains lazy until requested');
+ await evaluate("[...document.querySelectorAll('#musicDetailDialog button')].find(b=>b.textContent==='QR Code').click()");
+ for(let i=0;i<30;i++){if(await evaluate("!!document.querySelector('#musicDetailDialog .music-qr canvas, #musicDetailDialog .music-qr img')"))break;await delay(100);}
  assert(await evaluate("document.querySelector('#musicDetailDialog .music-qr canvas, #musicDetailDialog .music-qr img')!==null"),'local QR rendered');
  await evaluate("window.__testMusicDownload=null;[...document.querySelectorAll('#musicDetailDialog button')].find(b=>b.textContent==='ساخت پوستر').click()");
  let posterReady=false;for(let i=0;i<30;i++){posterReady=await evaluate("window.__testMusicDownload?.name==='music-bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb.png'&&window.__testMusicDownload.href.startsWith('blob:')");if(posterReady)break;await delay(100);}
@@ -232,8 +237,10 @@ try{
  // Music 01: retain the same audio element/source during SPA navigation.
  await evaluate("window.__backgroundAudio=document.getElementById('musicAudioPlayer');window.__backgroundSource=window.__backgroundAudio.src;location.hash='home'");
  await delay(350);
- assert(await evaluate("document.body.dataset.view==='home'&&document.getElementById('musicAudioPlayer')===window.__backgroundAudio&&window.__backgroundAudio.src===window.__backgroundSource&&!document.getElementById('musicPlayer').hidden&&document.getElementById('musicPlayer').getClientRects().length>0"),'background audio and mini player survive route navigation');
+ assert(await evaluate("document.body.dataset.view==='home'&&document.getElementById('musicAudioPlayer')===window.__backgroundAudio&&window.__backgroundAudio.src===window.__backgroundSource&&!document.getElementById('musicPlayer').hidden&&document.getElementById('musicPlayer').getClientRects().length===0"),'background audio survives while home remains uncluttered');
  assert(await evaluate("!('mediaSession' in navigator)||typeof MediaMetadata!=='function'||navigator.mediaSession.metadata?.title==='QA older'"),'phone media session track metadata');
+ await evaluate("location.hash='newsSection'");await delay(350);
+ assert(await evaluate("document.getElementById('musicPlayer').getClientRects().length>0"),'mini player available on other modules');
  await evaluate("document.getElementById('musicPlayerExpand').click()");
  await delay(350);
  assert(await evaluate("document.body.dataset.view==='music'&&document.getElementById('musicDetailDialog').open&&document.getElementById('musicDetailTitle').textContent==='QA older'"),'expand player from another public page');
@@ -255,16 +262,16 @@ try{
  assert(await evaluate("document.querySelectorAll('.music-queue-row').length===0"),'queue clear');
  await evaluate("document.getElementById('musicQueueClose').click();document.getElementById('musicPlayerClose').click()");
  await evaluate("location.hash='home'");await delay(200);
- const storyShortcuts=await evaluate("(()=>{const bar=document.getElementById('homeStoryBar');return {visible:bar.getClientRects().length>0,links:[...bar.querySelectorAll('a')].map(a=>a.getAttribute('href')),drawer:!!document.querySelector('#drawer a[href=\\\"#storySection\\\"]'),top:bar.getBoundingClientRect().top,banner:document.querySelector('.tablo').getBoundingClientRect().top}})()");
- assert(storyShortcuts.visible&&!storyShortcuts.links.includes('#myStories')&&storyShortcuts.links.includes('#storySection')&&storyShortcuts.links.includes('#musicSection')&&!storyShortcuts.drawer&&storyShortcuts.top<storyShortcuts.banner,'homepage story shortcuts failed: '+JSON.stringify(storyShortcuts));
- const storyRingCount=await evaluate("document.querySelectorAll('#homeStoryPeople .story-person').length");
- assert.equal(storyRingCount,1,'stories from same author should share a ring');
- await evaluate("document.querySelector('#homeStoryPeople .story-person').click()");
+ assert(await evaluate("!document.getElementById('homeStoryBar')&&!document.getElementById('homeStoryPeople')&&!document.getElementById('feedSection').getClientRects().length"),'landing excludes all story and feed content');
+ const storyReadsBefore=await evaluate("window.__testQueries.filter(t=>t==='member_stories').length");
+ await evaluate("location.hash='storySection'");await delay(350);
+ assert(await evaluate("window.__testQueries.filter(t=>t==='member_stories').length>"+storyReadsBefore+"&&document.querySelectorAll('#storyList .story-person').length===1"),'stories load on their own page and group by author');
+ await evaluate("document.querySelector('#storyList .story-person').click()");
  assert(await evaluate("document.getElementById('storyViewer').open && document.getElementById('storyViewerBody').textContent==='QA story one'"),'story viewer failed');
  await evaluate("document.getElementById('storyNext').click()");
  assert(await evaluate("document.getElementById('storyViewerBody').textContent==='QA story two'"),'next story failed');
  await evaluate("document.getElementById('storyNext').click()");await delay(100);
- assert(await evaluate("!document.getElementById('storyViewer').open && document.querySelector('#homeStoryPeople .story-person').dataset.seen==='true'"),'story completion failed');
+ assert(await evaluate("!document.getElementById('storyViewer').open && document.querySelector('#storyList .story-person').dataset.seen==='true'"),'story completion failed');
  await evaluate("location.hash='myStories'");await delay(250);
  assert(await evaluate("location.hash==='#storySection'&&document.body.dataset.view==='stories'&&document.getElementById('storyForm').hidden&&document.getElementById('storyGuestHelp').hidden&&!document.getElementById('myStories').getClientRects().length"),'retired personal story route must open public stories');
  const privateFiles=await evaluate("document.getElementById('fileMemberTools').hidden");
