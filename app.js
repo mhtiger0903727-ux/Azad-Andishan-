@@ -508,6 +508,21 @@
   let editingMusic=null,musicBusy=false,musicReadRevision=0;
   const musicPlayer=$('musicAudioPlayer');
   let musicCatalog=[],musicQueue=[],musicCurrent=null,musicPlayRevision=0,musicLoading=false,musicSignedAt=0,musicListMode=false;
+  let musicShuffle=false,musicShuffleIds=[];
+  function musicNavigationQueue(){
+    if(!musicShuffle)return musicQueue;
+    const tracks=new Map(musicQueue.map(t=>[t.id,t]));
+    musicShuffleIds=musicShuffleIds.filter(id=>tracks.has(id));
+    const known=new Set(musicShuffleIds),rest=[...tracks.keys()].filter(id=>!known.has(id));
+    for(let i=rest.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[rest[i],rest[j]]=[rest[j],rest[i]];}
+    musicShuffleIds.push(...rest);
+    return musicShuffleIds.map(id=>tracks.get(id));
+  }
+  function toggleMusicShuffle(){
+    musicShuffle=!musicShuffle;
+    musicShuffleIds=musicShuffle&&musicCurrent&&musicQueue.some(t=>t.id===musicCurrent.id)?[musicCurrent.id]:[];
+    syncMusicPlayer();
+  }
   function musicTime(n){if(!Number.isFinite(n)||n<0)return '0:00';return Math.floor(n/60)+':'+String(Math.floor(n%60)).padStart(2,'0');}
   // Media Session is optional: unsupported actions must not break ordinary playback.
   const musicSession='mediaSession' in navigator?navigator.mediaSession:null;
@@ -533,8 +548,10 @@
     const d=musicPlayer.duration,valid=Number.isFinite(d)&&d>0;
     $('musicSeek').disabled=!valid||musicLoading;$('musicSeek').value=valid?String(Math.round(musicPlayer.currentTime/d*1000)):'0';
     $('musicElapsed').textContent=musicTime(musicPlayer.currentTime);$('musicDuration').textContent=musicTime(d);
-    const i=musicQueue.findIndex(t=>t.id===musicCurrent?.id);
-    $('musicPrev').disabled=i<=0||musicLoading;$('musicNext').disabled=i<0||i>=musicQueue.length-1||musicLoading;
+    const order=musicNavigationQueue(),i=order.findIndex(t=>t.id===musicCurrent?.id);
+    $('musicShuffle').setAttribute('aria-pressed',String(musicShuffle));
+    $('musicShuffle').title=musicShuffle?'پخش تصادفی روشن':'پخش تصادفی خاموش';
+    $('musicPrev').disabled=i<=0||musicLoading;$('musicNext').disabled=i<0||i>=order.length-1||musicLoading;
     for(const b of $('musicSection').querySelectorAll('[data-play-track]')){const active=b.dataset.playTrack===musicCurrent?.id&&playing;b.textContent=b.dataset.featured==='true'?(active?'Ⅱ توقف موقت':'▶ پخش آهنگ'):(active?'Ⅱ':'▶');b.setAttribute('aria-label',(active?'توقف موقت ':'پخش ')+(b.dataset.trackTitle||'آهنگ'));}
     for(const c of $('musicList').querySelectorAll('[data-track-id]'))c.dataset.playing=String(playing&&c.dataset.trackId===musicCurrent?.id);
   }
@@ -553,7 +570,7 @@
       if(!musicPlayer.paused){musicPlayer.pause();return;}try{await musicPlayer.play();$('musicPlaybackStatus').textContent='';}catch{$('musicPlaybackStatus').textContent='پخش شروع نشد؛ دوباره دکمه پخش را بزنید.';}return;
     }
     const rev=++musicPlayRevision,position=musicCurrent?.id===t.id?musicPlayer.currentTime:0;
-    musicPlayer.pause();musicPlayer.removeAttribute('src');musicPlayer.load();musicCurrent=t;musicLoading=true;setMusicSessionTrack(t);
+    musicPlayer.pause();musicPlayer.removeAttribute('src');musicPlayer.load();musicCurrent=t;musicLoading=true;if(musicShuffle&&!musicShuffleIds.length)musicShuffleIds=[t.id];setMusicSessionTrack(t);
     $('musicPlayer').hidden=false;document.body.classList.add('music-player-active');
     $('musicNowTitle').textContent=t.title;$('musicNowArtist').textContent=t.artist;
     const cover=el('span','♫');$('musicNowCover').replaceChildren(cover);void showMusicCover($('musicNowCover'),t);
@@ -567,7 +584,8 @@
     }catch{if(rev===musicPlayRevision)$('musicPlaybackStatus').textContent='پخش شروع نشد. برای تلاش دوباره، دکمه پخش را بزنید.';}
     finally{if(rev===musicPlayRevision){musicLoading=false;$('musicToggle').disabled=false;syncMusicPlayer();}}
   }
-  function musicStep(delta){const i=musicQueue.findIndex(t=>t.id===musicCurrent?.id);if(i>=0&&musicQueue[i+delta])void selectMusic(musicQueue[i+delta]);}
+  function musicStep(delta){const order=musicNavigationQueue(),i=order.findIndex(t=>t.id===musicCurrent?.id);if(!musicLoading&&i>=0&&order[i+delta])void selectMusic(order[i+delta]);}
+  $('musicShuffle').addEventListener('click',toggleMusicShuffle);
   if(musicSession&&!adminMode){
     const handlers={
       play:()=>{if(musicCurrent&&!musicLoading&&(musicPlayer.paused||musicPlayer.ended))void selectMusic(musicCurrent);},
