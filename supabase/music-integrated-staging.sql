@@ -139,3 +139,8 @@ begin
  delete from azad_private.music_visit_limit where minute<now()-interval '2 days';
 end;$$;
 revoke all on function azad_private.publish_due_music() from public,anon,authenticated;
+
+-- Scheduled server-side publication and short-lived deduplication cleanup.
+create index music_play_seen_last_seen_idx on azad_private.music_play_seen(last_seen);
+create extension if not exists pg_cron with schema pg_catalog;
+select cron.schedule('azad-music-publish-due','* * * * *','select azad_private.publish_due_music()');
