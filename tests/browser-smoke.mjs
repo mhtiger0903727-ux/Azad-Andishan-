@@ -43,16 +43,24 @@ const checks=`(()=>{
  }catch(e){document.documentElement.dataset.smoke='fail';document.documentElement.dataset.reason=String(e.message).slice(0,200);}};
  setTimeout(done,1500);
 })();`;
-const files=new Map([['/index.html','index.html'],['/app.js','app.js'],['/sw.js','sw.js'],['/manifest.webmanifest','manifest.webmanifest'],['/icon.svg','icon.svg'],['/offline.html','offline.html']]);
+const files=new Map([['/music/','music/index.html'],['/music/index.html','music/index.html'],['/music/lyrics.js','music/lyrics.js'],['/music/lyrics.css','music/lyrics.css'],['/index.html','index.html'],['/app.js','app.js'],['/sw.js','sw.js'],['/manifest.webmanifest','manifest.webmanifest'],['/icon.svg','icon.svg'],['/offline.html','offline.html']]);
 const server=createServer(async(req,res)=>{
  try{
  const path=new URL(req.url,'http://127.0.0.1').pathname;
+ if(path==='/mock-music-rest'){
+  const params=new URL(req.url,'http://127.0.0.1').searchParams;
+  const rows=[{id:'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',title:'QA latest',artist:'QA artist',album:'Album A',genre:'Pop',lyrics:'دل من کنار تو می‌ماند',description:'QA description',credits:'QA credit',published:true},{id:'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb',title:'QA older',artist:'QA artist',album:'Album B',genre:'Pop',lyrics:'Second lyric',published:true},{id:'cccccccc-cccc-4ccc-8ccc-cccccccccccc',title:'QA private draft',lyrics:'SECRET DRAFT',published:false}];
+  const id=params.get('id');const result=rows.filter(t=>t.published&&(!id||(id.startsWith('eq.')?t.id===id.slice(3):t.id!==id.slice(4))));
+  res.writeHead(200,{'Content-Type':'application/json','Cache-Control':'no-store'});return res.end(JSON.stringify(result));
+ }
  if(path==='/mock-sdk.js'||path==='/smoke-assert.js'){res.writeHead(200,{'Content-Type':'text/javascript; charset=utf-8','Cache-Control':'no-store'});return res.end(path==='/mock-sdk.js'?sdk:checks);}
  const file=files.get(path==='/'?'/index.html':path);if(!file){res.writeHead(404);return res.end();}
  let body=await readFile(file,'utf8');
+ if(file==='music/lyrics.js')body=body.replace("api='https://ouqojodxcipwfmdywmsb.supabase.co/rest/v1/music_tracks'","api=location.origin+'/mock-music-rest'");
+ if(file==='music/index.html')body=body.replace('connect-src https://','connect-src \'self\' https://');
  if(file==='app.js'){const replaced=body.replace(/https:\/\/cdn\.jsdelivr\.net\/npm\/@supabase\/supabase-js@[^'"]+\/\+esm/,'./mock-sdk.js');assert.notEqual(body,replaced,'SDK mock replacement missing');body=replaced;}
  if(file==='index.html')body=body.replace(/<link rel="modulepreload"[^>]*>/,'').replace('</body>','<script src="./smoke-assert.js" defer></script></body>');
- res.writeHead(200,{'Content-Type':file.endsWith('.html')?'text/html; charset=utf-8':file.endsWith('.js')?'text/javascript; charset=utf-8':file.endsWith('.svg')?'image/svg+xml':'application/manifest+json','Cache-Control':'no-store'});res.end(body);
+ res.writeHead(200,{'Content-Type':file.endsWith('.html')?'text/html; charset=utf-8':file.endsWith('.js')?'text/javascript; charset=utf-8':file.endsWith('.svg')?'image/svg+xml':file.endsWith('.css')?'text/css; charset=utf-8':'application/manifest+json','Cache-Control':'no-store'});res.end(body);
  }catch(e){res.writeHead(500);res.end(String(e.message));}
 });
 await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
@@ -189,6 +197,24 @@ try{
  let directReady=false;for(let i=0;i<60;i++){directReady=await evaluate("document.querySelectorAll('#musicList .music-card').length===2");if(directReady)break;await delay(100);}
  assert(directReady,'direct music did not load');
  assert(await evaluate("window.__testQueries.includes('music_tracks')&&!window.__testQueries.includes('posts')&&!window.__testQueries.includes('weekly_ideas')&&!window.__testQueries.includes('member_stories')"),'direct music boot must not request home feed, weekly or stories');
+ const lyricsBase=target.replace('/index.html','/music/');
+ await cdp('Page.navigate',{url:lyricsBase});
+ let lyricsReady=false;for(let i=0;i<60;i++){lyricsReady=await evaluate("document.getElementById('query')&&!document.getElementById('query').disabled");if(lyricsReady)break;await delay(100);}
+ assert(lyricsReady,'lyrics catalog failed to load');
+ assert(await evaluate("document.querySelectorAll('#tracks article').length===2&&!document.getElementById('tracks').textContent.includes('QA private draft')"),'lyrics catalog public only');
+ await evaluate("document.getElementById('query').value='كنار تو مي ماند';document.getElementById('query').dispatchEvent(new Event('input'))");
+ assert(await evaluate("document.querySelectorAll('#tracks article').length===1&&document.getElementById('tracks').textContent.includes('QA latest')"),'Persian lyrics search normalization');
+ await cdp('Page.navigate',{url:lyricsBase+'?track=aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa'});
+ let lyricReady=false;for(let i=0;i<60;i++){lyricReady=await evaluate("document.getElementById('words')?.textContent.includes('دل من')");if(lyricReady)break;await delay(100);}
+ assert(lyricReady,'direct song lyrics did not load');
+ assert(await evaluate("document.title.includes('QA latest')&&document.querySelector('link[rel=canonical]').href.endsWith('?track=aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa')&&JSON.parse(document.getElementById('trackSchema').textContent)['@type']==='MusicRecording'"),'track-specific SEO metadata');
+ assert(await evaluate("document.getElementById('listen').getAttribute('href')==='/?song=aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa#musicSection'"),'track player deep link');
+ await cdp('Page.navigate',{url:lyricsBase+'?track=cccccccc-cccc-4ccc-8ccc-cccccccccccc'});
+ let noindex=false;for(let i=0;i<60;i++){noindex=await evaluate("document.querySelector('meta[name=robots]')?.content==='noindex'");if(noindex)break;await delay(100);}
+ assert(noindex&&await evaluate("!document.body.textContent.includes('SECRET DRAFT')&&document.getElementById('track').hidden"),'unpublished track excluded');
+ await cdp('Page.navigate',{url:target+'?song=aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa#musicSection'});
+ let linkedSong=false;for(let i=0;i<60;i++){linkedSong=await evaluate("document.getElementById('musicDetailDialog')?.open&&document.getElementById('musicDetailTitle').textContent==='QA latest'");if(linkedSong)break;await delay(100);}
+ assert(linkedSong,'direct link opens correct track player');
  const adminNav=await cdp('Page.navigate',{url:target+'?admin=1#account'});
  assert(!adminNav.errorText,'admin navigation failed: '+adminNav.errorText);
  let admin=null;
