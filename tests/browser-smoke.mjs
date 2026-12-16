@@ -199,6 +199,9 @@ try{
  assert(await evaluate("document.getElementById('musicDetailDialog').open&&document.getElementById('musicDetailTitle').textContent==='QA older'"),'now playing expanded details');
  await evaluate("[...document.querySelectorAll('#musicDetailDialog button')].find(b=>b.textContent==='QR Code').click()");await delay(100);
  assert(await evaluate("document.querySelector('#musicDetailDialog .music-qr canvas, #musicDetailDialog .music-qr img')!==null"),'local QR rendered');
+ await evaluate("window.__testMusicDownload=null;[...document.querySelectorAll('#musicDetailDialog button')].find(b=>b.textContent==='ساخت پوستر').click()");
+ let posterReady=false;for(let i=0;i<30;i++){posterReady=await evaluate("window.__testMusicDownload?.name==='music-bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb.png'&&window.__testMusicDownload.href.startsWith('blob:')");if(posterReady)break;await delay(100);}
+ assert(posterReady,'automatic PNG poster export');
  assert(await evaluate("document.querySelector('#musicDetailDialog a[href*=artist]').href.includes('artist=QA%20artist')&&document.querySelector('#musicDetailDialog a[href*=album]').href.includes('album=Album%20B')"),'dedicated artist and album links');
  assert(await evaluate("document.querySelectorAll('#musicDetailDialog [data-stars]').length===5"),'five rating buttons');
  await evaluate("document.querySelector('#musicDetailDialog [data-stars=\"5\"]').click()");await delay(200);
@@ -294,6 +297,16 @@ try{
  assert(await evaluate("document.title.includes('QA latest')&&document.querySelector('link[rel=canonical]').href.endsWith('?track=aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa')&&JSON.parse(document.getElementById('trackSchema').textContent)['@type']==='MusicRecording'"),'track-specific SEO metadata');
  assert.equal(await evaluate("document.title"),'QA latest custom SEO','custom SEO title');
  assert(await evaluate("document.getElementById('listen').getAttribute('href')==='/?song=aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa#musicSection'"),'track player deep link');
+ const shortToken=Buffer.from('aaaaaaaaaaaa4aaa8aaaaaaaaaaaaaaa','hex').toString('base64url');
+ await cdp('Page.navigate',{url:lyricsBase+'?t='+shortToken});
+ let shortReady=false;for(let i=0;i<60;i++){shortReady=await evaluate("document.getElementById('words')?.textContent.includes('دل من')");if(shortReady)break;await delay(100);}
+ assert(shortReady&&await evaluate("document.querySelector('link[rel=canonical]').href.endsWith('?track=aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa')"),'compact link canonicalized');
+ await cdp('Page.navigate',{url:lyricsBase+'?artist=QA%20artist'});
+ let artistReady=false;for(let i=0;i<60;i++){artistReady=await evaluate("document.getElementById('catalog')?.querySelector('.intro p').textContent==='QA artist biography'");if(artistReady)break;await delay(100);}
+ assert(artistReady&&await evaluate("document.querySelectorAll('#tracks article').length===2"),'artist biography page');
+ await cdp('Page.navigate',{url:lyricsBase+'?album=Album%20A'});
+ let albumReady=false;for(let i=0;i<60;i++){albumReady=await evaluate("document.getElementById('catalog')?.querySelector('.intro p').textContent==='QA album biography'");if(albumReady)break;await delay(100);}
+ assert(albumReady&&await evaluate("document.querySelectorAll('#tracks article').length===1"),'dedicated album page');
  await cdp('Page.navigate',{url:lyricsBase+'?track=cccccccc-cccc-4ccc-8ccc-cccccccccccc'});
  let noindex=false;for(let i=0;i<60;i++){noindex=await evaluate("document.querySelector('meta[name=robots]')?.content==='noindex'");if(noindex)break;await delay(100);}
  assert(noindex&&await evaluate("!document.body.textContent.includes('SECRET DRAFT')&&document.getElementById('track').hidden"),'unpublished track excluded');
