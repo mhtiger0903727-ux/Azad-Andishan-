@@ -1,0 +1,33 @@
+name: Refresh music sitemap
+on:
+  schedule:
+    - cron: '15 */6 * * *'
+  workflow_dispatch:
+permissions:
+  contents: write
+  pages: write
+concurrency:
+  group: azad-music-sitemap
+  cancel-in-progress: false
+jobs:
+  sitemap:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: main
+      - run: node scripts/update-music-sitemap.mjs
+      - name: Commit changed sitemap
+        run: |
+          git add sitemap.xml
+          if git diff --cached --quiet; then exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Refresh published music sitemap"
+          git push origin HEAD:main
+      - name: Request Pages rebuild (bot pushes alone do not trigger it)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api --method POST "repos/$GITHUB_REPOSITORY/pages/builds"

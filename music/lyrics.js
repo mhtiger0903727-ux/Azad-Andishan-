@@ -3,7 +3,9 @@
 const origin='https://azadandishan.com', api='https://ouqojodxcipwfmdywmsb.supabase.co/rest/v1/music_tracks', publicKey='sb_publishable_Ne_99-zqSB9ln1k3XRfbvA_WyxZPhKK';
 const $=id=>document.getElementById(id);
 const uuid=v=>/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(v||'');
-const wanted=new URLSearchParams(location.search).get('track');
+const params=new URLSearchParams(location.search),artistWanted=params.get('artist'),albumWanted=params.get('album'),shortWanted=params.get('t');
+function decodeShort(value){try{if(!/^[A-Za-z0-9_-]{22}$/.test(value||''))return '';const raw=atob(value.replace(/-/g,'+').replace(/_/g,'/')+'==');if(raw.length!==16)return '';const h=Array.from(raw,c=>c.charCodeAt(0).toString(16).padStart(2,'0')).join('');return h.replace(/^(.{8})(.{4})(.{4})(.{4})(.{12})$/,'$1-$2-$3-$4-$5');}catch{return '';}}
+const wanted=params.get('track')??(shortWanted===null?null:decodeShort(shortWanted));
 const urlFor=id=>origin+'/music/?track='+id;
 const playerFor=id=>'/?song='+id+'#musicSection';
 function node(tag,text){const n=document.createElement(tag);if(text!==undefined)n.textContent=text;return n;}
@@ -62,7 +64,7 @@ async function request(params){
   }catch(e){if(i===1)throw e;}finally{clearTimeout(timer);}
  }
 }
-const fields='id,title,artist,album,genre,release_date,lyrics,description,credits,published';
+const fields='id,title,artist,album,genre,release_date,lyrics,description,credits,published,artist_bio,album_description,seo_title,seo_description';
 async function listTracks(){
  const all=[];
  for(let offset=0;;offset+=100){
@@ -88,7 +90,19 @@ async function load(){
  if(wanted!==null){$('catalog').hidden=true;$('track').hidden=true;$('error').hidden=false;$('error').textContent='در حال بارگذاری متن ترانه…';}
  try{
   if(wanted===null){
-   canonical(origin+'/music/');catalog=await listTracks();$('query').disabled=false;renderCatalog();
+   catalog=await listTracks();
+   if(artistWanted!==null||albumWanted!==null){
+     const key=artistWanted!==null?'artist':'album',value=artistWanted??albumWanted;
+     catalog=catalog.filter(t=>t[key]===value);
+     canonical(origin+'/music/?'+key+'='+encodeURIComponent(value));
+     document.title=(key==='artist'?'خواننده ':'آلبوم ')+value+' | آزاد اندیشان';
+     const heading=$('catalog').querySelector('.intro h1'),intro=$('catalog').querySelector('.intro p');
+     heading.textContent=(key==='artist'?'خواننده: ':'آلبوم: ')+value;
+     const desc=key==='artist'?catalog.find(t=>t.artist_bio)?.artist_bio:catalog.find(t=>t.album_description)?.album_description;
+     intro.textContent=desc||'فهرست آثار منتشرشده';meta('description',intro.textContent.slice(0,320));
+     if(!catalog.length)meta('robots','noindex');
+   }else canonical(origin+'/music/');
+   $('query').disabled=false;renderCatalog();
   }else if(!uuid(wanted)){unavailable();}
   else{
    canonical(urlFor(wanted.toLowerCase()));
@@ -98,9 +112,9 @@ async function load(){
    $('trackTitle').textContent='متن آهنگ '+t.title;$('trackArtist').textContent=[t.artist,t.album,t.genre].filter(Boolean).join(' · ');
    $('listen').href=playerFor(t.id);
    section('wordsSection','words',parseTimedLyrics(t.lyrics).plain);section('aboutSection','aboutTrack',t.description);section('creditsSection','credits',t.credits);
-   document.title='متن آهنگ '+t.title+' از '+t.artist+' | آزاد اندیشان';
+   document.title=t.seo_title||('متن آهنگ '+t.title+' از '+t.artist+' | آزاد اندیشان');
    const excerpt=String(parseTimedLyrics(t.lyrics).plain||t.description||'').replace(/\s+/g,' ').trim().slice(0,120);
-   meta('description','متن آهنگ '+t.title+' از '+t.artist+'؛ '+(excerpt?excerpt+' — ':'')+'پخش اثر در آزاد اندیشان.');
+   meta('description',t.seo_description||('متن آهنگ '+t.title+' از '+t.artist+'؛ '+(excerpt?excerpt+' — ':'')+'پخش اثر در آزاد اندیشان.'));
    recordSchema(t);
    void request({select:'id,title,artist,album,genre,published',published:'eq.true',id:'neq.'+t.id,order:'created_at.desc,id.desc',limit:'12'}).then(others=>{$('related').replaceChildren(...others.map(trackCard));$('relatedSection').hidden=!others.length;}).catch(()=>{});
   }
