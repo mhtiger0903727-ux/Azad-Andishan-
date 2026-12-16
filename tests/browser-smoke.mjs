@@ -157,8 +157,18 @@ try{
  await evaluate("document.getElementById('musicDetailClose').click()");
 
  assert(await evaluate("document.documentElement.scrollWidth<=document.documentElement.clientWidth+2"),'music page mobile overflow');
+ // Music 01: retain the same audio element/source during SPA navigation.
+ await evaluate("window.__backgroundAudio=document.getElementById('musicAudioPlayer');window.__backgroundSource=window.__backgroundAudio.src;location.hash='home'");
+ await delay(350);
+ assert(await evaluate("document.body.dataset.view==='home'&&document.getElementById('musicAudioPlayer')===window.__backgroundAudio&&window.__backgroundAudio.src===window.__backgroundSource&&!document.getElementById('musicPlayer').hidden&&document.getElementById('musicPlayer').getClientRects().length>0"),'background audio and mini player survive route navigation');
+ assert(await evaluate("!('mediaSession' in navigator)||typeof MediaMetadata!=='function'||navigator.mediaSession.metadata?.title==='QA older'"),'phone media session track metadata');
+ await evaluate("document.getElementById('musicPlayerExpand').click()");
+ await delay(350);
+ assert(await evaluate("document.body.dataset.view==='music'&&document.getElementById('musicDetailDialog').open&&document.getElementById('musicDetailTitle').textContent==='QA older'"),'expand player from another public page');
+ await evaluate("document.getElementById('musicDetailClose').click()");
  await evaluate("document.getElementById('musicPlayerClose').click()");
  assert(await evaluate("document.getElementById('musicPlayer').hidden&&!document.getElementById('musicAudioPlayer').hasAttribute('src')"),'player close cleanup');
+ assert(await evaluate("!('mediaSession' in navigator)||navigator.mediaSession.metadata===null"),'phone media session cleared on close');
  await evaluate("location.hash='home'");await delay(200);
  const storyShortcuts=await evaluate("(()=>{const bar=document.getElementById('homeStoryBar');return {visible:bar.getClientRects().length>0,links:[...bar.querySelectorAll('a')].map(a=>a.getAttribute('href')),drawer:!!document.querySelector('#drawer a[href=\\\"#storySection\\\"]'),top:bar.getBoundingClientRect().top,banner:document.querySelector('.tablo').getBoundingClientRect().top}})()");
  assert(storyShortcuts.visible&&!storyShortcuts.links.includes('#myStories')&&storyShortcuts.links.includes('#storySection')&&storyShortcuts.links.includes('#musicSection')&&!storyShortcuts.drawer&&storyShortcuts.top<storyShortcuts.banner,'homepage story shortcuts failed: '+JSON.stringify(storyShortcuts));
