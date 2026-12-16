@@ -96,9 +96,10 @@ async function load(){
      catalog=catalog.filter(t=>t[key]===value);
      canonical(origin+'/music/?'+key+'='+encodeURIComponent(value));
      document.title=(key==='artist'?'خواننده ':'آلبوم ')+value+' | آزاد اندیشان';
-     const heading=node('h1',(key==='artist'?'خواننده: ':'آلبوم: ')+value);
+     const heading=$('catalog').querySelector('.intro h1'),intro=$('catalog').querySelector('.intro p');
+     heading.textContent=(key==='artist'?'خواننده: ':'آلبوم: ')+value;
      const desc=key==='artist'?catalog.find(t=>t.artist_bio)?.artist_bio:catalog.find(t=>t.album_description)?.album_description;
-     $('catalog').prepend(heading,node('p',desc||'فهرست آثار منتشرشده'));
+     intro.textContent=desc||'فهرست آثار منتشرشده';meta('description',intro.textContent.slice(0,320));
      if(!catalog.length)meta('robots','noindex');
    }else canonical(origin+'/music/');
    $('query').disabled=false;renderCatalog();
