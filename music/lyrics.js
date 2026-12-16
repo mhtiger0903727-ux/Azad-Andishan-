@@ -8,13 +8,27 @@ const urlFor=id=>origin+'/music/?track='+id;
 const playerFor=id=>'/?song='+id+'#musicSection';
 function node(tag,text){const n=document.createElement(tag);if(text!==undefined)n.textContent=text;return n;}
 // BEGIN LYRICS SEARCH CORE
+function parseTimedLyrics(value){
+ const plain=[],timed=[];
+ for(const raw of String(value||'').split(/\r?\n/)){
+  const line=raw.replace(/[۰-۹]/g,c=>String(c.charCodeAt(0)-1776)).replace(/[٠-٩]/g,c=>String(c.charCodeAt(0)-1632));
+  const tags=line.match(/^(?:\[\d{1,3}:[0-5]\d(?:[.:]\d{1,3})?\])+/)?.[0];
+  if(!tags){plain.push(raw);continue;}
+  const text=raw.slice(tags.length).trim();plain.push(text);
+  for(const match of tags.matchAll(/\[(\d{1,3}):([0-5]\d)(?:[.:](\d{1,3}))?\]/g)){
+   timed.push({time:Number(match[1])*60+Number(match[2])+Number('0.'+(match[3]||'0')),text});
+  }
+ }
+ timed.sort((a,b)=>a.time-b.time);
+ return {plain:plain.join('\n'),timed};
+}
 function normalizeLyrics(value){
  return String(value||'').normalize('NFKC').toLowerCase().replace(/[يى]/g,'ی').replace(/ك/g,'ک').replace(/[أإٱ]/g,'ا').replace(/[ًٌٍَُِّْـٰ]/g,'').replace(/[\u200c\u200d]/g,' ').replace(/[^\p{L}\p{N}]+/gu,' ').trim().replace(/\s+/g,' ');
 }
 function lyricScore(t,query){
  const q=normalizeLyrics(query);if(!q)return 1;
  const title=normalizeLyrics([t.title,t.artist,t.album,t.genre].filter(Boolean).join(' '));
- const lyrics=normalizeLyrics(t.lyrics);
+ const lyrics=normalizeLyrics(parseTimedLyrics(t.lyrics).plain);
  const compact=s=>s.replace(/ /g,'');
  if(title.includes(q)||compact(title).includes(compact(q)))return 100;
  if(lyrics.includes(q)||compact(lyrics).includes(compact(q)))return 80;
@@ -29,7 +43,7 @@ function meta(name,value){let m=document.querySelector('meta[name="'+name+'"]');
 function canonical(url){let c=document.querySelector('link[rel="canonical"]');if(!c){c=document.createElement('link');c.rel='canonical';document.head.append(c);}c.href=url;}
 function recordSchema(t){
  const s={'@context':'https://schema.org','@type':'MusicRecording',name:t.title,url:urlFor(t.id),inLanguage:'fa',byArtist:{'@type':'Person',name:t.artist},recordingOf:{'@type':'MusicComposition',name:t.title}};
- if(t.lyrics)s.recordingOf.lyrics={'@type':'CreativeWork',text:t.lyrics,inLanguage:'fa'};
+ if(t.lyrics)s.recordingOf.lyrics={'@type':'CreativeWork',text:parseTimedLyrics(t.lyrics).plain,inLanguage:'fa'};
  if(t.album)s.inAlbum={'@type':'MusicAlbum',name:t.album};
  if(t.genre)s.genre=t.genre;
  if(t.release_date)s.datePublished=t.release_date;
@@ -83,9 +97,9 @@ async function load(){
    $('error').hidden=true;$('track').hidden=false;
    $('trackTitle').textContent='متن آهنگ '+t.title;$('trackArtist').textContent=[t.artist,t.album,t.genre].filter(Boolean).join(' · ');
    $('listen').href=playerFor(t.id);
-   section('wordsSection','words',t.lyrics);section('aboutSection','aboutTrack',t.description);section('creditsSection','credits',t.credits);
+   section('wordsSection','words',parseTimedLyrics(t.lyrics).plain);section('aboutSection','aboutTrack',t.description);section('creditsSection','credits',t.credits);
    document.title='متن آهنگ '+t.title+' از '+t.artist+' | آزاد اندیشان';
-   const excerpt=String(t.lyrics||t.description||'').replace(/\s+/g,' ').trim().slice(0,120);
+   const excerpt=String(parseTimedLyrics(t.lyrics).plain||t.description||'').replace(/\s+/g,' ').trim().slice(0,120);
    meta('description','متن آهنگ '+t.title+' از '+t.artist+'؛ '+(excerpt?excerpt+' — ':'')+'پخش اثر در آزاد اندیشان.');
    recordSchema(t);
    void request({select:'id,title,artist,album,genre,published',published:'eq.true',id:'neq.'+t.id,order:'created_at.desc,id.desc',limit:'12'}).then(others=>{$('related').replaceChildren(...others.map(trackCard));$('relatedSection').hidden=!others.length;}).catch(()=>{});
