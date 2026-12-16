@@ -21,7 +21,7 @@
     // Load only the requested page, without waiting for unrelated public queries.
     if(navigate&&$('storyViewer').open)$('storyViewer').close();
 
-    if(hash!=='musicSection')pauseMusic();
+    if(hash!=='musicSection'&&$('musicDetailDialog').open)$('musicDetailDialog').close();
     const ownStories=false,storyMember=false;
     $('storyHeading').textContent=ownStories?'استوری من':'استوری‌ها';
     $('storyPublicTab').setAttribute('aria-current',ownStories?'false':'page');
@@ -509,7 +509,25 @@
   const musicPlayer=$('musicAudioPlayer');
   let musicCatalog=[],musicQueue=[],musicCurrent=null,musicPlayRevision=0,musicLoading=false,musicSignedAt=0,musicListMode=false;
   function musicTime(n){if(!Number.isFinite(n)||n<0)return '0:00';return Math.floor(n/60)+':'+String(Math.floor(n%60)).padStart(2,'0');}
+  // Media Session is optional: unsupported actions must not break ordinary playback.
+  const musicSession='mediaSession' in navigator?navigator.mediaSession:null;
+  function setMusicSessionTrack(t){
+    if(!musicSession)return;
+    try{musicSession.metadata=t&&typeof MediaMetadata==='function'?new MediaMetadata({title:t.title,artist:t.artist||'',album:t.album||'',artwork:[{src:new URL('./icon.svg',location.href).href,type:'image/svg+xml',sizes:'any'}]}):null;}catch{}
+    if(!t){try{musicSession.setPositionState();}catch{}}
+  }
+  function syncMusicSession(){
+    if(!musicSession)return;
+    try{musicSession.playbackState=!musicCurrent||musicPlayer.ended?'none':musicPlayer.paused?'paused':'playing';}catch{}
+    const d=musicPlayer.duration,p=musicPlayer.currentTime;
+    try{if(musicCurrent&&Number.isFinite(d)&&d>0&&Number.isFinite(p)&&musicPlayer.playbackRate>0)musicSession.setPositionState({duration:d,position:Math.max(0,Math.min(p,d)),playbackRate:musicPlayer.playbackRate});else musicSession.setPositionState();}catch{}
+  }
+  function musicSessionSeek(position){
+    const d=musicPlayer.duration;
+    if(musicCurrent&&Number.isFinite(d)&&d>0&&Number.isFinite(position))musicPlayer.currentTime=Math.max(0,Math.min(position,d));
+  }
   function syncMusicPlayer(){
+    syncMusicSession();
     const playing=!!musicCurrent&&!musicPlayer.paused&&!musicPlayer.ended;
     $('musicHeroPlay').textContent=playing&&musicCurrent?.id===musicCatalog[0]?.id?'Ⅱ توقف موقت':'▶ شروع شنیدن';$('musicToggle').textContent=playing?'Ⅱ':'▶';$('musicToggle').setAttribute('aria-label',playing?'توقف موقت':'پخش');
     const d=musicPlayer.duration,valid=Number.isFinite(d)&&d>0;
@@ -520,7 +538,7 @@
     for(const b of $('musicSection').querySelectorAll('[data-play-track]')){const active=b.dataset.playTrack===musicCurrent?.id&&playing;b.textContent=b.dataset.featured==='true'?(active?'Ⅱ توقف موقت':'▶ پخش آهنگ'):(active?'Ⅱ':'▶');b.setAttribute('aria-label',(active?'توقف موقت ':'پخش ')+(b.dataset.trackTitle||'آهنگ'));}
     for(const c of $('musicList').querySelectorAll('[data-track-id]'))c.dataset.playing=String(playing&&c.dataset.trackId===musicCurrent?.id);
   }
-  function pauseMusic(){if($('musicDetailDialog').open&&location.hash!=='#musicSection')$('musicDetailDialog').close();musicPlayRevision++;musicLoading=false;musicPlayer.pause();musicPlayer.removeAttribute('src');musicPlayer.load();musicCurrent=null;musicSignedAt=0;$('musicPlayer').hidden=true;$('musicPlaybackStatus').textContent='';document.body.classList.remove('music-player-active');$('musicToggle').disabled=false;syncMusicPlayer();}
+  function pauseMusic(){if($('musicDetailDialog').open&&location.hash!=='#musicSection')$('musicDetailDialog').close();musicPlayRevision++;musicLoading=false;musicPlayer.pause();musicPlayer.removeAttribute('src');musicPlayer.load();musicCurrent=null;musicSignedAt=0;setMusicSessionTrack(null);$('musicPlayer').hidden=true;$('musicPlaybackStatus').textContent='';document.body.classList.remove('music-player-active');$('musicToggle').disabled=false;syncMusicPlayer();}
   async function musicUrl(bucket,path,seconds=1800){const data=result(await db.storage.from(bucket).createSignedUrl(path,seconds));const u=new URL(data.signedUrl,config.url);if(u.origin!==config.url||!u.pathname.startsWith('/storage/v1/object/sign/'+bucket+'/'))throw Error('invalid music URL');return u.href;}
   // Reuse a signed cover URL briefly in memory, not localStorage or the offline cache.
   const musicCoverRequests=new Map();
@@ -530,19 +548,19 @@
   async function showMusicCover(box,t){box.dataset.coverTrack=t.id;if(!t.cover_path)return;try{const url=await musicCoverUrl(t.cover_path);if(!box.isConnected||box.dataset.coverTrack!==t.id)return;const img=el('img');img.alt='کاور '+t.title;img.loading='lazy';img.src=url;box.replaceChildren(img);img.addEventListener('error',()=>{if(box.dataset.coverTrack===t.id)box.replaceChildren(el('span','♫'));},{once:true});}catch{}}
 
   async function selectMusic(t,force=false){
-    if(adminMode||location.hash!=='#musicSection'||!t)return;
+    if(adminMode||!t)return;
     if(!force&&musicCurrent?.id===t.id&&!musicLoading&&musicPlayer.src&&Date.now()-musicSignedAt<25*60000){
       if(!musicPlayer.paused){musicPlayer.pause();return;}try{await musicPlayer.play();$('musicPlaybackStatus').textContent='';}catch{$('musicPlaybackStatus').textContent='پخش شروع نشد؛ دوباره دکمه پخش را بزنید.';}return;
     }
     const rev=++musicPlayRevision,position=musicCurrent?.id===t.id?musicPlayer.currentTime:0;
-    musicPlayer.pause();musicPlayer.removeAttribute('src');musicPlayer.load();musicCurrent=t;musicLoading=true;
+    musicPlayer.pause();musicPlayer.removeAttribute('src');musicPlayer.load();musicCurrent=t;musicLoading=true;setMusicSessionTrack(t);
     $('musicPlayer').hidden=false;document.body.classList.add('music-player-active');
     $('musicNowTitle').textContent=t.title;$('musicNowArtist').textContent=t.artist;
     const cover=el('span','♫');$('musicNowCover').replaceChildren(cover);void showMusicCover($('musicNowCover'),t);
     $('musicPlaybackStatus').textContent='در حال آماده‌سازی پخش…';$('musicToggle').disabled=true;syncMusicPlayer();
     try{
       const url=await musicUrl(audioBucket,t.audio_path);
-      if(rev!==musicPlayRevision||location.hash!=='#musicSection')return;
+      if(rev!==musicPlayRevision||adminMode)return;
       musicPlayer.src=url;musicSignedAt=Date.now();
       if(position>0)musicPlayer.addEventListener('loadedmetadata',()=>{if(rev===musicPlayRevision&&Number.isFinite(musicPlayer.duration))musicPlayer.currentTime=Math.min(position,musicPlayer.duration);},{once:true});
       await musicPlayer.play();if(rev===musicPlayRevision)$('musicPlaybackStatus').textContent='';
@@ -550,10 +568,23 @@
     finally{if(rev===musicPlayRevision){musicLoading=false;$('musicToggle').disabled=false;syncMusicPlayer();}}
   }
   function musicStep(delta){const i=musicQueue.findIndex(t=>t.id===musicCurrent?.id);if(i>=0&&musicQueue[i+delta])void selectMusic(musicQueue[i+delta]);}
+  if(musicSession&&!adminMode){
+    const handlers={
+      play:()=>{if(musicCurrent&&!musicLoading&&(musicPlayer.paused||musicPlayer.ended))void selectMusic(musicCurrent);},
+      pause:()=>{if(musicCurrent){if(musicLoading){musicPlayRevision++;musicLoading=false;$('musicToggle').disabled=false;$('musicPlaybackStatus').textContent='';}musicPlayer.pause();syncMusicPlayer();}},
+      stop:()=>{if(musicCurrent)pauseMusic();},
+      previoustrack:()=>{if(musicCurrent&&!musicLoading)musicStep(-1);},
+      nexttrack:()=>{if(musicCurrent&&!musicLoading)musicStep(1);},
+      seekbackward:d=>musicSessionSeek(musicPlayer.currentTime-(d.seekOffset??10)),
+      seekforward:d=>musicSessionSeek(musicPlayer.currentTime+(d.seekOffset??10)),
+      seekto:d=>musicSessionSeek(d.seekTime)
+    };
+    for(const [action,handler] of Object.entries(handlers)){try{musicSession.setActionHandler(action,handler);}catch{}}
+  }
   $('musicToggle').addEventListener('click',()=>{if(musicCurrent&&!musicLoading)void selectMusic(musicCurrent);});
   $('musicPrev').addEventListener('click',()=>musicStep(-1));$('musicNext').addEventListener('click',()=>musicStep(1));$('musicPlayerClose').addEventListener('click',pauseMusic);
   $('musicSeek').addEventListener('input',()=>{if(Number.isFinite(musicPlayer.duration)&&musicPlayer.duration>0)musicPlayer.currentTime=Number($('musicSeek').value)/1000*musicPlayer.duration;});
-  for(const event of ['timeupdate','durationchange','play','pause','loadedmetadata','ended'])musicPlayer.addEventListener(event,syncMusicPlayer);
+  for(const event of ['timeupdate','durationchange','play','pause','loadedmetadata','ended','ratechange','seeked'])musicPlayer.addEventListener(event,syncMusicPlayer);
   musicPlayer.addEventListener('ended',()=>musicStep(1));
   musicPlayer.addEventListener('error',()=>{if(musicCurrent&&musicPlayer.src){musicSignedAt=0;$('musicPlaybackStatus').textContent='خطا در پخش؛ دوباره تلاش کنید.';syncMusicPlayer();}});
   function musicPlayButton(t,featured=false){const b=el('button',featured?'▶ پخش آهنگ':'▶',featured?'btn btn-primary':'music-play-button');b.type='button';b.dataset.playTrack=t.id;b.dataset.trackTitle=t.title;b.dataset.featured=String(featured);b.setAttribute('aria-label','پخش '+t.title);b.addEventListener('click',()=>{if(!musicQueue.some(x=>x.id===t.id))musicQueue=[t,...musicQueue];void selectMusic(t);});return b;}
@@ -606,7 +637,7 @@
     if(!dialog.open)dialog.showModal();syncMusicPlayer();
   }
   $('musicDetailClose').addEventListener('click',()=>$('musicDetailDialog').close());
-  $('musicPlayerExpand').addEventListener('click',()=>openMusicDetails(musicCurrent));
+  $('musicPlayerExpand').addEventListener('click',()=>{if(!musicCurrent)return;if(location.hash==='#musicSection')openMusicDetails(musicCurrent);else{window.addEventListener('hashchange',()=>openMusicDetails(musicCurrent),{once:true});location.hash='musicSection';}});
   $('musicDetailDialog').addEventListener('close',()=>{$('musicDetailAction').replaceChildren();$('musicDetailCover').dataset.coverTrack='';$('musicDetailCover').replaceChildren();$('musicDetailText').replaceChildren();});
   function renderMusicAlbums(){
     const groups=new Map();for(const t of musicCatalog){if(!t.album)continue;if(!groups.has(t.album))groups.set(t.album,[]);groups.get(t.album).push(t);}
