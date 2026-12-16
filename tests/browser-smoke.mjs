@@ -148,6 +148,12 @@ try{
  assert(await evaluate("document.getElementById('musicList').classList.contains('is-list')"),'list view switch');
  await evaluate("document.getElementById('musicViewMode').click();document.getElementById('musicSort').value='old';document.getElementById('musicSort').dispatchEvent(new Event('change'))");
  assert.equal(await evaluate("document.querySelector('#musicList h3').textContent"),'QA older','music sort');
+ await evaluate("document.querySelector('#musicFeatured [data-favorite-track]').click();document.getElementById('musicFavoritesToggle').click()");
+ assert(await evaluate("document.querySelectorAll('#musicList [data-track-id]').length===1&&document.querySelector('#musicList h3').textContent==='QA latest'&&JSON.parse(localStorage.getItem('azad-music-favorites-v1')).length===1"),'favorite saved locally and filtered');
+ await evaluate("document.querySelector('#musicList [data-favorite-track]').click()");
+ assert(await evaluate("document.querySelectorAll('#musicList [data-track-id]').length===0&&JSON.parse(localStorage.getItem('azad-music-favorites-v1')).length===0"),'favorite removal updates filtered list');
+ await evaluate("document.getElementById('musicFavoritesToggle').click()");
+ assert(await evaluate("document.querySelectorAll('#musicList [data-track-id]').length===2"),'restore all tracks');
  assert(await evaluate("document.querySelector('#musicFeatured [data-like-track]').getAttribute('aria-pressed')==='false'"),'guest like initial state');
  await evaluate("document.querySelector('#musicFeatured [data-like-track]').click()");await delay(200);
  assert(await evaluate("(()=>{const b=document.querySelector('#musicFeatured [data-like-track]');const peers=[...document.querySelectorAll('[data-like-track]')].filter(x=>x.dataset.likeTrack===b.dataset.likeTrack);return peers.length>=2&&peers.every(x=>x.getAttribute('aria-pressed')==='true'&&x.textContent.includes('۱'))&&/^[0-9a-f]{64}$/.test(localStorage.getItem('azad-music-visitor-v1'))})()"),'guest like count and duplicate UI synchronized');
