@@ -152,6 +152,14 @@ try{
  assert(await evaluate("!document.getElementById('musicPlayer').hidden&&document.getElementById('musicNowTitle').textContent==='QA latest'&&document.getElementById('musicAudioPlayer').src.includes('test-a.mp3')"),'single music player selection');
  await evaluate("document.getElementById('musicPrev').click()");await delay(200);
  assert.equal(await evaluate("document.getElementById('musicNowTitle').textContent"),'QA older','previous track navigation');
+ await evaluate("document.getElementById('musicShuffle').click()");
+ assert(await evaluate("document.getElementById('musicShuffle').getAttribute('aria-pressed')==='true'&&document.getElementById('musicPrev').disabled&&!document.getElementById('musicNext').disabled"),'shuffle starts at current track');
+ await evaluate("document.getElementById('musicNext').click()");await delay(200);
+ assert(await evaluate("document.getElementById('musicNowTitle').textContent==='QA latest'&&document.getElementById('musicNext').disabled"),'shuffle visits remaining track without immediate repeat');
+ await evaluate("document.getElementById('musicPrev').click()");await delay(200);
+ assert.equal(await evaluate("document.getElementById('musicNowTitle').textContent"),'QA older','shuffle previous uses stable history');
+ await evaluate("document.getElementById('musicShuffle').click()");
+ assert(await evaluate("document.getElementById('musicShuffle').getAttribute('aria-pressed')==='false'"),'shuffle can be disabled');
  await evaluate("document.getElementById('musicPlayerExpand').click()");
  assert(await evaluate("document.getElementById('musicDetailDialog').open&&document.getElementById('musicDetailTitle').textContent==='QA older'"),'now playing expanded details');
  await evaluate("document.getElementById('musicDetailClose').click()");
