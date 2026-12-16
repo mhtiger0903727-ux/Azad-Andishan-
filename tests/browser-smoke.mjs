@@ -160,6 +160,12 @@ try{
  assert.equal(await evaluate("document.getElementById('musicNowTitle').textContent"),'QA older','shuffle previous uses stable history');
  await evaluate("document.getElementById('musicShuffle').click()");
  assert(await evaluate("document.getElementById('musicShuffle').getAttribute('aria-pressed')==='false'"),'shuffle can be disabled');
+ await evaluate("document.getElementById('musicRepeat').click();window.__repeatPlays=0;document.getElementById('musicAudioPlayer').play=async()=>{window.__repeatPlays++};document.getElementById('musicAudioPlayer').dispatchEvent(new Event('ended'))");await delay(200);
+ assert(await evaluate("document.getElementById('musicRepeat').dataset.mode==='one'&&document.getElementById('musicNowTitle').textContent==='QA older'&&window.__repeatPlays===1"),'single track repeats on ended');
+ await evaluate("document.getElementById('musicRepeat').click();document.getElementById('musicAudioPlayer').dispatchEvent(new Event('ended'))");await delay(200);
+ assert(await evaluate("document.getElementById('musicRepeat').dataset.mode==='album'&&document.getElementById('musicNowTitle').textContent==='QA older'&&window.__repeatPlays===2"),'album repeat does not cross into another album');
+ await evaluate("document.getElementById('musicRepeat').click()");
+ assert(await evaluate("document.getElementById('musicRepeat').dataset.mode==='off'&&document.getElementById('musicRepeat').getAttribute('aria-pressed')==='false'"),'repeat returns to off');
  await evaluate("document.getElementById('musicPlayerExpand').click()");
  assert(await evaluate("document.getElementById('musicDetailDialog').open&&document.getElementById('musicDetailTitle').textContent==='QA older'"),'now playing expanded details');
  await evaluate("document.getElementById('musicDetailClose').click()");
