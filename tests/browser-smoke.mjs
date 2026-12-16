@@ -10,7 +10,7 @@ const sdk=`export function createClient(){
  const list={member_stories:[{id:'33333333-3333-4333-8333-333333333333',author_id:'44444444-4444-4444-8444-444444444444',body:'QA story one',created_at:new Date().toISOString(),expires_at:new Date(Date.now()+3600000).toISOString(),hidden_by_staff:false,profiles:{display_name:'عضو آزمون'}},{id:'55555555-5555-4555-8555-555555555555',author_id:'44444444-4444-4444-8444-444444444444',body:'QA story two',created_at:new Date().toISOString(),expires_at:new Date(Date.now()+3600000).toISOString(),hidden_by_staff:false,profiles:{display_name:'عضو آزمون'}}],staff_email_directory:[{user_id:uid,email:'owner@example.invalid',email_verified:true,role:'admin',is_owner:true,case_number:200001,display_name:'مدیر آزمون'}],admin_daily_activity:[{day:'2026-12-12',new_members:0,posts:2,comments:1,support:0,reports:0,news:0}]};
  const tracks=new URLSearchParams(location.search).get('admin')==='1'?[]:[
  {id:'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',title:'QA latest',artist:'QA artist',album:'Album A',genre:'Pop',lyrics:'QA lyric',description:'QA description',credits:'QA credit',audio_path:'test-a.mp3',audio_original_name:'آرزوی محال - original 01.MP3',cover_path:null,published:true,download_enabled:true,audio_bytes:6424597,music_download_stats:{download_count:0},created_at:'2026-12-13T08:00:00Z'},
- {id:'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb',title:'QA older',artist:'QA artist',album:'Album B',genre:'Pop',lyrics:'[00:00.00]Second lyric\\n[00:05.50]Next lyric',audio_path:'test-b.mp3',cover_path:null,published:true,download_enabled:false,audio_bytes:4656566,created_at:'2026-12-12T08:00:00Z'},
+ {id:'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb',title:'QA older',artist:'QA artist',album:'Album B',genre:'Pop',lyrics:'[00:00.00]Second lyric\\n[00:05.50]Next lyric',audio_path:'test-b.mp3',audio_low_path:'test-b-low.mp3',audio_medium_path:'test-b-medium.mp3',cover_path:null,published:true,download_enabled:false,audio_bytes:4656566,created_at:'2026-12-12T08:00:00Z'},
  {id:'cccccccc-cccc-4ccc-8ccc-cccccccccccc',title:'QA private draft',artist:'QA artist',album:'Draft',published:false,created_at:'2026-12-13T08:00:00Z'}
  ],objects=new Set();
  const musicChain=(state={})=>new Proxy({}, {get(_target,key){
@@ -152,6 +152,13 @@ try{
  assert(await evaluate("!document.getElementById('musicPlayer').hidden&&document.getElementById('musicNowTitle').textContent==='QA latest'&&document.getElementById('musicAudioPlayer').src.includes('test-a.mp3')"),'single music player selection');
  await evaluate("document.getElementById('musicPrev').click()");await delay(200);
  assert.equal(await evaluate("document.getElementById('musicNowTitle').textContent"),'QA older','previous track navigation');
+ assert(await evaluate("!document.querySelector('#musicQuality option[value=low]').disabled&&!document.querySelector('#musicQuality option[value=medium]').disabled"),'available quality variants enabled');
+ await evaluate("(()=>{const a=document.getElementById('musicAudioPlayer');Object.defineProperty(a,'currentTime',{configurable:true,value:12,writable:true});Object.defineProperty(a,'duration',{configurable:true,value:60});const q=document.getElementById('musicQuality');q.value='low';q.dispatchEvent(new Event('change'))})()");await delay(200);
+ await evaluate("document.getElementById('musicAudioPlayer').dispatchEvent(new Event('loadedmetadata'))");
+ assert(await evaluate("document.getElementById('musicAudioPlayer').src.includes('test-b-low.mp3')&&document.getElementById('musicAudioPlayer').currentTime===12&&localStorage.getItem('azad-music-quality')==='low'"),'quality switches actual source and preserves position');
+ await evaluate("(()=>{const q=document.getElementById('musicQuality');q.value='original';q.dispatchEvent(new Event('change'))})()");await delay(200);
+ await evaluate("(()=>{const a=document.getElementById('musicAudioPlayer');a.dispatchEvent(new Event('loadedmetadata'));delete a.currentTime;delete a.duration})()");
+ assert(await evaluate("document.getElementById('musicAudioPlayer').src.includes('test-b.mp3')"),'original audio restored');
  await evaluate("document.getElementById('musicShuffle').click()");
  assert(await evaluate("document.getElementById('musicShuffle').getAttribute('aria-pressed')==='true'&&document.getElementById('musicPrev').disabled&&!document.getElementById('musicNext').disabled"),'shuffle starts at current track');
  await evaluate("document.getElementById('musicNext').click()");await delay(200);
