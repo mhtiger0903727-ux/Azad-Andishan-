@@ -600,7 +600,7 @@
     const dialog=$('musicDetailDialog'),cover=$('musicDetailCover'),text=$('musicDetailText');
     cover.replaceChildren(el('span','♫'));void showMusicCover(cover,t);
     $('musicDetailTitle').textContent=t.title;$('musicDetailArtist').textContent=[t.artist,t.album,t.genre].filter(Boolean).join(' · ');
-    $('musicDetailAction').replaceChildren(musicPlayButton(t,true),musicDownloadRow(t));text.replaceChildren();
+    const lyricsLink=el('a','صفحه مستقل ترانه','btn btn-ghost');lyricsLink.href='./music/?track='+encodeURIComponent(t.id);$('musicDetailAction').replaceChildren(musicPlayButton(t,true),musicDownloadRow(t),lyricsLink);text.replaceChildren();
     for(const [label,value] of [['متن ترانه',t.lyrics],['درباره آهنگ',t.description],['عوامل اثر',t.credits],['تاریخ انتشار',t.release_date&&jalaliDateOnly.format(new Date(t.release_date+'T00:00:00Z'))]])if(value){const block=el('section');block.append(el('h4',label),el('p',value,label==='متن ترانه'?'music-lyrics':undefined));text.append(block);}
     if(!text.children.length)text.append(el('p','توضیحات تکمیلی این آهنگ هنوز ثبت نشده است.','muted'));
     if(!dialog.open)dialog.showModal();syncMusicPlayer();
@@ -613,13 +613,34 @@
     const rail=$('musicAlbumRail');rail.replaceChildren();$('musicAlbums').hidden=!groups.size;
     for(const [album,tracks] of groups){const b=el('button',undefined,'music-album-chip'),cover=el('div','♫','music-cover'),info=el('div');b.type='button';b.dataset.album=album;b.setAttribute('aria-pressed',String($('musicAlbumFilter').value===album));info.append(el('strong',album),el('small',tracks.length.toLocaleString('fa-IR')+' آهنگ'));b.append(cover,info);rail.append(b);void showMusicCover(cover,tracks[0]);b.addEventListener('click',()=>{$('musicAlbumFilter').value=$('musicAlbumFilter').value===album?'':album;renderMusicCatalog();browseMusic();});}
   }
-  function musicCard(t){const card=el('article',undefined,'music-card'),cover=el('div','♫','music-cover'),art=el('div',undefined,'music-artwork');card.dataset.trackId=t.id;art.style.position='relative';art.append(cover,musicPlayButton(t));const info=el('div');info.append(el('h3',t.title),el('p',t.artist,'music-artist'));const meta=[t.album,t.genre].filter(Boolean).join(' · ');if(meta)info.append(el('p',meta,'music-meta'));card.append(art,info);void showMusicCover(cover,t);
+  function musicCard(t){const card=el('article',undefined,'music-card'),cover=el('div','♫','music-cover'),art=el('div',undefined,'music-artwork');card.dataset.trackId=t.id;art.style.position='relative';art.append(cover,musicPlayButton(t));const info=el('div'),heading=el('h3');heading.append(publicLyricsLink(t));info.append(heading,el('p',t.artist,'music-artist'));const meta=[t.album,t.genre].filter(Boolean).join(' · ');if(meta)info.append(el('p',meta,'music-meta'));card.append(art,info);void showMusicCover(cover,t);
     const actions=el('div',undefined,'music-card-actions'),detail=el('button','ترانه و جزئیات','music-card-info');detail.type='button';detail.setAttribute('aria-label','ترانه و جزئیات '+t.title);detail.addEventListener('click',()=>openMusicDetails(t));actions.append(detail,el('span',t.album?'آلبوم':'تک‌آهنگ','music-card-type'));card.append(actions,musicDownloadRow(t));return card;
   }
   function renderMusicFeatured(){const root=$('musicFeatured'),t=musicCatalog[0],hero=$('musicHeroCover');root.replaceChildren();root.hidden=!t;$('musicHeroPlay').hidden=!t;hero.replaceChildren();hero.dataset.coverTrack='';hero.hidden=!t?.cover_path;if(t?.cover_path)void showMusicCover(hero,t);if(!t)return;const cover=el('div','♫','music-cover'),info=el('div');info.append(el('span','تازه‌ترین انتشار','music-eyebrow'),el('h3',t.title),el('p',[t.artist,t.album].filter(Boolean).join(' · ')),musicPlayButton(t,true),musicDownloadRow(t));root.append(cover,info);void showMusicCover(cover,t);}
+  // BEGIN LYRICS SEARCH CORE
+function normalizeLyrics(value){
+ return String(value||'').normalize('NFKC').toLowerCase().replace(/[يى]/g,'ی').replace(/ك/g,'ک').replace(/[أإٱ]/g,'ا').replace(/[ًٌٍَُِّْـٰ]/g,'').replace(/[\u200c\u200d]/g,' ').replace(/[^\p{L}\p{N}]+/gu,' ').trim().replace(/\s+/g,' ');
+}
+function lyricScore(t,query){
+ const q=normalizeLyrics(query);if(!q)return 1;
+ const title=normalizeLyrics([t.title,t.artist,t.album,t.genre].filter(Boolean).join(' '));
+ const lyrics=normalizeLyrics(t.lyrics);
+ const compact=s=>s.replace(/ /g,'');
+ if(title.includes(q)||compact(title).includes(compact(q)))return 100;
+ if(lyrics.includes(q)||compact(lyrics).includes(compact(q)))return 80;
+ const words=[...new Set(q.split(' ').filter(w=>w.length>=2))];
+ if(words.length<2)return 0;
+ const set=new Set((title+' '+lyrics).split(' '));
+ const hits=words.filter(w=>set.has(w)).length;
+ return hits>=2&&hits/words.length>=.6?Math.round(hits/words.length*50):0;
+}
+// END LYRICS SEARCH CORE
+  const requestedSong=new URLSearchParams(location.search).get('song');
+  let musicLinkHandled=false;
+  function publicLyricsLink(t){const a=el('a',t.title);a.href='./music/?track='+encodeURIComponent(t.id);a.setAttribute('aria-label','متن آهنگ '+t.title);return a;}
   function renderMusicCatalog(){
-    const search=$('musicSearch').value.trim().toLocaleLowerCase('fa'),album=$('musicAlbumFilter').value,sort=$('musicSort').value;
-    musicQueue=musicCatalog.filter(t=>(!album||t.album===album)&&(!search||[t.title,t.artist,t.album,t.genre].some(v=>String(v||'').toLocaleLowerCase('fa').includes(search))));
+    const search=$('musicSearch').value.trim(),album=$('musicAlbumFilter').value,sort=$('musicSort').value;
+    musicQueue=musicCatalog.filter(t=>!album||t.album===album).map(t=>({t,score:lyricScore(t,search)})).filter(x=>x.score>0).sort((a,b)=>b.score-a.score).map(x=>x.t);
     if(sort==='old')musicQueue.reverse();else if(sort==='name')musicQueue.sort((a,b)=>a.title.localeCompare(b.title,'fa'));
     const list=$('musicList');list.replaceChildren();list.classList.toggle('is-list',musicListMode);for(const b of $('musicAlbumRail').querySelectorAll('[data-album]'))b.setAttribute('aria-pressed',String(b.dataset.album===album));
     $('musicCatalogCount').textContent=musicCatalog.length.toLocaleString('fa-IR')+' آهنگ منتشرشده';$('musicResultCount').textContent=musicQueue.length.toLocaleString('fa-IR')+' آهنگ';
@@ -633,6 +654,11 @@
       const filter=$('musicAlbumFilter'),previous=filter.value;filter.replaceChildren();const all=el('option','همه آلبوم‌ها');all.value='';filter.append(all);
       for(const album of [...new Set(musicCatalog.map(t=>t.album).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'fa'))){const o=el('option',album);o.value=album;filter.append(o);}filter.value=[...filter.options].some(o=>o.value===previous)?previous:'';
       renderMusicFeatured();renderMusicAlbums();renderMusicCatalog();
+      if(!musicLinkHandled&&uuidOk(requestedSong)){
+        musicLinkHandled=true;let target=musicCatalog.find(t=>t.id===requestedSong);
+        if(!target){const found=result(await db.from('music_tracks').select(musicFields).eq('id',requestedSong).eq('published',true).maybeSingle());if(found?.published)target=found;}
+        if(rev===musicReadRevision&&location.hash==='#musicSection'&&target){if(!musicQueue.some(t=>t.id===target.id))musicQueue.unshift(target);openMusicDetails(target);}
+      }
     }catch{if(rev===musicReadRevision&&location.hash==='#musicSection')$('musicList').replaceChildren(el('p','بارگذاری انجام نشد. دوباره جستجو را بزنید.','music-empty'));}
   }
   $('musicSearchForm').addEventListener('submit',e=>{e.preventDefault();run(loadMusic,$('musicRefresh'));});
