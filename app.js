@@ -392,7 +392,7 @@
   function clearSecurity(){
     if(!jalaliDialog.hidden)closeJalali();
     if($('storyViewer').open)$('storyViewer').close();homeStoryRevision++;$('homeStoryPeople').replaceChildren();
-    pauseMusic();musicReadRevision++;musicPending=[];musicQueueHistory=[];renderPersonalQueue();musicCoverRequests.clear();resetMusicEditor();$('musicAdminList').replaceChildren();$('musicList').replaceChildren();
+    pauseMusic();musicReadRevision++;musicPending=[];musicQueueHistory=[];renderPersonalQueue();musicCoverRequests.clear();resetMusicEditor();$('musicAdminList').replaceChildren();$('musicCommentAdminList').replaceChildren();$('musicList').replaceChildren();
     maskPasswords();
     activeAdminPage='dashboard';adminRouteRevision++;if(adminMode)writeAdminRoute('dashboard',true);$('siteHealth').replaceChildren();$('siteActivity').replaceChildren();$('deletionQueue').replaceChildren();$('suspendForm').reset();
     resetNewsEditor();$('newsAdminList').replaceChildren();$('storyAdminList').replaceChildren();$('publicFilesList').replaceChildren();$('fileList').replaceChildren();$('memberCaseList').replaceChildren();$('memberCaseDetail').replaceChildren();$('memberCaseSearch').value='';$('clubHistory').replaceChildren();$('clubChart').replaceChildren();$('clubReferralCode').textContent='';$('clubReferralInput').value='';$('clubScore').textContent='امتیاز من';$('pointsForm').reset();memberSupportId=null;adminSupportId=null;for(const id of ['supportList','supportMessages','supportAdminList','supportAdminMessages','staffNotifyList','dashboardStats','dashboardTrend','dashboardInsights','staffInviteList','staffEmailList','staffRoleHistory','archiveList'])$(id).replaceChildren();$('siteSettingsForm').reset();$('staffAvatar').hidden=true;$('staffAvatar').removeAttribute('src');$('staffCase').textContent='';$('staffProfileForm').reset();$('staffInviteForm').reset();$('staffRoleForm').reset();$('supportDetail').hidden=true;$('supportAdminDetail').hidden=true;$('supportNewForm').reset();$('supportReplyBody').value='';$('supportAdminBody').value='';$('storyBody').value='';
@@ -798,6 +798,42 @@
     if(parsed.plain.trim()) {const full=el('details');full.append(el('summary','متن کامل ترانه'),el('p',parsed.plain,'music-lyrics'));block.append(full);}
     syncTimedLyrics();
   }
+  function musicCommentsPanel(t){
+    const block=el('section',undefined,'music-comments'),list=el('div'),form=el('form'),status=el('p',undefined,'muted');
+    list.setAttribute('aria-live','polite');status.setAttribute('role','status');
+    const name=el('input'),body=el('textarea'),nameLabel=el('label','نام نمایشی'),bodyLabel=el('label','نظر شما'),send=el('button','ارسال نظر','btn btn-primary');
+    name.type='text';name.maxLength=60;name.required=true;name.autocomplete='nickname';nameLabel.append(name);
+    body.maxLength=1000;body.required=true;body.rows=3;bodyLabel.append(body);send.type='submit';
+    form.append(nameLabel,bodyLabel,el('p','نظر پس از تأیید مدیر منتشر می‌شود. اطلاعات خصوصی خود را وارد نکنید.','muted'),send,status);
+    block.append(el('h4','نظرات شنوندگان'),list,form);
+    list.textContent='در حال بارگذاری نظرات…';
+    void (async()=>{try{
+      const rows=result(await db.from('music_comments').select('id,display_name,body,created_at').eq('track_id',t.id).eq('status','approved').order('created_at',{ascending:false}).limit(50))||[];
+      list.replaceChildren();if(!rows.length)list.append(el('p','هنوز نظری منتشر نشده است.','muted'));
+      for(const row of rows){const item=el('article',undefined,'music-comment-item');item.append(el('strong',row.display_name),el('p',row.body));list.append(item);}
+    }catch{list.textContent='بارگذاری نظرات ممکن نشد.';}})();
+    form.addEventListener('submit',async e=>{e.preventDefault();if(send.disabled)return;
+      const n=name.value.trim(),v=body.value.trim();if(!n||!v)return;
+      send.disabled=true;status.textContent='در حال ثبت…';
+      try{const id=result(await db.rpc('submit_music_comment',{p_track:t.id,p_name:n,p_body:v}));if(!id)throw Error('unavailable');body.value='';status.textContent='نظر شما ثبت شد و در انتظار تأیید مدیر است.';}
+      catch{status.textContent='ثبت نظر انجام نشد. کمی بعد دوباره تلاش کنید.';}
+      finally{send.disabled=false;}
+    });
+    return block;
+  }
+  async function loadMusicCommentModeration(){
+    if(!musicOwner())return;const uid=user.id,root=$('musicCommentAdminList');root.textContent='در حال بارگذاری…';
+    try{const rows=result(await db.from('music_comments').select('id,track_id,display_name,body,status,created_at,music_tracks(title)').eq('status','pending').order('created_at',{ascending:true}).limit(100))||[];
+      if(!musicOwner()||user.id!==uid)return;root.replaceChildren();
+      if(!rows.length)root.append(el('p','نظر در انتظار تأیید وجود ندارد.','muted'));
+      for(const c of rows){const item=el('article',undefined,'comment');item.append(el('strong',c.music_tracks?.title||'آهنگ'),el('p',c.display_name),el('p',c.body));
+        for(const [label,next] of [['تأیید و انتشار','approved'],['رد نظر','rejected']]){const b=el('button',label,'btn btn-ghost');b.type='button';b.addEventListener('click',async()=>{if(!musicOwner()||b.disabled)return;for(const btn of item.querySelectorAll('button'))btn.disabled=true;
+          try{const changed=result(await db.from('music_comments').update({status:next}).eq('id',c.id).eq('status','pending').select('id').single());if(!changed?.id)throw Error('not updated');await loadMusicCommentModeration();notice('وضعیت نظر تغییر کرد.');}
+          catch{notice('تغییر وضعیت انجام نشد.');for(const btn of item.querySelectorAll('button'))btn.disabled=false;}
+        });item.append(b);}root.append(item);}
+    }catch{if(musicOwner()&&user.id===uid)root.textContent='بارگذاری نظرات انجام نشد.';}
+  }
+  $('musicCommentAdminRefresh').addEventListener('click',()=>void loadMusicCommentModeration());
   function openMusicDetails(t){
     if(!t||location.hash!=='#musicSection')return;
     const dialog=$('musicDetailDialog'),cover=$('musicDetailCover'),text=$('musicDetailText');
@@ -806,7 +842,7 @@
     const lyricsLink=el('a','صفحه مستقل ترانه','btn btn-ghost');lyricsLink.href='./music/?track='+encodeURIComponent(t.id);$('musicDetailAction').replaceChildren(musicPlayButton(t,true),musicDownloadRow(t),lyricsLink,musicLikeButton(t),musicQueueButton(t),musicQueueButton(t,true));text.replaceChildren();musicLyricsTrack=null;musicLyricsRows=[];musicLyricsActive=-1;
     for(const [label,value] of [['متن ترانه',t.lyrics],['درباره آهنگ',t.description],['عوامل اثر',t.credits],['تاریخ انتشار',t.release_date&&jalaliDateOnly.format(new Date(t.release_date+'T00:00:00Z'))]])if(value){const block=el('section');block.append(el('h4',label));if(label==='متن ترانه')renderTimedLyrics(block,t);else block.append(el('p',value));text.append(block);}
     if(!text.children.length)text.append(el('p','توضیحات تکمیلی این آهنگ هنوز ثبت نشده است.','muted'));
-    if(!dialog.open)dialog.showModal();syncMusicPlayer();
+    text.append(musicCommentsPanel(t));if(!dialog.open)dialog.showModal();syncMusicPlayer();
   }
   $('musicDetailClose').addEventListener('click',()=>$('musicDetailDialog').close());
   $('musicPlayerExpand').addEventListener('click',()=>{if(!musicCurrent)return;if(location.hash==='#musicSection')openMusicDetails(musicCurrent);else{window.addEventListener('hashchange',()=>openMusicDetails(musicCurrent),{once:true});location.hash='musicSection';}});
@@ -884,7 +920,7 @@ function lyricScore(t,query){
   function resetMusicEditor(){editingMusic=null;$('musicForm').reset();$('musicOriginalNameEdit').hidden=true;$('musicQualityExisting').textContent='';$('musicOriginalName').value='';$('musicOriginalName').setCustomValidity('');$('musicArtist').value='محمد حسین تقی پور';$('musicEditorTitle').textContent='افزودن آهنگ جدید';$('musicExistingAssets').textContent='';$('musicEditorStatus').textContent='';$('musicAudio').required=true;}
   function editMusic(t){if(!musicOwner()||musicBusy)return;editingMusic=t;for(const [k,id] of Object.entries(musicInputs))$(id).value=k==='release_date'?isoToJalaliText(t[k]):t[k]||'';$('musicRelease').setCustomValidity('');$('musicAudio').value='';$('musicCover').value='';$('musicLowAudio').value='';$('musicMediumAudio').value='';$('musicRemoveLow').checked=false;$('musicRemoveMedium').checked=false;$('musicQualityExisting').textContent='نسخه کم‌حجم: '+(t.audio_low_path?'موجود':'ندارد')+' | نسخه متوسط: '+(t.audio_medium_path?'موجود':'ندارد');$('musicAudio').required=false;$('musicPublish').checked=t.published;$('musicDownloadEnabled').checked=t.download_enabled===true;$('musicOriginalNameEdit').hidden=false;$('musicOriginalName').value=t.audio_original_name||'';$('musicOriginalName').setCustomValidity('');$('musicEditorTitle').textContent='ویرایش '+t.title;$('musicExistingAssets').textContent='فایل صوتی موجود است.'+(t.cover_path?' کاور موجود است.':' کاور ثبت نشده است.')+' برای نگه‌داشتن فایل فعلی، انتخاب فایل جدید لازم نیست.';$('musicEditorStatus').textContent='';$('musicTitle').focus();}
   async function removeMusicAsset(bucket,path){if(!path)return true;try{result(await db.storage.from(bucket).remove([path]));return true;}catch{return false;}}
-  async function loadMusicAdmin(){if(!musicOwner())return;const uid=user.id;const rows=result(await db.from('music_tracks').select(musicFields).order('created_at',{ascending:false}).limit(100))||[];if(!musicOwner()||user.id!==uid)return;const list=$('musicAdminList');list.replaceChildren();
+  async function loadMusicAdmin(){if(!musicOwner())return;void loadMusicCommentModeration();const uid=user.id;const rows=result(await db.from('music_tracks').select(musicFields).order('created_at',{ascending:false}).limit(100))||[];if(!musicOwner()||user.id!==uid)return;const list=$('musicAdminList');list.replaceChildren();
     for(const t of rows){const row=el('article',undefined,'comment');row.append(el('b',t.title),el('p',t.artist+' · '+(t.published?'منتشرشده':'پیش‌نویس')),el('p',(t.download_enabled?'دانلود فعال':'دانلود غیرفعال')+' · '+musicDownloadCount(t).toLocaleString('fa-IR')+' درخواست دانلود','muted'),button('ویرایش',async()=>editMusic(t)),button(t.published?'لغو انتشار':'انتشار',async()=>{if(!musicOwner()||musicBusy)return;if(!t.published&&!t.cover_path)return notice('ابتدا کاور آهنگ را اضافه کنید.');if(!confirm(t.published?'آهنگ از فهرست عمومی خارج شود؟':'فایل و متن آهنگ برای عموم منتشر شود؟'))return;result(await db.from('music_tracks').update({published:!t.published}).eq('id',t.id).select('id').single());if(editingMusic?.id===t.id)resetMusicEditor();await loadMusicAdmin();notice('وضعیت انتشار تغییر کرد.');}),button('حذف آهنگ',async()=>{if(!musicOwner()||musicBusy||!confirm('آهنگ و فایل‌های آن حذف شوند؟'))return;result(await db.from('music_tracks').delete().eq('id',t.id).select('id').single());const removed=await Promise.all([removeMusicAsset(audioBucket,t.audio_path),removeMusicAsset(audioBucket,t.audio_low_path),removeMusicAsset(audioBucket,t.audio_medium_path),removeMusicAsset(coverBucket,t.cover_path)]);if(editingMusic?.id===t.id)resetMusicEditor();await loadMusicAdmin();notice(removed.every(Boolean)?'آهنگ حذف شد.':'آهنگ از فهرست حذف شد؛ پاک‌سازی فایل نیاز به بررسی دارد.');}));list.append(row);}if(!rows.length)list.append(el('p','هنوز آهنگی ثبت نشده است.','muted'));
   }
   const musicAudioLimit=50000000,musicCoverLimit=10000000;
