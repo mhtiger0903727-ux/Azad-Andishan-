@@ -698,7 +698,7 @@
     const ids=musicCatalog.map(t=>t.id).slice(0,100);if(!ids.length)return;
     try{const rows=result(await db.rpc('music_play_counts',{p_tracks:ids}));if(Array.isArray(rows))for(const r of rows)musicPlayCounts.set(r.track_id,Number(r.play_count)||0);for(const n of $('musicSection').querySelectorAll('[data-play-count]'))n.textContent=(musicPlayCounts.get(n.dataset.playCount)||0).toLocaleString('fa-IR')+' پخش ثبت‌شده';}catch{}
   }
-  function musicPlayCountLabel(t){const p=el('p',(musicPlayCounts.get(t.id)||0).toLocaleString('fa-IR')+' پخش ثبت‌شده','music-download-meta');p.dataset.playCount=t.id;return p;}
+  function musicPlayCountLabel(t){const p=el('p',(musicPlayCounts.get(t.id)||0).toLocaleString('fa-IR')+' پخش ثبت‌شده','music-play-count');p.dataset.playCount=t.id;return p;}
   function resetMusicPlayTracking(){musicPlaySeconds=0;musicPlayLastTime=null;musicPlayRecorded=false;}
   musicPlayer.addEventListener('timeupdate',()=>{
     if(!musicCurrent||musicLoading||musicPlayer.paused||musicPlayer.seeking||musicPlayRecorded){musicPlayLastTime=null;return;}
