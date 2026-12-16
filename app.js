@@ -499,7 +499,7 @@
     const rows=result(await q)||[];
     if(user?.id!==uid||location.hash!==hash||(own&&(!profile||mustVerify||recoveryPending)))return;
     const root=$('storyList');root.replaceChildren();
-    if(!own){const groups=storyGroups(rows);const rings=el('div',undefined,'story-people');rings.style.flexWrap='wrap';for(const group of groups)rings.append(storyRing(group));if(groups.length)root.append(rings);else root.append(el('p','استوری فعالی وجود ندارد.','muted'));return;}
+    if(!own){const groups=storyGroups(rows);const rings=el('div',undefined,'story-people');rings.style.flexWrap='wrap';for(const group of groups)rings.append(storyRing(group));if(groups.length){root.append(rings);storySeenState();}else root.append(el('p','استوری فعالی وجود ندارد.','muted'));return;}
     for(const n of rows){const row=storyCard(n);
       if(own)row.append(el('p',n.hidden_by_staff?'پنهان‌شده توسط مدیریت':Date.parse(n.expires_at)<=Date.now()?'منقضی‌شده':'فعال','tagline'));
       if(member&&n.author_id===uid)row.append(button('حذف استوری',async()=>{if(!requireMember()||user.id!==uid||!confirm('استوری حذف شود؟'))return;result(await db.from('member_stories').delete().eq('id',n.id).eq('author_id',uid).select('id').single());await loadStories();}));root.append(row);}
