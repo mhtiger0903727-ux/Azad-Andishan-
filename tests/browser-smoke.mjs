@@ -98,6 +98,10 @@ try{
  assert(result?.ok,result?.reason||'browser assertions incomplete');
  const logo=await evaluate("(()=>{const img=document.getElementById('siteLogo');return {loaded:img.complete&&img.naturalWidth>0,visible:img.getClientRects().length>0,width:img.clientWidth}})()");
  assert(logo?.loaded&&logo.visible&&logo.width>=64,'official homepage logo failed to load: '+JSON.stringify(logo));
+ assert(await evaluate("document.getElementById('homeExplore').getClientRects().length>0&&document.querySelector('.home-identity').getClientRects().length>0&&!window.__testQueries&&!window.QRCode"),'lightweight home identity');
+ await evaluate("document.getElementById('homeExplore').click()");
+ assert(await evaluate("document.getElementById('menuBtn').getAttribute('aria-expanded')==='true'&&document.getElementById('drawer').classList.contains('open')"),'home entry opens main navigation');
+ await evaluate("document.getElementById('closeBtn').click()");
  const readHeader=()=>evaluate("({clock:document.getElementById('clock').textContent,date:document.getElementById('jDate').textContent,calendar:document.getElementById('jDate').dataset.calendar,oldDate:!!document.getElementById('gDate'),credit:document.querySelector('.management-credit').textContent})");
  const initialDate=await readHeader();
  assert(initialDate?.clock&&!initialDate.oldDate&&initialDate.credit.includes('محمد حسین تقی پور'),'header layout regression: '+JSON.stringify(initialDate));
