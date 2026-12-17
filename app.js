@@ -132,6 +132,7 @@
   $('drawer').inert=true;
   function menu(open){$('drawer').classList.toggle('open',open);$('overlay').classList.toggle('show',open);$('menuBtn').setAttribute('aria-expanded',String(open));$('drawer').setAttribute('aria-hidden',String(!open));$('drawer').inert=!open;if(open)$('closeBtn').focus();else $('menuBtn').focus();}
   $('menuBtn').addEventListener('click',()=>menu(!$('drawer').classList.contains('open')));
+  $('homeExplore').addEventListener('click',()=>menu(true));
   $('closeBtn').addEventListener('click',()=>menu(false)); $('overlay').addEventListener('click',()=>menu(false));
   document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('drawer').classList.contains('open'))menu(false);});
   $('drawer').querySelectorAll('a').forEach(a=>a.addEventListener('click',e=>{menu(false);const href=a.getAttribute('href');if(!adminMode&&href?.startsWith('#')&&href===location.hash){e.preventDefault();updateView(true);}}));
