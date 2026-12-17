@@ -952,6 +952,36 @@
  html[data-layout="compact"] body.public-mode[data-view="home"] .hero{min-height:0}
  html[data-layout="compact"] body.public-mode[data-view="home"] .home-identity{min-height:0;padding-block:26px}
  html[data-layout="soft"] body.public-mode[data-view="home"] .home-identity{border-radius:36px}
+
+ /* Future identity: static orbital geometry, scoped to home and respectful of custom themes. */
+ body.public-mode[data-view="home"] .home-future{
+   --future-light:var(--az-accent);--future-halo:var(--az-wash);--future-line:var(--az-border);
+   min-height:clamp(390px,63svh,600px);gap:14px;
+   background:radial-gradient(ellipse at 50% 34%,var(--future-halo),transparent 65%),var(--az-panel);
+   border-color:var(--future-line);
+ }
+ html[data-theme="neon"] body.public-mode[data-view="home"] .home-future{
+   --future-light:#c2a5ff;--future-halo:#30224e;--future-line:#5d4883;
+   background:radial-gradient(ellipse at 50% 32%,#30224e,transparent 65%),linear-gradient(145deg,#10152b,#100e20);
+ }
+ .future-grid{position:absolute;inset:0;z-index:-1;pointer-events:none;opacity:.11;background-image:linear-gradient(var(--future-light) 1px,transparent 1px),linear-gradient(90deg,var(--future-light) 1px,transparent 1px);background-size:36px 36px;mask-image:radial-gradient(ellipse at 50% 42%,#000,transparent 72%)}
+ .home-future .home-emblem{width:clamp(168px,46vw,230px);margin:8px 0 15px}
+ .home-future .home-orbit{inset:16%;border-color:var(--future-light);opacity:.8}
+ .home-future .home-orbit::before{inset:10px;border-color:var(--future-light)}
+ .home-future .home-orbit::after{background:var(--future-light);width:6px;height:6px;inset:8% auto auto 15%}
+ .future-orbit{position:absolute;border:1px solid var(--future-light);border-radius:50%;pointer-events:none}
+ .future-orbit-inner{inset:7%;opacity:.42}
+ .future-orbit-outer{inset:0;opacity:.27;border-style:dashed}
+ .future-orbit-inner::before,.future-orbit-outer::after{content:"";position:absolute;width:7px;height:7px;border-radius:50%;background:var(--future-light)}
+ .future-orbit-inner::before{top:18%;right:9%}
+ .future-orbit-outer::after{bottom:16%;left:13%}
+ .home-future .site-logo{width:clamp(84px,21vw,112px);height:clamp(84px,21vw,112px);border:2px solid var(--future-light)}
+ .home-future .home-accent{background:var(--future-light);width:48px}
+ .home-future .home-entry{background:var(--future-light);border-color:var(--future-light)}
+ html[data-theme="neon"] .home-future .home-entry{color:#1b1234}
+ html[data-layout="compact"] body.public-mode[data-view="home"] .home-future{min-height:0;padding-block:24px}
+ @media(max-width:360px){.home-future .home-emblem{width:162px}body.public-mode[data-view="home"] .home-future{min-height:370px}}
+ html[data-layout="compact"] body.public-mode[data-view="home"] .home-future{min-height:0}
 </style>
 </head>
 <body class="public-mode" data-view="home">
@@ -968,8 +998,8 @@
 </nav><div class="overlay" id="overlay"></div>
 <main id="home">
 <div class="hero">
-  <div class="tablo home-identity">
-    <div class="home-emblem"><span class="home-orbit" aria-hidden="true"></span><img id="siteLogo" class="site-logo" src="./icon.svg?v=2" alt="نشان آزاد اندیشان" width="112" height="112" decoding="async"></div>
+  <div class="tablo home-identity home-future"><div class="future-grid" aria-hidden="true"></div>
+    <div class="home-emblem"><span class="home-orbit" aria-hidden="true"></span><span class="future-orbit future-orbit-inner" aria-hidden="true"></span><span class="future-orbit future-orbit-outer" aria-hidden="true"></span><img id="siteLogo" class="site-logo" src="./icon.svg?v=2" alt="نشان آزاد اندیشان" width="112" height="112" decoding="async"></div>
     <span class="home-accent" aria-hidden="true"></span>
     <h1 class="neon-title" id="siteTitle">آزاد اندیشان</h1>
     <p class="neon-sub" id="siteTagline">ایده‌های برتر</p>
