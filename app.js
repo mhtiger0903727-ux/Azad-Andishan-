@@ -1515,8 +1515,16 @@ function lyricScore(t,query){
       if(location.hash.includes('access_token=')||location.hash.includes('refresh_token='))history.replaceState(null,'',location.pathname+location.search);
       if(!/^https:\/\/[a-z0-9]+\.supabase\.co$/.test(config.url)||!config.publishableKey.startsWith('sb_publishable_'))throw Error('invalid configuration');
       let sdk;try{sdk=await loadSdk();}catch{notice('در حال تلاش دوباره برای اتصال…');sdk=await loadSdk();}
-      db=sdk.createClient(config.url,config.publishableKey,{global:{fetch:reliableReadFetch},auth:{persistSession:false,autoRefreshToken:true,detectSessionInUrl:false}});
+      db=sdk.createClient(config.url,config.publishableKey,{global:{fetch:reliableReadFetch},auth:{persistSession:publicAccounts,storageKey:adminMode?'azad-admin-auth':'azad-member-auth',autoRefreshToken:true,detectSessionInUrl:false}});
       db.auth.onAuthStateChange((event)=>{if(event==='SIGNED_OUT'&&user){user=null;profile=null;clearSecurity();accountView();if(!adminMode)setTimeout(loadPublicRoute,0);}});
+      if(publicAccounts){
+        const restored=result(await db.auth.getSession()).session;
+        if(restored){
+          user=await checkedUser();
+          await refreshSecurity();
+          if(!mustVerify)await loadProfile();
+        }
+      }
       authButtons();if(loginAllowed)setupCaptcha();void loadSiteSettings().catch(()=>{});
       if(adminMode)notice('ورود مدیریت آماده است؛ دسترسی پنل مستلزم نقش مدیریتی مجاز است.');
       else{notice('مطالب عمومی را مشاهده می‌کنید.');$('status').classList.add('status-quiet');loadPublicRoute();}
