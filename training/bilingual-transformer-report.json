@@ -1,0 +1,40 @@
+{
+  "schema": "azad-transformer-experiment-report-v1",
+  "github_actions_run_id": 50280527584,
+  "github_actions_job_id": 155085380859,
+  "code_commit": "0c40b8a66c38b105d461797b308975955d6c8dff",
+  "run_conclusion": "success",
+  "checkpoint_storage": "temporary CI runner; not retained or deployed",
+  "architecture": "azad-decoder-v1",
+  "initialization": "random",
+  "tokenizer": "azad-utf8-byte-v1",
+  "training_steps": 300,
+  "seed": 42,
+  "config": {
+    "context": 64,
+    "width": 64,
+    "heads": 4,
+    "layers": 2,
+    "dropout": 0.1
+  },
+  "device": "cpu",
+  "learning_rate": 0.001,
+  "batch_size": 8,
+  "evaluation_batches": 12,
+  "initial_evaluation_loss": {
+    "validation": 5.752622008323669,
+    "validation_en": 5.699706077575684,
+    "validation_fa": 5.796263217926025
+  },
+  "final_evaluation_loss": {
+    "validation": 2.375631203254064,
+    "validation_en": 2.727386176586151,
+    "validation_fa": 1.6969094177087147
+  },
+  "parameter_count": 137216,
+  "training_tokens": 77041,
+  "validation_tokens": 26530,
+  "corpus_manifest_sha256": "76ccc00d5ff2e4183b0cd4fb0454ab38a57a219b32e388eb0c20a60146a5d185",
+  "checkpoint_sha256": "48ee2eb455cff599cf301437a7c334f5c5c974d147368f0065fa85686147993e",
+  "validated_for_production": false
+}
