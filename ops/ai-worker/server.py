@@ -5,6 +5,8 @@ Expose only behind a TLS reverse proxy, not the inference service ports.
 from concurrent.futures import ThreadPoolExecutor
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 import hmac
+import ipaddress
+import socket
 import json
 import os
 import threading
@@ -23,10 +25,39 @@ LOCK = threading.Lock()
 POOL = ThreadPoolExecutor(max_workers=1)
 
 
+PRIVATE_NETWORKS = tuple(ipaddress.ip_network(net) for net in (
+    "127.0.0.0/8", "10.0.0.0/8", "172.16.0.0/12", "192.168.0.0/16", "::1/128", "fc00::/7"
+))
+
+
+def private_service_url(url):
+    """Inference services must resolve only to private addresses. No cloud API calls."""
+    parsed = urllib.parse.urlsplit(url)
+    if parsed.scheme not in ("http", "https") or not parsed.hostname or parsed.username or parsed.password or parsed.fragment:
+        raise ValueError("Invalid local service URL")
+    addresses = socket.getaddrinfo(parsed.hostname, parsed.port or (443 if parsed.scheme == "https" else 80), type=socket.SOCK_STREAM)
+    if not addresses:
+        raise ValueError("Local service is unavailable")
+    for item in addresses:
+        ip = ipaddress.ip_address(item[4][0].split("%")[0])
+        if not any(ip.version == network.version and ip in network for network in PRIVATE_NETWORKS):
+            raise ValueError("Outside inference services are not permitted")
+    return url
+
+
+class NoRedirect(urllib.request.HTTPRedirectHandler):
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        raise ValueError("Service redirects are not permitted")
+
+
+LOCAL_OPENER = urllib.request.build_opener(urllib.request.ProxyHandler({}), NoRedirect())
+
+
 def request_json(url, payload=None, timeout=600):
+    private_service_url(url)
     data = None if payload is None else json.dumps(payload).encode()
     req = urllib.request.Request(url, data, {"Content-Type": "application/json", "Accept": "application/json"})
-    with urllib.request.urlopen(req, timeout=timeout) as response:
+    with LOCAL_OPENER.open(req, timeout=timeout) as response:
         return json.load(response)
 
 

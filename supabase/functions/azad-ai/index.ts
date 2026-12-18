@@ -3,7 +3,6 @@
 const origins=new Set(['https://azadandishan.com','https://www.azadandishan.com']);
 const env=n=>Deno.env.get(n)||'';
 const modes=['chat','search','image','video','music'];
-const endpoints={image:'fal-ai/flux/schnell',video:'minimax/h3-max/text-to-video',music:'mureka/v9.5/generate/song'};
 class HttpError extends Error{constructor(status,message){super(message);this.status=status;}}
 const fail=(status,message)=>{throw new HttpError(status,message);};
 const encoder=new TextEncoder(),decoder=new TextDecoder();
@@ -17,8 +16,7 @@ function config(){
   const signed=env('AZAD_AI_JOB_SIGNING_KEY').length>=32;
   const max=Number(env('AZAD_AI_MAX_VIDEO_SECONDS'));
   return {
-    cloud:{modes:enabled?[...(env('OPENAI_API_KEY')&&env('AZAD_AI_OPENAI_MODEL')?['chat','search']:[]),...(env('FAL_KEY')&&signed?['image','video','music']:[])]:[],maxVideoSeconds:15},
-    self:{modes:enabled&&selfUrl&&env('AZAD_AI_WORKER_TOKEN')&&signed?selfModes:[],maxVideoSeconds:Number.isInteger(max)&&max>0?max:15},
+    self:{modes:enabled&&selfUrl&&!selfUrl.search&&!selfUrl.hash&&env('AZAD_AI_WORKER_TOKEN').length>=32&&signed?selfModes:[],maxVideoSeconds:Number.isInteger(max)&&max>0?max:15},
   };
 }
 async function provider(url,options={},timeout=35000){
@@ -26,7 +24,7 @@ async function provider(url,options={},timeout=35000){
   try{r=await fetch(url,{...options,redirect:'error',signal:AbortSignal.timeout(timeout)});}catch{fail(502,'ارتباط با موتور برقرار نشد؛ برای درخواست‌های ساخت فایل ابتدا سوابق موتور را بررسی کنید.');}
   if(!r.ok){
     if(r.status===429)fail(429,'موتور به سقف مصرف یا تعداد درخواست رسیده است.');
-    if(r.status===402)fail(402,'اعتبار موتور پردازش کافی نیست.');
+    if(r.status===402)fail(502,'موتور اختصاصی پاسخ موفق نداد.');
     if(r.status===401||r.status===403)fail(503,'دسترسی موتور پردازش تأیید نشد.');
     if(r.status===400||r.status===422)fail(422,'موتور درخواست را نپذیرفت. متن و تنظیمات را بررسی کنید.');
     fail(502,'موتور پردازش پاسخ موفق نداد.');
@@ -71,7 +69,7 @@ async function readTicket(value,uid){
     const [p,s,...rest]=value.split('.');
     if(!p||!s||rest.length||!await crypto.subtle.verify('HMAC',await signingKey(),unbase64(s),encoder.encode(p)))throw Error();
     const obj=JSON.parse(decoder.decode(unbase64(p)));
-    if(obj.uid!==uid||obj.exp<Date.now()||!['self','cloud'].includes(obj.engine)||!modes.includes(obj.mode)||!/^[-_a-zA-Z0-9]{1,120}$/.test(obj.id))throw Error();
+    if(obj.uid!==uid||obj.exp<Date.now()||obj.engine!=='self'||!modes.includes(obj.mode)||!/^[-_a-zA-Z0-9]{1,120}$/.test(obj.id))throw Error();
     return obj;
   }catch{fail(400,'شناسه درخواست معتبر نیست یا منقضی شده است.');}
 }
@@ -104,35 +102,6 @@ function normalized(r){
   if(!text&&!sources.length&&!media.length)fail(502,'موتور خروجی قابل نمایش نداد.');
   return {state:'completed',text,sources,media};
 }
-async function language(mode,args){
-  const model=env('AZAD_AI_OPENAI_MODEL');
-  const instructions='You are Azad Andishan AI. Answer in the user’s language. Be accurate, thoughtful and transparent about uncertainty. '+(mode==='search'?'Use web search and cite sources. ':args.depth==='creative'?'Offer creative and original ideas. ':args.depth==='deep'?'Provide a thorough, structured analysis and a clear conclusion. ':'');
-  const request={model,instructions,input:args.prompt,store:false,max_output_tokens:args.depth==='deep'?6000:3000};
-  if(mode==='search'){request.tools=[{type:'web_search'}];request.tool_choice='required';}
-  const r=await provider('https://api.openai.com/v1/responses',{method:'POST',headers:{Authorization:'Bearer '+env('OPENAI_API_KEY'),'Content-Type':'application/json'},body:JSON.stringify(request)},65000);
-  const parts=(r.output||[]).flatMap(o=>o.type==='message'?o.content||[]:[]).filter(c=>c.type==='output_text');
-  const sources=parts.flatMap(c=>(c.annotations||[]).filter(a=>a.type==='url_citation').map(a=>({url:a.url,title:a.title})));
-  return normalized({text:parts.map(c=>c.text).join('\n\n'),sources});
-}
-const falHeaders=()=>({Authorization:'Key '+env('FAL_KEY'),'Content-Type':'application/json'});
-const falRoot=mode=>'https://queue.fal.run/'+endpoints[mode].split('/').slice(0,2).join('/');
-async function cloudSubmit(mode,args,uid){
-  if(mode==='chat'||mode==='search')return await language(mode,args);
-  const r=await provider('https://queue.fal.run/'+endpoints[mode]+'?fal_max_queue_length=3',{method:'POST',headers:{...falHeaders(),'X-Fal-No-Retry':'1'},body:JSON.stringify(args)});
-  if(!/^[-_a-zA-Z0-9]{1,120}$/.test(r.request_id||''))fail(502,'شناسه موتور نامعتبر بود.');
-  return {state:'queued',ticket:await makeTicket({uid,engine:'cloud',mode,id:r.request_id})};
-}
-async function cloudPoll(job){
-  if(!endpoints[job.mode]||!env('FAL_KEY'))fail(503,'موتور در دسترس نیست.');
-  const root=falRoot(job.mode)+'/requests/'+encodeURIComponent(job.id);
-  const check=await provider(root+'/status',{headers:falHeaders()});
-  if(check.status!=='COMPLETED')return {state:check.status==='IN_QUEUE'?'queued':'running'};
-  if(check.error)fail(422,'موتور پردازش فایل را کامل نکرد.');
-  const out=await provider(root,{headers:falHeaders()});
-  if(job.mode==='image')return normalized({media:(out.images||[]).map(a=>({kind:'image',url:a.url}))});
-  if(job.mode==='video')return normalized({media:[{kind:'video',url:out.video?.url}]});
-  return normalized({media:[{kind:'audio',url:out.wav_audio?.url||out.flac_audio?.url||out.audio?.url}]});
-}
 const workerHeaders=()=>({Authorization:'Bearer '+env('AZAD_AI_WORKER_TOKEN'),'Content-Type':'application/json'});
 function workerPath(path){const u=httpsUrl(env('AZAD_AI_WORKER_URL'));if(!u||u.search||u.hash)fail(503,'موتور اختصاصی پیکربندی نشده است.');return u.href.replace(/\/$/,'')+path;}
 async function selfSubmit(mode,args,uid){
@@ -162,16 +131,17 @@ Deno.serve(async req=>{
     if(body.action==='status')return respond({engines});
     const uid=await owner(req);
     if(body.action==='access')return respond({allowed:true});
-    if(!Object.values(engines).some(e=>e.modes.length))fail(503,'موتور هوش مصنوعی هنوز فعال نشده است.');
+    if(body.action==='generate'&&body.engine!=='self')fail(400,'فقط موتور اختصاصی مجاز است.');
+    if(!engines.self.modes.length)fail(503,'موتور هوش مصنوعی هنوز فعال نشده است.');
     if(body.action==='generate'){
-      const engine=body.engine;if(!['self','cloud'].includes(engine))fail(400,'موتور نامعتبر است.');
+      const engine='self';
       const args=input(body,engines[engine]);
-      return respond(engine==='cloud'?await cloudSubmit(body.mode,args,uid):await selfSubmit(body.mode,args,uid));
+      return respond(await selfSubmit(body.mode,args,uid));
     }
     if(body.action==='poll'){
       const job=await readTicket(body.ticket,uid);
       if(!engines[job.engine].modes.includes(job.mode))fail(503,'موتور در دسترس نیست.');
-      return respond(job.engine==='cloud'?await cloudPoll(job):await selfPoll(job));
+      return respond(await selfPoll(job));
     }
     fail(400,'عملیات نامعتبر است.');
   }catch(err){

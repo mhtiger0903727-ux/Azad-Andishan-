@@ -20,13 +20,12 @@ function selectMode(next){
   updateAvailability();
 }
 function updateAvailability(){
-  const selected=$('engine').value,info=engines[selected],available=info?.modes?.includes(mode);
-  const own=selected==='self';
-  $('duration').max=String(own?info?.maxVideoSeconds||15:15);
+  const info=engines.self,available=info?.modes?.includes(mode);
+  $('duration').max=String(info?.maxVideoSeconds||15);
   if(Number($('duration').value)>Number($('duration').max))$('duration').value=$('duration').max;
-  $('durationHint').textContent=own?'سقف مدت به موتور اختصاصی نصب‌شده بستگی دارد.':'موتور ابری فعلی: ویدیو از ۱ تا ۱۵ ثانیه؛ فیلم بلند نیازمند تولید و تدوین چند صحنه است.';
+  $('durationHint').textContent='مدت قابل اجرا به مدل نصب‌شده و توان سخت‌افزار اختصاصی بستگی دارد.';
   $('prompt').maxLength=mode==='music'?($('lyrics').value.trim()?1024:2000):8000;
-  $('engineHint').textContent=available?(authorized?'موتور آماده دریافت درخواست است.':'برای استفاده از این موتور وارد حساب مالک شوید.'):'این قابلیت هنوز روی موتور انتخابی فعال نشده است.';
+  $('engineHint').textContent=available?(authorized?'موتور آماده دریافت درخواست است.':'برای استفاده از این موتور وارد حساب مالک شوید.'):'این قابلیت هنوز روی موتور اختصاصی فعال نشده است.';
   $('generate').disabled=running||!authorized||!available;$('audioRender').disabled=running;
   for(const b of document.querySelectorAll('[data-mode]'))b.disabled=running;
   $('clear').disabled=running;$('logout').disabled=running;$('resume').hidden=!pending||running||!authorized;
@@ -46,12 +45,9 @@ async function call(body,auth=false){
 async function status(){
   try{
     const r=await call({action:'status'});engines=r.engines||{};
-    const ready=Object.entries(engines).filter(([,v])=>v.modes?.length).map(([k])=>k==='cloud'?'ابری':'اختصاصی');
-    $('connection').textContent=ready.length?'موتور آماده: '+ready.join('، ')+' · ابزار صوتی محلی فعال است.':'هنوز موتور پردازش اختصاصی یا ابری پیکربندی نشده؛ تنظیم صوتی روی دستگاه فعال است.';
-    if(ready.length){
-      if(!engines[$('engine').value]?.modes?.length)$('engine').value=Object.keys(engines).find(k=>engines[k].modes?.length);
-      $('loginForm').hidden=authorized;
-    }
+    const ready=engines.self?.modes?.length>0;
+    $('connection').textContent=ready?'موتور اختصاصی پیکربندی شده است · ابزار صوتی محلی فعال است.':'موتور اختصاصی هنوز پیکربندی نشده؛ تنظیم صوتی روی دستگاه فعال است.';
+    if(ready)$('loginForm').hidden=authorized;
   }catch{$('connection').textContent='سرور پردازش در دسترس نیست؛ تنظیم صوتی محلی همچنان فعال است.';}
   updateAvailability();
 }
@@ -128,9 +124,9 @@ async function poll(){
   message('پردازش هنوز پایان نیافته؛ وضعیت را دوباره بررسی کنید.');
 }
 $('generateForm').addEventListener('submit',async e=>{
-  e.preventDefault();if(running||!authorized||!engines[$('engine').value]?.modes?.includes(mode))return;
+  e.preventDefault();if(running||!authorized||!engines.self?.modes?.includes(mode))return;
   pending=null;running=true;updateAvailability();clearOutput();message('در حال ارسال درخواست…');
-  const p={action:'generate',engine:$('engine').value,mode,prompt:$('prompt').value.trim(),depth:$('depth').value,imageSize:$('imageSize').value,duration:Number($('duration').value),resolution:$('resolution').value,ratio:$('ratio').value,lyrics:$('lyrics').value.trim(),voice:$('voice').value,songDuration:$('songDuration').value?Number($('songDuration').value):null,format:$('format').value};
+  const p={action:'generate',engine:'self',mode,prompt:$('prompt').value.trim(),depth:$('depth').value,imageSize:$('imageSize').value,duration:Number($('duration').value),resolution:$('resolution').value,ratio:$('ratio').value,lyrics:$('lyrics').value.trim(),voice:$('voice').value,songDuration:$('songDuration').value?Number($('songDuration').value):null,format:$('format').value};
   try{const r=await call(p,true);if(r.state==='completed')showResult(r);else if(r.ticket){pending=r.ticket;await poll();}else throw Error('پاسخ نامعتبر از موتور.');}
   catch(err){message(err.message||'درخواست انجام نشد.');}
   finally{running=false;updateAvailability();}
@@ -138,7 +134,7 @@ $('generateForm').addEventListener('submit',async e=>{
 $('resume').addEventListener('click',async()=>{if(!pending||running)return;running=true;updateAvailability();try{await poll();}catch(err){message(err.message);}finally{running=false;updateAvailability();}});
 $('clear').addEventListener('click',()=>{clearOutput();pending=null;message('نتیجه پاک شد.');updateAvailability();});
 $('tools').addEventListener('click',e=>{const b=e.target.closest('[data-mode]');if(b&&!running)selectMode(b.dataset.mode);});
-$('engine').addEventListener('change',updateAvailability);$('lyrics').addEventListener('input',updateAvailability);
+$('lyrics').addEventListener('input',updateAvailability);
 for(const id of ['speed','gain','bass','treble']){
   const input=$(id);const output=$(id+'Value');input.addEventListener('input',()=>{output.textContent=id==='speed'?Number(input.value).toFixed(2)+'×':input.value+' dB';});
 }

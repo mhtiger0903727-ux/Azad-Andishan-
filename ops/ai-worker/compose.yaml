@@ -1,0 +1,55 @@
+# Single-server, independent text and web-search runtime.
+# Production: set the image variables to reviewed immutable digests.
+services:
+  worker:
+    image: ${AZAD_PYTHON_IMAGE:-python:3.12-slim}
+    command: ["python", "/app/server.py"]
+    read_only: true
+    tmpfs:
+      - /tmp
+    volumes:
+      - ./server.py:/app/server.py:ro
+    environment:
+      AZAD_AI_WORKER_TOKEN: ${AZAD_AI_WORKER_TOKEN:?Set a private random worker token}
+      BIND_HOST: 0.0.0.0
+      PORT: "8080"
+      OLLAMA_URL: http://ollama:11434
+      OLLAMA_MODEL: ${OLLAMA_MODEL:-qwen3:8b}
+      SEARXNG_URL: http://searxng:8080
+      PYTHONDONTWRITEBYTECODE: "1"
+    ports:
+      - "127.0.0.1:8080:8080"
+    restart: unless-stopped
+    networks: [inference]
+    depends_on: [ollama, searxng]
+  ollama:
+    image: ${AZAD_OLLAMA_IMAGE:-ollama/ollama:latest}
+    restart: unless-stopped
+    environment:
+      OLLAMA_HOST: "0.0.0.0:11434"
+      OLLAMA_NO_CLOUD: "1"
+    volumes:
+      - ollama_models:/root/.ollama
+    networks: [inference, model_download]
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: 1
+              capabilities: [gpu]
+  searxng:
+    image: ${AZAD_SEARXNG_IMAGE:-searxng/searxng:latest}
+    restart: unless-stopped
+    environment:
+      SEARXNG_SECRET: ${SEARXNG_SECRET:?Set a private random SearXNG secret}
+    volumes:
+      - ./searxng/settings.yml:/etc/searxng/settings.yml:ro
+    networks: [inference, internet_search]
+networks:
+  inference:
+    internal: true
+  model_download: {}
+  internet_search: {}
+volumes:
+  ollama_models:

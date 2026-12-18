@@ -1,28 +1,29 @@
-# Azad AI Studio — provider activation
+# Azad AI Studio — fully self-hosted inference
 
-The separate /ai/ page uses an authenticated Supabase Edge Function (azad-ai). No provider calls occur until the site owner activates them. Guest users can adjust a local file and export WAV without sending the audio to a server. Paid or GPU features require the existing verified owner account with its existing MFA/password-only policy. No other user gets AI execution access initially.
+The published /ai/ page uses an authenticated Supabase Edge Function as a gateway to the **owner-operated inference worker only**. Third-party AI inference routes have been removed from the page and server. Old provider secrets, if any exist, are ignored. Supabase still handles website authentication and the gateway; it does not perform model inference. Website and worker access remain governed by the existing owner/MFA policy. The local browser audio tool remains available without upload.
 
-## Cloud activation
-In Supabase project Edge Functions > Secrets, set these values **in the dashboard, not in GitHub or browser JS**:
-- AZAD_AI_ENABLED=true (master kill switch; leave unset until ready)
-- OPENAI_API_KEY and AZAD_AI_OPENAI_MODEL: choose an available Responses API model that supports web search.
-- FAL_KEY: authorized fal.ai API key. 
-- AZAD_AI_JOB_SIGNING_KEY: independently generated, random secret with at least 32 characters (used for job tickets; changing it invalidates pending tickets).
+## What's included
+- A dedicated site interface for chat, intelligent search, images, video, songs, and local audio processing.
+- An authenticated, server-only integration and signed asynchronous job tickets. No paid inference API integration or automatic cloud fallback.
+- A Python worker for local Ollama chat, optional SearXNG search, and administrator-configured private media inference adapters. The worker refuses public inference-service IPs and redirects.
+- Docker Compose template for local text inference and search. No actual GPU server, weights, media adapter installations, or long-video stitching pipeline are provisioned by this commit.
+- Qwen3 8B is the initial **suggested** local language-model starting point, not a bespoke model trained from scratch. The owner can replace it with a suitable licensed local model. Larger models and media generation depend on hardware.
 
-The gateway supports Responses API for chat/reasoning and web search; FLUX Schnell for images; MiniMax H3 Max for individual video clips (1–15 seconds); Mureka v9.5 for songs with lyrics and a vocal preference. Video longer than a single clip still requires scene planning and a stitching pipeline. The model determines actual song/clip duration. Voice gender is a preference, not speaker identity or guaranteed language quality. Provider safeguards and account/credit restrictions remain in effect. Set provider budgets before enabling; a failed network response does not prove a generation was not submitted. Do not retry blindly.
+## Install on your GPU server (NVIDIA, Docker Compose v2)
+1. Prepare Linux, NVIDIA drivers and NVIDIA Container Toolkit, Docker, and Docker Compose. Review and pin the container images by digest before production. Pulling software/model weights during installation is not an external inference API.
+2. On the server, clone this repository. Open `ops/ai-worker`, copy `.env.example` to `.env`, and generate two independent random values (for example via `openssl rand -hex 32`). Never commit the .env file. Use one as the worker token and the other for SearXNG.
+3. Run `docker compose config -q` then `docker compose up -d`. Run `docker compose exec ollama ollama pull qwen3:8b` (or your chosen local model). Keep the model on the persistent volume; no cloud model is used. Confirm local inference (not cloud), and check the available model actually fits the GPU. The search service uses ordinary internet search sources; it does not call an AI API. Do not expose the Ollama or SearXNG services publicly. For stronger inference isolation, pre-download weights and disconnect the Ollama container from the model_download network after provisioning; leave the search service network up if web search is required.
+4. Put the worker loopback port 8080 behind a TLS reverse proxy limited to the intended API paths. Confirm the network/firewall configuration, then verify the protected worker and its generated outputs from the server. Do not publish a plaintext or unauthenticated inference endpoint.
+5. The Supabase project Edge Functions Secrets page needs: `AZAD_AI_WORKER_URL=https://your-own-worker-domain`, `AZAD_AI_WORKER_TOKEN` (same value as worker), `AZAD_AI_JOB_SIGNING_KEY` (another, separate random secret of at least 32 characters), `AZAD_AI_SELF_MODES=chat,search` (only after smoke testing those services), `AZAD_AI_MAX_VIDEO_SECONDS` (actual supported maximum once video is installed), and finally `AZAD_AI_ENABLED=true`. No provider API keys are needed. Do not share secrets in chat. First sign in as owner and verify each configured mode.
+6. Keep the master switch off until tests pass. The reference worker uses a bounded in-memory queue; durable job recovery needs a later production upgrade.
 
-## Independent worker (GPU server)
-The GPU worker is separate from GitHub Pages and Supabase. It is not provisioned by this commit.
-1. Provision a private Linux server, sufficient storage, GPU and VRAM for the selected models. Install Ollama with a chosen locally running model; install a private SearXNG instance with JSON search enabled if search is needed. Keep service ports private.
-2. On that server run `python3 ops/ai-worker/server.py` (Python 3.11+). Set AZAD_AI_WORKER_TOKEN (random at least 32 chars), OLLAMA_MODEL, optionally OLLAMA_URL and SEARXNG_URL. By default the worker binds loopback on port 8080. Place it behind a TLS reverse proxy, exposing only /v1/jobs endpoints to Supabase. Use a supervisor (systemd or equivalent). The reference worker uses a bounded in-memory queue, so pending jobs disappear on process restart; durable storage/queue needs a production upgrade.
-3. Independently installed local image/video/music inference adapters can be enabled by setting AZAD_IMAGE_ADAPTER, AZAD_VIDEO_ADAPTER, AZAD_MUSIC_ADAPTER (private server URLs), each accepting POST {mode,input} and returning {media:[{kind,url}]} with a browser-fetchable HTTPS media URL. These adapters and model weights are not included. Do not enable a capability until its adapter works end-to-end.
-4. Supabase Secrets: AZAD_AI_WORKER_URL=https://your-own-worker-domain, AZAD_AI_WORKER_TOKEN (same as worker), AZAD_AI_SELF_MODES=chat,search (only actual tested capabilities), AZAD_AI_MAX_VIDEO_SECONDS (actual supported maximum), AZAD_AI_JOB_SIGNING_KEY and AZAD_AI_ENABLED=true.
-5. The client can select the independent or cloud engine; neither falls back silently to the other. Search queries use configured search sources; results are not authoritative by default. Local media URLs must be time-limited/private where practical.
+## Local media capabilities
+Independently installed and licensed image/video/music inference adapters can be enabled by configuring private `AZAD_IMAGE_ADAPTER`, `AZAD_VIDEO_ADAPTER`, or `AZAD_MUSIC_ADAPTER` server URLs on the worker, accepting POST {mode,input}, returning {media:[{kind,url}]} with a browser-fetchable HTTPS media URL from owner-controlled infrastructure. Never proxy to an external AI provider. A compatible workflow, model weights, output storage, and GPU capacity must be installed and end-to-end tested first. Do not list capabilities in AZAD_AI_SELF_MODES until confirmed live. Voice identity conversion for singing (rather than pitch/speed/EQ of the whole recording) requires a dedicated, consent-aware vocal model and is not included in this release.
 
-The site provides no unrestricted content guarantees; local models and providers have capability and safety constraints. Voice identity conversion for singing (rather than pitch/speed/EQ of the whole recording) requires a dedicated, consent-aware vocal model and is not included in this release.
+The system does not promise every possible output or unlimited length. Model quality, compute, VRAM, storage, safe handling, permissions, and available time are real constraints. No changes were made to bypass model safeguards.
 
-## Testing and rollout
-- Run `node --check ai/studio.js`, `node --check supabase/functions/azad-ai/index.ts`, `node --test tests/ai-gateway.test.mjs`, `python3 -m py_compile ops/ai-worker/server.py`.
-- Deploy the Edge Function with gateway JWT verification disabled only because it performs its own verified authentication on every protected action and allows public status/OPTIONS. Confirm anonymous generation fails and public status exposes capabilities only, not keys.
-- After setting secrets, sign in with the owner and test each engine/mode with a minimal benign request. No external provider has been charged during the implementation.
-- No existing member auth settings, database tables or features are modified.
+## Test and release
+- Run `node --check ai/studio.js`; `node --check supabase/functions/azad-ai/index.ts`; `node --test tests/ai-gateway.test.mjs`; `python3 -m py_compile ops/ai-worker/server.py`.
+- Tests verify the cloud engine is absent and rejected even if obsolete provider secrets are present, that only the owner can submit jobs, and that signed polling works.
+- Integration, model, and GPU tests must be performed on the actual provisioned server. Compose is a deployment template, not proof of running hardware.
+- Do not modify existing website databases, login, or other sections.
