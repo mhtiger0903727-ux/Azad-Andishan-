@@ -121,6 +121,7 @@ def knowledge_action(body):
     store=KnowledgeStore(KNOWLEDGE_DB)
     if action=="list":return store.list(owner,body.get("offset",0))
     if action=="search":return store.search(owner,body.get("query"))
+    if action=="analyze":return store.analyze(owner,body.get("operation"),body.get("keys"))
     if action=="get":return {"record":store.get(owner,body.get("id"))}
     if action=="add":
         return store.add(owner,body.get("title"),body.get("url"),body.get("rights"),body.get("body"),body.get("confirm"))

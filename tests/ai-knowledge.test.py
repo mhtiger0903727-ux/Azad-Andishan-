@@ -84,6 +84,29 @@ class KnowledgeTests(unittest.TestCase):
         while offset is not None:
             r=self.store.list("a",offset);records+=r["records"];offset=r["next_offset"]
         self.assertEqual(len(records),MAX_DOCUMENTS)
+    def test_full_source_analysis_conflict_scope_offsets_and_delete(self):
+        a=self.add("سرآغاز 🚀\nواقعیت | بودجه | ۱۲\nواقعیت | هزینه | ۵",url="https://example.test/a")
+        b=self.add("report\nfact | بودجه | 12",url="https://example.test/b")
+        self.add("fact | بودجه | 77",owner="b")
+        result=self.store.analyze("a","verify",["بودجه"])
+        self.assertEqual((result["state"],result["value"],result["source_count"]),("consistent",12,2))
+        for m in result["matches"]:
+            body=self.store.get("a",m["source_id"])["body"]
+            self.assertEqual(body[m["start"]:m["end"]],m["excerpt"])
+        self.assertEqual(self.store.analyze("a","sum",["بودجه","هزینه"])["value"],17)
+        c=self.add("fact | بودجه | 13",url="https://example.test/c")
+        self.assertEqual(self.store.analyze("a","verify",["بودجه"])["state"],"conflict")
+        self.assertIsNone(self.store.analyze("a","sum",["بودجه","هزینه"])["value"])
+        self.store.delete("a",c["id"]);self.store.delete("a",b["id"])
+        self.assertEqual(self.store.analyze("a","verify",["بودجه"])["state"],"insufficient")
+        self.assertEqual(self.store.analyze("a","sum",["بودجه","هزینه"])["state"],"insufficient")
+
+    def test_evidence_overflow_abstains_instead_of_truncating(self):
+        for i in range(21):
+            self.add(f"source {i}\nfact | budget | {i}",url=f"https://example.test/{i}")
+        result=self.store.analyze("a","verify",["budget"])
+        self.assertEqual((result["state"],result["value"],result["matches"]),("too_many",None,[]))
+
     def test_authenticated_worker_no_inference_no_fetch(self):
         with patch.object(worker,"KNOWLEDGE_DB",str(self.path)),patch.object(worker,"TOKEN","test-private-token-"+"x"*35),patch.object(worker,"request_json",side_effect=AssertionError("Knowledge cannot contact other services")) as req,worker.ThreadingHTTPServer(("127.0.0.1",0),worker.Handler) as server:
             thread=Thread(target=server.serve_forever,daemon=True);thread.start()
@@ -101,6 +124,11 @@ class KnowledgeTests(unittest.TestCase):
                 self.assertEqual(post({"action":"list","owner":"b"})[1]["records"],[])
                 self.assertEqual(post({"action":"search","owner":"a","query":"SQLite notes"})[1]["status"],"matches")
                 self.assertEqual(post({"action":"search","owner":"b","query":"SQLite notes"})[1]["status"],"no_match")
+                self.assertEqual(post({"action":"add","owner":"a","title":"A","url":"https://example.test/one","rights":"owner","body":"report\nfact | x | 3","confirm":True})[0],200)
+                self.assertEqual(post({"action":"add","owner":"a","title":"B","url":"https://example.test/two","rights":"owner","body":"report\nfact | y | 4","confirm":True})[0],200)
+                r=post({"action":"analyze","owner":"a","operation":"sum","keys":["x","y"]})
+                self.assertEqual((r[0],r[1]["value"]),(200,7))
+                self.assertEqual(post({"action":"analyze","owner":"b","operation":"sum","keys":["x","y"]})[1]["state"],"insufficient")
                 req.assert_not_called()
             finally:server.shutdown();thread.join(timeout=5)
 

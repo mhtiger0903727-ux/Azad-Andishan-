@@ -20,6 +20,7 @@ async function harness(memory=false,knowledge=false){
       if(body.action==='plan')return Response.json(planner);
       if(body.action==='memory'&&body.operation==='list')return Response.json({records:[],next_offset:null});
       if(body.action==='memory'&&body.operation==='clear')return Response.json({deleted:1});
+      if(body.action==='knowledge'&&body.operation==='analyze')return Response.json({state:'conflict',value:null,refs:[1,2],source_count:2,matches:[{title:'Report A',url:'https://example.test/a',excerpt:'fact | budget | 10'},{title:'Report B',url:'https://example.test/b',excerpt:'fact | budget | 12'}]});
       if(body.action==='knowledge'&&body.operation==='search')return Response.json({status:'matches',source_count:1,matches:[{title:'Project report',url:'https://example.test/report',excerpt:'Verified excerpt',matched_terms:['report'],rights:'owner'}]});
       if(body.action==='knowledge'&&body.operation==='list')return Response.json({records:[],next_offset:null});
       if(body.action==='knowledge'&&body.operation==='seed')return Response.json({added:10,skipped:0});
@@ -95,5 +96,17 @@ test('knowledge searches local evidence, not generation, and seeds only with con
   nodes.seedConfirm.checked=true;await nodes.seedAdd.events.click();
   assert.deepEqual(requests.at(-2),{action:'knowledge',operation:'seed',confirm:true});
   assert.equal(nodes.seedConfirm.checked,false);
+  assert.ok(requests.every(p=>p.action!=='generate'));
+});
+
+test('structured analysis displays contradiction and source lines without generating a response',async()=>{
+  const {nodes,requests,ctx}=await harness(false,true);
+  vm.runInContext("selectMode('knowledge')",ctx);
+  nodes.evidenceOperation.value='verify';nodes.evidenceKeyA.value='budget';
+  await nodes.evidenceForm.events.submit({preventDefault(){}});
+  assert.deepEqual(requests.at(-1),{action:'knowledge',operation:'analyze',analysis:'verify',keys:['budget']});
+  assert.match(nodes.resultStatus.textContent,/متناقض/);
+  assert.equal(nodes.result.children.length,2);
+  assert.equal(nodes.result.children[0].children[2].textContent,'fact | budget | 10');
   assert.ok(requests.every(p=>p.action!=='generate'));
 });

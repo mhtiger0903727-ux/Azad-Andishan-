@@ -12,6 +12,7 @@ import unicodedata
 import uuid
 from urllib.parse import urlsplit
 from azad_memory import validate_owner, checked_text, RECORD, STOP, TRANSLATE
+from azad_evidence import analyze, operation_keys, parse_line, MAX_CLAIMS
 
 MAX_DOCUMENTS=200
 MAX_BODY=8000
@@ -133,6 +134,31 @@ class KnowledgeStore:
         with self.db() as db:
             db.execute("BEGIN IMMEDIATE")
             return db.execute("DELETE FROM documents WHERE owner=? AND id=?",(owner,rid)).rowcount
+
+    def analyze(self,owner,operation,keys):
+        """Scan *all* owner-reviewed explicit facts, never just top-ranked hits.
+        A cap overflow abstains rather than hiding contradictory claims.
+        """
+        owner=validate_owner(owner);keys=operation_keys(operation,keys)
+        matches=[];claims=[]
+        with self.db() as db:
+            db.execute("BEGIN")
+            sources=db.execute("SELECT id,title,url,rights,body,sha256 FROM documents WHERE owner=? ORDER BY sha256",(owner,))
+            for doc,title,url,rights,body,digest in sources:
+                start=0
+                for raw in body.splitlines(keepends=True):
+                    excerpt=raw.rstrip("\r\n")
+                    fact=parse_line(excerpt)
+                    if fact and fact[0] in keys:
+                        if len(matches)==MAX_CLAIMS:
+                            return {"state":"too_many","value":None,"refs":[],"matches":[],"source_count":0,"operation":operation,"keys":keys}
+                        key,value=fact
+                        claims.append({"key":key,"value":value,"source":doc})
+                        matches.append({"source_id":doc,"title":title,"url":url,"rights":rights,"sha256":digest,
+                                        "start":start,"end":start+len(excerpt),"excerpt":excerpt,"key":key,"value":value})
+                    start+=len(raw)
+        result=analyze(operation,keys,claims)
+        return {**result,"matches":matches,"source_count":len({m["source_id"] for m in matches}),"operation":operation,"keys":keys}
 
     def search(self,owner,query):
         owner=validate_owner(owner);query=checked_text(query,MAX_QUERY)

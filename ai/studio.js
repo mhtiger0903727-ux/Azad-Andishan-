@@ -48,6 +48,9 @@ function updateAvailability(){
   $('seedAdd').disabled=running||!knowledgeAvailable||!$('seedConfirm').checked;
   $('knowledgePrev').disabled=running||knowledgeOffset===0;
   $('knowledgeNext').disabled=running||knowledgeNext===null;
+  for(const id of ['evidenceOperation','evidenceKeyA','evidenceRun'])$(id).disabled=running||!knowledgeAvailable;
+  const sum=$('evidenceOperation').value==='sum';
+  $('evidenceSecond').hidden=!sum;$('evidenceKeyB').required=sum;$('evidenceKeyB').disabled=running||!knowledgeAvailable||!sum;
 
 }
 async function call(body,auth=false){
@@ -233,7 +236,8 @@ $('memoryClear').addEventListener('click',()=>{
 function knowledgeMessage(text){$('knowledgeStatus').textContent=text;}
 function resetKnowledge(){
   knowledgeOffset=0;knowledgeNext=null;
-  for(const id of ['sourceTitle','sourceUrl','sourceRights','sourceText'])$(id).value='';
+  for(const id of ['sourceTitle','sourceUrl','sourceRights','sourceText','evidenceKeyA','evidenceKeyB'])$(id).value='';
+  $('evidenceOperation').value='verify';
   $('sourceConfirm').checked=false;$('seedConfirm').checked=false;$('knowledgeRecords').replaceChildren();$('knowledgePaging').hidden=true;
   knowledgeMessage('برای دیدن فهرست، «نمایش منابع» را بزنید.');
 }
@@ -253,6 +257,31 @@ function showKnowledge(r){
   }
   message(r.matches.length+' بخش مرتبط از '+r.source_count+' منبع ثبت‌شده؛ ارتباط واژگانی، صحت پاسخ را تضمین نمی‌کند.');
 }
+function showEvidence(r){
+  clearOutput();
+  if(!Array.isArray(r.matches)||!['consistent','combined','conflict','insufficient','too_many'].includes(r.state))throw Error('پاسخ تحلیل نامعتبر است.');
+  if(r.state==='consistent'||r.state==='combined'){
+    if(!Number.isInteger(r.value))throw Error('عدد پاسخ نامعتبر است.');
+    $('result').append(node('p',(r.state==='consistent'?'عدد مشترک منابع: ':'جمع داده‌ها: ')+r.value.toLocaleString('fa-IR')));
+    message('نتیجهٔ محاسبه قطعی بر اساس '+r.source_count+' منبع ثبت‌شده؛ اعتبار مستقل منابع یا یکسان بودن واحدها تأیید نشده است.');
+  }else if(r.state==='conflict')message('مقادیر متناقض در داده‌های ثبت‌شده پیدا شد؛ نتیجه عددی اعلام نمی‌شود.');
+  else if(r.state==='too_many')message('تعداد ادعاهای مرتبط از ظرفیت تحلیل بیشتر است؛ نام داده را محدودتر کنید. نتیجه‌ای اعلام نشد.');
+  else message('برای نتیجه‌گیری، داده کافی از دو منبع ثبت‌شده وجود ندارد.');
+  r.matches.forEach((item,i)=>{
+    const block=node('article');block.className='evidence';
+    block.append(node('p','شاهد '+(i+1)),sourceLink(item),node('p',item.excerpt));
+    $('result').append(block);
+  });
+}
+$('evidenceOperation').addEventListener('change',updateAvailability);
+$('evidenceForm').addEventListener('submit',e=>{
+  e.preventDefault();return knowledgeOperation(async()=>{
+    const analysis=$('evidenceOperation').value;
+    const keys=analysis==='sum'?[$('evidenceKeyA').value.trim(),$('evidenceKeyB').value.trim()]:[$('evidenceKeyA').value.trim()];
+    const r=await call({action:'knowledge',operation:'analyze',analysis,keys},true);
+    showEvidence(r);knowledgeMessage('تحلیل داده‌های ساختاریافته انجام شد.');
+  });
+});
 async function knowledgeList(offset=0){
   const r=await call({action:'knowledge',operation:'list',offset},true);
   if(!Array.isArray(r.records))throw Error('فهرست منابع نامعتبر است.');

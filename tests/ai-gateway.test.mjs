@@ -207,3 +207,26 @@ test('knowledge validates exact source excerpts and removes unknown fields',asyn
   knowledgeResult.record.body='tampered';assert.equal((await invoke({action:'knowledge',operation:'get',id:entry.source_id})).status,502);
   settings.delete('AZAD_AI_KNOWLEDGE_ENABLED');
 });
+
+test('structured evidence gateway recomputes value and conflict from exact claims',async()=>{
+  settings.set('AZAD_AI_KNOWLEDGE_ENABLED','true');calls=[];
+  const id='a'.repeat(32),id2='b'.repeat(32),sha='c'.repeat(64);
+  const match=(source_id,key,value,excerpt)=>({source_id,title:'Reviewed source',url:'https://example.test/'+source_id,rights:'owner',sha256:sha,start:0,end:Array.from(excerpt).length,excerpt,key,value});
+  const one=match(id,'بودجه',12,'واقعیت | بودجه | ۱۲');const two=match(id2,'هزینه',5,'fact | هزینه | 5');
+  const valid={state:'combined',value:17,refs:[1,2],matches:[one,two],source_count:2,operation:'sum',keys:['بودجه','هزینه']};
+  knowledgeResult=valid;
+  const req={action:'knowledge',operation:'analyze',analysis:'sum',keys:['بودجه','هزینه'],owner:'victim'};
+  const r=await invoke(req);assert.equal(r.status,200);assert.deepEqual(await r.json(),valid);
+  assert.deepEqual(JSON.parse(calls.find(c=>c[0].endsWith('/v1/knowledge'))[1].body),{action:'analyze',owner:'owner-id',operation:'sum',keys:['بودجه','هزینه']});
+  for(const payload of [{...valid,value:18},{...valid,refs:[1,1]},{...valid,state:'consistent'},{...valid,matches:[one,{...two,value:8}]},{...valid,source_count:1}]){
+    knowledgeResult=payload;assert.equal((await invoke(req)).status,502);
+  }
+  knowledgeResult={...valid,state:'too_many',value:null,refs:[],matches:[],source_count:0};
+  assert.equal((await invoke(req)).status,200);
+  assert.equal((await invoke({...req,keys:['بودجه','بودجه']})).status,400);
+  const conflict=match(id2,'بودجه',13,'fact | بودجه | 13');
+  knowledgeResult={state:'conflict',value:null,refs:[1,2],matches:[one,conflict],source_count:2,operation:'verify',keys:['بودجه']};
+  assert.equal((await invoke({...req,analysis:'verify',keys:['بودجه']})).status,200);
+  assert.ok(calls.every(c=>!c[0].includes('/v1/jobs')));
+  settings.delete('AZAD_AI_KNOWLEDGE_ENABLED');
+});

@@ -81,6 +81,14 @@
 </details>
 <details class="knowledge-add"><summary>منابع اولیه پروژه</summary><p class="hint">ده خلاصه فارسی و انگلیسی از گزارش‌های آزمایشی خود آزاد اندیشان؛ دانش عمومی نیستند.</p>
 <label class="check-line"><input id="seedConfirm" type="checkbox"> افزودن خلاصه‌های مستند پروژه را تأیید می‌کنم.</label><button class="secondary" id="seedAdd" type="button" disabled>افزودن منابع اولیه</button></details>
+<details class="knowledge-add"><summary>تحلیل عددی با چند منبع</summary>
+<p class="hint">برای تحلیل قطعی، در متن منابع بررسی‌شده هر داده را در خط جداگانه با قالب «واقعیت | بودجه | 100» ثبت کنید. نام و واحد داده‌ها باید یکسان و روشن باشد؛ متن آزاد به عدد تبدیل نمی‌شود.</p>
+<form id="evidenceForm">
+<label for="evidenceOperation">نوع بررسی</label><select id="evidenceOperation"><option value="verify">بررسی توافق یا تناقض منابع</option><option value="sum">جمع دو داده از منابع</option></select>
+<label for="evidenceKeyA">نام داده اول</label><input id="evidenceKeyA" maxlength="60" required placeholder="بودجه">
+<div id="evidenceSecond" hidden><label for="evidenceKeyB">نام داده دوم (با واحد یکسان)</label><input id="evidenceKeyB" maxlength="60" placeholder="هزینه"></div>
+<button class="secondary" id="evidenceRun" type="submit">تحلیل شواهد</button>
+</form></details>
 <p id="knowledgeStatus" class="hint" role="status">برای دیدن فهرست، «نمایش منابع» را بزنید.</p>
 <div id="knowledgeRecords" class="memory-records"></div>
 <div class="row" id="knowledgePaging" hidden><button class="secondary" id="knowledgePrev" type="button">قبلی</button><button class="secondary" id="knowledgeNext" type="button">بعدی</button></div>

@@ -160,6 +160,20 @@ async function selfMemory(body,info,uid){
   if(!Number.isInteger(r.deleted)||r.deleted<0||r.deleted>(action==='delete'?1:150))bad();
   return {deleted:r.deleted};
 }
+// Mirror the small evidence protocol for independent response validation.
+function factDigits(s){return s.replace(/[۰-۹٠-٩]/g,c=>String('۰۱۲۳۴۵۶۷۸۹٠١٢٣٤٥٦٧٨٩'.indexOf(c)%10));}
+function factKey(s){
+  if(typeof s!=='string')return null;
+  const normalized=factDigits(s.normalize('NFKC').replace(/[يى]/g,'ی').replace(/ك/g,'ک').replace(/[‌‍]/g,' ').replace(/ـ/g,'').toLowerCase().normalize('NFD').replace(/\p{M}/gu,'')).trim().replace(/\s+/g,' ');
+  return normalized.length>=1&&normalized.length<=60&&/^[\p{L}\p{N}_ -]+$/u.test(normalized)&&/[\p{L}\p{N}]/u.test(normalized)?normalized:null;
+}
+function parseFactLine(line){
+  const parts=line.split('|').map(x=>x.trim());
+  if(parts.length!==3||!['fact','واقعیت'].includes(parts[0].toLowerCase()))return null;
+  const key=factKey(parts[1]),number=factDigits(parts[2]).replace('−','-');
+  if(!key||!(/^-?[0-9]{1,7}$/).test(number)||Math.abs(Number(number))>1000000)return null;
+  return {key,value:Number(number)};
+}
 // Knowledge uses only owner-approved local excerpts, not a neural generation job.
 async function selfKnowledge(body,info,uid){
   if(!info.knowledge)fail(503,'موتور دانش اختصاصی هنوز فعال نشده است.');
@@ -169,6 +183,11 @@ async function selfKnowledge(body,info,uid){
   const digestOk=v=>typeof v==='string'&&/^[a-f0-9]{64}$/.test(v);
   if(action==='list')req.offset=integer(body.offset,0,199,0);
   else if(action==='search')req.query=text(body.query,1000);
+  else if(action==='analyze'){
+    if(!['verify','sum'].includes(body.analysis)||!Array.isArray(body.keys)||body.keys.length!==(body.analysis==='verify'?1:2))fail(400,'نوع تحلیل یا نام داده نامعتبر است.');
+    req.operation=body.analysis;req.keys=body.keys.map(v=>factKey(text(v,60)));
+    if(req.keys.some(v=>!v)||new Set(req.keys).size!==req.keys.length)fail(400,'نام داده‌ها نامعتبر یا تکراری است.');
+  }
   else if(action==='add'){
     if(body.confirm!==true)fail(400,'تأیید بررسی و مجوز منبع لازم است.');
     req.title=text(body.title,200);req.url=text(body.url,2000);req.rights=text(body.rights,400);req.body=text(body.body,8000);req.confirm=true;
@@ -210,6 +229,27 @@ async function selfKnowledge(body,info,uid){
     const source_count=new Set(matches.map(x=>x.source_id)).size;
     if(r.source_count!==source_count)bad();
     return {status:r.status,matches,source_count};
+  }
+  if(action==='analyze'){
+    if(r.operation!==req.operation||!Array.isArray(r.keys)||r.keys.length!==req.keys.length||r.keys.some((v,i)=>v!==req.keys[i])||
+      !Array.isArray(r.matches)||r.matches.length>20||!Array.isArray(r.refs))bad();
+    if(r.state==='too_many'){
+      if(r.value!==null||r.refs.length||r.matches.length||r.source_count!==0)bad();
+      return {state:'too_many',value:null,refs:[],matches:[],source_count:0,operation:r.operation,keys:r.keys};
+    }
+    const matches=r.matches.map(x=>{
+      if(!validMeta(x)||!idOk(x.source_id)||!Number.isInteger(x.start)||!Number.isInteger(x.end)||x.start<0||x.end>8000||x.end<=x.start||x.end-x.start>200||typeof x.excerpt!=='string'||Array.from(x.excerpt).length!==x.end-x.start||!req.keys.includes(x.key)||!Number.isInteger(x.value)||Math.abs(x.value)>1000000)bad();
+      const p=parseFactLine(x.excerpt);
+      if(!p||p.key!==x.key||p.value!==x.value)bad();
+      return {source_id:x.source_id,title:x.title,url:x.url,rights:x.rights,sha256:x.sha256,start:x.start,end:x.end,excerpt:x.excerpt,key:x.key,value:x.value};
+    });
+    const source_count=new Set(matches.map(x=>x.source_id)).size;
+    const values=req.keys.map(key=>new Set(matches.filter(m=>m.key===key).map(m=>m.value)));
+    const state=values.some(v=>v.size>1)?'conflict':values.some(v=>!v.size)||source_count<2?'insufficient':req.operation==='verify'?'consistent':'combined';
+    const value=['consistent','combined'].includes(state)?values.reduce((sum,v)=>sum+[...v][0],0):null;
+    const refs=matches.map((_,i)=>i+1);
+    if(r.state!==state||r.value!==value||r.source_count!==source_count||r.refs.length!==refs.length||r.refs.some((v,i)=>v!==refs[i]))bad();
+    return {state,value,refs,matches,source_count,operation:r.operation,keys:r.keys};
   }
   if(action==='add'){
     if(!idOk(r.id)||!digestOk(r.sha256)||!Number.isInteger(r.passages)||r.passages<1||r.passages>100)bad();
