@@ -9,6 +9,7 @@ services:
       - ./server.py:/app/server.py:ro
       - ../../training:/azad:ro
       - azad-memory:/private-memory
+      - azad-knowledge:/private-knowledge
     environment:
       AZAD_AI_WORKER_TOKEN: ${AZAD_AI_WORKER_TOKEN:?Set a private random worker token}
       BIND_HOST: 0.0.0.0
@@ -18,6 +19,7 @@ services:
       PYTHONDONTWRITEBYTECODE: "1"
       PYTHONPATH: /azad
       AZAD_MEMORY_DB: ${AZAD_MEMORY_DB:-}
+      AZAD_KNOWLEDGE_DB: ${AZAD_KNOWLEDGE_DB:-}
     ports:
       - "127.0.0.1:8080:8080"
     restart: unless-stopped
@@ -57,3 +59,4 @@ networks:
 
 volumes:
   azad-memory: {}
+  azad-knowledge: {}

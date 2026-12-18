@@ -8,7 +8,7 @@ function element(){return {value:'',children:[],textContent:'',events:{},dataset
   setAttribute(){},addEventListener(name,fn){this.events[name]=fn;},
   append(...items){this.children.push(...items);},replaceChildren(...items){this.children=items;}
 };}
-async function harness(memory=false){
+async function harness(memory=false,knowledge=false){
   const nodes=Object.fromEntries([...html.matchAll(/\bid="([^"]+)"/g)].map(m=>[m[1],element()]));
   const tools=[...html.matchAll(/data-mode="([^"]+)"/g)].map(m=>({...element(),dataset:{mode:m[1]}}));
   const requests=[];
@@ -16,10 +16,13 @@ async function harness(memory=false){
   const ctx=vm.createContext({document:{getElementById:id=>nodes[id],querySelectorAll:()=>tools,createElement:()=>element()},
     AbortSignal,URL,setTimeout,fetch:async(url,options)=>{
       const body=JSON.parse(options.body);requests.push(body);
-      if(body.action==='status')return Response.json({engines:{self:{planner:true,memory,modes:['chat','video'],maxVideoSeconds:15}}});
+      if(body.action==='status')return Response.json({engines:{self:{planner:true,memory,knowledge,modes:['chat','video'],maxVideoSeconds:15}}});
       if(body.action==='plan')return Response.json(planner);
       if(body.action==='memory'&&body.operation==='list')return Response.json({records:[],next_offset:null});
       if(body.action==='memory'&&body.operation==='clear')return Response.json({deleted:1});
+      if(body.action==='knowledge'&&body.operation==='search')return Response.json({status:'matches',source_count:1,matches:[{title:'Project report',url:'https://example.test/report',excerpt:'Verified excerpt',matched_terms:['report'],rights:'owner'}]});
+      if(body.action==='knowledge'&&body.operation==='list')return Response.json({records:[],next_offset:null});
+      if(body.action==='knowledge'&&body.operation==='seed')return Response.json({added:10,skipped:0});
       if(body.action==='generate')return Response.json({state:'completed',text:'test'});
 
       throw new Error('Unexpected request');
@@ -74,4 +77,23 @@ test('memory checkbox defaults off and must be explicitly selected for each chat
   await nodes.memoryClear.events.click();
   assert.deepEqual(requests.at(-2),{action:'memory',operation:'clear',confirm:true});
   assert.equal(nodes.memoryConfirm.checked,false);
+});
+
+test('knowledge searches local evidence, not generation, and seeds only with confirmation',async()=>{
+  const {nodes,requests,ctx}=await harness(false,true);
+  vm.runInContext("selectMode('knowledge')",ctx);
+  assert.equal(nodes.knowledgePanel.hidden,false);
+  assert.equal(nodes.generate.disabled,false);
+  nodes.prompt.value='report';
+  await nodes.generateForm.events.submit({preventDefault(){}});
+  assert.deepEqual(requests.at(-1),{action:'knowledge',operation:'search',query:'report'});
+  assert.equal(nodes.result.children[0].children[0].href,'https://example.test/report');
+  assert.equal(nodes.result.children[0].children[1].textContent,'Verified excerpt');
+  const count=requests.length;
+  await nodes.seedAdd.events.click();
+  assert.equal(requests.length,count);
+  nodes.seedConfirm.checked=true;await nodes.seedAdd.events.click();
+  assert.deepEqual(requests.at(-2),{action:'knowledge',operation:'seed',confirm:true});
+  assert.equal(nodes.seedConfirm.checked,false);
+  assert.ok(requests.every(p=>p.action!=='generate'));
 });

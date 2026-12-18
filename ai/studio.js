@@ -2,8 +2,8 @@ const $=id=>document.getElementById(id);
 const base='https://ouqojodxcipwfmdywmsb.supabase.co';
 const key='sb_publishable_Ne_99-zqSB9ln1k3XRfbvA_WyxZPhKK';
 const endpoint=base+'/functions/v1/azad-ai';
-const titles={auto:'انتخاب خودکار ابزار',audio:'تنظیم فایل صوتی',chat:'گفتگو و تحلیل',search:'جستجوی هوشمند',image:'ساخت تصویر',video:'ساخت ویدیو',music:'ساخت ترانه'};
-let mode='chat',client=null,authorized=false,engines={},pending=null,running=false,blobUrl=null,memoryOffset=0,memoryNext=null;
+const titles={auto:'انتخاب خودکار ابزار',audio:'تنظیم فایل صوتی',chat:'گفتگو و تحلیل',search:'جستجوی هوشمند',knowledge:'موتور دانش اختصاصی',image:'ساخت تصویر',video:'ساخت ویدیو',music:'ساخت ترانه'};
+let mode='chat',client=null,authorized=false,engines={},pending=null,running=false,blobUrl=null,memoryOffset=0,memoryNext=null,knowledgeOffset=0,knowledgeNext=null;
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 function message(s){$('resultStatus').textContent=s;}
 function authMessage(s){$('authStatus').textContent=s;}
@@ -19,14 +19,16 @@ function selectMode(next){
   $('promptLabel').textContent=mode==='music'?'سبک، احساس، سازها و ویژگی‌های صدا':mode==='video'?'شرح صحنه و حرکت':mode==='image'?'شرح تصویر':'درخواست شما';
   updateAvailability();
 }
-function modeAvailable(){return mode==='auto'?engines.self?.planner===true:engines.self?.modes?.includes(mode);}
+function modeAvailable(){return mode==='auto'?engines.self?.planner===true:mode==='knowledge'?engines.self?.knowledge===true:engines.self?.modes?.includes(mode);}
 function updateAvailability(){
   const info=engines.self,available=modeAvailable();
-  $('generate').textContent=mode==='auto'?'تشخیص ابزار':'ارسال درخواست';
+  $('generate').textContent=mode==='auto'?'تشخیص ابزار':mode==='knowledge'?'جست‌وجو در منابع':'ارسال درخواست';
+  $('engineTitle').textContent=mode==='knowledge'?'نمایه منابع بررسی‌شده':'مدل اختصاصی آزاد اندیشان (آموزش از صفر)';
+  $('engineNote').textContent=mode==='knowledge'?'نتیجه شامل نقل مستقیم از متن ثبت‌شده است؛ پاسخ تولیدشده یا تأیید مستقل صحت منبع نیست.':'پردازش پس از آموزش و تأیید مدل اختصاصی، فقط روی سرور خودمان و با مجوز مدیریت انجام می‌شود.';
   $('duration').max=String(info?.maxVideoSeconds||15);
   if(Number($('duration').value)>Number($('duration').max))$('duration').value=$('duration').max;
   $('durationHint').textContent='مدت قابل اجرا به مدل نصب‌شده و توان سخت‌افزار اختصاصی بستگی دارد.';
-  $('prompt').maxLength=mode==='music'?($('lyrics').value.trim()?1024:2000):8000;
+  $('prompt').maxLength=mode==='knowledge'?1000:mode==='music'?($('lyrics').value.trim()?1024:2000):8000;
   $('engineHint').textContent=available?(authorized?(mode==='auto'?'ابزار مناسب پیشنهاد می‌شود؛ هیچ کاری بدون تأیید شما اجرا نمی‌شود.':'موتور آماده دریافت درخواست است.'):'برای استفاده از این موتور وارد حساب مالک شوید.'):'این قابلیت هنوز روی موتور اختصاصی فعال نشده است.';
   $('generate').disabled=running||!authorized||!available;$('audioRender').disabled=running;
   for(const b of document.querySelectorAll('[data-mode]'))b.disabled=running;
@@ -39,6 +41,13 @@ function updateAvailability(){
   $('memoryClear').disabled=running||!memoryAvailable||!$('memoryConfirm').checked;
   $('memoryPrev').disabled=running||memoryOffset===0;
   $('memoryNext').disabled=running||memoryNext===null;
+  const knowledgeAvailable=authorized&&info?.knowledge===true&&mode==='knowledge';
+  $('knowledgePanel').hidden=!knowledgeAvailable;
+  for(const id of ['knowledgeRefresh','sourceTitle','sourceUrl','sourceRights','sourceText','sourceConfirm','seedConfirm'])$(id).disabled=running||!knowledgeAvailable;
+  $('sourceSave').disabled=running||!knowledgeAvailable||!$('sourceConfirm').checked;
+  $('seedAdd').disabled=running||!knowledgeAvailable||!$('seedConfirm').checked;
+  $('knowledgePrev').disabled=running||knowledgeOffset===0;
+  $('knowledgeNext').disabled=running||knowledgeNext===null;
 
 }
 async function call(body,auth=false){
@@ -58,7 +67,7 @@ async function status(){
     const r=await call({action:'status'});engines=r.engines||{};
     const ready=engines.self?.modes?.length>0;
     $('connection').textContent=ready?'موتور اختصاصی پیکربندی شده است · ابزار صوتی محلی فعال است.':'مدل اختصاصی هنوز برای استفاده روی سایت فعال نشده؛ تنظیم صوتی روی دستگاه در دسترس است.';
-    if(ready||engines.self?.memory===true)$('loginForm').hidden=authorized;
+    if(ready||engines.self?.memory===true||engines.self?.knowledge===true)$('loginForm').hidden=authorized;
   }catch{$('connection').textContent='سرور پردازش در دسترس نیست؛ تنظیم صوتی محلی همچنان فعال است.';}
   updateAvailability();
 }
@@ -108,7 +117,7 @@ $('mfaForm').addEventListener('submit',async e=>{
   catch(err){authMessage(err.message);}finally{button.disabled=false;}
 });
 $('logout').addEventListener('click',async()=>{
-  authorized=false;pending=null;clearOutput();resetMemory();$('prompt').value='';$('mfaForm').hidden=true;$('loginForm').hidden=false;$('logout').hidden=true;
+  authorized=false;pending=null;clearOutput();resetMemory();resetKnowledge();$('prompt').value='';$('mfaForm').hidden=true;$('loginForm').hidden=false;$('logout').hidden=true;
   try{await client?.auth.signOut({scope:'local'});}catch{}
   authMessage('خارج شدید.');updateAvailability();message('هنوز درخواستی ارسال نشده است.');
 });
@@ -165,9 +174,9 @@ $('generateForm').addEventListener('submit',async e=>{
   e.preventDefault();if(running||!authorized||!modeAvailable())return;
   pending=null;running=true;updateAvailability();clearOutput();message('در حال ارسال درخواست…');
   const requestedPrompt=$('prompt').value.trim();
-  const p=mode==='auto'?{action:'plan',prompt:requestedPrompt}:{action:'generate',engine:'self',mode,prompt:requestedPrompt,depth:$('depth').value,imageSize:$('imageSize').value,duration:Number($('duration').value),resolution:$('resolution').value,ratio:$('ratio').value,lyrics:$('lyrics').value.trim(),voice:$('voice').value,songDuration:$('songDuration').value?Number($('songDuration').value):null,format:$('format').value};
+  const p=mode==='auto'?{action:'plan',prompt:requestedPrompt}:mode==='knowledge'?{action:'knowledge',operation:'search',query:requestedPrompt}:{action:'generate',engine:'self',mode,prompt:requestedPrompt,depth:$('depth').value,imageSize:$('imageSize').value,duration:Number($('duration').value),resolution:$('resolution').value,ratio:$('ratio').value,lyrics:$('lyrics').value.trim(),voice:$('voice').value,songDuration:$('songDuration').value?Number($('songDuration').value):null,format:$('format').value};
   if(p.action==='generate'&&mode==='chat'&&!$('memoryChoice').hidden&&$('useMemory').checked){p.memory=true;$('useMemory').checked=false;}
-  try{const r=await call(p,true);if(p.action==='plan')showPlan(r,requestedPrompt);else if(r.state==='completed')showResult(r);else if(r.ticket){pending=r.ticket;await poll();}else throw Error('پاسخ نامعتبر از موتور.');}
+  try{const r=await call(p,true);if(p.action==='plan')showPlan(r,requestedPrompt);else if(p.action==='knowledge')showKnowledge(r);else if(r.state==='completed')showResult(r);else if(r.ticket){pending=r.ticket;await poll();}else throw Error('پاسخ نامعتبر از موتور.');}
   catch(err){message(err.message||'درخواست انجام نشد.');}
   finally{running=false;updateAvailability();}
 });
@@ -219,6 +228,82 @@ $('memoryClear').addEventListener('click',()=>{
   if(!$('memoryConfirm').checked)return;
   return memoryOperation(async()=>{
     await call({action:'memory',operation:'clear',confirm:true},true);resetMemory();await memoryList(0);memoryMessage('همه موارد حافظه پاک شدند.');
+  });
+});
+function knowledgeMessage(text){$('knowledgeStatus').textContent=text;}
+function resetKnowledge(){
+  knowledgeOffset=0;knowledgeNext=null;
+  for(const id of ['sourceTitle','sourceUrl','sourceRights','sourceText'])$(id).value='';
+  $('sourceConfirm').checked=false;$('seedConfirm').checked=false;$('knowledgeRecords').replaceChildren();$('knowledgePaging').hidden=true;
+  knowledgeMessage('برای دیدن فهرست، «نمایش منابع» را بزنید.');
+}
+function sourceLink(item){
+  const url=safeUrl(item.url);if(!url)throw Error('نشانی منبع معتبر نیست.');
+  const link=node('a',item.title);link.href=url;link.target='_blank';link.rel='noopener noreferrer';return link;
+}
+function showKnowledge(r){
+  clearOutput();
+  if(!Array.isArray(r.matches)||!['matches','no_match'].includes(r.status))throw Error('پاسخ موتور دانش نامعتبر است.');
+  if(r.status==='no_match'){message('در منابع ثبت‌شده، عبارت مرتبطی پیدا نشد. موتور پاسخ ساختگی تولید نکرد.');return;}
+  for(const item of r.matches){
+    const block=node('article');block.className='evidence';
+    block.append(sourceLink(item),node('p',item.excerpt));
+    const label=node('p','واژه‌های مشترک: '+item.matched_terms.join('، ')+' · مجوز/اعتبار ثبت‌شده: '+item.rights);label.className='hint';
+    block.append(label);$('result').append(block);
+  }
+  message(r.matches.length+' بخش مرتبط از '+r.source_count+' منبع ثبت‌شده؛ ارتباط واژگانی، صحت پاسخ را تضمین نمی‌کند.');
+}
+async function knowledgeList(offset=0){
+  const r=await call({action:'knowledge',operation:'list',offset},true);
+  if(!Array.isArray(r.records))throw Error('فهرست منابع نامعتبر است.');
+  knowledgeOffset=offset;knowledgeNext=r.next_offset;
+  $('knowledgeRecords').replaceChildren();
+  for(const item of r.records){
+    const detail=node('article');detail.className='memory-record';
+    detail.append(sourceLink(item),node('p',item.rights+' · '+item.characters+' نویسه'));
+    const view=node('button','متن ثبت‌شده');view.type='button';view.className='secondary';
+    view.addEventListener('click',()=>knowledgeOperation(async()=>{
+      const r=await call({action:'knowledge',operation:'get',id:item.id},true);
+      clearOutput();
+      if(!r.record){message('این منبع دیگر در دسترس نیست.');return;}
+      $('result').append(sourceLink(r.record),node('p',r.record.body));
+      message('متن کامل ذخیره‌شده منبع؛ هش متن تأیید شد.');
+    }));
+    detail.append(view);
+    const remove=node('button','حذف منبع');remove.className='secondary danger';remove.type='button';
+    remove.addEventListener('click',()=>knowledgeOperation(async()=>{
+      await call({action:'knowledge',operation:'delete',id:item.id},true);clearOutput();message('منبع حذف شد؛ برای نتیجه جدید، دوباره جست‌وجو کنید.');
+      await knowledgeList(0);knowledgeMessage('منبع و نمایه آن حذف شد.');
+    }));
+    detail.append(remove);$('knowledgeRecords').append(detail);
+  }
+  $('knowledgePaging').hidden=!knowledgeOffset&&knowledgeNext===null;
+  knowledgeMessage(r.records.length?'منابع ثبت‌شده':'هنوز منبعی ثبت نشده است.');
+}
+async function knowledgeOperation(fn){
+  if(running||!authorized||engines.self?.knowledge!==true||mode!=='knowledge')return;
+  running=true;updateAvailability();
+  try{await fn();}catch(err){knowledgeMessage(err.message||'عملیات منابع انجام نشد.');}
+  finally{running=false;updateAvailability();}
+}
+$('knowledgeRefresh').addEventListener('click',()=>knowledgeOperation(()=>knowledgeList(0)));
+$('knowledgePrev').addEventListener('click',()=>knowledgeOperation(()=>knowledgeList(Math.max(0,knowledgeOffset-15))));
+$('knowledgeNext').addEventListener('click',()=>knowledgeOperation(()=>knowledgeNext===null?Promise.resolve():knowledgeList(knowledgeNext)));
+$('sourceConfirm').addEventListener('change',updateAvailability);
+$('seedConfirm').addEventListener('change',updateAvailability);
+$('knowledgeAddForm').addEventListener('submit',e=>{
+  e.preventDefault();if(!$('sourceConfirm').checked)return;
+  return knowledgeOperation(async()=>{
+    await call({action:'knowledge',operation:'add',title:$('sourceTitle').value.trim(),url:$('sourceUrl').value.trim(),rights:$('sourceRights').value.trim(),body:$('sourceText').value.trim(),confirm:true},true);
+    for(const id of ['sourceTitle','sourceUrl','sourceRights','sourceText'])$(id).value='';
+    $('sourceConfirm').checked=false;await knowledgeList(0);knowledgeMessage('منبع ثبت و نمایه‌سازی شد.');
+  });
+});
+$('seedAdd').addEventListener('click',()=>{
+  if(!$('seedConfirm').checked)return;
+  return knowledgeOperation(async()=>{
+    const r=await call({action:'knowledge',operation:'seed',confirm:true},true);
+    $('seedConfirm').checked=false;await knowledgeList(0);knowledgeMessage(r.added+' منبع افزوده شد؛ '+r.skipped+' مورد تکراری یا خارج از ظرفیت بود.');
   });
 });
 for(const id of ['speed','gain','bass','treble']){

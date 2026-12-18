@@ -1,0 +1,211 @@
+{
+  "schema": "azad-knowledge-v1",
+  "source_count": 10,
+  "queries": 24,
+  "answerable": 20,
+  "top1_correct": 20,
+  "top3_correct": 20,
+  "no_match_tests": 4,
+  "no_match_correct": 4,
+  "results": [
+    {
+      "query": "شبکه بازگشتی چند پارامتر دارد؟",
+      "expected": "cpu",
+      "top": "cpu",
+      "top3": [
+        "cpu",
+        "gateway",
+        "expanded"
+      ]
+    },
+    {
+      "query": "RNN diagnostic validation records",
+      "expected": "cpu",
+      "top": "cpu",
+      "top3": [
+        "cpu",
+        "corpus"
+      ]
+    },
+    {
+      "query": "پیکره اولیه سعدی و عطار",
+      "expected": "corpus",
+      "top": "corpus",
+      "top3": [
+        "corpus",
+        "cpu"
+      ]
+    },
+    {
+      "query": "classical authors Attar held out",
+      "expected": "corpus",
+      "top": "corpus",
+      "top3": [
+        "corpus",
+        "planner",
+        "reasoning"
+      ]
+    },
+    {
+      "query": "ترنسفورمر توسعه یافته ۱۸۰ سند",
+      "expected": "expanded",
+      "top": "expanded",
+      "top3": [
+        "expanded",
+        "corpus"
+      ]
+    },
+    {
+      "query": "expanded Transformer random weights",
+      "expected": "expanded",
+      "top": "expanded",
+      "top3": [
+        "expanded"
+      ]
+    },
+    {
+      "query": "دستورپذیری کپی کد و شمارش",
+      "expected": "instruction",
+      "top": "instruction",
+      "top3": [
+        "instruction"
+      ]
+    },
+    {
+      "query": "instruction tuning parity counting",
+      "expected": "instruction",
+      "top": "instruction",
+      "top3": [
+        "instruction"
+      ]
+    },
+    {
+      "query": "استدلال حسابی ماشین حساب قطعی",
+      "expected": "reasoning",
+      "top": "reasoning",
+      "top3": [
+        "reasoning",
+        "memory"
+      ]
+    },
+    {
+      "query": "arithmetic reasoning deterministic calculator",
+      "expected": "reasoning",
+      "top": "reasoning",
+      "top3": [
+        "reasoning"
+      ]
+    },
+    {
+      "query": "موتور تصمیم گیری ۵۲۵ نمونه",
+      "expected": "planner",
+      "top": "planner",
+      "top3": [
+        "planner",
+        "gateway",
+        "cpu"
+      ]
+    },
+    {
+      "query": "hybrid routing classifier requests",
+      "expected": "planner",
+      "top": "planner",
+      "top3": [
+        "planner"
+      ]
+    },
+    {
+      "query": "ظرفیت یادداشت حافظه خصوصی",
+      "expected": "memory",
+      "top": "memory",
+      "top3": [
+        "memory",
+        "context"
+      ]
+    },
+    {
+      "query": "SQLite owner scoped notes",
+      "expected": "memory",
+      "top": "memory",
+      "top3": [
+        "memory",
+        "gateway"
+      ]
+    },
+    {
+      "query": "زمینه طولانی ۵۱۲ توکن بایتی",
+      "expected": "context",
+      "top": "context",
+      "top3": [
+        "context"
+      ]
+    },
+    {
+      "query": "longer context checkpoint 512 byte tokens",
+      "expected": "context",
+      "top": "context",
+      "top3": [
+        "context"
+      ]
+    },
+    {
+      "query": "درگاه دسترسی نشست معتبر",
+      "expected": "gateway",
+      "top": "gateway",
+      "top3": [
+        "gateway"
+      ]
+    },
+    {
+      "query": "authenticated owner session switches",
+      "expected": "gateway",
+      "top": "gateway",
+      "top3": [
+        "gateway",
+        "memory"
+      ]
+    },
+    {
+      "query": "تنظیم صوتی صدای بم و زیر",
+      "expected": "media",
+      "top": "media",
+      "top3": [
+        "media"
+      ]
+    },
+    {
+      "query": "browser audio playback pitch WAV",
+      "expected": "media",
+      "top": "media",
+      "top3": [
+        "media"
+      ]
+    },
+    {
+      "query": "قیمت نفت برنت",
+      "expected": null,
+      "top": null,
+      "top3": []
+    },
+    {
+      "query": "weather forecast Hamburg",
+      "expected": null,
+      "top": null,
+      "top3": []
+    },
+    {
+      "query": "پایتخت ژاپن توکیو",
+      "expected": null,
+      "top": null,
+      "top3": []
+    },
+    {
+      "query": "photosynthesis chlorophyll",
+      "expected": null,
+      "top": null,
+      "top3": []
+    }
+  ],
+  "external_ai_used": false,
+  "validated_for_general_knowledge": false
+}

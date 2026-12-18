@@ -8,11 +8,13 @@ const settings=new Map([
 globalThis.Deno={env:{get:k=>settings.get(k)},serve:fn=>{handler=fn;}};
 let role={role:'admin',is_owner:true,password_only:false},calls=[],workerResult={state:'completed',text:'تست'};
 let memoryResult={records:[],next_offset:null};
+let knowledgeResult={status:'no_match',matches:[],source_count:0};
 let plannerResult={version:'azad-planner-v1',intent:'video',mode:'video',status:'ready',reason:'explicit_intent',confirmation_required:true};
 globalThis.fetch=async (url,options={})=>{
   calls.push([String(url),options]);
   if(String(url).endsWith('/auth/v1/user'))return Response.json({id:'owner-id',email_confirmed_at:'2026-01-01',is_anonymous:false});
   if(String(url).includes('/rest/v1/staff_roles'))return Response.json(role?[role]:[]);
+  if(String(url)==='https://worker.example/v1/knowledge'&&options.method==='POST')return Response.json(knowledgeResult);
   if(String(url)==='https://worker.example/v1/memory'&&options.method==='POST')return Response.json(memoryResult);
   if(String(url)==='https://worker.example/v1/plan'&&options.method==='POST')return Response.json(plannerResult);
   if(String(url)==='https://worker.example/v1/jobs'&&options.method==='POST')return Response.json({state:'queued',id:'local-job-123'});
@@ -157,4 +159,51 @@ test('chat consent is explicit; memory only uses authenticated identity and neve
   settings.delete('AZAD_AI_MEMORY_ENABLED');
   assert.equal((await invoke({action:'generate',engine:'self',mode:'chat',prompt:'hello',memory:true})).status,503);
   workerResult={state:'completed',text:'test'};
+});
+
+test('knowledge is separately disabled, owner-only, and never starts a model job',async()=>{
+  calls=[];
+  assert.equal((await invoke({action:'knowledge',operation:'search',query:'test'})).status,503);
+  settings.set('AZAD_AI_KNOWLEDGE_ENABLED','true');
+  settings.set('AZAD_AI_TRAINED_MODEL_READY','false');
+  assert.equal((await (await invoke({action:'status'},{auth:false})).json()).engines.self.knowledge,true);
+  assert.equal((await invoke({action:'knowledge',operation:'search',query:'test'},{auth:false})).status,401);
+  role={role:'member',is_owner:false};assert.equal((await invoke({action:'knowledge',operation:'search',query:'test'})).status,403);
+  role={role:'admin',is_owner:true,password_only:false};
+  const source={action:'knowledge',operation:'add',title:'source',url:'https://example.test',rights:'owner',body:'text'};
+  assert.equal((await invoke(source)).status,400);
+  assert.equal((await invoke({...source,url:'file:///etc/passwd',confirm:true})).status,400);
+  assert.equal((await invoke({action:'knowledge',operation:'seed'})).status,400);
+  assert.ok(calls.every(c=>c[0].startsWith('https://db.example.test')));
+  calls=[];
+  knowledgeResult={id:'a'.repeat(32),sha256:'b'.repeat(64),passages:1};
+  assert.equal((await invoke({...source,confirm:true,owner:'victim'})).status,200);
+  assert.deepEqual(JSON.parse(calls.find(c=>c[0].endsWith('/v1/knowledge'))[1].body),
+    {action:'add',owner:'owner-id',title:'source',url:'https://example.test',rights:'owner',body:'text',confirm:true});
+  knowledgeResult={status:'no_match',matches:[],source_count:0};
+  assert.deepEqual(await (await invoke({action:'knowledge',operation:'search',query:'unrelated',owner:'victim'})).json(),knowledgeResult);
+  assert.ok(calls.every(c=>!c[0].includes('/v1/jobs')));
+  settings.set('AZAD_AI_TRAINED_MODEL_READY','true');
+  assert.equal((await invoke({action:'generate',engine:'self',mode:'knowledge',prompt:'test'})).status,503);
+});
+test('knowledge validates exact source excerpts and removes unknown fields',async()=>{
+  const entry={source_id:'a'.repeat(32),title:'source',url:'https://example.test',rights:'owner',sha256:'b'.repeat(64),start:0,end:3,excerpt:'a🚀b',matched_terms:['test']};
+  const valid={status:'matches',matches:[entry],source_count:1};
+  knowledgeResult={...valid,matches:[{...entry,owner:'private',script:'untrusted'}]};
+  const r=await invoke({action:'knowledge',operation:'search',query:'test'});
+  assert.equal(r.status,200);assert.deepEqual(await r.json(),valid);
+  for(const payload of [
+    {...valid,source_count:2},
+    {...valid,status:'no_match'},
+    {...valid,matches:[{...entry,excerpt:'longer text'}]},
+    {...valid,matches:[{...entry,url:'javascript:alert(1)'}]},
+    {...valid,matches:[{...entry,sha256:'bad'}]},
+    {...valid,matches:[{...entry,start:-1}]}
+  ]){knowledgeResult=payload;assert.equal((await invoke({action:'knowledge',operation:'search',query:'test'})).status,502);}
+  const body='a🚀b';const sha256=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(body)))).map(n=>n.toString(16).padStart(2,'0')).join('');
+  knowledgeResult={record:{id:entry.source_id,title:entry.title,url:entry.url,rights:entry.rights,sha256,created:123,body,owner:'not-returned'}};
+  const get=await invoke({action:'knowledge',operation:'get',id:entry.source_id,owner:'victim'});
+  assert.equal(get.status,200);assert.equal((await get.json()).record.owner,undefined);
+  knowledgeResult.record.body='tampered';assert.equal((await invoke({action:'knowledge',operation:'get',id:entry.source_id})).status,502);
+  settings.delete('AZAD_AI_KNOWLEDGE_ENABLED');
 });

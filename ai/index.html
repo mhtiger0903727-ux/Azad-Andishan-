@@ -20,6 +20,7 @@
 <button data-mode="auto" aria-pressed="false" type="button">✧ انتخاب خودکار ابزار</button>
 <button data-mode="chat" aria-pressed="true" type="button">✦ گفتگو و تحلیل</button>
 <button data-mode="search" aria-pressed="false" type="button">⌕ جستجوی هوشمند</button>
+<button data-mode="knowledge" aria-pressed="false" type="button">▤ موتور دانش</button>
 <button data-mode="image" aria-pressed="false" type="button">▧ ساخت تصویر</button>
 <button data-mode="video" aria-pressed="false" type="button">▷ ساخت ویدیو</button>
 <button data-mode="music" aria-pressed="false" type="button">♫ ساخت ترانه</button>
@@ -29,7 +30,7 @@
 <section class="panel" id="remotePane">
 <h2 id="modeTitle">گفتگو و تحلیل</h2>
 <form id="generateForm">
-<p><strong>مدل اختصاصی آزاد اندیشان (آموزش از صفر)</strong></p>
+<p><strong id="engineTitle">مدل اختصاصی آزاد اندیشان (آموزش از صفر)</strong></p>
 <p class="hint" id="engineHint"></p>
 <label id="promptLabel" for="prompt">درخواست شما</label><textarea id="prompt" rows="6" maxlength="8000" required placeholder="موضوع یا ایده‌ات را بنویس…"></textarea>
 <div id="chatOptions"><label for="depth">عمق پاسخ</label><select id="depth"><option value="normal">عادی</option><option value="deep">تحلیل عمیق</option><option value="creative">خلاقانه</option></select></div>
@@ -37,7 +38,7 @@
 <div id="imageOptions" hidden><label for="imageSize">ابعاد تصویر</label><select id="imageSize"><option value="square_hd">مربع</option><option value="landscape_16_9">افقی</option><option value="portrait_16_9">عمودی</option></select></div>
 <div id="videoOptions" hidden><div class="fields"><div><label for="duration">مدت ویدیو (ثانیه)</label><input id="duration" type="number" min="1" max="15" step="1" value="10"></div><div><label for="resolution">کیفیت</label><select id="resolution"><option value="480P">480p</option><option value="768P" selected>768p</option></select></div><div><label for="ratio">نسبت تصویر</label><select id="ratio"><option value="16:9">16:9</option><option value="9:16">9:16</option><option value="1:1">1:1</option></select></div></div><p class="hint" id="durationHint"></p></div>
 <div id="musicOptions" hidden><label for="lyrics">متن ترانه (اختیاری)</label><textarea id="lyrics" rows="4" maxlength="5000" placeholder="متن ترانه خودت…"></textarea><div class="fields"><div><label for="voice">نوع آواز</label><select id="voice"><option value="">انتخاب موتور</option><option value="male">مردانه</option><option value="female">زنانه</option></select></div><div><label for="songDuration">مدت آهنگ</label><select id="songDuration"><option value="">خودکار</option><option value="120">۲ دقیقه</option><option value="180">۳ دقیقه</option><option value="240">۴ دقیقه</option><option value="300">۵ دقیقه</option></select></div><div><label for="format">فرمت</label><select id="format"><option value="mp3">MP3</option><option value="wav">WAV</option><option value="flac">FLAC</option></select></div></div></div>
-<p class="hint">پردازش پس از آموزش و تأیید مدل اختصاصی، فقط روی سرور خودمان و با مجوز مدیریت انجام می‌شود.</p>
+<p class="hint" id="engineNote">پردازش پس از آموزش و تأیید مدل اختصاصی، فقط روی سرور خودمان و با مجوز مدیریت انجام می‌شود.</p>
 <button class="primary" id="generate" type="submit" disabled>ارسال درخواست</button>
 </form>
 </section>
@@ -65,6 +66,24 @@
 <div id="memoryRecords" class="memory-records"></div>
 <div class="row" id="memoryPaging" hidden><button class="secondary" id="memoryPrev" type="button">قبلی</button><button class="secondary" id="memoryNext" type="button">بعدی</button></div>
 <div class="memory-clear"><label class="check-line"><input type="checkbox" id="memoryConfirm"> تأیید حذف همه یادداشت‌ها و گفتگوهای ذخیره‌شده</label><button class="secondary danger" id="memoryClear" type="button" disabled>پاک کردن همه حافظه</button></div>
+</section>
+<section class="panel knowledge-panel" id="knowledgePanel" hidden aria-labelledby="knowledgeTitle">
+<div class="row"><h2 id="knowledgeTitle">مدیریت منابع دانش</h2><button class="secondary" id="knowledgeRefresh" type="button">نمایش منابع</button></div>
+<p class="hint">فقط متن‌هایی را وارد کنید که بررسی کرده‌اید و حق استفاده از آن‌ها را دارید. نشانی منبع برای ارجاع ثبت می‌شود؛ سایت از آن نشانی فایل دریافت نمی‌کند.</p>
+<details class="knowledge-add"><summary>افزودن منبع جدید</summary>
+<form id="knowledgeAddForm">
+<label for="sourceTitle">عنوان منبع</label><input id="sourceTitle" maxlength="200" required>
+<label for="sourceUrl">نشانی HTTPS منبع</label><input id="sourceUrl" type="url" maxlength="2000" dir="ltr" required placeholder="https://…">
+<label for="sourceRights">مجوز استفاده / نام نویسنده یا ناشر</label><input id="sourceRights" maxlength="400" required>
+<label for="sourceText">متن بررسی‌شده منبع</label><textarea id="sourceText" rows="5" maxlength="8000" required></textarea>
+<label class="check-line"><input id="sourceConfirm" type="checkbox" required> من این متن و مجوز استفاده از آن را بررسی کرده‌ام.</label>
+<button class="primary" id="sourceSave" type="submit" disabled>ثبت و نمایه‌سازی</button></form>
+</details>
+<details class="knowledge-add"><summary>منابع اولیه پروژه</summary><p class="hint">ده خلاصه فارسی و انگلیسی از گزارش‌های آزمایشی خود آزاد اندیشان؛ دانش عمومی نیستند.</p>
+<label class="check-line"><input id="seedConfirm" type="checkbox"> افزودن خلاصه‌های مستند پروژه را تأیید می‌کنم.</label><button class="secondary" id="seedAdd" type="button" disabled>افزودن منابع اولیه</button></details>
+<p id="knowledgeStatus" class="hint" role="status">برای دیدن فهرست، «نمایش منابع» را بزنید.</p>
+<div id="knowledgeRecords" class="memory-records"></div>
+<div class="row" id="knowledgePaging" hidden><button class="secondary" id="knowledgePrev" type="button">قبلی</button><button class="secondary" id="knowledgeNext" type="button">بعدی</button></div>
 </section>
 </main><footer>آزاد اندیشان · استودیو هوش مصنوعی</footer>
 </body></html>

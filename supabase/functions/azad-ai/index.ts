@@ -18,8 +18,9 @@ function config(){
   const workerReady=!!(selfUrl&&!selfUrl.search&&!selfUrl.hash&&env('AZAD_AI_WORKER_TOKEN').length>=32);
   const readyModes=enabled&&workerReady&&signed?selfModes:[];
   const memory=workerReady&&env('AZAD_AI_MEMORY_ENABLED')==='true';
+  const knowledge=workerReady&&env('AZAD_AI_KNOWLEDGE_ENABLED')==='true';
   return {
-    self:{modes:readyModes,planner:readyModes.length>0&&env('AZAD_AI_PLANNER_ENABLED')==='true',memory,maxVideoSeconds:Number.isInteger(max)&&max>0?max:15},
+    self:{modes:readyModes,planner:readyModes.length>0&&env('AZAD_AI_PLANNER_ENABLED')==='true',memory,knowledge,maxVideoSeconds:Number.isInteger(max)&&max>0?max:15},
   };
 }
 async function provider(url,options={},timeout=35000){
@@ -159,6 +160,68 @@ async function selfMemory(body,info,uid){
   if(!Number.isInteger(r.deleted)||r.deleted<0||r.deleted>(action==='delete'?1:150))bad();
   return {deleted:r.deleted};
 }
+// Knowledge uses only owner-approved local excerpts, not a neural generation job.
+async function selfKnowledge(body,info,uid){
+  if(!info.knowledge)fail(503,'موتور دانش اختصاصی هنوز فعال نشده است.');
+  const action=body.operation,req={action,owner:uid};
+  const text=(v,max)=>{if(typeof v!=='string'||!v.trim()||v.trim().length>max||v.includes('\0'))fail(400,'متن منبع یا پرسش نامعتبر است.');return v.trim();};
+  const idOk=v=>typeof v==='string'&&/^[a-f0-9]{32}$/.test(v);
+  const digestOk=v=>typeof v==='string'&&/^[a-f0-9]{64}$/.test(v);
+  if(action==='list')req.offset=integer(body.offset,0,199,0);
+  else if(action==='search')req.query=text(body.query,1000);
+  else if(action==='add'){
+    if(body.confirm!==true)fail(400,'تأیید بررسی و مجوز منبع لازم است.');
+    req.title=text(body.title,200);req.url=text(body.url,2000);req.rights=text(body.rights,400);req.body=text(body.body,8000);req.confirm=true;
+    if(!httpsUrl(req.url)||/[\\\s]/.test(req.url))fail(400,'نشانی منبع باید HTTPS معتبر باشد.');
+  }else if(action==='delete'||action==='get'){
+    if(!idOk(body.id))fail(400,'شناسه منبع نامعتبر است.');
+    req.id=body.id;
+  }else if(action==='seed'){
+    if(body.confirm!==true)fail(400,'تأیید افزودن خلاصه‌های پروژه لازم است.');
+    req.confirm=true;
+  }else fail(400,'درخواست موتور دانش نامعتبر است.');
+  const payload=JSON.stringify(req);
+  if(encoder.encode(payload).length>=25000)fail(413,'حجم متن منبع بیش از حد مجاز است.');
+  const r=await provider(workerPath('/v1/knowledge'),{method:'POST',headers:workerHeaders(),body:payload});
+  const bad=()=>fail(502,'پاسخ موتور دانش نامعتبر است.');
+  if(!r||typeof r!=='object')bad();
+  const validMeta=x=>x&&typeof x.title==='string'&&x.title.length<=400&&typeof x.url==='string'&&x.url.length<=4000&&httpsUrl(x.url)&&typeof x.rights==='string'&&x.rights.length<=800&&digestOk(x.sha256);
+  if(action==='list'){
+    if(!Array.isArray(r.records)||r.records.length>15||!(r.next_offset===null||(Number.isInteger(r.next_offset)&&r.next_offset===req.offset+15&&r.next_offset<200)))bad();
+    return {records:r.records.map(x=>{
+      if(!validMeta(x)||!idOk(x.id)||!Number.isSafeInteger(x.created)||x.created<0||!Number.isInteger(x.characters)||x.characters<1||x.characters>8000)bad();
+      return {id:x.id,title:x.title,url:x.url,rights:x.rights,sha256:x.sha256,characters:x.characters,created:x.created};
+    }),next_offset:r.next_offset};
+  }
+  if(action==='get'){
+    if(r.record===null)return {record:null};
+    const x=r.record;
+    if(!validMeta(x)||x.id!==req.id||!Number.isSafeInteger(x.created)||x.created<0||typeof x.body!=='string'||!x.body||Array.from(x.body).length>8000)bad();
+    const actualDigest=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',encoder.encode(x.body)))).map(n=>n.toString(16).padStart(2,'0')).join('');
+    if(actualDigest!==x.sha256)bad();
+    return {record:{id:x.id,title:x.title,url:x.url,rights:x.rights,sha256:x.sha256,created:x.created,body:x.body}};
+  }
+  if(action==='search'){
+    if(!Array.isArray(r.matches)||r.matches.length>6||!['matches','no_match'].includes(r.status)||r.status!==(r.matches.length?'matches':'no_match'))bad();
+    const matches=r.matches.map(x=>{
+      if(!validMeta(x)||!idOk(x.source_id)||!Number.isInteger(x.start)||!Number.isInteger(x.end)||x.start<0||x.end>8000||x.end<=x.start||x.end-x.start>700||typeof x.excerpt!=='string'||Array.from(x.excerpt).length!==x.end-x.start||!Array.isArray(x.matched_terms)||x.matched_terms.length<1||x.matched_terms.length>32||x.matched_terms.some(v=>typeof v!=='string'||!v||v.length>128))bad();
+      return {source_id:x.source_id,title:x.title,url:x.url,rights:x.rights,sha256:x.sha256,start:x.start,end:x.end,excerpt:x.excerpt,matched_terms:x.matched_terms};
+    });
+    const source_count=new Set(matches.map(x=>x.source_id)).size;
+    if(r.source_count!==source_count)bad();
+    return {status:r.status,matches,source_count};
+  }
+  if(action==='add'){
+    if(!idOk(r.id)||!digestOk(r.sha256)||!Number.isInteger(r.passages)||r.passages<1||r.passages>100)bad();
+    return {id:r.id,sha256:r.sha256,passages:r.passages};
+  }
+  if(action==='seed'){
+    if(!Number.isInteger(r.added)||!Number.isInteger(r.skipped)||r.added<0||r.skipped<0||r.added+r.skipped!==10)bad();
+    return {added:r.added,skipped:r.skipped};
+  }
+  if(!Number.isInteger(r.deleted)||r.deleted<0||r.deleted>1)bad();
+  return {deleted:r.deleted};
+}
 async function selfSubmit(mode,args,uid,memoryOptIn=false){
   const r=await provider(workerPath('/v1/jobs'),{method:'POST',headers:workerHeaders(),body:JSON.stringify({mode,input:args,...(memoryOptIn?{memory_owner:uid}:{})})});
   if(r.state==='completed')return normalized(r,mode,memoryOptIn);
@@ -187,6 +250,7 @@ Deno.serve(async req=>{
     const uid=await owner(req);
     if(body.action==='access')return respond({allowed:true});
     if(body.action==='memory')return respond(await selfMemory(body,engines.self,uid));
+    if(body.action==='knowledge')return respond(await selfKnowledge(body,engines.self,uid));
     if(body.action==='generate'&&body.engine!=='self')fail(400,'فقط موتور اختصاصی مجاز است.');
     if(!engines.self.modes.length)fail(503,'موتور هوش مصنوعی هنوز فعال نشده است.');
     if(body.action==='plan')return respond(await selfPlan(body,engines.self));

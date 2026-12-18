@@ -18,8 +18,11 @@ import urllib.request
 import uuid
 from azad_planner import decide, REMOTE_MODES
 from azad_memory import MemoryStore, validate_owner
+from azad_knowledge import KnowledgeStore
+from knowledge_seed import seed_documents
 
 MEMORY_DB = os.environ.get("AZAD_MEMORY_DB", "")
+KNOWLEDGE_DB = os.environ.get("AZAD_KNOWLEDGE_DB", "")
 TOKEN = os.environ.get("AZAD_AI_WORKER_TOKEN", "")
 TEXT_ADAPTER = os.environ.get("AZAD_TEXT_ADAPTER", "")
 SEARCH = os.environ.get("SEARXNG_URL", "").rstrip("/")
@@ -107,6 +110,34 @@ def memory_action(body):
         if body.get("confirm") is not True:raise ValueError("Confirmation required")
         return {"deleted":store.delete(owner)}
     raise ValueError("Invalid memory action")
+
+
+def knowledge_action(body):
+    """Owner-scoped reviewed text only; no fetch or inference."""
+    if not KNOWLEDGE_DB:raise RuntimeError("Knowledge is disabled")
+    if not isinstance(body,dict):raise ValueError("Invalid knowledge request")
+    owner=validate_owner(body.get("owner"))
+    action=body.get("action")
+    store=KnowledgeStore(KNOWLEDGE_DB)
+    if action=="list":return store.list(owner,body.get("offset",0))
+    if action=="search":return store.search(owner,body.get("query"))
+    if action=="get":return {"record":store.get(owner,body.get("id"))}
+    if action=="add":
+        return store.add(owner,body.get("title"),body.get("url"),body.get("rights"),body.get("body"),body.get("confirm"))
+    if action=="delete":
+        return {"deleted":store.delete(owner,body.get("id"))}
+    if action=="seed":
+        if body.get("confirm") is not True:raise ValueError("Source review required")
+        added=skipped=0
+        for d in seed_documents():
+            try:
+                store.add(owner,d["title"],d["url"],d["rights"],d["body"],True)
+                added+=1
+            except ValueError as exc:
+                if str(exc) not in ("Duplicate source URL or content","Knowledge library full; delete a source first"):raise
+                skipped+=1
+        return {"added":added,"skipped":skipped}
+    raise ValueError("Invalid knowledge action")
 
 
 def process(mode, args, memory=None):
@@ -215,6 +246,16 @@ class Handler(BaseHTTPRequestHandler):
                 return self.send_json(400,{"error":"Invalid memory request"})
             except (sqlite3.Error,OSError,RuntimeError):
                 return self.send_json(503,{"error":"Memory unavailable"})
+        if self.path=="/v1/knowledge":
+            if not KNOWLEDGE_DB:return self.send_json(503,{"error":"Knowledge disabled"})
+            try:
+                size=int(self.headers.get("Content-Length","0"))
+                if not 0<size<25000:raise ValueError()
+                return self.send_json(200,knowledge_action(json.loads(self.rfile.read(size))))
+            except (ValueError,KeyError,TypeError):
+                return self.send_json(400,{"error":"Invalid knowledge request"})
+            except (sqlite3.Error,OSError,RuntimeError):
+                return self.send_json(503,{"error":"Knowledge unavailable"})
         if self.path == "/v1/plan":
             try:
                 size = int(self.headers.get("Content-Length", "0"))

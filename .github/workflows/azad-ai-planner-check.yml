@@ -10,12 +10,17 @@ on:
       - 'training/planner-report.json'
       - 'training/local_reasoning.py'
       - 'training/azad_memory.py'
+      - 'training/azad_knowledge.py'
+      - 'training/knowledge_seed.py'
+      - 'training/knowledge_benchmark.py'
+      - 'training/knowledge-report.json'
       - 'training/serve.py'
       - 'ops/ai-worker/**'
       - 'supabase/functions/azad-ai/**'
       - 'ai/**'
       - 'tests/ai-planner.test.py'
       - 'tests/ai-memory.test.py'
+      - 'tests/ai-knowledge.test.py'
       - 'tests/ai-worker-network.test.py'
       - 'tests/ai-gateway.test.mjs'
       - 'tests/ai-studio.test.mjs'
@@ -39,6 +44,7 @@ jobs:
         run: |
           python tests/ai-planner.test.py
           python tests/ai-memory.test.py
+          python tests/ai-knowledge.test.py
           python tests/ai-worker-network.test.py
           python tests/ai-local-reasoning.test.py
       - name: Validate gateway and studio syntax
