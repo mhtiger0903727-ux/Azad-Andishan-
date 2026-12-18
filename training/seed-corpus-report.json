@@ -1,0 +1,23 @@
+{
+  "schema": "azad-seed-report-v1",
+  "manifest_sha256": "76ccc00d5ff2e4183b0cd4fb0454ab38a57a219b32e388eb0c20a60146a5d185",
+  "catalog_sha256": "c8d9ddcfdaf59cce02f5636c852e762fc1d4a0ef70147f41a6280f125b93e42e",
+  "documents": {
+    "train_en": 2,
+    "train_fa": 16,
+    "validation_en": 1,
+    "validation_fa": 8
+  },
+  "byte_tokens_including_bos_eos": {
+    "train_en": 31996,
+    "train_fa": 45045,
+    "validation_en": 15997,
+    "validation_fa": 10533
+  },
+  "source_groups": {
+    "train": 4,
+    "validation": 2
+  },
+  "source_count": 27,
+  "validated_for_production": false
+}
