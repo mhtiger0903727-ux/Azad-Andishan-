@@ -267,7 +267,7 @@ try{
  assert(await evaluate("document.querySelectorAll('.music-queue-row').length===0"),'queue clear');
  await evaluate("document.getElementById('musicQueueClose').click();document.getElementById('musicPlayerClose').click()");
  await evaluate("location.hash='home'");await delay(200);
- assert(await evaluate("!document.getElementById('homeStoryBar')&&!document.getElementById('homeStoryPeople')&&!document.getElementById('feedSection').getClientRects().length"),'landing excludes all story and feed content');
+ assert(await evaluate("document.querySelector('.home-story-top').getClientRects().length>0&&document.getElementById('homeStoryPeople')&&document.getElementById('storyCreateOpen').hidden&&!document.getElementById('storySection').getClientRects().length&&!document.getElementById('feedSection').getClientRects().length"),'landing shows compact public story rail but excludes full story and feed pages');
  const storyReadsBefore=await evaluate("window.__testQueries.filter(t=>t==='member_stories').length");
  await evaluate("location.hash='storySection'");await delay(350);
  assert(await evaluate("window.__testQueries.filter(t=>t==='member_stories').length>"+storyReadsBefore+"&&document.querySelectorAll('#storyList .story-person').length===1"),'stories load on their own page and group by author');
