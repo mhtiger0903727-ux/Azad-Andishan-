@@ -6,13 +6,13 @@ const settings=new Map([
  ['AZAD_AI_JOB_SIGNING_KEY','test-only-secret-012345678901234567890123456789'],
 ]);
 globalThis.Deno={env:{get:k=>settings.get(k)},serve:fn=>{handler=fn;}};
-let role={role:'admin',is_owner:true,password_only:false},calls=[];
+let role={role:'admin',is_owner:true,password_only:false},calls=[],workerResult={state:'completed',text:'تست'};
 globalThis.fetch=async (url,options={})=>{
   calls.push([String(url),options]);
   if(String(url).endsWith('/auth/v1/user'))return Response.json({id:'owner-id',email_confirmed_at:'2026-01-01',is_anonymous:false});
   if(String(url).includes('/rest/v1/staff_roles'))return Response.json(role?[role]:[]);
   if(String(url)==='https://worker.example/v1/jobs'&&options.method==='POST')return Response.json({state:'queued',id:'local-job-123'});
-  if(String(url)==='https://worker.example/v1/jobs/local-job-123')return Response.json({state:'completed',text:'تست'});
+  if(String(url)==='https://worker.example/v1/jobs/local-job-123')return Response.json(workerResult);
   throw new Error('Unexpected mocked request '+url);
 };
 await import('../supabase/functions/azad-ai/index.ts');
@@ -52,6 +52,11 @@ test('independent queue submits, validates, and polls signed tickets',async ()=>
   const submit=calls.find(c=>c[0]==='https://worker.example/v1/jobs');assert.equal(JSON.parse(submit[1].body).mode,'chat');
   assert.equal((await invoke({action:'poll',ticket:j.ticket+'x'})).status,400);
   const p=await invoke({action:'poll',ticket:j.ticket});assert.equal(p.status,200);assert.equal((await p.json()).text,'تست');
+  workerResult={state:'completed',text:'42',engine:'azad-local-reasoning-v1'};
+  const calc=await invoke({action:'poll',ticket:j.ticket});assert.equal(calc.status,200);assert.equal((await calc.json()).engine,'azad-local-reasoning-v1');
+  workerResult={state:'completed',text:'تست',engine:'unknown'};
+  const unknown=await invoke({action:'poll',ticket:j.ticket});assert.equal((await unknown.json()).engine,undefined);
+  workerResult={state:'completed',text:'تست'};
   assert.ok(calls.every(c=>c[0].startsWith('https://db.example.test')||c[0].startsWith('https://worker.example')));
 });
 test('stale or insufficient AAL is rejected',async ()=>{

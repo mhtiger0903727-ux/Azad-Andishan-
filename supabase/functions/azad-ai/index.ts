@@ -95,24 +95,25 @@ function input(body,engineInfo){
   if(mode==='video')return {prompt,duration:integer(body.duration,1,engineInfo.maxVideoSeconds,10),resolution:select(body.resolution,['480P','768P'],'768P'),aspect_ratio:select(body.ratio,['16:9','9:16','1:1'],'16:9'),enable_safety_checker:true};
   return {prompt,lyrics:lyrics||null,gender:select(body.voice,['female','male'],null),duration:integer(body.songDuration,120,300,null),output_format:select(body.format,['mp3','wav','flac'],'mp3'),enable_safety_checker:true};
 }
-function normalized(r){
+function normalized(r,mode){
   const text=typeof r.text==='string'?r.text.slice(0,80000):undefined;
   const sources=Array.isArray(r.sources)?r.sources.slice(0,30).filter(s=>httpsUrl(s.url)).map(s=>({url:s.url,title:typeof s.title==='string'?s.title.slice(0,250):s.url})):[];
   const media=Array.isArray(r.media)?r.media.slice(0,8).filter(a=>['image','video','audio'].includes(a.kind)&&httpsUrl(a.url)).map(a=>({kind:a.kind,url:a.url})):[];
   if(!text&&!sources.length&&!media.length)fail(502,'موتور خروجی قابل نمایش نداد.');
-  return {state:'completed',text,sources,media};
+  const engine=mode==='chat'&&r.engine==='azad-local-reasoning-v1'?'azad-local-reasoning-v1':undefined;
+  return {state:'completed',text,sources,media,engine};
 }
 const workerHeaders=()=>({Authorization:'Bearer '+env('AZAD_AI_WORKER_TOKEN'),'Content-Type':'application/json'});
 function workerPath(path){const u=httpsUrl(env('AZAD_AI_WORKER_URL'));if(!u||u.search||u.hash)fail(503,'موتور اختصاصی پیکربندی نشده است.');return u.href.replace(/\/$/,'')+path;}
 async function selfSubmit(mode,args,uid){
   const r=await provider(workerPath('/v1/jobs'),{method:'POST',headers:workerHeaders(),body:JSON.stringify({mode,input:args})});
-  if(r.state==='completed')return normalized(r);
+  if(r.state==='completed')return normalized(r,mode);
   if(!['queued','running'].includes(r.state)||!/^[-_a-zA-Z0-9]{1,120}$/.test(r.id||''))fail(502,'شناسه موتور اختصاصی نامعتبر است.');
   return {state:r.state,ticket:await makeTicket({uid,engine:'self',mode,id:r.id})};
 }
 async function selfPoll(job){
   const r=await provider(workerPath('/v1/jobs/'+encodeURIComponent(job.id)),{headers:workerHeaders()});
-  if(r.state==='completed')return normalized(r);
+  if(r.state==='completed')return normalized(r,job.mode);
   if(!['queued','running'].includes(r.state))fail(422,'موتور اختصاصی پردازش را کامل نکرد.');
   return {state:r.state};
 }

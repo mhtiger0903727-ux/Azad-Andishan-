@@ -103,6 +103,7 @@ $('logout').addEventListener('click',async()=>{
 });
 function showResult(r){
   clearOutput();
+  if(r.engine==='azad-local-reasoning-v1'&&typeof r.text==='string'&&r.text.trim()){const source=node('p','نتیجهٔ محاسبهٔ قطعی موتور داخلی');source.className='hint';$('result').append(source);}
   if(typeof r.text==='string'&&r.text.trim())$('result').append(node('p',r.text));
   if(Array.isArray(r.sources))for(const item of r.sources){const url=safeUrl(item.url);if(!url)continue;const a=node('a',item.title||url);a.href=url;a.target='_blank';a.rel='noopener noreferrer';$('result').append(a);}
   if(Array.isArray(r.media))for(const file of r.media){
