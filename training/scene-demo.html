@@ -1,0 +1,62 @@
+<!doctype html><html lang="fa" dir="rtl"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:">
+<title>تصویرساز هندسی آزاد اندیشان</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;padding:20px;max-width:740px;background:#101721;color:#f6fafc;font:16px/1.8 Tahoma,sans-serif}
+h1{font-size:23px;margin:6px 0}small{color:#8fddc9}main{display:grid;grid-template-columns:1fr 1fr;gap:22px;align-items:center;margin-top:16px}
+canvas{width:100%;display:block;border-radius:16px}section{display:grid;gap:12px}
+label{display:grid;grid-template-columns:46px 1fr 1fr;align-items:center;gap:6px}
+select,button,a{border:1px solid #3c485b;border-radius:10px;padding:10px 6px;font:inherit;color:inherit;background:#1b2737;min-width:0;text-align:center;text-decoration:none}
+button,a{cursor:pointer}a{background:#84e4cf;color:#102522}#bg{grid-column:2/4}
+@media(max-width:610px){main{grid-template-columns:1fr}canvas{max-width:270px;margin:auto}}
+</style>
+<small>آزاد اندیشان · نسخهٔ آزمایشی ۲</small><h1>تصویرساز هندسی</h1>
+<main><canvas aria-label="تصویر ساخته‌شده" width="128" height="128"></canvas>
+<section><div id="rows"></div><label>زمینه<select id="bg"><option>روشن</option><option>تیره</option></select></label>
+<button id="shuffle">چیدمان تازه</button><a id="save" download="azad-scene.png">ذخیرهٔ تصویر ۱۲۸ × ۱۲۸</a>
+<div role="status"></div></section></main>
+<script>
+const weights=__WEIGHTS__;
+const palette=[[.84,.18,.20],[.15,.38,.88],[.18,.72,.28],[.95,.76,.14],[.61,.27,.82]];
+const canvas=document.querySelector('canvas'),ctx=canvas.getContext('2d'),save=document.querySelector('#save');
+function select(label,values,index){
+ const s=document.createElement('select');s.setAttribute('aria-label',label);
+ values.forEach(v=>s.add(new Option(v)));s.selectedIndex=index;return s
+}
+const controls=['راست','وسط','چپ'].map((name,i)=>{
+ const row=document.createElement('label'),s=select('شکل '+name,['دایره','مربع','مثلث','لوزی','خالی'],[0,3,2][i]),c=select('رنگ '+name,['قرمز','آبی','سبز','زرد','بنفش'],[0,3,1][i]);
+ row.append(name,s,c);row.style.marginBottom='8px';document.querySelector('#rows').append(row);return [s,c]
+});
+function layer(x,w,b,out,relu){
+ for(let j=0;j<b.length;j++){
+  let t=b[j];for(let i=0;i<x.length;i++)t+=x[i]*w[i][j];
+  out[j]=relu?Math.max(0,t):t
+ }
+}
+const a=new Float64Array(48),b=new Float64Array(32),o=[0];
+let layout;
+function shuffle(){layout=controls.map(()=>[16+4*Math.random(),46+36*Math.random(),16+4*Math.random()]);paint()}
+function paint(){
+ const bg=[[.92,.94,.96],[.10,.13,.18]][document.querySelector('#bg').selectedIndex];
+ const im=ctx.createImageData(128,128),data=im.data;
+ for(let i=0;i<data.length;i+=4){for(let j=0;j<3;j++)data[i+j]=255*bg[j];data[i+3]=255}
+ let count=0;
+ controls.forEach(([s,c],idx)=>{
+  const k=s.selectedIndex;c.disabled=k===4;if(c.disabled)return;count++;
+  const fg=palette[c.selectedIndex], [rx,cy,ry]=layout[idx],cx=106-42*idx;
+  for(let y=0;y<128;y++)for(let x=0;x<128;x++){
+   const u=Math.abs((x+.5-cx)/rx),v=(y+.5-cy)/ry;
+   if(u>=1.25||Math.abs(v)>=1.25)continue;
+   layer([u,Math.abs(v),v,+(k===0),+(k===1),+(k===2),+(k===3)],weights[0],weights[1],a,true);
+   layer(a,weights[2],weights[3],b,true);layer(b,weights[4],weights[5],o,false);
+   const alpha=1/(1+Math.exp(-o[0]));
+   for(let j=0;j<3;j++)data[4*(128*y+x)+j]=255*(bg[j]+alpha*(fg[j]-bg[j]))
+  }
+ });
+ ctx.putImageData(im,0,0);save.hidden=!count;
+ document.querySelector('[role=status]').textContent=count?'':'حداقل یک شکل انتخاب کن.';
+ if(count)save.href=canvas.toDataURL()
+}
+document.addEventListener('change',paint);document.querySelector('#shuffle').onclick=shuffle;shuffle()
+</script></html>

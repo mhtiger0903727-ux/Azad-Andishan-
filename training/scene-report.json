@@ -1,0 +1,13 @@
+{
+  "scenes": 120,
+  "objects": 300,
+  "mean_mask_iou": 0.9966604597539125,
+  "minimum_mask_iou": 0.9553072625698324,
+  "steps": 4200,
+  "points_per_step": 1024,
+  "seed": 726,
+  "parameters": 1985,
+  "resolution": 128,
+  "experimental": true,
+  "weights_sha256": "6a8388e813758830d28467787e1fa22a1830d369780245c13584d7a2694ae233"
+}
