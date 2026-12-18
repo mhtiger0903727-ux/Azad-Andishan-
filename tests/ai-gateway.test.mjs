@@ -7,10 +7,12 @@ const settings=new Map([
 ]);
 globalThis.Deno={env:{get:k=>settings.get(k)},serve:fn=>{handler=fn;}};
 let role={role:'admin',is_owner:true,password_only:false},calls=[],workerResult={state:'completed',text:'تست'};
+let plannerResult={version:'azad-planner-v1',intent:'video',mode:'video',status:'ready',reason:'explicit_intent',confirmation_required:true};
 globalThis.fetch=async (url,options={})=>{
   calls.push([String(url),options]);
   if(String(url).endsWith('/auth/v1/user'))return Response.json({id:'owner-id',email_confirmed_at:'2026-01-01',is_anonymous:false});
   if(String(url).includes('/rest/v1/staff_roles'))return Response.json(role?[role]:[]);
+  if(String(url)==='https://worker.example/v1/plan'&&options.method==='POST')return Response.json(plannerResult);
   if(String(url)==='https://worker.example/v1/jobs'&&options.method==='POST')return Response.json({state:'queued',id:'local-job-123'});
   if(String(url)==='https://worker.example/v1/jobs/local-job-123')return Response.json(workerResult);
   throw new Error('Unexpected mocked request '+url);
@@ -63,4 +65,49 @@ test('stale or insufficient AAL is rejected',async ()=>{
   const low='x.'+Buffer.from(JSON.stringify({aal:'aal1'})).toString('base64url')+'.x';
   const r=await handler(new Request('https://edge.example/azad-ai',{method:'POST',headers:{Authorization:'Bearer '+low},body:JSON.stringify({action:'access'})}));
   assert.equal(r.status,403);
+});
+
+test('planner is separately disabled, owner-only, and never starts a job',async ()=>{
+  assert.equal((await (await invoke({action:'status'},{auth:false})).json()).engines.self.planner,false);
+  assert.equal((await invoke({action:'plan',prompt:'فیلم بساز'})).status,503);
+  settings.set('AZAD_AI_PLANNER_ENABLED','true');
+  assert.equal((await (await invoke({action:'status'},{auth:false})).json()).engines.self.planner,true);
+  calls=[];
+  assert.equal((await invoke({action:'plan',prompt:'فیلم بساز'},{auth:false})).status,401);
+  role={role:'member',is_owner:false};assert.equal((await invoke({action:'plan',prompt:'فیلم بساز'})).status,403);
+  role={role:'admin',is_owner:true,password_only:false};
+  assert.equal((await invoke({action:'plan',prompt:' '})).status,400);
+  assert.ok(calls.every(c=>c[0].startsWith('https://db.example.test')));
+  calls=[];
+  const r=await invoke({action:'plan',prompt:'فیلم بساز',mode:'shell',allowed_modes:['shell']});
+  assert.equal(r.status,200);assert.deepEqual(await r.json(),plannerResult);
+  const post=calls.find(c=>c[0].endsWith('/v1/plan'));assert.deepEqual(JSON.parse(post[1].body),{prompt:'فیلم بساز',allowed_modes:['chat','video']});
+  assert.equal(calls.filter(c=>c[0].startsWith('https://worker.example')).length,1);
+  assert.equal((await invoke({action:'generate',engine:'self',mode:'auto',prompt:'hello'})).status,503);
+  assert.ok(!calls.some(c=>c[0].includes('/v1/jobs')));
+  settings.set('AZAD_AI_TRAINED_MODEL_READY','false');
+  assert.equal((await (await invoke({action:'status'},{auth:false})).json()).engines.self.planner,false);
+  assert.equal((await invoke({action:'plan',prompt:'فیلم بساز'})).status,503);
+  settings.set('AZAD_AI_TRAINED_MODEL_READY','true');
+});
+test('planner gateway rejects tampered routes and strips unknown fields',async ()=>{
+  const valid={version:'azad-planner-v1',intent:'image',mode:'image',status:'unavailable',reason:'not_configured',confirmation_required:false};
+  plannerResult={...valid,classifier_margin:12,ticket:'not-a-ticket'};
+  const r=await invoke({action:'plan',prompt:'عکس بساز'});assert.equal(r.status,200);assert.deepEqual(await r.json(),valid);
+  for(const payload of [
+    {...valid,status:'ready',confirmation_required:true},
+    {...valid,mode:'shell'},
+    {...valid,intent:'__proto__',mode:null},
+    {...valid,version:'other'},
+    {...valid,status:'local'},
+    {...valid,confirmation_required:true},
+    {...valid,intent:'voice_conversion',mode:null,status:'ready',confirmation_required:true},
+    {...valid,intent:'audio',mode:'audio',status:'ready',confirmation_required:true},
+  ]){plannerResult=payload;assert.equal((await invoke({action:'plan',prompt:'عکس بساز'})).status,502);}
+  plannerResult={...valid,intent:'voice_conversion',mode:null,reason:'unsupported_voice'};
+  assert.equal((await invoke({action:'plan',prompt:'تغییر صدای خواننده'})).status,200);
+  plannerResult={...valid,intent:'audio',mode:'audio',status:'local',reason:'explicit_intent',confirmation_required:true};
+  assert.equal((await invoke({action:'plan',prompt:'تنظیم صوت'})).status,200);
+  assert.ok(!calls.some(c=>c[0].includes('/v1/jobs')));
+  settings.delete('AZAD_AI_PLANNER_ENABLED');
 });

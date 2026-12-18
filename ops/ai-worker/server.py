@@ -15,6 +15,7 @@ import time
 import urllib.parse
 import urllib.request
 import uuid
+from azad_planner import decide, REMOTE_MODES
 
 TOKEN = os.environ.get("AZAD_AI_WORKER_TOKEN", "")
 TEXT_ADAPTER = os.environ.get("AZAD_TEXT_ADAPTER", "")
@@ -59,6 +60,28 @@ def request_json(url, payload=None, timeout=600):
     req = urllib.request.Request(url, data, {"Content-Type": "application/json", "Accept": "application/json"})
     with LOCAL_OPENER.open(req, timeout=timeout) as response:
         return json.load(response)
+
+
+def configured_modes():
+    configured = set()
+    if TEXT_ADAPTER:
+        configured.add("chat")
+        if SEARCH:
+            configured.add("search")
+    configured.update(mode for mode, url in ADAPTERS.items() if url)
+    return configured
+
+
+def plan(body):
+    """Authenticated non-executing preview; configuration, not service health."""
+    if not isinstance(body, dict):
+        raise ValueError("Invalid planner request")
+    prompt, allowed = body.get("prompt"), body.get("allowed_modes")
+    if not isinstance(allowed, list) or len(allowed) > len(REMOTE_MODES) or any(
+        not isinstance(mode, str) or mode not in REMOTE_MODES for mode in allowed
+    ):
+        raise ValueError("Invalid permitted modes")
+    return decide(prompt, set(allowed), configured_modes())
 
 
 def process(mode, args):
@@ -143,6 +166,15 @@ class Handler(BaseHTTPRequestHandler):
     def do_POST(self):
         if not self.authorized():
             return
+        if self.path == "/v1/plan":
+            try:
+                size = int(self.headers.get("Content-Length", "0"))
+                if not 0 < size < 25000:
+                    raise ValueError()
+                result = plan(json.loads(self.rfile.read(size)))
+                return self.send_json(200, result)
+            except (ValueError, KeyError, TypeError):
+                return self.send_json(400, {"error": "Invalid planner request"})
         if self.path != "/v1/jobs":
             return self.send_json(404, {"error": "Not found"})
         try:

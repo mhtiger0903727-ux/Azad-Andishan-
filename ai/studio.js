@@ -2,7 +2,7 @@ const $=id=>document.getElementById(id);
 const base='https://ouqojodxcipwfmdywmsb.supabase.co';
 const key='sb_publishable_Ne_99-zqSB9ln1k3XRfbvA_WyxZPhKK';
 const endpoint=base+'/functions/v1/azad-ai';
-const titles={chat:'گفتگو و تحلیل',search:'جستجوی هوشمند',image:'ساخت تصویر',video:'ساخت ویدیو',music:'ساخت ترانه'};
+const titles={auto:'انتخاب خودکار ابزار',audio:'تنظیم فایل صوتی',chat:'گفتگو و تحلیل',search:'جستجوی هوشمند',image:'ساخت تصویر',video:'ساخت ویدیو',music:'ساخت ترانه'};
 let mode='chat',client=null,authorized=false,engines={},pending=null,running=false,blobUrl=null;
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 function message(s){$('resultStatus').textContent=s;}
@@ -19,13 +19,15 @@ function selectMode(next){
   $('promptLabel').textContent=mode==='music'?'سبک، احساس، سازها و ویژگی‌های صدا':mode==='video'?'شرح صحنه و حرکت':mode==='image'?'شرح تصویر':'درخواست شما';
   updateAvailability();
 }
+function modeAvailable(){return mode==='auto'?engines.self?.planner===true:engines.self?.modes?.includes(mode);}
 function updateAvailability(){
-  const info=engines.self,available=info?.modes?.includes(mode);
+  const info=engines.self,available=modeAvailable();
+  $('generate').textContent=mode==='auto'?'تشخیص ابزار':'ارسال درخواست';
   $('duration').max=String(info?.maxVideoSeconds||15);
   if(Number($('duration').value)>Number($('duration').max))$('duration').value=$('duration').max;
   $('durationHint').textContent='مدت قابل اجرا به مدل نصب‌شده و توان سخت‌افزار اختصاصی بستگی دارد.';
   $('prompt').maxLength=mode==='music'?($('lyrics').value.trim()?1024:2000):8000;
-  $('engineHint').textContent=available?(authorized?'موتور آماده دریافت درخواست است.':'برای استفاده از این موتور وارد حساب مالک شوید.'):'این قابلیت هنوز روی موتور اختصاصی فعال نشده است.';
+  $('engineHint').textContent=available?(authorized?(mode==='auto'?'ابزار مناسب پیشنهاد می‌شود؛ هیچ کاری بدون تأیید شما اجرا نمی‌شود.':'موتور آماده دریافت درخواست است.'):'برای استفاده از این موتور وارد حساب مالک شوید.'):'این قابلیت هنوز روی موتور اختصاصی فعال نشده است.';
   $('generate').disabled=running||!authorized||!available;$('audioRender').disabled=running;
   for(const b of document.querySelectorAll('[data-mode]'))b.disabled=running;
   $('clear').disabled=running;$('logout').disabled=running;$('resume').hidden=!pending||running||!authorized;
@@ -46,7 +48,7 @@ async function status(){
   try{
     const r=await call({action:'status'});engines=r.engines||{};
     const ready=engines.self?.modes?.length>0;
-    $('connection').textContent=ready?'موتور اختصاصی پیکربندی شده است · ابزار صوتی محلی فعال است.':'مدل اختصاصی هنوز آموزش و فعال نشده؛ تنظیم صوتی روی دستگاه در دسترس است.';
+    $('connection').textContent=ready?'موتور اختصاصی پیکربندی شده است · ابزار صوتی محلی فعال است.':'مدل اختصاصی هنوز برای استفاده روی سایت فعال نشده؛ تنظیم صوتی روی دستگاه در دسترس است.';
     if(ready)$('loginForm').hidden=authorized;
   }catch{$('connection').textContent='سرور پردازش در دسترس نیست؛ تنظیم صوتی محلی همچنان فعال است.';}
   updateAvailability();
@@ -115,6 +117,28 @@ function showResult(r){
   }
   message($('result').children.length?'نتیجه آماده است.':'موتور خروجی قابل نمایش نداد.');
 }
+function showPlan(r,requestedPrompt){
+  clearOutput();
+  const names={...titles,calculation:'محاسبه با موتور داخلی',voice_conversion:'تبدیل هویت صدای خواننده',clarify:'نیاز به توضیح بیشتر'};
+  const reasons={multiple_intents:'چند ابزار در درخواست دیده شد؛ لطفاً هر کار را جدا بنویسید.',negated_request:'درخواست منفی یا مبهم است؛ هدف را روشن‌تر بنویسید.',unsupported_action:'اجرای دستور یا تغییر فایل‌ها از این مسیر پشتیبانی نمی‌شود.',ambiguous:'توضیح بیشتری بنویسید یا ابزار را مستقیماً انتخاب کنید.'};
+  if(!Object.hasOwn(names,r.intent)||r.intent==='auto')throw Error('پیشنهاد موتور نامعتبر است.');
+  $('result').append(node('p','ابزار پیشنهادی: '+names[r.intent]));
+  if(r.status==='clarify'){message(reasons[r.reason]||'لطفاً درخواست را روشن‌تر بنویسید.');return;}
+  if(r.status==='unavailable'){
+    message(r.intent==='voice_conversion'?'مدل تبدیل هویت صدای خواننده هنوز آموزش و فعال نشده است.':'ابزار پیشنهادی هنوز برای اجرا پیکربندی نشده است.');
+    return;
+  }
+  const route=r.intent==='calculation'?'chat':r.intent;
+  if(r.mode!==route||!r.confirmation_required||!(r.status==='local'&&route==='audio'||r.status==='ready'&&['chat','search','image','video','music'].includes(route)&&engines.self?.modes?.includes(route)))throw Error('ابزار پیشنهادی در دسترس نیست.');
+  const button=node('button','باز کردن ابزار پیشنهادی');
+  button.type='button';button.className='primary';
+  button.addEventListener('click',()=>{
+    if(running||!authorized||mode!=='auto'||$('prompt').value.trim()!==requestedPrompt){message('درخواست تغییر کرده است؛ دوباره ابزار را تشخیص دهید.');return;}
+    selectMode(route);clearOutput();message('ابزار انتخاب شد. برای اجرا، تنظیمات را بررسی و درخواست را ارسال کنید.');
+  });
+  $('result').append(button);
+  message('پیشنهاد آماده است؛ هیچ پردازش یا ساخت فایلی آغاز نشده است.');
+}
 async function poll(){
   for(let i=0;i<180;i++){
     await sleep(i===0?1000:5000);
@@ -125,10 +149,11 @@ async function poll(){
   message('پردازش هنوز پایان نیافته؛ وضعیت را دوباره بررسی کنید.');
 }
 $('generateForm').addEventListener('submit',async e=>{
-  e.preventDefault();if(running||!authorized||!engines.self?.modes?.includes(mode))return;
+  e.preventDefault();if(running||!authorized||!modeAvailable())return;
   pending=null;running=true;updateAvailability();clearOutput();message('در حال ارسال درخواست…');
-  const p={action:'generate',engine:'self',mode,prompt:$('prompt').value.trim(),depth:$('depth').value,imageSize:$('imageSize').value,duration:Number($('duration').value),resolution:$('resolution').value,ratio:$('ratio').value,lyrics:$('lyrics').value.trim(),voice:$('voice').value,songDuration:$('songDuration').value?Number($('songDuration').value):null,format:$('format').value};
-  try{const r=await call(p,true);if(r.state==='completed')showResult(r);else if(r.ticket){pending=r.ticket;await poll();}else throw Error('پاسخ نامعتبر از موتور.');}
+  const requestedPrompt=$('prompt').value.trim();
+  const p=mode==='auto'?{action:'plan',prompt:requestedPrompt}:{action:'generate',engine:'self',mode,prompt:requestedPrompt,depth:$('depth').value,imageSize:$('imageSize').value,duration:Number($('duration').value),resolution:$('resolution').value,ratio:$('ratio').value,lyrics:$('lyrics').value.trim(),voice:$('voice').value,songDuration:$('songDuration').value?Number($('songDuration').value):null,format:$('format').value};
+  try{const r=await call(p,true);if(p.action==='plan')showPlan(r,requestedPrompt);else if(r.state==='completed')showResult(r);else if(r.ticket){pending=r.ticket;await poll();}else throw Error('پاسخ نامعتبر از موتور.');}
   catch(err){message(err.message||'درخواست انجام نشد.');}
   finally{running=false;updateAvailability();}
 });

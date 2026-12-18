@@ -2,8 +2,11 @@
 import importlib.util
 import pathlib
 import socket
+import sys
 import unittest
 from unittest.mock import patch
+
+sys.path.insert(0,str(pathlib.Path(__file__).resolve().parents[1] / "training"))
 
 spec = importlib.util.spec_from_file_location("worker", pathlib.Path(__file__).resolve().parents[1] / "ops/ai-worker/server.py")
 worker = importlib.util.module_from_spec(spec)

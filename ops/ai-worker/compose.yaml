@@ -7,6 +7,7 @@ services:
     tmpfs: [/tmp]
     volumes:
       - ./server.py:/app/server.py:ro
+      - ../../training:/azad:ro
     environment:
       AZAD_AI_WORKER_TOKEN: ${AZAD_AI_WORKER_TOKEN:?Set a private random worker token}
       BIND_HOST: 0.0.0.0
@@ -14,6 +15,7 @@ services:
       AZAD_TEXT_ADAPTER: http://brain:8090/v1/infer
       SEARXNG_URL: http://searxng:8080
       PYTHONDONTWRITEBYTECODE: "1"
+      PYTHONPATH: /azad
     ports:
       - "127.0.0.1:8080:8080"
     restart: unless-stopped

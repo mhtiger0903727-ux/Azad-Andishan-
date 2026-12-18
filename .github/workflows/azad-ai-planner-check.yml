@@ -1,0 +1,43 @@
+name: Azad AI planner checks
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/azad-ai-planner-check.yml'
+      - 'training/azad_planner.py'
+      - 'training/planner_benchmark.py'
+      - 'training/planner-report.json'
+      - 'training/local_reasoning.py'
+      - 'ops/ai-worker/**'
+      - 'supabase/functions/azad-ai/**'
+      - 'ai/**'
+      - 'tests/ai-planner.test.py'
+      - 'tests/ai-worker-network.test.py'
+      - 'tests/ai-gateway.test.mjs'
+      - 'tests/ai-studio.test.mjs'
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Verify fixed planner benchmark and private worker
+        run: |
+          python tests/ai-planner.test.py
+          python tests/ai-worker-network.test.py
+          python tests/ai-local-reasoning.test.py
+      - name: Validate gateway and studio syntax
+        run: |
+          node --experimental-strip-types --test tests/ai-gateway.test.mjs tests/ai-studio.test.mjs
+          node --check ai/studio.js

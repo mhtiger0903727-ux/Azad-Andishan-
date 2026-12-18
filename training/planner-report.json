@@ -1,0 +1,74 @@
+{
+  "schema": "azad-planner-v1",
+  "training_examples": 525,
+  "feature_vocabulary": 2386,
+  "heldout_cases": 96,
+  "dataset_sha256": "0da7db0073b4adb1454f64fbacfeb3bb3737793f975985a09ef065a2f85387fe",
+  "hybrid_router": {
+    "correct": 95,
+    "total": 96,
+    "accuracy": 0.9895833333333334
+  },
+  "classifier_only": {
+    "correct": 72,
+    "total": 96,
+    "accuracy": 0.75
+  },
+  "per_intent": {
+    "audio": {
+      "total": 10,
+      "hybrid_correct": 10,
+      "classifier_correct": 10
+    },
+    "calculation": {
+      "total": 10,
+      "hybrid_correct": 10,
+      "classifier_correct": 9
+    },
+    "chat": {
+      "total": 14,
+      "hybrid_correct": 14,
+      "classifier_correct": 5
+    },
+    "clarify": {
+      "total": 14,
+      "hybrid_correct": 14,
+      "classifier_correct": 3
+    },
+    "image": {
+      "total": 10,
+      "hybrid_correct": 10,
+      "classifier_correct": 10
+    },
+    "music": {
+      "total": 10,
+      "hybrid_correct": 10,
+      "classifier_correct": 10
+    },
+    "search": {
+      "total": 10,
+      "hybrid_correct": 9,
+      "classifier_correct": 9
+    },
+    "video": {
+      "total": 10,
+      "hybrid_correct": 10,
+      "classifier_correct": 8
+    },
+    "voice_conversion": {
+      "total": 8,
+      "hybrid_correct": 8,
+      "classifier_correct": 8
+    }
+  },
+  "errors": [
+    {
+      "expected": "search",
+      "actual": "clarify",
+      "classifier": "search",
+      "prompt": "در وب این کتاب را پیدا کن"
+    }
+  ],
+  "teacher_ai_used": false,
+  "validated_for_production": false
+}

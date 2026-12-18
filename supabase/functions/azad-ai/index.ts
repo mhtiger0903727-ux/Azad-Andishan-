@@ -12,11 +12,12 @@ function httpsUrl(value){
 function config(){
   const enabled=env('AZAD_AI_ENABLED')==='true'&&env('AZAD_AI_TRAINED_MODEL_READY')==='true';
   const selfUrl=httpsUrl(env('AZAD_AI_WORKER_URL'));
-  const selfModes=env('AZAD_AI_SELF_MODES').split(',').map(s=>s.trim()).filter(s=>modes.includes(s));
+  const selfModes=[...new Set(env('AZAD_AI_SELF_MODES').split(',').map(s=>s.trim()).filter(s=>modes.includes(s)))];
   const signed=env('AZAD_AI_JOB_SIGNING_KEY').length>=32;
   const max=Number(env('AZAD_AI_MAX_VIDEO_SECONDS'));
+  const readyModes=enabled&&selfUrl&&!selfUrl.search&&!selfUrl.hash&&env('AZAD_AI_WORKER_TOKEN').length>=32&&signed?selfModes:[];
   return {
-    self:{modes:enabled&&selfUrl&&!selfUrl.search&&!selfUrl.hash&&env('AZAD_AI_WORKER_TOKEN').length>=32&&signed?selfModes:[],maxVideoSeconds:Number.isInteger(max)&&max>0?max:15},
+    self:{modes:readyModes,planner:readyModes.length>0&&env('AZAD_AI_PLANNER_ENABLED')==='true',maxVideoSeconds:Number.isInteger(max)&&max>0?max:15},
   };
 }
 async function provider(url,options={},timeout=35000){
@@ -105,6 +106,22 @@ function normalized(r,mode){
 }
 const workerHeaders=()=>({Authorization:'Bearer '+env('AZAD_AI_WORKER_TOKEN'),'Content-Type':'application/json'});
 function workerPath(path){const u=httpsUrl(env('AZAD_AI_WORKER_URL'));if(!u||u.search||u.hash)fail(503,'موتور اختصاصی پیکربندی نشده است.');return u.href.replace(/\/$/,'')+path;}
+// A plan is an advisory result, never a job or authorization to execute.
+async function selfPlan(body,info){
+  if(!info.planner)fail(503,'انتخاب خودکار ابزار هنوز فعال نشده است.');
+  const prompt=typeof body.prompt==='string'?body.prompt.trim():'';
+  if(!prompt||prompt.length>8000)fail(400,'طول متن درخواست نامعتبر است.');
+  const r=await provider(workerPath('/v1/plan'),{method:'POST',headers:workerHeaders(),body:JSON.stringify({prompt,allowed_modes:info.modes})});
+  const mapping=new Map([...modes.map(m=>[m,m]),['calculation','chat'],['audio','audio'],['voice_conversion',null],['clarify',null]]);
+  const reasons=['explicit_intent','exact_arithmetic','informational_question','classifier_chat','ambiguous','multiple_intents','negated_request','unsupported_voice','unsupported_action','not_configured'];
+  const bad=()=>fail(502,'پیشنهاد موتور تصمیم‌گیری نامعتبر است.');
+  if(!r||r.version!=='azad-planner-v1'||!mapping.has(r.intent)||r.mode!==mapping.get(r.intent)||!reasons.includes(r.reason))bad();
+  if(r.intent==='clarify'?r.status!=='clarify':r.intent==='voice_conversion'?r.status!=='unavailable':r.intent==='audio'?r.status!=='local':!['ready','unavailable'].includes(r.status))bad();
+  if(r.status==='ready'&&!info.modes.includes(r.mode))bad();
+  const confirmation=r.status==='ready'||r.status==='local';
+  if(r.confirmation_required!==confirmation)bad();
+  return {version:r.version,intent:r.intent,mode:r.mode,status:r.status,reason:r.reason,confirmation_required:confirmation};
+}
 async function selfSubmit(mode,args,uid){
   const r=await provider(workerPath('/v1/jobs'),{method:'POST',headers:workerHeaders(),body:JSON.stringify({mode,input:args})});
   if(r.state==='completed')return normalized(r,mode);
@@ -134,6 +151,7 @@ Deno.serve(async req=>{
     if(body.action==='access')return respond({allowed:true});
     if(body.action==='generate'&&body.engine!=='self')fail(400,'فقط موتور اختصاصی مجاز است.');
     if(!engines.self.modes.length)fail(503,'موتور هوش مصنوعی هنوز فعال نشده است.');
+    if(body.action==='plan')return respond(await selfPlan(body,engines.self));
     if(body.action==='generate'){
       const engine='self';
       const args=input(body,engines[engine]);
