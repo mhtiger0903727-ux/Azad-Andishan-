@@ -53,6 +53,7 @@
       void refresh().catch(()=>{$('emptyFeed').hidden=false;$('emptyFeed').textContent='بارگذاری مطالب انجام نشد. از جستجو دوباره تلاش کنید.';});
     }else if(view==='music')void loadMusic();
     else if(view==='news')void loadNews().catch(()=>{$('newsList').replaceChildren(el('p','بارگذاری اخبار انجام نشد. دوباره این صفحه را باز کنید.','muted'));});
+    else if(view==='home')void loadHomeStories().catch(()=>{});
     else if(view==='stories')void loadStories().catch(()=>{$('storyList').replaceChildren(el('p','بارگذاری استوری انجام نشد. به‌روزرسانی را بزنید.','muted'));});
     else if(view==='weekly')void loadWeekly().catch(()=>{$('weeklyList').replaceChildren(el('p','بارگذاری ایده‌های برتر انجام نشد. دوباره تلاش کنید.','muted'));});
   }
@@ -475,7 +476,7 @@
   function storyName(n){return n.profiles?.display_name||'عضو';}
   function storyInitial(n){return Array.from(storyName(n).trim())[0]||'•';}
   function storyGroups(rows){const groups=new Map();for(const n of rows){if(Date.parse(n.expires_at)<=Date.now()||n.hidden_by_staff)continue;if(!groups.has(n.author_id))groups.set(n.author_id,[]);groups.get(n.author_id).push(n);}return [...groups.values()];}
-  function storySeenState(){for(const b of $('storyList').querySelectorAll('[data-story-ids]'))b.dataset.seen=String(b.dataset.storyIds.split(',').every(id=>seenStoryIds.has(id)));}
+  function storySeenState(){for(const b of document.querySelectorAll('#storyList [data-story-ids],#homeStoryPeople [data-story-ids]'))b.dataset.seen=String(b.dataset.storyIds.split(',').every(id=>seenStoryIds.has(id)));}
   function renderStoryViewer(){
     const n=storyViewerItems[storyViewerIndex];if(!n||Date.parse(n.expires_at)<=Date.now()){$('storyViewer').close();return;}
     seenStoryIds.add(n.id);storySeenState();
@@ -490,6 +491,16 @@
   $('storyViewer').addEventListener('close',()=>{storyViewerItems=[];$('storyViewerBody').textContent='';});
   function storyRing(group){const n=group[0],b=el('button',undefined,'story-person'),ring=el('span',undefined,'story-ring'),inside=el('span',storyInitial(n),'story-ring-inner');b.type='button';b.dataset.storyIds=group.map(x=>x.id).join(',');b.setAttribute('aria-label','مشاهده استوری '+storyName(n));ring.append(inside);b.append(ring,el('span',storyName(n),'story-name'));b.addEventListener('click',()=>openStoryViewer(group));return b;}
 
+  let homeStoryRevision=0;
+  async function loadHomeStories(){
+    if(!db||adminMode||document.body.dataset.view!=='home')return;
+    const rev=++homeStoryRevision,uid=user?.id;
+    const rows=result(await db.from('member_stories').select('id,author_id,body,created_at,expires_at,hidden_by_staff,profiles(display_name)').eq('hidden_by_staff',false).gt('expires_at',new Date().toISOString()).order('created_at',{ascending:false}).limit(30))||[];
+    if(rev!==homeStoryRevision||user?.id!==uid||adminMode||document.body.dataset.view!=='home')return;
+    const root=$('homeStoryPeople');root.replaceChildren();
+    for(const group of storyGroups(rows))root.append(storyRing(group));
+    storySeenState();
+  }
   async function loadStories(){
     if(!db||adminMode)return;
     const hash=location.hash,own=hash==='#myStories',uid=user?.id;
@@ -1499,7 +1510,7 @@ function lyricScore(t,query){
     }
   }
   let sdkAttempt=0,bootBusy=false;
-  function publicRouteNeedsDb(){return adminMode||!['home','install','about'].includes(document.body.dataset.view);}
+  function publicRouteNeedsDb(){return adminMode||!['install','about'].includes(document.body.dataset.view);}
   function showStaticPublicPage(){if(adminMode)return;notice('مطالب عمومی را مشاهده می‌کنید.');$('status').classList.add('status-quiet');$('connectionRetry').hidden=true;void loadStaticSiteSettings();}
   async function loadSdk(){
     const suffix=sdkAttempt++?'?retry='+sdkAttempt:'';
