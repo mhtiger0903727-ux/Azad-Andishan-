@@ -21,8 +21,12 @@ def sha(path):
         return hashlib.file_digest(f, "sha256").hexdigest()
 
 
+def record_prefix(record):
+    return [BOS, *record.get("formatted_prompt",format_prompt(record["prompt"])).encode()]
+
+
 def example(record):
-    prefix = [BOS, *format_prompt(record["prompt"]).encode()]
+    prefix = record_prefix(record)
     response = [*record["answer"].encode(), EOS]
     sequence = prefix + response
     x = sequence[:-1]
@@ -59,14 +63,15 @@ def heldout_loss(model, records, device, batch_size=24):
     return total/count
 
 
-def greedy_group(model, records, device, max_new=12):
-    prefixes=[[BOS,*format_prompt(r["prompt"]).encode()] for r in records]
+def greedy_group(model, records, device, max_new=12, sliding=False):
+    prefixes=[record_prefix(r) for r in records]
     answers=[[] for _ in records]
     done=[False]*len(records)
     for _ in range(max_new):
         active=[i for i in range(len(records)) if not done[i]]
         if not active: break
         seq=[prefixes[i]+answers[i] for i in active]
+        if sliding: seq=[s[-model.cfg.context:] for s in seq]
         width=max(map(len,seq))
         if width>model.cfg.context:
             raise ValueError("Greedy evaluation context exceeded")
@@ -80,14 +85,14 @@ def greedy_group(model, records, device, max_new=12):
     return [(bytes(a),d) for a,d in zip(answers,done)]
 
 
-def score(model, records, device):
+def score(model, records, device, max_new=12, sliding=False):
     model.eval()
     totals=Counter(); hits=Counter()
     eos_count=0
     with torch.inference_mode():
         for i in range(0,len(records),24):
             rs=records[i:i+24]
-            outputs=greedy_group(model,rs,device)
+            outputs=greedy_group(model,rs,device,max_new=max_new,sliding=sliding)
             for r,(result,eos) in zip(rs,outputs):
                 keys=("all",r["language"],r["task"],r["language"]+"_"+r["task"])
                 correct=eos and result==r["answer"].encode()

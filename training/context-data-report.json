@@ -1,0 +1,38 @@
+{
+  "schema": "azad-context-v1",
+  "records": 1440,
+  "semantic_groups": 720,
+  "context_bytes": 512,
+  "prompt_byte_range": [
+    344,
+    361
+  ],
+  "splits": {
+    "train": 1014,
+    "validation": 210,
+    "test": 216
+  },
+  "task_language_split_counts": {
+    "test_en_absent": 41,
+    "test_en_note_recall": 30,
+    "test_en_turn_recall": 37,
+    "test_fa_absent": 41,
+    "test_fa_note_recall": 30,
+    "test_fa_turn_recall": 37,
+    "train_en_absent": 175,
+    "train_en_note_recall": 173,
+    "train_en_turn_recall": 159,
+    "train_fa_absent": 175,
+    "train_fa_note_recall": 173,
+    "train_fa_turn_recall": 159,
+    "validation_en_absent": 24,
+    "validation_en_note_recall": 37,
+    "validation_en_turn_recall": 44,
+    "validation_fa_absent": 24,
+    "validation_fa_note_recall": 37,
+    "validation_fa_turn_recall": 44
+  },
+  "dataset_sha256": "aa0196c46cef7531a4e1447ab50d00ada2f0d4c56f9333593e24a6fd11f9bf46",
+  "teacher_ai_used": false,
+  "private_data_used": false
+}
