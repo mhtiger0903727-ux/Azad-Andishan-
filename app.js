@@ -515,9 +515,14 @@
   });
   let homeStoryRevision=0;
   async function loadHomeStories(){
-    if(!db||adminMode||document.body.dataset.view!=='home')return;
+    if(adminMode||document.body.dataset.view!=='home')return;
     const rev=++homeStoryRevision,uid=user?.id;
-    const rows=result(await db.from('member_stories').select('id,author_id,body,created_at,expires_at,hidden_by_staff,profiles(display_name)').eq('hidden_by_staff',false).gt('expires_at',new Date().toISOString()).order('created_at',{ascending:false}).limit(30))||[];
+    if(!/^https:\/\/[a-z0-9]+\.supabase\.co$/.test(config.url)||!config.publishableKey.startsWith('sb_publishable_'))return;
+    const url=new URL('/rest/v1/member_stories',config.url);
+    url.search=new URLSearchParams({select:'id,author_id,body,created_at,expires_at,hidden_by_staff,profiles(display_name)',hidden_by_staff:'eq.false',expires_at:'gt.'+new Date().toISOString(),order:'created_at.desc',limit:'30'});
+    const response=await reliableReadFetch(url,{headers:{apikey:config.publishableKey}});
+    if(!response.ok)return;
+    const rows=await response.json();if(!Array.isArray(rows))return;
     if(rev!==homeStoryRevision||user?.id!==uid||adminMode||document.body.dataset.view!=='home')return;
     const root=$('homeStoryPeople');root.replaceChildren();
     for(const group of storyGroups(rows))root.append(storyRing(group));
@@ -1532,8 +1537,8 @@ function lyricScore(t,query){
     }
   }
   let sdkAttempt=0,bootBusy=false;
-  function publicRouteNeedsDb(){return adminMode||!['install','about'].includes(document.body.dataset.view);}
-  function showStaticPublicPage(){if(adminMode)return;notice('مطالب عمومی را مشاهده می‌کنید.');$('status').classList.add('status-quiet');$('connectionRetry').hidden=true;void loadStaticSiteSettings();}
+  function publicRouteNeedsDb(){return adminMode||!['home','install','about'].includes(document.body.dataset.view);}
+  function showStaticPublicPage(){if(adminMode)return;notice('مطالب عمومی را مشاهده می‌کنید.');$('status').classList.add('status-quiet');$('connectionRetry').hidden=true;void loadStaticSiteSettings();if(document.body.dataset.view==='home')void loadHomeStories().catch(()=>{});}
   async function loadSdk(){
     const suffix=sdkAttempt++?'?retry='+sdkAttempt:'';
     let timer;try{return await Promise.race([import('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/+esm'+suffix),new Promise((_,reject)=>{timer=setTimeout(()=>reject(Error('SDK timeout')),12000);})]);}finally{clearTimeout(timer);}
