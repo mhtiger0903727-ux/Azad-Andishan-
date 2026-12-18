@@ -28,14 +28,14 @@
 <section class="panel" id="remotePane">
 <h2 id="modeTitle">گفتگو و تحلیل</h2>
 <form id="generateForm">
-<p><strong>موتور مستقل آزاد اندیشان</strong></p>
+<p><strong>مدل اختصاصی آزاد اندیشان (آموزش از صفر)</strong></p>
 <p class="hint" id="engineHint"></p>
 <label id="promptLabel" for="prompt">درخواست شما</label><textarea id="prompt" rows="6" maxlength="8000" required placeholder="موضوع یا ایده‌ات را بنویس…"></textarea>
 <div id="chatOptions"><label for="depth">عمق پاسخ</label><select id="depth"><option value="normal">عادی</option><option value="deep">تحلیل عمیق</option><option value="creative">خلاقانه</option></select></div>
 <div id="imageOptions" hidden><label for="imageSize">ابعاد تصویر</label><select id="imageSize"><option value="square_hd">مربع</option><option value="landscape_16_9">افقی</option><option value="portrait_16_9">عمودی</option></select></div>
 <div id="videoOptions" hidden><div class="fields"><div><label for="duration">مدت ویدیو (ثانیه)</label><input id="duration" type="number" min="1" max="15" step="1" value="10"></div><div><label for="resolution">کیفیت</label><select id="resolution"><option value="480P">480p</option><option value="768P" selected>768p</option></select></div><div><label for="ratio">نسبت تصویر</label><select id="ratio"><option value="16:9">16:9</option><option value="9:16">9:16</option><option value="1:1">1:1</option></select></div></div><p class="hint" id="durationHint"></p></div>
 <div id="musicOptions" hidden><label for="lyrics">متن ترانه (اختیاری)</label><textarea id="lyrics" rows="4" maxlength="5000" placeholder="متن ترانه خودت…"></textarea><div class="fields"><div><label for="voice">نوع آواز</label><select id="voice"><option value="">انتخاب موتور</option><option value="male">مردانه</option><option value="female">زنانه</option></select></div><div><label for="songDuration">مدت آهنگ</label><select id="songDuration"><option value="">خودکار</option><option value="120">۲ دقیقه</option><option value="180">۳ دقیقه</option><option value="240">۴ دقیقه</option><option value="300">۵ دقیقه</option></select></div><div><label for="format">فرمت</label><select id="format"><option value="mp3">MP3</option><option value="wav">WAV</option><option value="flac">FLAC</option></select></div></div></div>
-<p class="hint">درخواست‌ها فقط به موتور اختصاصی آزاد اندیشان ارسال می‌شوند و با مجوز مدیریت اجرا خواهند شد.</p>
+<p class="hint">پردازش پس از آموزش و تأیید مدل اختصاصی، فقط روی سرور خودمان و با مجوز مدیریت انجام می‌شود.</p>
 <button class="primary" id="generate" type="submit" disabled>ارسال درخواست</button>
 </form>
 </section>

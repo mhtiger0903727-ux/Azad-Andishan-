@@ -46,7 +46,7 @@ async function status(){
   try{
     const r=await call({action:'status'});engines=r.engines||{};
     const ready=engines.self?.modes?.length>0;
-    $('connection').textContent=ready?'موتور اختصاصی پیکربندی شده است · ابزار صوتی محلی فعال است.':'موتور اختصاصی هنوز پیکربندی نشده؛ تنظیم صوتی روی دستگاه فعال است.';
+    $('connection').textContent=ready?'موتور اختصاصی پیکربندی شده است · ابزار صوتی محلی فعال است.':'مدل اختصاصی هنوز آموزش و فعال نشده؛ تنظیم صوتی روی دستگاه در دسترس است.';
     if(ready)$('loginForm').hidden=authorized;
   }catch{$('connection').textContent='سرور پردازش در دسترس نیست؛ تنظیم صوتی محلی همچنان فعال است.';}
   updateAvailability();

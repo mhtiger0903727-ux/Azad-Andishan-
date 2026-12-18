@@ -1,36 +1,36 @@
-# Single-server, independent text and web-search runtime.
-# Production: set the image variables to reviewed immutable digests.
+# Owner-trained local text runtime. Requires a real trained Azad checkpoint.
 services:
   worker:
     image: ${AZAD_PYTHON_IMAGE:-python:3.12-slim}
     command: ["python", "/app/server.py"]
     read_only: true
-    tmpfs:
-      - /tmp
+    tmpfs: [/tmp]
     volumes:
       - ./server.py:/app/server.py:ro
     environment:
       AZAD_AI_WORKER_TOKEN: ${AZAD_AI_WORKER_TOKEN:?Set a private random worker token}
       BIND_HOST: 0.0.0.0
       PORT: "8080"
-      OLLAMA_URL: http://ollama:11434
-      OLLAMA_MODEL: ${OLLAMA_MODEL:-qwen3:8b}
+      AZAD_TEXT_ADAPTER: http://brain:8090/v1/infer
       SEARXNG_URL: http://searxng:8080
       PYTHONDONTWRITEBYTECODE: "1"
     ports:
       - "127.0.0.1:8080:8080"
     restart: unless-stopped
     networks: [inference]
-    depends_on: [ollama, searxng]
-  ollama:
-    image: ${AZAD_OLLAMA_IMAGE:-ollama/ollama:latest}
+    depends_on: [brain, searxng]
+  brain:
+    image: ${AZAD_BRAIN_IMAGE:?Set a reviewed PyTorch CUDA runtime image digest}
+    command: ["python", "/azad/serve.py", "--checkpoint-dir", "/checkpoint", "--host", "0.0.0.0", "--port", "8090", "--device", "cuda"]
+    read_only: true
+    tmpfs: [/tmp]
     restart: unless-stopped
-    environment:
-      OLLAMA_HOST: "0.0.0.0:11434"
-      OLLAMA_NO_CLOUD: "1"
     volumes:
-      - ollama_models:/root/.ollama
-    networks: [inference, model_download]
+      - ../../training:/azad:ro
+      - ${AZAD_BRAIN_CHECKPOINT_DIR:?Set the local trained Azad checkpoint directory}:/checkpoint:ro
+    environment:
+      PYTHONDONTWRITEBYTECODE: "1"
+    networks: [inference]
     deploy:
       resources:
         reservations:
@@ -49,7 +49,4 @@ services:
 networks:
   inference:
     internal: true
-  model_download: {}
   internet_search: {}
-volumes:
-  ollama_models:

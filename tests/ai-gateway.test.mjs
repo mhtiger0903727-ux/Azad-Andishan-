@@ -36,8 +36,15 @@ test('cloud selection is explicitly rejected even if obsolete provider secrets e
   assert.equal((await invoke({action:'generate',engine:'self',mode:'chat',prompt:'test'})).status,503);
   assert.ok(calls.every(c=>c[0].startsWith('https://db.example.test')));
 });
+test('configured worker stays disabled until owner-trained model is marked ready',async ()=>{
+  settings.set('AZAD_AI_WORKER_URL','https://worker.example');
+  settings.set('AZAD_AI_WORKER_TOKEN','mock-worker-token-123456789012345678901234567890');
+  settings.set('AZAD_AI_SELF_MODES','chat');
+  const r=await invoke({action:'status'},{auth:false});
+  assert.deepEqual((await r.json()).engines.self.modes,[]);
+});
 test('independent queue submits, validates, and polls signed tickets',async ()=>{
-  settings.set('AZAD_AI_WORKER_URL','https://worker.example');settings.set('AZAD_AI_WORKER_TOKEN','mock-worker-token-123456789012345678901234567890');settings.set('AZAD_AI_SELF_MODES','chat,video');settings.set('AZAD_AI_MAX_VIDEO_SECONDS','20');
+  settings.set('AZAD_AI_TRAINED_MODEL_READY','true');settings.set('AZAD_AI_WORKER_URL','https://worker.example');settings.set('AZAD_AI_WORKER_TOKEN','mock-worker-token-123456789012345678901234567890');settings.set('AZAD_AI_SELF_MODES','chat,video');settings.set('AZAD_AI_MAX_VIDEO_SECONDS','20');
   assert.equal((await invoke({action:'generate',engine:'self',mode:'video',prompt:'test',duration:21})).status,400);
   assert.equal((await invoke({action:'generate',engine:'self',mode:'image',prompt:'test'})).status,503);
   const r=await invoke({action:'generate',engine:'self',mode:'chat',prompt:'hello'});

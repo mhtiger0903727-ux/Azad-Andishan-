@@ -29,6 +29,17 @@ class NetworkTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             worker.private_service_url("http://metadata.local/")
 
+    @patch.object(worker, "TEXT_ADAPTER", "http://brain:8090/v1/infer")
+    @patch.object(worker, "request_json", return_value={"text": "test"})
+    def test_unrecognized_model_response_is_rejected(self, _request):
+        with self.assertRaises(ValueError):
+            worker.process("chat", {"prompt": "hello"})
+
+    @patch.object(worker, "TEXT_ADAPTER", "http://brain:8090/v1/infer")
+    @patch.object(worker, "request_json", return_value={"text":"test","provenance":{"architecture":"azad-decoder-v1","initialization":"random","origin":"owner-trained"}})
+    def test_owner_trained_response_is_accepted(self, _request):
+        self.assertEqual(worker.process("chat", {"prompt":"hello"})["text"], "test")
+
     def test_redirect_rejected(self):
         with self.assertRaises(ValueError):
             worker.NoRedirect().redirect_request(None, None, 302, "redirect", {}, "https://external.example/")

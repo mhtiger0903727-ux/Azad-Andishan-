@@ -10,7 +10,7 @@ function httpsUrl(value){
   try{const u=new URL(value);return u.protocol==='https:'&&!u.username&&!u.password?u:null;}catch{return null;}
 }
 function config(){
-  const enabled=env('AZAD_AI_ENABLED')==='true';
+  const enabled=env('AZAD_AI_ENABLED')==='true'&&env('AZAD_AI_TRAINED_MODEL_READY')==='true';
   const selfUrl=httpsUrl(env('AZAD_AI_WORKER_URL'));
   const selfModes=env('AZAD_AI_SELF_MODES').split(',').map(s=>s.trim()).filter(s=>modes.includes(s));
   const signed=env('AZAD_AI_JOB_SIGNING_KEY').length>=32;
