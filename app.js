@@ -21,6 +21,7 @@
     $('messagesUnavailable').hidden=true;
     // Load only the requested page, without waiting for unrelated public queries.
     if(navigate&&$('storyViewer').open)$('storyViewer').close();
+    if(navigate&&$('storyComposer').open)$('storyComposer').close();
 
     if(hash!=='musicSection'){
       if($('musicDetailDialog').open)$('musicDetailDialog').close();
@@ -217,7 +218,7 @@
   window.addEventListener('popstate',syncAdminRoute);
   window.addEventListener('hashchange',syncAdminRoute);
 
-  function accountView(){ void refreshAppearanceScope(); $('ownerTools').hidden=!staffAccess()||!staffIsOwner;for(const opt of $('staffInviteRole').options)opt.disabled=opt.value!=='member'&&!staffIsOwner;if(!staffIsOwner)$('staffInviteRole').value='member'; $('supportMemberTools').hidden=!publicAccounts||!profile||mustVerify||recoveryPending;$('supportAccess').hidden=!$('supportMemberTools').hidden; $('clubPersonal').hidden=!publicAccounts||!profile||mustVerify||recoveryPending; $('memberCase').hidden=true;$('memberCase').textContent='';if(profile&&!mustVerify&&!recoveryPending)run(loadOwnCase); $('avatarControls').hidden=!profile||mustVerify||recoveryPending;const av=$('profileAvatar');av.hidden=true;av.removeAttribute('src');if(profile?.avatar_media_id&&!mustVerify&&!recoveryPending)attachAvatar(av,profile.avatar_media_id,true); $('fileMemberTools').hidden=!publicAccounts||!profile||mustVerify||recoveryPending;$('fileAccessHelp').hidden=!$('fileMemberTools').hidden; $('storyForm').hidden=!publicAccounts||!profile||mustVerify||recoveryPending; $('memberTools').hidden=!profile||mustVerify||recoveryPending; $('recoveryNotice').hidden=!recoveryPending; $('passwordSettings').hidden=!user||mustVerify;$('passwordChangeForm').hidden=mustVerify;if(recoveryPending)$('passwordSettings').open=true; $('savedBtn').hidden=!profile||mustVerify; $('adminExtras').hidden=staffRole!=='admin'||!staffAccess(); $('authPanel').hidden=!!user; $('profilePanel').hidden=!publicAccounts||!user||mustVerify||recoveryPending; $('composePanel').hidden=!profile||mustVerify||recoveryPending; $('securityPanel').hidden=!user||(adminMode&&staffPasswordOnly&&staffAccess()); $('moderationPanel').hidden=!staffAccess(); $('signOut').hidden=!user; $('accountName').textContent=profile?profile.display_name:'تکمیل پروفایل';$('memberSummary').textContent=profile?'پنل شخصی شما':'نام نمایشی خود را برای فعال شدن پنل ثبت کنید.'; $('displayName').value=profile?profile.display_name:''; $('bio').value=profile?profile.bio:''; updateBioCount();updateView();renderAdminPage(); }
+  function accountView(){ syncStoryComposer(); void refreshAppearanceScope(); $('ownerTools').hidden=!staffAccess()||!staffIsOwner;for(const opt of $('staffInviteRole').options)opt.disabled=opt.value!=='member'&&!staffIsOwner;if(!staffIsOwner)$('staffInviteRole').value='member'; $('supportMemberTools').hidden=!publicAccounts||!profile||mustVerify||recoveryPending;$('supportAccess').hidden=!$('supportMemberTools').hidden; $('clubPersonal').hidden=!publicAccounts||!profile||mustVerify||recoveryPending; $('memberCase').hidden=true;$('memberCase').textContent='';if(profile&&!mustVerify&&!recoveryPending)run(loadOwnCase); $('avatarControls').hidden=!profile||mustVerify||recoveryPending;const av=$('profileAvatar');av.hidden=true;av.removeAttribute('src');if(profile?.avatar_media_id&&!mustVerify&&!recoveryPending)attachAvatar(av,profile.avatar_media_id,true); $('fileMemberTools').hidden=!publicAccounts||!profile||mustVerify||recoveryPending;$('fileAccessHelp').hidden=!$('fileMemberTools').hidden; $('storyForm').hidden=!publicAccounts||!profile||mustVerify||recoveryPending; $('memberTools').hidden=!profile||mustVerify||recoveryPending; $('recoveryNotice').hidden=!recoveryPending; $('passwordSettings').hidden=!user||mustVerify;$('passwordChangeForm').hidden=mustVerify;if(recoveryPending)$('passwordSettings').open=true; $('savedBtn').hidden=!profile||mustVerify; $('adminExtras').hidden=staffRole!=='admin'||!staffAccess(); $('authPanel').hidden=!!user; $('profilePanel').hidden=!publicAccounts||!user||mustVerify||recoveryPending; $('composePanel').hidden=!profile||mustVerify||recoveryPending; $('securityPanel').hidden=!user||(adminMode&&staffPasswordOnly&&staffAccess()); $('moderationPanel').hidden=!staffAccess(); $('signOut').hidden=!user; $('accountName').textContent=profile?profile.display_name:'تکمیل پروفایل';$('memberSummary').textContent=profile?'پنل شخصی شما':'نام نمایشی خود را برای فعال شدن پنل ثبت کنید.'; $('displayName').value=profile?profile.display_name:''; $('bio').value=profile?profile.bio:''; updateBioCount();updateView();renderAdminPage(); }
   async function loadProfile(){profile=publicAccounts&&user&&!recoveryPending&&!mustVerify?result(await db.from('profiles').select('id,display_name,bio,avatar_media_id').eq('id',user.id).maybeSingle()):null;accountView();if(profile&&!mustVerify)await loadMemberSettings();}
   async function refresh(){generation++;offset=0;$('moreBtn').hidden=true;$('emptyFeed').hidden=true;$('feed').replaceChildren();await loadFeed();}
   const validEmail=()=>{const v=$('email').value.trim();return $('email').validity.valid&&v?v:'';};
@@ -491,6 +492,27 @@
   $('storyViewer').addEventListener('close',()=>{storyViewerItems=[];$('storyViewerBody').textContent='';});
   function storyRing(group){const n=group[0],b=el('button',undefined,'story-person'),ring=el('span',undefined,'story-ring'),inside=el('span',storyInitial(n),'story-ring-inner');b.type='button';b.dataset.storyIds=group.map(x=>x.id).join(',');b.setAttribute('aria-label','مشاهده استوری '+storyName(n));ring.append(inside);b.append(ring,el('span',storyName(n),'story-name'));b.addEventListener('click',()=>openStoryViewer(group));return b;}
 
+  // Composer stays disabled until the member story launch is explicitly verified.
+  const storyComposerReleased=false;
+  const canComposeStory=()=>storyComposerReleased&&!adminMode&&publicAccounts&&!!db&&!!user&&!!profile&&!mustVerify&&!recoveryPending;
+  function syncStoryComposer(){
+    $('storyCreateOpen').hidden=!canComposeStory();
+    $('storyCreateInitial').textContent=canComposeStory()?Array.from(profile.display_name||'عضو')[0]:'+';
+    if(!canComposeStory()&&$('storyComposer').open)$('storyComposer').close();
+  }
+  $('storyCreateOpen').addEventListener('click',()=>{if(!canComposeStory())return;$('storyComposerForm').reset();$('storyComposerPreview').textContent='پیش‌نمایش استوری';$('storyComposerStatus').textContent='';$('storyComposer').showModal();});
+  $('storyComposerClose').addEventListener('click',()=>$('storyComposer').close());
+  $('storyComposerText').addEventListener('input',()=>{$('storyComposerPreview').textContent=$('storyComposerText').value||'پیش‌نمایش استوری';});
+  $('storyComposer').addEventListener('close',()=>{$('storyComposerForm').reset();$('storyComposerPreview').textContent='';$('storyComposerStatus').textContent='';});
+  $('storyComposerForm').addEventListener('submit',async e=>{
+    e.preventDefault();if(!canComposeStory())return;
+    const body=$('storyComposerText').value.trim(),uid=user.id,btn=$('storyComposerPublish');
+    if(!body||body.length>500||btn.disabled)return;
+    btn.disabled=true;
+    try{result(await db.from('member_stories').insert({body}).select('id').single());if(user?.id===uid&&canComposeStory()){$('storyComposer').close();await loadHomeStories();}}
+    catch{if(user?.id===uid&&$('storyComposer').open)$('storyComposerStatus').textContent='انتشار انجام نشد. دوباره تلاش کنید.';}
+    finally{btn.disabled=false;}
+  });
   let homeStoryRevision=0;
   async function loadHomeStories(){
     if(!db||adminMode||document.body.dataset.view!=='home')return;
