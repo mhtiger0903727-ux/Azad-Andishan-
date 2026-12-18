@@ -6,6 +6,7 @@ No AI services, datasets of AI-generated responses, weights, images or private d
 """
 import argparse
 from collections import Counter
+from concurrent.futures import ThreadPoolExecutor
 import hashlib
 import json
 from pathlib import Path
@@ -83,7 +84,7 @@ def raw_document(item, cache, fetch):
     return data
 
 
-def prepare_text(data, item):
+def prepare_text(data, item, english_limit=MAX_ENGLISH_BYTES):
     text = data.decode("utf-8-sig")
     if item["kind"] == "gutenberg":
         start = re.search(r"^\*\*\* START OF (?:THIS|THE) PROJECT GUTENBERG EBOOK.*?\*\*\*\s*$", text, re.M | re.I)
@@ -92,8 +93,8 @@ def prepare_text(data, item):
             raise ValueError("Missing or invalid book content boundaries")
         text = text[start.end():end.start()]
     text = normalize(text)
-    if item["kind"] == "gutenberg" and len(text.encode()) > MAX_ENGLISH_BYTES:
-        text = text.encode()[:MAX_ENGLISH_BYTES].decode("utf-8", errors="ignore")
+    if item["kind"] == "gutenberg" and len(text.encode()) > english_limit:
+        text = text.encode()[:english_limit].decode("utf-8", errors="ignore")
         text = text.rsplit(maxsplit=1)[0].strip()
     if not text or len(text.encode()) < 128:
         raise ValueError("Prepared text is empty or too short")
@@ -102,23 +103,35 @@ def prepare_text(data, item):
     return text.encode()
 
 
-def build(cache, output, fetch=False):
+def build(cache, output, fetch=False, catalog_path=None, workers=1):
     cache, output = Path(cache), Path(output)
     if output.exists():
         raise ValueError("Output directory must not already exist")
     cache.mkdir(parents=True, exist_ok=True)
-    catalog = json.loads(CATALOG.read_text(encoding="utf-8"))
+    catalog_path = Path(catalog_path) if catalog_path is not None else CATALOG
+    catalog_bytes = catalog_path.read_bytes()
+    catalog = json.loads(catalog_bytes)
+    english_limit = catalog.get("english_excerpt_bytes", MAX_ENGLISH_BYTES)
+    if not isinstance(english_limit, int) or not 128 <= english_limit <= 256_000 or not 1 <= workers <= 8:
+        raise ValueError("Invalid bounded corpus preparation settings")
+    items = catalog["sources"]
+    for item in items:
+        check_source(item)
+    if len({item["blob"] for item in items}) != len(items):
+        raise ValueError("Repeated pinned source blob")
+    def fetch_item(item):
+        raw = raw_document(item, cache, fetch)
+        return raw, prepare_text(raw, item, english_limit)
+    with ThreadPoolExecutor(max_workers=workers) as pool:
+        prepared = list(pool.map(fetch_item, items))
     groups, seen, records = {}, set(), []
     counts = Counter()
     token_counts = Counter()
-    for item in catalog["sources"]:
-        check_source(item)
+    for item, (raw, data) in zip(items, prepared):
         group = (item["language"], item["group"])
         if group in groups and groups[group] != item["split"]:
             raise ValueError("Source author group appears in both splits")
         groups[group] = item["split"]
-        raw = raw_document(item, cache, fetch)
-        data = prepare_text(raw, item)
         fingerprint = sha256(data)
         if fingerprint in seen:
             raise ValueError("Duplicate prepared document")
@@ -140,7 +153,7 @@ def build(cache, output, fetch=False):
     (output / "documents").mkdir()
     for record, data in records:
         (output / record["path"]).write_bytes(data)
-    manifest = {"schema": "azad-corpus-v1", "catalog_sha256": sha256(CATALOG.read_bytes()),
+    manifest = {"schema": "azad-corpus-v1", "catalog_sha256": sha256(catalog_bytes),
                 "purpose": "Small bilingual development experiment, not production quality",
                 "documents": [r for r, _ in records]}
     path = output / "manifest.json"
@@ -160,8 +173,10 @@ if __name__ == "__main__":
     p.add_argument("--output", required=True, type=Path)
     p.add_argument("--fetch", action="store_true", help="Download exact catalog texts, not AI or model weights")
     p.add_argument("--report", type=Path)
+    p.add_argument("--catalog", type=Path, help="Reviewed pinned source catalog (defaults to seed)")
+    p.add_argument("--workers", type=int, default=1)
     a = p.parse_args()
-    report = build(a.cache, a.output, a.fetch)
+    report = build(a.cache, a.output, a.fetch, a.catalog, a.workers)
     msg = json.dumps(report, indent=2, ensure_ascii=False) + "\n"
     if a.report:
         with a.report.open("x", encoding="utf-8") as f:
