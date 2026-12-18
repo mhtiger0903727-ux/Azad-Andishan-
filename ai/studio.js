@@ -3,7 +3,7 @@ const base='https://ouqojodxcipwfmdywmsb.supabase.co';
 const key='sb_publishable_Ne_99-zqSB9ln1k3XRfbvA_WyxZPhKK';
 const endpoint=base+'/functions/v1/azad-ai';
 const titles={auto:'انتخاب خودکار ابزار',audio:'تنظیم فایل صوتی',chat:'گفتگو و تحلیل',search:'جستجوی هوشمند',image:'ساخت تصویر',video:'ساخت ویدیو',music:'ساخت ترانه'};
-let mode='chat',client=null,authorized=false,engines={},pending=null,running=false,blobUrl=null;
+let mode='chat',client=null,authorized=false,engines={},pending=null,running=false,blobUrl=null,memoryOffset=0,memoryNext=null;
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 function message(s){$('resultStatus').textContent=s;}
 function authMessage(s){$('authStatus').textContent=s;}
@@ -31,6 +31,15 @@ function updateAvailability(){
   $('generate').disabled=running||!authorized||!available;$('audioRender').disabled=running;
   for(const b of document.querySelectorAll('[data-mode]'))b.disabled=running;
   $('clear').disabled=running;$('logout').disabled=running;$('resume').hidden=!pending||running||!authorized;
+  const memoryAvailable=authorized&&info?.memory===true;
+  $('memoryPanel').hidden=!memoryAvailable;
+  $('memoryChoice').hidden=!(memoryAvailable&&mode==='chat'&&available);
+  $('useMemory').disabled=running||$('memoryChoice').hidden;
+  for(const id of ['memoryRefresh','memorySave','memoryNote','memoryConfirm'])$(id).disabled=running||!memoryAvailable;
+  $('memoryClear').disabled=running||!memoryAvailable||!$('memoryConfirm').checked;
+  $('memoryPrev').disabled=running||memoryOffset===0;
+  $('memoryNext').disabled=running||memoryNext===null;
+
 }
 async function call(body,auth=false){
   const headers={'Content-Type':'application/json','apikey':key};
@@ -49,7 +58,7 @@ async function status(){
     const r=await call({action:'status'});engines=r.engines||{};
     const ready=engines.self?.modes?.length>0;
     $('connection').textContent=ready?'موتور اختصاصی پیکربندی شده است · ابزار صوتی محلی فعال است.':'مدل اختصاصی هنوز برای استفاده روی سایت فعال نشده؛ تنظیم صوتی روی دستگاه در دسترس است.';
-    if(ready)$('loginForm').hidden=authorized;
+    if(ready||engines.self?.memory===true)$('loginForm').hidden=authorized;
   }catch{$('connection').textContent='سرور پردازش در دسترس نیست؛ تنظیم صوتی محلی همچنان فعال است.';}
   updateAvailability();
 }
@@ -99,7 +108,7 @@ $('mfaForm').addEventListener('submit',async e=>{
   catch(err){authMessage(err.message);}finally{button.disabled=false;}
 });
 $('logout').addEventListener('click',async()=>{
-  authorized=false;pending=null;clearOutput();$('mfaForm').hidden=true;$('loginForm').hidden=false;$('logout').hidden=true;
+  authorized=false;pending=null;clearOutput();resetMemory();$('prompt').value='';$('mfaForm').hidden=true;$('loginForm').hidden=false;$('logout').hidden=true;
   try{await client?.auth.signOut({scope:'local'});}catch{}
   authMessage('خارج شدید.');updateAvailability();message('هنوز درخواستی ارسال نشده است.');
 });
@@ -114,6 +123,10 @@ function showResult(r){
     const media=node(tag);media.src=url;media.referrerPolicy='no-referrer';
     if(tag==='img')media.alt='تصویر تولیدشده';else{media.controls=true;media.preload='metadata';}
     const link=node('a','باز کردن / دریافت فایل');link.href=url;link.target='_blank';link.rel='noopener noreferrer';$('result').append(media,link);
+  }
+  if(r.memory&&typeof r.memory.saved==='boolean'){
+    const label='حافظه: '+r.memory.retrieved+' مورد بازیابی شد · '+r.memory.included+' مورد در زمینه اولیه مدل قرار گرفت · '+(r.memory.saved?'گفتگو ذخیره شد.':'گفتگو ذخیره نشد.');
+    const line=node('p',label);line.className='hint';$('result').append(line);
   }
   message($('result').children.length?'نتیجه آماده است.':'موتور خروجی قابل نمایش نداد.');
 }
@@ -153,6 +166,7 @@ $('generateForm').addEventListener('submit',async e=>{
   pending=null;running=true;updateAvailability();clearOutput();message('در حال ارسال درخواست…');
   const requestedPrompt=$('prompt').value.trim();
   const p=mode==='auto'?{action:'plan',prompt:requestedPrompt}:{action:'generate',engine:'self',mode,prompt:requestedPrompt,depth:$('depth').value,imageSize:$('imageSize').value,duration:Number($('duration').value),resolution:$('resolution').value,ratio:$('ratio').value,lyrics:$('lyrics').value.trim(),voice:$('voice').value,songDuration:$('songDuration').value?Number($('songDuration').value):null,format:$('format').value};
+  if(p.action==='generate'&&mode==='chat'&&!$('memoryChoice').hidden&&$('useMemory').checked){p.memory=true;$('useMemory').checked=false;}
   try{const r=await call(p,true);if(p.action==='plan')showPlan(r,requestedPrompt);else if(r.state==='completed')showResult(r);else if(r.ticket){pending=r.ticket;await poll();}else throw Error('پاسخ نامعتبر از موتور.');}
   catch(err){message(err.message||'درخواست انجام نشد.');}
   finally{running=false;updateAvailability();}
@@ -161,6 +175,52 @@ $('resume').addEventListener('click',async()=>{if(!pending||running)return;runni
 $('clear').addEventListener('click',()=>{clearOutput();pending=null;message('نتیجه پاک شد.');updateAvailability();});
 $('tools').addEventListener('click',e=>{const b=e.target.closest('[data-mode]');if(b&&!running)selectMode(b.dataset.mode);});
 $('lyrics').addEventListener('input',updateAvailability);
+function resetMemory(){
+  memoryOffset=0;memoryNext=null;$('useMemory').checked=false;$('memoryConfirm').checked=false;$('memoryNote').value='';
+  $('memoryRecords').replaceChildren();$('memoryPaging').hidden=true;$('memoryStatus').textContent='برای مشاهده حافظه، «نمایش / تازه‌سازی» را بزنید.';
+}
+function memoryMessage(text){$('memoryStatus').textContent=text;}
+async function memoryList(offset=0){
+  const r=await call({action:'memory',operation:'list',offset},true);
+  if(!Array.isArray(r.records))throw Error('پاسخ حافظه نامعتبر است.');
+  memoryOffset=offset;memoryNext=r.next_offset;
+  $('memoryRecords').replaceChildren();
+  for(const entry of r.records){
+    const detail=node('details');detail.className='memory-record';
+    const title=node('summary',(entry.kind==='note'?'یادداشت: ':'گفتگو: ')+entry.prompt.slice(0,75)+(entry.prompt.length>75?'…':''));
+    detail.append(title,node('p',entry.prompt));
+    if(entry.kind==='turn')detail.append(node('p','پاسخ: '+entry.response));
+    const remove=node('button','حذف این مورد');remove.type='button';remove.className='secondary danger';
+    remove.addEventListener('click',()=>memoryOperation(async()=>{
+      await call({action:'memory',operation:'delete',id:entry.id},true);await memoryList(0);memoryMessage('این مورد حذف شد.');
+    }));
+    detail.append(remove);$('memoryRecords').append(detail);
+  }
+  $('memoryPaging').hidden=memoryOffset===0&&memoryNext===null;
+  memoryMessage(r.records.length?'موارد ذخیره‌شده؛ برای دیدن متن کامل، هر مورد را باز کنید.':'حافظه خالی است.');
+}
+async function memoryOperation(fn){
+  if(running||!authorized||engines.self?.memory!==true)return;
+  running=true;updateAvailability();
+  try{await fn();}catch(err){memoryMessage(err.message||'عملیات حافظه انجام نشد.');}
+  finally{running=false;updateAvailability();}
+}
+$('memoryRefresh').addEventListener('click',()=>memoryOperation(()=>memoryList(0)));
+$('memoryPrev').addEventListener('click',()=>memoryOperation(()=>memoryList(Math.max(0,memoryOffset-15))));
+$('memoryNext').addEventListener('click',()=>memoryOperation(()=>memoryNext===null?Promise.resolve():memoryList(memoryNext)));
+$('memoryNoteForm').addEventListener('submit',e=>{
+  e.preventDefault();return memoryOperation(async()=>{
+    await call({action:'memory',operation:'note',text:$('memoryNote').value.trim()},true);
+    $('memoryNote').value='';await memoryList(0);memoryMessage('یادداشت ذخیره شد.');
+  });
+});
+$('memoryConfirm').addEventListener('change',updateAvailability);
+$('memoryClear').addEventListener('click',()=>{
+  if(!$('memoryConfirm').checked)return;
+  return memoryOperation(async()=>{
+    await call({action:'memory',operation:'clear',confirm:true},true);resetMemory();await memoryList(0);memoryMessage('همه موارد حافظه پاک شدند.');
+  });
+});
 for(const id of ['speed','gain','bass','treble']){
   const input=$(id);const output=$(id+'Value');input.addEventListener('input',()=>{output.textContent=id==='speed'?Number(input.value).toFixed(2)+'×':input.value+' dB';});
 }

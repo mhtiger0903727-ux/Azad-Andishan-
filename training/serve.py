@@ -9,6 +9,7 @@ import threading
 import torch
 from azad_model import AzadModel, ModelConfig
 from local_reasoning import solve_prompt
+from azad_memory import format_memory_prompt
 
 LOCK = threading.Lock()
 
@@ -56,6 +57,7 @@ class Handler(BaseHTTPRequestHandler):
             prompt, context = body["prompt"], body.get("context","")
             if not isinstance(prompt,str) or not 1 <= len(prompt) <= 8000 or not isinstance(context,str) or len(context) > 16000:
                 raise ValueError()
+            full_prompt,included=format_memory_prompt(context,prompt,body.get("memory_records",[]),self.server.model.cfg.context)
         except (ValueError, KeyError, TypeError):
             return self.send_json(400, {"error":"Invalid request"})
         try:
@@ -64,10 +66,10 @@ class Handler(BaseHTTPRequestHandler):
             if body.get("allow_local_reasoning") is True:
                 solved = solve_prompt(prompt)
                 if solved is not None:
-                    return self.send_json(200, solved)
+                    return self.send_json(200, {**solved,"memory_context_included":0})
             with LOCK:
-                text = self.server.model.generate(f"{context}\n\nکاربر: {prompt}\nدستیار:", max_new_tokens=512)
-            return self.send_json(200, {"text":text,"provenance":{"architecture":"azad-decoder-v1","initialization":"random","origin":"owner-trained"}})
+                text = self.server.model.generate(full_prompt, max_new_tokens=512)
+            return self.send_json(200, {"text":text,"memory_context_included":included,"provenance":{"architecture":"azad-decoder-v1","initialization":"random","origin":"owner-trained"}})
         except Exception:
             return self.send_json(500, {"error":"Local inference failed"})
 

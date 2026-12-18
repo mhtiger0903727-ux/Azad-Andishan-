@@ -7,11 +7,13 @@ const settings=new Map([
 ]);
 globalThis.Deno={env:{get:k=>settings.get(k)},serve:fn=>{handler=fn;}};
 let role={role:'admin',is_owner:true,password_only:false},calls=[],workerResult={state:'completed',text:'تست'};
+let memoryResult={records:[],next_offset:null};
 let plannerResult={version:'azad-planner-v1',intent:'video',mode:'video',status:'ready',reason:'explicit_intent',confirmation_required:true};
 globalThis.fetch=async (url,options={})=>{
   calls.push([String(url),options]);
   if(String(url).endsWith('/auth/v1/user'))return Response.json({id:'owner-id',email_confirmed_at:'2026-01-01',is_anonymous:false});
   if(String(url).includes('/rest/v1/staff_roles'))return Response.json(role?[role]:[]);
+  if(String(url)==='https://worker.example/v1/memory'&&options.method==='POST')return Response.json(memoryResult);
   if(String(url)==='https://worker.example/v1/plan'&&options.method==='POST')return Response.json(plannerResult);
   if(String(url)==='https://worker.example/v1/jobs'&&options.method==='POST')return Response.json({state:'queued',id:'local-job-123'});
   if(String(url)==='https://worker.example/v1/jobs/local-job-123')return Response.json(workerResult);
@@ -110,4 +112,49 @@ test('planner gateway rejects tampered routes and strips unknown fields',async (
   assert.equal((await invoke({action:'plan',prompt:'تنظیم صوت'})).status,200);
   assert.ok(!calls.some(c=>c[0].includes('/v1/jobs')));
   settings.delete('AZAD_AI_PLANNER_ENABLED');
+});
+
+test('memory disabled by default, owner-scoped, explicit deletion and no model readiness requirement for management',async()=>{
+  calls=[];
+  assert.equal((await invoke({action:'memory',operation:'list'})).status,503);
+  settings.set('AZAD_AI_MEMORY_ENABLED','true');
+  settings.set('AZAD_AI_TRAINED_MODEL_READY','false');
+  assert.equal((await (await invoke({action:'status'},{auth:false})).json()).engines.self.memory,true);
+  assert.equal((await invoke({action:'memory',operation:'list'},{auth:false})).status,401);
+  role={role:'member',is_owner:false};assert.equal((await invoke({action:'memory',operation:'list'})).status,403);
+  role={role:'admin',is_owner:true,password_only:false};
+  assert.equal((await invoke({action:'memory',operation:'clear'})).status,400);
+  assert.equal((await invoke({action:'memory',operation:'delete',id:'shell'})).status,400);
+  assert.ok(calls.every(c=>c[0].startsWith('https://db.example.test')));
+  calls=[];
+  const id='a'.repeat(32);
+  memoryResult={records:[{id,kind:'note',prompt:'private note',response:'',created:123,owner:'should-not-return'}],next_offset:null};
+  const r=await invoke({action:'memory',operation:'list',owner:'victim',offset:0});
+  assert.equal(r.status,200);assert.equal((await r.json()).records[0].owner,undefined);
+  assert.deepEqual(JSON.parse(calls.find(c=>c[0].endsWith('/v1/memory'))[1].body),{action:'list',owner:'owner-id',offset:0});
+  memoryResult={id};assert.equal((await invoke({action:'memory',operation:'note',text:'remember it'})).status,200);
+  memoryResult={deleted:1};assert.equal((await invoke({action:'memory',operation:'clear',confirm:true})).status,200);
+  assert.ok(calls.every(c=>!c[0].includes('/v1/jobs')));
+  settings.set('AZAD_AI_TRAINED_MODEL_READY','true');
+});
+test('chat consent is explicit; memory only uses authenticated identity and never goes to media',async()=>{
+  settings.set('AZAD_AI_MEMORY_ENABLED','true');
+  calls=[];
+  const basic=await invoke({action:'generate',engine:'self',mode:'chat',prompt:'hello',memory_owner:'victim'});
+  assert.equal(basic.status,200);
+  assert.equal(JSON.parse(calls.find(c=>c[0].endsWith('/v1/jobs'))[1].body).memory_owner,undefined);
+  workerResult={state:'completed',text:'reply',memory:{retrieved:1,included:1,saved:true}};
+  assert.equal((await (await invoke({action:'poll',ticket:(await basic.json()).ticket})).json()).memory,undefined);
+  calls=[];
+  assert.equal((await invoke({action:'generate',engine:'self',mode:'video',prompt:'hello',memory:true})).status,400);
+  assert.equal((await invoke({action:'generate',engine:'self',mode:'chat',prompt:'hello',memory:'true'})).status,400);
+  assert.ok(!calls.some(c=>c[0].endsWith('/v1/jobs')));
+  const r=await invoke({action:'generate',engine:'self',mode:'chat',prompt:'hello',memory:true,memory_owner:'victim'});
+  assert.equal(r.status,200);
+  assert.equal(JSON.parse(calls.find(c=>c[0].endsWith('/v1/jobs'))[1].body).memory_owner,'owner-id');
+  const ticket=(await r.json()).ticket;
+  assert.deepEqual((await (await invoke({action:'poll',ticket})).json()).memory,{retrieved:1,included:1,saved:true});
+  settings.delete('AZAD_AI_MEMORY_ENABLED');
+  assert.equal((await invoke({action:'generate',engine:'self',mode:'chat',prompt:'hello',memory:true})).status,503);
+  workerResult={state:'completed',text:'test'};
 });

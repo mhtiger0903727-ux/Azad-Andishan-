@@ -15,9 +15,11 @@ function config(){
   const selfModes=[...new Set(env('AZAD_AI_SELF_MODES').split(',').map(s=>s.trim()).filter(s=>modes.includes(s)))];
   const signed=env('AZAD_AI_JOB_SIGNING_KEY').length>=32;
   const max=Number(env('AZAD_AI_MAX_VIDEO_SECONDS'));
-  const readyModes=enabled&&selfUrl&&!selfUrl.search&&!selfUrl.hash&&env('AZAD_AI_WORKER_TOKEN').length>=32&&signed?selfModes:[];
+  const workerReady=!!(selfUrl&&!selfUrl.search&&!selfUrl.hash&&env('AZAD_AI_WORKER_TOKEN').length>=32);
+  const readyModes=enabled&&workerReady&&signed?selfModes:[];
+  const memory=workerReady&&env('AZAD_AI_MEMORY_ENABLED')==='true';
   return {
-    self:{modes:readyModes,planner:readyModes.length>0&&env('AZAD_AI_PLANNER_ENABLED')==='true',maxVideoSeconds:Number.isInteger(max)&&max>0?max:15},
+    self:{modes:readyModes,planner:readyModes.length>0&&env('AZAD_AI_PLANNER_ENABLED')==='true',memory,maxVideoSeconds:Number.isInteger(max)&&max>0?max:15},
   };
 }
 async function provider(url,options={},timeout=35000){
@@ -96,13 +98,15 @@ function input(body,engineInfo){
   if(mode==='video')return {prompt,duration:integer(body.duration,1,engineInfo.maxVideoSeconds,10),resolution:select(body.resolution,['480P','768P'],'768P'),aspect_ratio:select(body.ratio,['16:9','9:16','1:1'],'16:9'),enable_safety_checker:true};
   return {prompt,lyrics:lyrics||null,gender:select(body.voice,['female','male'],null),duration:integer(body.songDuration,120,300,null),output_format:select(body.format,['mp3','wav','flac'],'mp3'),enable_safety_checker:true};
 }
-function normalized(r,mode){
+function normalized(r,mode,memoryOptIn=false){
   const text=typeof r.text==='string'?r.text.slice(0,80000):undefined;
   const sources=Array.isArray(r.sources)?r.sources.slice(0,30).filter(s=>httpsUrl(s.url)).map(s=>({url:s.url,title:typeof s.title==='string'?s.title.slice(0,250):s.url})):[];
   const media=Array.isArray(r.media)?r.media.slice(0,8).filter(a=>['image','video','audio'].includes(a.kind)&&httpsUrl(a.url)).map(a=>({kind:a.kind,url:a.url})):[];
   if(!text&&!sources.length&&!media.length)fail(502,'موتور خروجی قابل نمایش نداد.');
   const engine=mode==='chat'&&r.engine==='azad-local-reasoning-v1'?'azad-local-reasoning-v1':undefined;
-  return {state:'completed',text,sources,media,engine};
+  const m=r.memory;
+  const memory=memoryOptIn&&mode==='chat'&&m&&Number.isInteger(m.retrieved)&&m.retrieved>=0&&m.retrieved<=5&&Number.isInteger(m.included)&&m.included>=0&&m.included<=m.retrieved&&typeof m.saved==='boolean'?{retrieved:m.retrieved,included:m.included,saved:m.saved}:undefined;
+  return {state:'completed',text,sources,media,engine,memory};
 }
 const workerHeaders=()=>({Authorization:'Bearer '+env('AZAD_AI_WORKER_TOKEN'),'Content-Type':'application/json'});
 function workerPath(path){const u=httpsUrl(env('AZAD_AI_WORKER_URL'));if(!u||u.search||u.hash)fail(503,'موتور اختصاصی پیکربندی نشده است.');return u.href.replace(/\/$/,'')+path;}
@@ -122,15 +126,48 @@ async function selfPlan(body,info){
   if(r.confirmation_required!==confirmation)bad();
   return {version:r.version,intent:r.intent,mode:r.mode,status:r.status,reason:r.reason,confirmation_required:confirmation};
 }
-async function selfSubmit(mode,args,uid){
-  const r=await provider(workerPath('/v1/jobs'),{method:'POST',headers:workerHeaders(),body:JSON.stringify({mode,input:args})});
-  if(r.state==='completed')return normalized(r,mode);
+// Only the authenticated Supabase owner ID is passed to the private memory service.
+async function selfMemory(body,info,uid){
+  if(!info.memory)fail(503,'حافظه اختصاصی هنوز فعال نشده است.');
+  const action=body.operation,req={action,owner:uid};
+  if(action==='list')req.offset=integer(body.offset,0,149,0);
+  else if(action==='note'){
+    if(typeof body.text!=='string'||!body.text.trim()||body.text.trim().length>2000)fail(400,'متن یادداشت نامعتبر است.');
+    req.text=body.text.trim();
+  }else if(action==='delete'){
+    if(typeof body.id!=='string'||!/^[a-f0-9]{32}$/.test(body.id))fail(400,'شناسه یادداشت نامعتبر است.');
+    req.id=body.id;
+  }else if(action==='clear'){
+    if(body.confirm!==true)fail(400,'تأیید حذف تمام حافظه لازم است.');
+    req.confirm=true;
+  }else fail(400,'درخواست حافظه نامعتبر است.');
+  const r=await provider(workerPath('/v1/memory'),{method:'POST',headers:workerHeaders(),body:JSON.stringify(req)});
+  const bad=()=>fail(502,'پاسخ حافظه نامعتبر است.');
+  if(!r||typeof r!=='object')bad();
+  if(action==='list'){
+    if(!Array.isArray(r.records)||r.records.length>15||!(r.next_offset===null||(Number.isInteger(r.next_offset)&&r.next_offset===req.offset+15&&r.next_offset<150)))bad();
+    const records=r.records.map(x=>{
+      if(!x||typeof x.id!=='string'||!/^[a-f0-9]{32}$/.test(x.id)||!['turn','note'].includes(x.kind)||typeof x.prompt!=='string'||x.prompt.length>16000||typeof x.response!=='string'||x.response.length>16000||!Number.isSafeInteger(x.created)||x.created<0)bad();
+      return {id:x.id,kind:x.kind,prompt:x.prompt,response:x.response,created:x.created};
+    });
+    return {records,next_offset:r.next_offset};
+  }
+  if(action==='note'){
+    if(typeof r.id!=='string'||!/^[a-f0-9]{32}$/.test(r.id))bad();
+    return {id:r.id};
+  }
+  if(!Number.isInteger(r.deleted)||r.deleted<0||r.deleted>(action==='delete'?1:150))bad();
+  return {deleted:r.deleted};
+}
+async function selfSubmit(mode,args,uid,memoryOptIn=false){
+  const r=await provider(workerPath('/v1/jobs'),{method:'POST',headers:workerHeaders(),body:JSON.stringify({mode,input:args,...(memoryOptIn?{memory_owner:uid}:{})})});
+  if(r.state==='completed')return normalized(r,mode,memoryOptIn);
   if(!['queued','running'].includes(r.state)||!/^[-_a-zA-Z0-9]{1,120}$/.test(r.id||''))fail(502,'شناسه موتور اختصاصی نامعتبر است.');
-  return {state:r.state,ticket:await makeTicket({uid,engine:'self',mode,id:r.id})};
+  return {state:r.state,ticket:await makeTicket({uid,engine:'self',mode,id:r.id,...(memoryOptIn?{memory:true}:{})})};
 }
 async function selfPoll(job){
   const r=await provider(workerPath('/v1/jobs/'+encodeURIComponent(job.id)),{headers:workerHeaders()});
-  if(r.state==='completed')return normalized(r,job.mode);
+  if(r.state==='completed')return normalized(r,job.mode,job.memory===true);
   if(!['queued','running'].includes(r.state))fail(422,'موتور اختصاصی پردازش را کامل نکرد.');
   return {state:r.state};
 }
@@ -149,13 +186,18 @@ Deno.serve(async req=>{
     if(body.action==='status')return respond({engines});
     const uid=await owner(req);
     if(body.action==='access')return respond({allowed:true});
+    if(body.action==='memory')return respond(await selfMemory(body,engines.self,uid));
     if(body.action==='generate'&&body.engine!=='self')fail(400,'فقط موتور اختصاصی مجاز است.');
     if(!engines.self.modes.length)fail(503,'موتور هوش مصنوعی هنوز فعال نشده است.');
     if(body.action==='plan')return respond(await selfPlan(body,engines.self));
     if(body.action==='generate'){
       const engine='self';
       const args=input(body,engines[engine]);
-      return respond(await selfSubmit(body.mode,args,uid));
+      if(body.memory!==undefined&&typeof body.memory!=='boolean')fail(400,'تنظیم حافظه نامعتبر است.');
+      const memoryOptIn=body.memory===true;
+      if(memoryOptIn&&body.mode!=='chat')fail(400,'حافظه فقط برای گفتگو مجاز است.');
+      if(memoryOptIn&&!engines.self.memory)fail(503,'حافظه اختصاصی هنوز فعال نشده است.');
+      return respond(await selfSubmit(body.mode,args,uid,memoryOptIn));
     }
     if(body.action==='poll'){
       const job=await readTicket(body.ticket,uid);

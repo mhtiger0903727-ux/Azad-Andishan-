@@ -8,7 +8,7 @@ function element(){return {value:'',children:[],textContent:'',events:{},dataset
   setAttribute(){},addEventListener(name,fn){this.events[name]=fn;},
   append(...items){this.children.push(...items);},replaceChildren(...items){this.children=items;}
 };}
-async function harness(){
+async function harness(memory=false){
   const nodes=Object.fromEntries([...html.matchAll(/\bid="([^"]+)"/g)].map(m=>[m[1],element()]));
   const tools=[...html.matchAll(/data-mode="([^"]+)"/g)].map(m=>({...element(),dataset:{mode:m[1]}}));
   const requests=[];
@@ -16,8 +16,12 @@ async function harness(){
   const ctx=vm.createContext({document:{getElementById:id=>nodes[id],querySelectorAll:()=>tools,createElement:()=>element()},
     AbortSignal,URL,setTimeout,fetch:async(url,options)=>{
       const body=JSON.parse(options.body);requests.push(body);
-      if(body.action==='status')return Response.json({engines:{self:{planner:true,modes:['chat','video'],maxVideoSeconds:15}}});
+      if(body.action==='status')return Response.json({engines:{self:{planner:true,memory,modes:['chat','video'],maxVideoSeconds:15}}});
       if(body.action==='plan')return Response.json(planner);
+      if(body.action==='memory'&&body.operation==='list')return Response.json({records:[],next_offset:null});
+      if(body.action==='memory'&&body.operation==='clear')return Response.json({deleted:1});
+      if(body.action==='generate')return Response.json({state:'completed',text:'test'});
+
       throw new Error('Unexpected request');
     }});
   vm.runInContext(source,ctx);
@@ -48,4 +52,26 @@ test('unavailable planner result does not offer a button or execute',async ()=>{
   assert.equal(nodes.result.children.length,1);
   assert.match(nodes.resultStatus.textContent,/آموزش و فعال نشده/);
   assert.deepEqual(requests.map(p=>p.action),['status','plan']);
+});
+
+test('memory checkbox defaults off and must be explicitly selected for each chat',async ()=>{
+  const {nodes,requests,ctx}=await harness(true);
+  vm.runInContext("selectMode('chat')",ctx);
+  assert.equal(nodes.memoryPanel.hidden,false);
+  assert.equal(nodes.memoryChoice.hidden,false);
+  assert.notEqual(nodes.useMemory.checked,true);
+  nodes.prompt.value='مرحله بعد';
+  await nodes.generateForm.events.submit({preventDefault(){}});
+  assert.equal(requests.at(-1).memory,undefined);
+  nodes.useMemory.checked=true;
+  await nodes.generateForm.events.submit({preventDefault(){}});
+  assert.equal(requests.at(-1).memory,true);
+  assert.equal(nodes.useMemory.checked,false);
+  const count=requests.length;
+  await nodes.memoryClear.events.click();
+  assert.equal(requests.length,count);
+  nodes.memoryConfirm.checked=true;
+  await nodes.memoryClear.events.click();
+  assert.deepEqual(requests.at(-2),{action:'memory',operation:'clear',confirm:true});
+  assert.equal(nodes.memoryConfirm.checked,false);
 });
