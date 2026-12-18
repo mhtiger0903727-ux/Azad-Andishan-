@@ -1,0 +1,108 @@
+name: Azad AI instruction tuning experiment
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/azad-ai-instruction-experiment.yml'
+      - 'training/instruction_data.py'
+      - 'training/train_instruction.py'
+      - 'training/instruction-data-report.json'
+permissions:
+  contents: read
+concurrency:
+  group: azad-ai-instruction-cpu
+  cancel-in-progress: true
+jobs:
+  experiment:
+    if: github.event.repository.private == false
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    env:
+      OMP_NUM_THREADS: '2'
+      MKL_NUM_THREADS: '2'
+      PYTHONUNBUFFERED: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Verify deterministic task dataset and disjoint splits
+        run: |
+          python tests/ai-instruction-data.test.py
+          python tests/ai-expanded-corpus.test.py
+      - name: Install CPU computation library, no imported models
+        run: python -m pip install --disable-pip-version-check torch==2.8.0 --index-url https://download.pytorch.org/whl/cpu
+      - name: Verify answer-only causal labels
+        run: |
+          PYTHONPATH=training python - <<'PY'
+          from instruction_data import dataset, format_prompt
+          from train_instruction import example,batch,IGNORE
+          from azad_model import BOS,EOS
+          rs,_=dataset()
+          for r in rs:
+              x,y=example(r)
+              n=1+len(format_prompt(r["prompt"]).encode())
+              assert x[0]==BOS
+              assert y[:n-1]==[IGNORE]*(n-1)
+              assert y[n-1:]==[*r["answer"].encode(),EOS]
+              assert len(x)==len(y)
+          x,y=batch(rs[:12],96,"cpu")
+          assert x.shape==y.shape
+          print("Answer-only causal target checks passed for all records")
+          PY
+      - name: Reproduce the independently trained base without exposing private weights
+        run: |
+          python training/build_seed_corpus.py --catalog training/expanded-sources.json --cache "$RUNNER_TEMP/azad-instruction-raw" --output "$RUNNER_TEMP/azad-instruction-corpus" --fetch --workers 8
+          python training/train.py --corpus "$RUNNER_TEMP/azad-instruction-corpus/manifest.json" --output "$RUNNER_TEMP/azad-instruction-base" --device cpu --cpu-threads 2 --steps 600 --context 96 --width 128 --heads 4 --layers 3 --batch-size 6 --learning-rate 0.0007 --eval-batches 16
+      - name: Train answer-only instructions using Azad base
+        run: |
+          python training/train_instruction.py --base "$RUNNER_TEMP/azad-instruction-base" --expected-corpus-sha256 8d853ac5c343e4d974d187ea4922cb809ddc6db17139e6b2bbee1028d440e53f --output "$RUNNER_TEMP/azad-instruction-checkpoint" --steps 1200 --batch-size 12 --cpu-threads 2
+      - name: Validate experimental checkpoint and test score
+        run: |
+          PYTHONPATH=training python - <<'PY'
+          import json,os,pathlib,torch
+          from serve import load_checkpoint
+          root=pathlib.Path(os.environ["RUNNER_TEMP"])/"azad-instruction-checkpoint"
+          m=json.loads((root/"azad-text.manifest.json").read_text())
+          assert m["initialization"]=="random" and m["validated_for_production"] is False
+          assert m["instruction_training_steps"]==1200
+          assert m["instruction_dataset"]["teacher_ai_used"] is False
+          assert m["instruction_evaluation_after"]["validation_loss"] < m["instruction_evaluation_before"]["validation_loss"]
+          old=m["instruction_evaluation_before"]["test_exact_match"]["groups"]
+          new=m["instruction_evaluation_after"]["test_exact_match"]["groups"]
+          assert new["all"]["total"]==238 and new["all"]["correct"]>old["all"]["correct"]
+          try:
+              load_checkpoint(root,"cpu")
+          except RuntimeError as err:
+              assert "experimental" in str(err)
+          else:
+              raise AssertionError("Experimental checkpoint allowed outside private test")
+          os.environ["AZAD_ALLOW_EXPERIMENTAL_MODEL"]="1"
+          model=load_checkpoint(root,"cpu")
+          x=torch.tensor([[256,97,98,99]])
+          with torch.inference_mode():
+              assert torch.allclose(model(x[:,:3]),model(x)[:,:3],atol=1e-5)
+          print("Experimental instruction checkpoint verified")
+          PY
+      - name: Encrypt instruction checkpoint for owner-only recovery
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/azad-instruction-sealed"
+          tar --directory="$RUNNER_TEMP/azad-instruction-checkpoint" --create --gzip --file="$RUNNER_TEMP/azad-instruction.tar.gz" azad-text.pt azad-text.manifest.json
+          openssl cms -encrypt -binary -aes-256-gcm -outform DER -in "$RUNNER_TEMP/azad-instruction.tar.gz" -out "$RUNNER_TEMP/azad-instruction-sealed/azad-instruction-checkpoint.cms" training/checkpoint-recipient.pem
+          test -s "$RUNNER_TEMP/azad-instruction-sealed/azad-instruction-checkpoint.cms"
+          openssl cms -cmsout -inform DER -in "$RUNNER_TEMP/azad-instruction-sealed/azad-instruction-checkpoint.cms" -noout
+          sha256sum "$RUNNER_TEMP/azad-instruction-sealed/azad-instruction-checkpoint.cms"
+          rm -f "$RUNNER_TEMP/azad-instruction.tar.gz" "$RUNNER_TEMP/azad-instruction-checkpoint/azad-text.pt" "$RUNNER_TEMP/azad-instruction-base/azad-text.pt"
+      - name: Retain encrypted research checkpoint only
+        uses: actions/upload-artifact@v4
+        with:
+          name: azad-instruction-checkpoint-encrypted
+          path: ${{ runner.temp }}/azad-instruction-sealed/azad-instruction-checkpoint.cms
+          if-no-files-found: error
+          retention-days: 1
+          compression-level: 0

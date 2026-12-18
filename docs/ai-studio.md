@@ -63,6 +63,12 @@ For recovery, the workflow encrypts only the trained weights and checkpoint mani
 
 `training/recover_checkpoint.py` restores a ciphertext with the matching owner key, validates archive entries and SHA-256, and preserves the experimental-only marker. It does not execute the checkpoint or load pickle data. Keep the key and plaintext package private. `python3 tests/ai-expanded-corpus.test.py` checks the expanded source catalog, grouping, checksum enforcement, archive path safety and production flag.
 
+## Procedural bilingual instruction experiment
+
+The next experiment moves from byte prediction toward constrained instruction following using `training/instruction_data.py`. The 1,772 bilingual examples cover parity, integer comparison, small addition, short-code copying and counting. Every answer is directly computed from a deterministic rule; no teacher model, external inference service or private user messages are used. Semantic inputs are split by a fixed digest before rendering both languages: 1,272 train, 262 validation, 238 test examples. Exact prompt duplication and cross-language leakage are rejected. This tests narrow procedural patterns, not general reasoning or natural conversation.
+
+The experiment recreates the reviewed 673,408-parameter Azad base from random weights on the same pinned corpus and then fine-tunes it on answer tokens only (prompt and padding targets masked). This avoids sending the owner's previously saved private weights or recovery key to public CI. The actual newly produced parent checksum is recorded in the tuned checkpoint. The unchanged, held-out test is scored by exact UTF-8 output and EOS termination before and after the fixed 1,200-step instruction run. Results are reported by task and language; a low or failed score must not be hidden. The same experimental-only serving gate is verified. Only authenticated encrypted checkpoint material leaves temporary compute, and no production website activation occurs.
+
 ## First CPU diagnostic
 `OPENBLAS_NUM_THREADS=1 python3 training/smoke_cpu.py` runs a tiny recurrent network from random weights using NumPy and manually computed gradients. It does not import any pretrained model or use a network, external AI API, or human text. The 1,000 records are algorithmic patterns with separate held-out identifiers. This is a training smoke test only, not a language model quality benchmark.
 
