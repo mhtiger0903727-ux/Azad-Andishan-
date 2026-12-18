@@ -22,7 +22,7 @@ function landscapeModel(p){
  const masks=[4,5].map(k=>Float32Array.from({length:128*160},(_,i)=>predict((i%128+.5)/64-1,(Math.floor(i/128)+.5)/160,k)));
  return {ridges,masks}
 }
-function landscape(model,mode,trees,seed,sun=true,{weather='dry',clouds=false,forest=false}={}){
+function landscape(model,mode,trees,seed,sun=true,{weather='dry',clouds=false,forest=false,motion=null}={}){
  let noiseSeed=(seed^0xad5379)>>>0;
  function random(){noiseSeed=(Math.imul(noiseSeed,1664525)+1013904223)>>>0;return noiseSeed/4294967296}
  const snow=weather==='snow',rain=weather==='rain';
@@ -35,7 +35,9 @@ function landscape(model,mode,trees,seed,sun=true,{weather='dry',clouds=false,fo
  ['10112e','433c72','ce8290','fff3db','76547c','523e69','302d52','201f40','101226']
  ][mode].map(s=>s.match(/../g).map(t=>parseInt(t,16)));
  const mix=(a,b,t)=>a.map((v,i)=>v+(b[i]-v)*Math.max(0,Math.min(1,t)));
+ let layerId=0;
  function put(x,y,c,t=1){
+  if(motion&&t>.08)motion.mask[y*W+x]=layerId;
   const i=(y*W+x)*4;for(let j=0;j<3;j++)pixels[i+j]+=(c[j]-pixels[i+j])*t;pixels[i+3]=255
  }
  if(rain||snow)colors.forEach((c,i)=>{
@@ -52,6 +54,7 @@ function landscape(model,mode,trees,seed,sun=true,{weather='dry',clouds=false,fo
    if(sun&&Math.abs(u)<1&&Math.abs(v)<1)put(x,y,colors[3],model.masks[1][Math.floor((v+1)*80)*128+Math.floor((u+1)*64)])
   }
  }
+ layerId=1;
  if(clouds){
   const grid=Float32Array.from({length:65536},random);
   function noise(x,y){
@@ -64,9 +67,14 @@ function landscape(model,mode,trees,seed,sun=true,{weather='dry',clouds=false,fo
    const u=x/120+1,v=y/48+1;
    const f=.5*noise(u,v)+.27*noise(u*2,v*2)+.14*noise(u*4,v*4)+.06*noise(u*8,v*8)+.03*noise(u*16,v*16);
    const opacity=Math.max(0,Math.min(.94,(f-(rain?.29:.41))*4));
-   if(opacity)put(x,y,mix(shade,colors[3],(f-.43)*(rain?.5:mode===2?.75:2.6)),opacity)
+   if(opacity){
+    const c=mix(shade,colors[3],(f-.43)*(rain?.5:mode===2?.75:2.6));
+    if(motion)motion.cloud.set([...c,opacity],4*(y*W+x));
+    else put(x,y,c,opacity)
+   }
   }
  }
+ layerId=2;
  const shift=Math.floor(rand()*4);
  for(let l=0;l<4;l++){
   const ridge=model.ridges[(l+shift)%4],center=[80,510,20,590][l]+rand()*120-60;
@@ -86,6 +94,7 @@ function landscape(model,mode,trees,seed,sun=true,{weather='dry',clouds=false,fo
    }
   }
  }
+ layerId=3;
  for(let y=water;y<H;y++){
   const t=(y-water)/(H-water),off=(rand()-.5)*(6+55*t);
   for(let x=0;x<W;x++){
@@ -108,6 +117,7 @@ function landscape(model,mode,trees,seed,sun=true,{weather='dry',clouds=false,fo
    put(x,y,coat?mix(c,[221,236,255],coat):c,alpha)
   }
  }
+ layerId=2;
  for(let side=0;side<2;side++){
   const span=side?165:245;
   for(let j=0;j<span;j++){
@@ -117,7 +127,7 @@ function landscape(model,mode,trees,seed,sun=true,{weather='dry',clouds=false,fo
   }
   if(trees)pine(side?565:57,371,side?127:190,colors[8])
  }
- if(rain||snow){
+ if(!motion&&(rain||snow)){
   const light=snow?[250,253,255]:[186,215,244];
   for(let n=0;n<(snow?1450:1820);n++){
    const x=Math.floor(random()*W),y=Math.floor(random()*H),depth=random();

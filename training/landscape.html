@@ -1,7 +1,7 @@
 <!doctype html><html lang="fa" dir="rtl"><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:">
-<title>منظره‌ساز آزاد اندیشان</title>
+<title>فیلم‌ساز آزاد اندیشان</title>
 <style>
 *{box-sizing:border-box}body{max-width:680px;margin:auto;padding:20px;background:#11141f;color:#fff4ea;font:16px/1.8 Tahoma,sans-serif}
 small{color:#ffb89a}h1{font-size:25px;margin:6px 0 16px}canvas{width:100%;display:block;border-radius:16px;background:#242738}
@@ -11,9 +11,11 @@ textarea{display:block;width:100%;resize:vertical;font:inherit;color:inherit;bac
 #examples{gap:6px;margin:10px 0}#examples button{font-size:13px;padding:5px 8px;flex:auto}
 #apply{width:100%;background:#ffbc99;color:#231929;margin:8px 0}
 #feedback{margin:4px 0 12px;color:#ffd9ac}button:disabled{opacity:.55}
+#duration{width:78px;background:#1a2030;color:white;border:1px solid #52586a;font:inherit;border-radius:10px;padding:6px}
+#record{background:#ffbc99;color:#231929}#film{display:block}#film[hidden]{display:none}
 </style>
 <small>آزاد اندیشان / آزمایشگاه تصویر</small>
-<h1>دریاچه‌ای میان کوه‌ها</h1>
+<h1>فیلم‌ساز منظره</h1>
 <label for="prompt">زمان، آب‌وهوا و پوشش درختی را بنویس</label>
 <textarea id="prompt" rows="2" maxlength="240">غروب ابری با جنگل</textarea>
 <section id="examples"><button>شب مهتابی</button><button>روز بارانی با جنگل</button><button>شب برفی با ماه</button><button>غروب ابری بدون درخت</button></section>
@@ -27,13 +29,19 @@ textarea{display:block;width:100%;resize:vertical;font:inherit;color:inherit;bac
 <label><input id="trees" type="checkbox" checked> کاج‌ها</label>
 <label><input id="sun" type="checkbox" checked> خورشید یا ماه</label></section>
 <section><button id="new" disabled>منظرهٔ تازه</button><a id="save" hidden download="azad-landscape.png">ذخیرهٔ PNG</a></section>
+<section><label>ثانیه <input type="number" id="duration" min="1" step="1" value="10" inputmode="numeric"></label>
+<button id="record" disabled>ضبط فیلم</button><button id="stop" hidden>پایان ضبط</button></section>
+<p id="note" aria-live="polite">فیلم بی‌صداست. تا پایان ضبط صفحه را باز نگه دار. فیلم طولانی حافظهٔ بیشتری می‌خواهد.</p>
+<a id="film" hidden>ذخیرهٔ آخرین فیلم</a>
 <p role="status">در حال آماده‌سازی مدل روی دستگاه…</p>
 <script>
 __ENGINE__
 __PARSER__
 const language=__LANGUAGE__;
-const el=id=>document.getElementById(id),canvas=document.querySelector('canvas'),statusLine=document.querySelector('p');
+const el=id=>document.getElementById(id),canvas=document.querySelector('canvas'),statusLine=document.querySelector('[role=status]');
 let model,seed=921;
+__MOTION__
+__RECORD__
 function paint(){
  if(!model)return;
  const data=landscape(model,el('sky').selectedIndex,el('trees').checked,seed,el('sun').checked,{
@@ -68,6 +76,6 @@ for(const id of ['sky','trees','sun','weather','clouds','forest'])el(id).onchang
  el('feedback').textContent='تنظیمات دستی اعمال شد.';paint()
 };
 el('prompt').oninput=()=>{el('feedback').textContent='برای اعمال متن، دکمهٔ ساخت را بزن.'};
-setTimeout(()=>{try{model=landscapeModel(__NET__);paint();el('new').disabled=false;el('apply').disabled=false}
+setTimeout(()=>{try{model=landscapeModel(__NET__);paint();el('new').disabled=false;el('apply').disabled=false;unlockMovie()}
 catch(e){statusLine.textContent='اجرای مدل ناموفق بود. فایل را در مرورگر به‌روز باز کن.';throw e}},40)
 </script></html>

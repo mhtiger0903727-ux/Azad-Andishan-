@@ -24,3 +24,13 @@ Tests cover 48 templated combinations, spelling and polarity checks and rejectio
 The updated Persian softmax model trains from seeded random weights on 63 word and polarity examples with 836 features and 15 categories. It reuses the v3 visual checkpoint. Cloud noise, rain streaks, snow, ice shading and tree placement are procedural. The forest uses the existing learned pine mask. Rain and snow select clouds and default to hiding the sun or moon on text input. Manual controls keep the current disc choice. Mixed precipitation and precipitation without clouds are unsupported. The scene remains a 600 by 400 illustration.
 
 Run the commands above in order. The weather tests replace the six development samples in the output directory before packaging. The offline demo embeds both models. No site flags change. Tests cover 18 new template combinations, five conflict cases, pixel differences and repeatability. Results apply only to this grammar and generator.
+
+## Local motion export v6
+
+Open azad-film-v6.html in a browser with canvas recording and MediaRecorder support. Choose the scene, enter a positive whole number of seconds and record in the foreground. Hiding the page ends recording early. Save the last silent clip before recording another. Browser recording runs in real time, prefers WebM and falls back to MP4 if supported. Memory, device speed, codecs and storage constrain duration and frame rate. No fixed application duration cap is set. The HTML embeds the private v3 visual and v5 language weights. Motion uses programmed cloud drift, water ripples and particle trajectories. No video model was trained.
+
+For offline reproducible silent MP4 export with Node and FFmpeg, run from the extracted archive root (or replace the first dot argument with the model directory):
+```
+node training/landscape-video.cjs . 4 "غروب ابری با جنگل" "روز بارانی با جنگل" "شب برفی با ماه" | ffmpeg -f rawvideo -pix_fmt rgba -s 600x400 -r 24 -i - -c:v libx264 -crf 17 -pix_fmt yuv420p -movflags +faststart sample.mp4
+```
+Seconds apply per prompt. The command streams frames and produces a 12-second video for this example. The local browser app and CLI are separate from the public site.

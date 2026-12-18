@@ -28,5 +28,6 @@ jobs:
           node training/landscape-train.cjs "$d"
           node tests/landscape-fa.cjs "$d"
           node tests/landscape-weather.cjs "$d"
+          node tests/landscape-motion.cjs "$d"
           python training/pack_landscape.py "$d"
-          python tests/landscape.browser.py "$d/azad-landscape-fa-v5.html"
+          python tests/landscape.browser.py "$d/azad-film-v6.html"
