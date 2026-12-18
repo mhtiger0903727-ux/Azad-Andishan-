@@ -1,0 +1,19 @@
+{
+  "architecture": "azad-cpu-rnn-diagnostic-v1",
+  "initialization": "random",
+  "dataset": "algorithmic-synthetic-patterns-only",
+  "seed": 42,
+  "parameter_count": 13242,
+  "training_steps": 300,
+  "batch_size": 16,
+  "hidden_width": 24,
+  "training_records": 800,
+  "validation_records": 200,
+  "initial_train_loss": 5.551759,
+  "final_train_loss": 0.410474,
+  "initial_validation_loss": 5.552832,
+  "final_validation_loss": 0.538843,
+  "loss_unit": "mean cross-entropy, natural logarithms",
+  "diagnostic_passed": true,
+  "validated_for_production": false
+}
