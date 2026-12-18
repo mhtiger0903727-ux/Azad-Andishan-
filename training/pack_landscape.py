@@ -12,10 +12,13 @@ raw=(p/'weights.json').read_bytes()
 if hashlib.sha256(raw).hexdigest()!=json.loads((p/'landscape-report.json').read_text())['weights_sha256']:
     raise ValueError('Weight checksum mismatch')
 html=(root/'landscape.html').read_text().replace('__ENGINE__',(root/'landscape.js').read_text()).replace('__NET__',json.dumps(json.loads(raw),allow_nan=False).replace('<','\\u003c'))
-(p/'azad-landscape-v3.html').write_text(html)
-with zipfile.ZipFile(p/'azad-landscape-v3.zip','w',zipfile.ZIP_DEFLATED) as z:
-    for name in ['weights.json','landscape-report.json','azad-landscapes.png','azad-landscape-v3.html']:
+language=json.loads((p/'persian.json').read_text())
+html=html.replace('__PARSER__',(root/'landscape-fa.js').read_text()).replace('__LANGUAGE__',json.dumps(language,allow_nan=False))
+(p/'azad-landscape-fa-v4.html').write_text(html)
+with zipfile.ZipFile(p/'azad-landscape-fa-v4.zip','w',zipfile.ZIP_DEFLATED) as z:
+    for name in ['persian.json','weights.json','landscape-report.json','azad-landscapes.png','azad-landscape-fa-v4.html']:
         z.write(p/name,name)
-    for name in ['landscape.py','landscape.js','landscape.html','pack_landscape.py']:
+    for name in ['landscape-fa.js','landscape-train.cjs','landscape.py','landscape.js','landscape.html','pack_landscape.py']:
         z.write(root/name,'training/'+name)
     z.write(root.parent/'tests/landscape.cjs','tests/landscape.cjs')
+    z.write(root.parent/'tests/landscape-fa.cjs','tests/landscape-fa.cjs')

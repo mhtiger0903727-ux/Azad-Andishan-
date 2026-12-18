@@ -15,6 +15,17 @@ with sync_playwright() as pw:
         new=page.locator('#save').get_attribute('href')
         assert new and new!=old
         old=new
+    page.fill('#prompt','شب بدون درخت و بدون ماه')
+    page.click('#apply')
+    assert page.locator('#sky').evaluate('(e)=>e.selectedIndex')==2
+    assert not page.is_checked('#trees') and not page.is_checked('#sun')
+    last=page.get_attribute('#save','href')
+    page.fill('#prompt','شب با خورشید')
+    page.click('#apply')
+    assert page.get_attribute('#save','href')==last
+    assert 'سازگار' in page.inner_text('#feedback')
+    page.locator('#examples button').first.click()
+    assert page.is_checked('#sun') and page.is_checked('#trees')
     with page.expect_download() as e:page.click('#save')
     assert Image.open(e.value.path()).size==(600,400)
     browser.close()

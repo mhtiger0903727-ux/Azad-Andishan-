@@ -7,9 +7,18 @@
 small{color:#ffb89a}h1{font-size:25px;margin:6px 0 16px}canvas{width:100%;display:block;border-radius:16px;background:#242738}
 section{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:16px 0}button,a,select{color:inherit;background:#262c40;padding:10px 14px;font:inherit;border:1px solid #494d60;border-radius:12px;cursor:pointer;text-align:center;text-decoration:none}
 button,a{flex:1}a{background:#ffbc99;color:#231929}input{accent-color:#ffbc99}label{white-space:nowrap}p{font-size:13px;color:#c0bfca}
+textarea{display:block;width:100%;resize:vertical;font:inherit;color:inherit;background:#1a2030;border:1px solid #52586a;padding:10px;border-radius:12px}
+#examples{gap:6px;margin:10px 0}#examples button{font-size:13px;padding:5px 8px;flex:auto}
+#apply{width:100%;background:#ffbc99;color:#231929;margin:8px 0}
+#feedback{margin:4px 0 12px;color:#ffd9ac}button:disabled{opacity:.55}
 </style>
 <small>آزاد اندیشان / آزمایشگاه تصویر</small>
 <h1>دریاچه‌ای میان کوه‌ها</h1>
+<label for="prompt">زمان روز و حضور کاج، خورشید یا ماه را بنویس</label>
+<textarea id="prompt" rows="2" maxlength="240">غروب کنار دریاچه با کاج‌ها</textarea>
+<section id="examples"><button>شب مهتابی</button><button>غروب بدون درخت</button><button>روز بدون خورشید</button></section>
+<button id="apply" disabled>ساخت از روی متن</button>
+<p id="feedback" aria-live="polite">پیش‌فرض‌ها غروب، کاج و خورشید هستند.</p>
 <canvas width="600" height="400" aria-label="پیش‌نمایش منظره"></canvas>
 <section><select id="sky" aria-label="زمان روز"><option>غروب</option><option>روز</option><option>شب</option></select>
 <label><input id="trees" type="checkbox" checked> کاج‌ها</label>
@@ -18,6 +27,8 @@ button,a{flex:1}a{background:#ffbc99;color:#231929}input{accent-color:#ffbc99}la
 <p role="status">در حال آماده‌سازی مدل روی دستگاه…</p>
 <script>
 __ENGINE__
+__PARSER__
+const language=__LANGUAGE__;
 const el=id=>document.getElementById(id),canvas=document.querySelector('canvas'),statusLine=document.querySelector('p');
 let model,seed=915;
 function paint(){
@@ -28,7 +39,22 @@ function paint(){
  statusLine.textContent='تصویرسازی آزمایشی · ۶۰۰ × ۴۰۰ پیکسل · پردازش روی دستگاه';
 }
 el('new').onclick=()=>{seed=(seed+1)>>>0;paint()};
-document.addEventListener('change',paint);
-setTimeout(()=>{try{model=landscapeModel(__NET__);paint();el('new').disabled=false}
+function applyPrompt(){
+ try{
+  const c=readLandscape(language,el('prompt').value);
+  el('sky').selectedIndex=c.mode;el('trees').checked=c.trees;el('sun').checked=c.sun;
+  paint();
+  el('feedback').textContent=[['غروب','روز','شب'][c.mode],c.trees?'با کاج':'بدون کاج',(c.sun?'با ':'بدون ')+(c.mode===2?'ماه':'خورشید')].join(' · ');
+ }catch(e){el('feedback').textContent=e.message+' تصویر قبلی حفظ شد.'}
+}
+el('apply').onclick=applyPrompt;
+document.querySelectorAll('#examples button').forEach(button=>button.onclick=()=>{
+ el('prompt').value=button.textContent;if(model)applyPrompt()
+});
+for(const id of ['sky','trees','sun'])el(id).onchange=()=>{
+ el('feedback').textContent='تنظیمات دستی اعمال شد.';paint()
+};
+el('prompt').oninput=()=>{el('feedback').textContent='برای اعمال متن، دکمهٔ ساخت را بزن.'};
+setTimeout(()=>{try{model=landscapeModel(__NET__);paint();el('new').disabled=false;el('apply').disabled=false}
 catch(e){statusLine.textContent='اجرای مدل ناموفق بود. فایل را در مرورگر به‌روز باز کن.';throw e}},40)
 </script></html>
