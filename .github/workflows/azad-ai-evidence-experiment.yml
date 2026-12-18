@@ -1,0 +1,106 @@
+name: Azad AI cited reasoning experiment
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/azad-ai-evidence-experiment.yml'
+      - 'training/azad_evidence.py'
+      - 'training/evidence_data.py'
+      - 'training/evidence-data-report.json'
+      - 'training/train_evidence.py'
+      - 'tests/ai-evidence.test.py'
+permissions:
+  contents: read
+concurrency:
+  group: azad-ai-evidence-cpu
+  cancel-in-progress: true
+jobs:
+  experiment:
+    if: github.event.repository.private == false
+    runs-on: ubuntu-latest
+    timeout-minutes: 50
+    env:
+      OMP_NUM_THREADS: '2'
+      MKL_NUM_THREADS: '2'
+      PYTHONUNBUFFERED: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Verify synthetic context, memory isolation and previous datasets
+        run: |
+          python tests/ai-evidence.test.py
+          python tests/ai-context-data.test.py
+          python tests/ai-memory.test.py
+          python tests/ai-instruction-data.test.py
+          python tests/ai-local-reasoning.test.py
+      - name: Install CPU computation library, no imported models
+        run: python -m pip install --disable-pip-version-check torch==2.8.0 --index-url https://download.pytorch.org/whl/cpu
+      - name: Reproduce reviewed independently trained Azad base and instruction model
+        run: |
+          python training/build_seed_corpus.py --catalog training/expanded-sources.json --cache "$RUNNER_TEMP/azad-context-raw" --output "$RUNNER_TEMP/azad-context-corpus" --fetch --workers 8
+          python training/train.py --corpus "$RUNNER_TEMP/azad-context-corpus/manifest.json" --output "$RUNNER_TEMP/azad-context-base" --device cpu --cpu-threads 2 --steps 600 --context 96 --width 128 --heads 4 --layers 3 --batch-size 6 --learning-rate 0.0007 --eval-batches 16
+          python training/train_instruction.py --base "$RUNNER_TEMP/azad-context-base" --expected-corpus-sha256 8d853ac5c343e4d974d187ea4922cb809ddc6db17139e6b2bbee1028d440e53f --output "$RUNNER_TEMP/azad-context-instruction" --steps 1200 --batch-size 12 --cpu-threads 2
+          python training/train_reasoning.py --base "$RUNNER_TEMP/azad-context-instruction" --expected-corpus-sha256 8d853ac5c343e4d974d187ea4922cb809ddc6db17139e6b2bbee1028d440e53f --output "$RUNNER_TEMP/azad-context-reasoning" --steps 1600 --batch-size 12 --cpu-threads 2
+      - name: Extend context to 512 byte tokens and train on independent memory fixtures
+        run: |
+          python training/train_context.py --base "$RUNNER_TEMP/azad-context-reasoning" --expected-corpus-sha256 8d853ac5c343e4d974d187ea4922cb809ddc6db17139e6b2bbee1028d440e53f --output "$RUNNER_TEMP/azad-context-checkpoint" --steps 600 --batch-size 4 --cpu-threads 2
+      - name: Train cited reasoning on structured synthetic source claims
+        run: |
+          python training/train_evidence.py --base "$RUNNER_TEMP/azad-context-checkpoint" --expected-corpus-sha256 8d853ac5c343e4d974d187ea4922cb809ddc6db17139e6b2bbee1028d440e53f --output "$RUNNER_TEMP/azad-evidence-checkpoint" --steps 600 --batch-size 6 --cpu-threads 2
+      - name: Verify measured evidence results and experimental serving denial
+        run: |
+          PYTHONPATH=training python - <<'PY'
+          import json,os,pathlib,math,torch
+          from serve import load_checkpoint
+          root=pathlib.Path(os.environ["RUNNER_TEMP"])/"azad-evidence-checkpoint"
+          m=json.loads((root/"azad-text.manifest.json").read_text())
+          assert m["initialization"]=="random" and m["validated_for_production"] is False
+          assert m["evidence_training_steps"]==600 and m["evidence_dataset"]["teacher_ai_used"] is False
+          assert m["context_window"]==512 and m["parameter_count"]==726656
+          before=m["evidence_evaluation_before"];after=m["evidence_evaluation_after"]
+          assert math.isfinite(before["validation_loss"]) and math.isfinite(after["validation_loss"])
+          assert after["test"]["groups"]["all"]["total"]==216
+          assert after["empty_evidence"]["groups"]["all"]["total"]==216
+          assert after["counterfactual_test"]["pairs"]==216
+          assert after["instruction_test"]["groups"]["all"]["total"]==238
+          assert after["reasoning_test"]["groups"]["all"]["total"]==388
+          assert after["memory_test"]["groups"]["all"]["total"]==216
+          try:
+              load_checkpoint(root,"cpu")
+          except RuntimeError as err:
+              assert "experimental" in str(err)
+          else:
+              raise AssertionError("Experimental checkpoint allowed outside private test")
+          os.environ["AZAD_ALLOW_EXPERIMENTAL_MODEL"]="1"
+          model=load_checkpoint(root,"cpu")
+          assert model.cfg.context==512
+          x=torch.tensor([[256,97,98,99]])
+          with torch.inference_mode():
+              assert torch.allclose(model(x[:,:3]),model(x)[:,:3],atol=1e-5)
+              assert model(torch.full((1,512),97)).shape==(1,512,258)
+          print("Cited-reasoning experimental checkpoint verified; no capability threshold promoted")
+          PY
+      - name: Encrypt checkpoint for owner-only recovery
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/azad-evidence-sealed"
+          tar --directory="$RUNNER_TEMP/azad-evidence-checkpoint" --create --gzip --file="$RUNNER_TEMP/azad-evidence.tar.gz" azad-text.pt azad-text.manifest.json
+          openssl cms -encrypt -binary -aes-256-gcm -outform DER -in "$RUNNER_TEMP/azad-evidence.tar.gz" -out "$RUNNER_TEMP/azad-evidence-sealed/azad-evidence-checkpoint.cms" training/checkpoint-recipient.pem
+          test -s "$RUNNER_TEMP/azad-evidence-sealed/azad-evidence-checkpoint.cms"
+          openssl cms -cmsout -inform DER -in "$RUNNER_TEMP/azad-evidence-sealed/azad-evidence-checkpoint.cms" -noout
+          sha256sum "$RUNNER_TEMP/azad-evidence-sealed/azad-evidence-checkpoint.cms"
+          rm -f "$RUNNER_TEMP/azad-evidence.tar.gz" "$RUNNER_TEMP/azad-evidence-checkpoint/azad-text.pt" "$RUNNER_TEMP"/azad-context-{checkpoint,base,instruction,reasoning}/azad-text.pt
+      - name: Retain encrypted research checkpoint only
+        uses: actions/upload-artifact@v4
+        with:
+          name: azad-evidence-checkpoint-encrypted
+          path: ${{ runner.temp }}/azad-evidence-sealed/azad-evidence-checkpoint.cms
+          if-no-files-found: error
+          retention-days: 1
+          compression-level: 0
