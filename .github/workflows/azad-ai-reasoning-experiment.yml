@@ -1,0 +1,93 @@
+name: Azad AI reasoning experiment
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/azad-ai-reasoning-experiment.yml'
+      - 'training/local_reasoning.py'
+      - 'training/reasoning_data.py'
+      - 'training/train_reasoning.py'
+      - 'training/reasoning-data-report.json'
+permissions:
+  contents: read
+concurrency:
+  group: azad-ai-reasoning-cpu
+  cancel-in-progress: true
+jobs:
+  experiment:
+    if: github.event.repository.private == false
+    runs-on: ubuntu-latest
+    timeout-minutes: 22
+    env:
+      OMP_NUM_THREADS: '2'
+      MKL_NUM_THREADS: '2'
+      PYTHONUNBUFFERED: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Verify reasoning dataset, exact solver and worker gates
+        run: |
+          python tests/ai-local-reasoning.test.py
+          python tests/ai-instruction-data.test.py
+          python tests/ai-worker-network.test.py
+      - name: Install CPU computation library, no imported models
+        run: python -m pip install --disable-pip-version-check torch==2.8.0 --index-url https://download.pytorch.org/whl/cpu
+      - name: Reproduce reviewed independently trained Azad base
+        run: |
+          python training/build_seed_corpus.py --catalog training/expanded-sources.json --cache "$RUNNER_TEMP/azad-reasoning-raw" --output "$RUNNER_TEMP/azad-reasoning-corpus" --fetch --workers 8
+          python training/train.py --corpus "$RUNNER_TEMP/azad-reasoning-corpus/manifest.json" --output "$RUNNER_TEMP/azad-reasoning-base" --device cpu --cpu-threads 2 --steps 600 --context 96 --width 128 --heads 4 --layers 3 --batch-size 6 --learning-rate 0.0007 --eval-batches 16
+          python training/train_instruction.py --base "$RUNNER_TEMP/azad-reasoning-base" --expected-corpus-sha256 8d853ac5c343e4d974d187ea4922cb809ddc6db17139e6b2bbee1028d440e53f --output "$RUNNER_TEMP/azad-reasoning-instruction" --steps 1200 --batch-size 12 --cpu-threads 2
+      - name: Train new reasoning examples with previous training-only rehearsal
+        run: |
+          python training/train_reasoning.py --base "$RUNNER_TEMP/azad-reasoning-instruction" --expected-corpus-sha256 8d853ac5c343e4d974d187ea4922cb809ddc6db17139e6b2bbee1028d440e53f --output "$RUNNER_TEMP/azad-reasoning-checkpoint" --steps 1600 --batch-size 12 --cpu-threads 2
+      - name: Verify experiment and measure neural model separately from calculator
+        run: |
+          PYTHONPATH=training python - <<'PY'
+          import json,os,pathlib,torch
+          from serve import load_checkpoint
+          root=pathlib.Path(os.environ["RUNNER_TEMP"])/"azad-reasoning-checkpoint"
+          m=json.loads((root/"azad-text.manifest.json").read_text())
+          assert m["initialization"]=="random" and m["validated_for_production"] is False
+          assert m["reasoning_training_steps"]==1600 and m["reasoning_dataset"]["teacher_ai_used"] is False
+          old=m["reasoning_evaluation_before"]; new=m["reasoning_evaluation_after"]
+          assert new["new_test_model"]["groups"]["all"]["total"]==388
+          assert new["new_test_local_solver"]["groups"]["all"]["correct"]==388
+          assert new["validation_loss"] < old["validation_loss"]
+          assert new["new_test_model"]["groups"]["all"]["correct"] > old["new_test_model"]["groups"]["all"]["correct"]
+          try:
+              load_checkpoint(root,"cpu")
+          except RuntimeError as err:
+              assert "experimental" in str(err)
+          else:
+              raise AssertionError("Experimental checkpoint allowed outside private test")
+          os.environ["AZAD_ALLOW_EXPERIMENTAL_MODEL"]="1"
+          model=load_checkpoint(root,"cpu")
+          x=torch.tensor([[256,97,98,99]])
+          with torch.inference_mode():
+              assert torch.allclose(model(x[:,:3]),model(x)[:,:3],atol=1e-5)
+          print("Experimental reasoning checkpoint verified")
+          PY
+      - name: Encrypt checkpoint for owner-only recovery
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/azad-reasoning-sealed"
+          tar --directory="$RUNNER_TEMP/azad-reasoning-checkpoint" --create --gzip --file="$RUNNER_TEMP/azad-reasoning.tar.gz" azad-text.pt azad-text.manifest.json
+          openssl cms -encrypt -binary -aes-256-gcm -outform DER -in "$RUNNER_TEMP/azad-reasoning.tar.gz" -out "$RUNNER_TEMP/azad-reasoning-sealed/azad-reasoning-checkpoint.cms" training/checkpoint-recipient.pem
+          test -s "$RUNNER_TEMP/azad-reasoning-sealed/azad-reasoning-checkpoint.cms"
+          openssl cms -cmsout -inform DER -in "$RUNNER_TEMP/azad-reasoning-sealed/azad-reasoning-checkpoint.cms" -noout
+          sha256sum "$RUNNER_TEMP/azad-reasoning-sealed/azad-reasoning-checkpoint.cms"
+          rm -f "$RUNNER_TEMP/azad-reasoning.tar.gz" "$RUNNER_TEMP/azad-reasoning-checkpoint/azad-text.pt" "$RUNNER_TEMP/azad-reasoning-base/azad-text.pt" "$RUNNER_TEMP/azad-reasoning-instruction/azad-text.pt"
+      - name: Retain encrypted research checkpoint only
+        uses: actions/upload-artifact@v4
+        with:
+          name: azad-reasoning-checkpoint-encrypted
+          path: ${{ runner.temp }}/azad-reasoning-sealed/azad-reasoning-checkpoint.cms
+          if-no-files-found: error
+          retention-days: 1
+          compression-level: 0

@@ -8,6 +8,7 @@ import os
 import threading
 import torch
 from azad_model import AzadModel, ModelConfig
+from local_reasoning import solve_prompt
 
 LOCK = threading.Lock()
 
@@ -58,6 +59,12 @@ class Handler(BaseHTTPRequestHandler):
         except (ValueError, KeyError, TypeError):
             return self.send_json(400, {"error":"Invalid request"})
         try:
+            # Only the trusted worker enables this for direct chat, never search.
+            # The server still loads and verifies its owner-trained checkpoint first.
+            if body.get("allow_local_reasoning") is True:
+                solved = solve_prompt(prompt)
+                if solved is not None:
+                    return self.send_json(200, solved)
             with LOCK:
                 text = self.server.model.generate(f"{context}\n\nکاربر: {prompt}\nدستیار:", max_new_tokens=512)
             return self.send_json(200, {"text":text,"provenance":{"architecture":"azad-decoder-v1","initialization":"random","origin":"owner-trained"}})

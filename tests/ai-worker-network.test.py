@@ -40,6 +40,21 @@ class NetworkTests(unittest.TestCase):
     def test_owner_trained_response_is_accepted(self, _request):
         self.assertEqual(worker.process("chat", {"prompt":"hello"})["text"], "test")
 
+    @patch.object(worker, "TEXT_ADAPTER", "http://brain:8090/v1/infer")
+    @patch.object(worker, "request_json", return_value={"text":"42","provenance":{"architecture":"azad-local-reasoning-v1","initialization":"deterministic","origin":"owner-programmed"}})
+    def test_local_programmed_reasoning_only_for_chat(self, req):
+        result=worker.process("chat", {"prompt":"21*2"})
+        self.assertEqual(result["engine"],"azad-local-reasoning-v1")
+        self.assertTrue(req.call_args.args[1]["allow_local_reasoning"])
+
+    @patch.object(worker, "TEXT_ADAPTER", "http://brain:8090/v1/infer")
+    @patch.object(worker, "SEARCH", "http://search:8080")
+    @patch.object(worker, "request_json", side_effect=[{"results":[]},{"text":"42","provenance":{"architecture":"azad-local-reasoning-v1","initialization":"deterministic","origin":"owner-programmed"}}])
+    def test_local_programmed_reasoning_not_accepted_as_search(self,req):
+        with self.assertRaises(ValueError):
+            worker.process("search", {"prompt":"21*2"})
+        self.assertFalse(req.call_args.args[1]["allow_local_reasoning"])
+
     def test_redirect_rejected(self):
         with self.assertRaises(ValueError):
             worker.NoRedirect().redirect_request(None, None, 302, "redirect", {}, "https://external.example/")
