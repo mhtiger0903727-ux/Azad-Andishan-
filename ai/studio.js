@@ -1,0 +1,173 @@
+const $=id=>document.getElementById(id);
+const base='https://ouqojodxcipwfmdywmsb.supabase.co';
+const key='sb_publishable_Ne_99-zqSB9ln1k3XRfbvA_WyxZPhKK';
+const endpoint=base+'/functions/v1/azad-ai';
+const titles={chat:'گفتگو و تحلیل',search:'جستجوی هوشمند',image:'ساخت تصویر',video:'ساخت ویدیو',music:'ساخت ترانه'};
+let mode='chat',client=null,authorized=false,engines={},pending=null,running=false,blobUrl=null;
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+function message(s){$('resultStatus').textContent=s;}
+function authMessage(s){$('authStatus').textContent=s;}
+function safeUrl(s){try{const u=new URL(s);return u.protocol==='https:'&&!u.username&&!u.password?u.href:null;}catch{return null;}}
+function node(tag,text){const n=document.createElement(tag);if(text!==undefined)n.textContent=text;return n;}
+function clearOutput(){if(blobUrl){URL.revokeObjectURL(blobUrl);blobUrl=null;}$('result').replaceChildren();}
+function selectMode(next){
+  mode=next;
+  for(const b of document.querySelectorAll('[data-mode]'))b.setAttribute('aria-pressed',String(b.dataset.mode===mode));
+  $('remotePane').hidden=mode==='audio';$('audioPane').hidden=mode!=='audio';
+  $('modeTitle').textContent=titles[mode]||'';
+  $('chatOptions').hidden=mode!=='chat';$('imageOptions').hidden=mode!=='image';$('videoOptions').hidden=mode!=='video';$('musicOptions').hidden=mode!=='music';
+  $('promptLabel').textContent=mode==='music'?'سبک، احساس، سازها و ویژگی‌های صدا':mode==='video'?'شرح صحنه و حرکت':mode==='image'?'شرح تصویر':'درخواست شما';
+  updateAvailability();
+}
+function updateAvailability(){
+  const selected=$('engine').value,info=engines[selected],available=info?.modes?.includes(mode);
+  const own=selected==='self';
+  $('duration').max=String(own?info?.maxVideoSeconds||15:15);
+  if(Number($('duration').value)>Number($('duration').max))$('duration').value=$('duration').max;
+  $('durationHint').textContent=own?'سقف مدت به موتور اختصاصی نصب‌شده بستگی دارد.':'موتور ابری فعلی: ویدیو از ۱ تا ۱۵ ثانیه؛ فیلم بلند نیازمند تولید و تدوین چند صحنه است.';
+  $('prompt').maxLength=mode==='music'?($('lyrics').value.trim()?1024:2000):8000;
+  $('engineHint').textContent=available?(authorized?'موتور آماده دریافت درخواست است.':'برای استفاده از این موتور وارد حساب مالک شوید.'):'این قابلیت هنوز روی موتور انتخابی فعال نشده است.';
+  $('generate').disabled=running||!authorized||!available;$('audioRender').disabled=running;
+  for(const b of document.querySelectorAll('[data-mode]'))b.disabled=running;
+  $('clear').disabled=running;$('logout').disabled=running;$('resume').hidden=!pending||running||!authorized;
+}
+async function call(body,auth=false){
+  const headers={'Content-Type':'application/json','apikey':key};
+  if(auth){
+    const {data,error}=await client.auth.getSession();
+    if(error||!data.session)throw Error('نشست منقضی شده. دوباره وارد شوید.');
+    headers.Authorization='Bearer '+data.session.access_token;
+  }
+  const response=await fetch(endpoint,{method:'POST',headers,body:JSON.stringify(body),cache:'no-store',signal:AbortSignal.timeout(90000)});
+  let payload;try{payload=await response.json();}catch{throw Error('پاسخ موتور نامعتبر بود.');}
+  if(!response.ok)throw Error(payload.error||'ارتباط با موتور برقرار نشد.');
+  return payload;
+}
+async function status(){
+  try{
+    const r=await call({action:'status'});engines=r.engines||{};
+    const ready=Object.entries(engines).filter(([,v])=>v.modes?.length).map(([k])=>k==='cloud'?'ابری':'اختصاصی');
+    $('connection').textContent=ready.length?'موتور آماده: '+ready.join('، ')+' · ابزار صوتی محلی فعال است.':'هنوز موتور پردازش اختصاصی یا ابری پیکربندی نشده؛ تنظیم صوتی روی دستگاه فعال است.';
+    if(ready.length){
+      if(!engines[$('engine').value]?.modes?.length)$('engine').value=Object.keys(engines).find(k=>engines[k].modes?.length);
+      $('loginForm').hidden=authorized;
+    }
+  }catch{$('connection').textContent='سرور پردازش در دسترس نیست؛ تنظیم صوتی محلی همچنان فعال است.';}
+  updateAvailability();
+}
+async function sdk(){
+  if(!client){
+    const mod=await import('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/+esm');
+    client=mod.createClient(base,key,{auth:{persistSession:false,autoRefreshToken:true,detectSessionInUrl:false}});
+  }
+  return client;
+}
+async function authorize(){
+  const state=await call({action:'access'},true);
+  authorized=state.allowed===true;
+  if(!authorized)throw Error('دسترسی مالک تأیید نشد.');
+  $('loginForm').hidden=true;$('mfaForm').hidden=true;$('logout').hidden=false;
+  authMessage('ورود مالک سایت تأیید شد. نشست فقط تا زمانی که این صفحه باز است فعال می‌ماند.');
+  updateAvailability();
+}
+async function checkMfa(){
+  const {data,error}=await client.auth.mfa.getAuthenticatorAssuranceLevel();
+  if(error)throw error;
+  if(data.nextLevel==='aal2'&&data.currentLevel!=='aal2'){
+    const factors=await client.auth.mfa.listFactors();if(factors.error)throw factors.error;
+    $('factor').replaceChildren();
+    for(const f of factors.data.totp){const o=node('option',f.friendly_name||'رمزساز');o.value=f.id;$('factor').append(o);}
+    if(!$('factor').options.length)throw Error('رمزساز فعال پیدا نشد.');
+    $('loginForm').hidden=true;$('mfaForm').hidden=false;$('logout').hidden=false;
+    authMessage('تأیید دومرحله‌ای لازم است.');return;
+  }
+  await authorize();
+}
+$('loginForm').addEventListener('submit',async e=>{
+  e.preventDefault();const button=e.currentTarget.querySelector('button');button.disabled=true;
+  const password=$('password').value;$('password').value='';$('password').type='password';$('togglePassword').setAttribute('aria-pressed','false');$('togglePassword').textContent='نمایش رمز عبور';
+  try{
+    const c=await sdk();const {error}=await c.auth.signInWithPassword({email:$('email').value.trim(),password});
+    if(error)throw Error('ورود انجام نشد. ایمیل و رمز را بررسی کنید.');
+    await checkMfa();
+  }catch(err){authorized=false;try{await client?.auth.signOut({scope:'local'});}catch{}authMessage(err.message);$('loginForm').hidden=false;updateAvailability();}
+  finally{button.disabled=false;}
+});
+$('togglePassword').addEventListener('click',()=>{const show=$('password').type==='password';$('password').type=show?'text':'password';$('togglePassword').setAttribute('aria-pressed',String(show));$('togglePassword').textContent=show?'پنهان کردن رمز عبور':'نمایش رمز عبور';});
+$('mfaForm').addEventListener('submit',async e=>{
+  e.preventDefault();const button=e.currentTarget.querySelector('button');button.disabled=true;
+  const code=$('otp').value;$('otp').value='';
+  try{const r=await client.auth.mfa.challengeAndVerify({factorId:$('factor').value,code});if(r.error)throw Error('کد تأیید درست نیست.');await authorize();}
+  catch(err){authMessage(err.message);}finally{button.disabled=false;}
+});
+$('logout').addEventListener('click',async()=>{
+  authorized=false;pending=null;clearOutput();$('mfaForm').hidden=true;$('loginForm').hidden=false;$('logout').hidden=true;
+  try{await client?.auth.signOut({scope:'local'});}catch{}
+  authMessage('خارج شدید.');updateAvailability();message('هنوز درخواستی ارسال نشده است.');
+});
+function showResult(r){
+  clearOutput();
+  if(typeof r.text==='string'&&r.text.trim())$('result').append(node('p',r.text));
+  if(Array.isArray(r.sources))for(const item of r.sources){const url=safeUrl(item.url);if(!url)continue;const a=node('a',item.title||url);a.href=url;a.target='_blank';a.rel='noopener noreferrer';$('result').append(a);}
+  if(Array.isArray(r.media))for(const file of r.media){
+    const url=safeUrl(file.url);if(!url)continue;
+    const tag={image:'img',video:'video',audio:'audio'}[file.kind];if(!tag)continue;
+    const media=node(tag);media.src=url;media.referrerPolicy='no-referrer';
+    if(tag==='img')media.alt='تصویر تولیدشده';else{media.controls=true;media.preload='metadata';}
+    const link=node('a','باز کردن / دریافت فایل');link.href=url;link.target='_blank';link.rel='noopener noreferrer';$('result').append(media,link);
+  }
+  message($('result').children.length?'نتیجه آماده است.':'موتور خروجی قابل نمایش نداد.');
+}
+async function poll(){
+  for(let i=0;i<180;i++){
+    await sleep(i===0?1000:5000);
+    const r=await call({action:'poll',ticket:pending},true);
+    if(r.state==='completed'){pending=null;showResult(r);return;}
+    message('در حال پردازش… '+(r.state==='queued'?'در صف':'در حال اجرا'));
+  }
+  message('پردازش هنوز پایان نیافته؛ وضعیت را دوباره بررسی کنید.');
+}
+$('generateForm').addEventListener('submit',async e=>{
+  e.preventDefault();if(running||!authorized||!engines[$('engine').value]?.modes?.includes(mode))return;
+  pending=null;running=true;updateAvailability();clearOutput();message('در حال ارسال درخواست…');
+  const p={action:'generate',engine:$('engine').value,mode,prompt:$('prompt').value.trim(),depth:$('depth').value,imageSize:$('imageSize').value,duration:Number($('duration').value),resolution:$('resolution').value,ratio:$('ratio').value,lyrics:$('lyrics').value.trim(),voice:$('voice').value,songDuration:$('songDuration').value?Number($('songDuration').value):null,format:$('format').value};
+  try{const r=await call(p,true);if(r.state==='completed')showResult(r);else if(r.ticket){pending=r.ticket;await poll();}else throw Error('پاسخ نامعتبر از موتور.');}
+  catch(err){message(err.message||'درخواست انجام نشد.');}
+  finally{running=false;updateAvailability();}
+});
+$('resume').addEventListener('click',async()=>{if(!pending||running)return;running=true;updateAvailability();try{await poll();}catch(err){message(err.message);}finally{running=false;updateAvailability();}});
+$('clear').addEventListener('click',()=>{clearOutput();pending=null;message('نتیجه پاک شد.');updateAvailability();});
+$('tools').addEventListener('click',e=>{const b=e.target.closest('[data-mode]');if(b&&!running)selectMode(b.dataset.mode);});
+$('engine').addEventListener('change',updateAvailability);$('lyrics').addEventListener('input',updateAvailability);
+for(const id of ['speed','gain','bass','treble']){
+  const input=$(id);const output=$(id+'Value');input.addEventListener('input',()=>{output.textContent=id==='speed'?Number(input.value).toFixed(2)+'×':input.value+' dB';});
+}
+function wav(buffer){
+  const channels=buffer.numberOfChannels,length=buffer.length,bytes=length*channels*2;
+  const array=new ArrayBuffer(44+bytes),v=new DataView(array),str=(off,s)=>{for(let i=0;i<s.length;i++)v.setUint8(off+i,s.charCodeAt(i));};
+  str(0,'RIFF');v.setUint32(4,36+bytes,true);str(8,'WAVE');str(12,'fmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,channels,true);v.setUint32(24,buffer.sampleRate,true);v.setUint32(28,buffer.sampleRate*channels*2,true);v.setUint16(32,channels*2,true);v.setUint16(34,16,true);str(36,'data');v.setUint32(40,bytes,true);
+  const data=Array.from({length:channels},(_,i)=>buffer.getChannelData(i));let off=44;
+  for(let i=0;i<length;i++)for(let c=0;c<channels;c++){const s=Math.max(-1,Math.min(1,data[c][i]));v.setInt16(off,s<0?s*32768:s*32767,true);off+=2;}
+  return new Blob([array],{type:'audio/wav'});
+}
+$('audioForm').addEventListener('submit',async e=>{
+  e.preventDefault();if(running)return;const file=$('audioFile').files[0];if(!file)return;
+  if(file.size>60*1024*1024){message('حجم این فایل برای پردازش در مرورگر زیاد است (حداکثر ۶۰ مگابایت).');return;}
+  running=true;updateAvailability();clearOutput();message('در حال پردازش صوت روی دستگاه…');
+  try{
+    const Context=window.OfflineAudioContext||window.webkitOfflineAudioContext;if(!Context)throw Error('مرورگر از این ابزار پشتیبانی نمی‌کند.');
+    const data=await new Context(2,1,44100).decodeAudioData(await file.arrayBuffer());const speed=Number($('speed').value),seconds=data.duration/speed;
+    if(!Number.isFinite(seconds)||seconds>600)throw Error('برای مدیریت حافظه دستگاه، خروجی حداکثر ۱۰ دقیقه باشد.');
+    const ctx=new Context(Math.min(data.numberOfChannels,2),Math.ceil(seconds*44100),44100);
+    const src=ctx.createBufferSource();src.buffer=data;src.playbackRate.value=speed;
+    const low=ctx.createBiquadFilter();low.type='lowshelf';low.frequency.value=180;low.gain.value=Number($('bass').value);
+    const high=ctx.createBiquadFilter();high.type='highshelf';high.frequency.value=3500;high.gain.value=Number($('treble').value);
+    const gain=ctx.createGain();gain.gain.value=Math.pow(10,Number($('gain').value)/20);
+    const limiter=ctx.createDynamicsCompressor();limiter.threshold.value=-2;limiter.ratio.value=20;
+    src.connect(low).connect(high).connect(gain).connect(limiter).connect(ctx.destination);src.start();
+    const rendered=await ctx.startRendering();blobUrl=URL.createObjectURL(wav(rendered));
+    const audio=node('audio');audio.src=blobUrl;audio.controls=true;const link=node('a','دانلود WAV تنظیم‌شده');link.href=blobUrl;link.download=file.name.replace(/\.[^.]+$/,'')+'-azad.wav';$('result').append(audio,link);
+    message('فایل تنظیم شده آماده دانلود است.');
+  }catch(err){message(err.message||'پردازش فایل صوتی انجام نشد.');}finally{running=false;updateAvailability();}
+});
+selectMode('chat');void status();

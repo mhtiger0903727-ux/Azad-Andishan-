@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#111a24">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net; style-src 'self'; connect-src 'self' https://ouqojodxcipwfmdywmsb.supabase.co https://cdn.jsdelivr.net; img-src 'self' https: blob:; media-src 'self' https: blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>استودیو هوش مصنوعی | آزاد اندیشان</title>
+<link rel="icon" href="../icon.svg">
+<link rel="stylesheet" href="./studio.css">
+<script type="module" src="./studio.js"></script>
+</head>
+<body>
+<header><a class="brand" href="../"><img src="../icon.svg" width="38" height="38" alt=""><span>آزاد اندیشان</span></a><a href="../" class="back">بازگشت به سایت</a></header>
+<main>
+<section class="hero"><div><p class="eyebrow">استودیو خلاقیت</p><h1>هوش مصنوعی آزاد اندیشان</h1><p>از یک ایده تا تصویر، ویدیو، ترانه و پاسخ هوشمند.</p></div><div class="orb" aria-hidden="true">✦</div></section>
+<div id="connection" class="status" role="status">در حال بررسی موتورهای پردازش…</div>
+<nav aria-label="ابزارها" id="tools">
+<button data-mode="chat" aria-pressed="true" type="button">✦ گفتگو و تحلیل</button>
+<button data-mode="search" aria-pressed="false" type="button">⌕ جستجوی هوشمند</button>
+<button data-mode="image" aria-pressed="false" type="button">▧ ساخت تصویر</button>
+<button data-mode="video" aria-pressed="false" type="button">▷ ساخت ویدیو</button>
+<button data-mode="music" aria-pressed="false" type="button">♫ ساخت ترانه</button>
+<button data-mode="audio" aria-pressed="false" type="button">≋ تنظیم فایل صوتی</button>
+</nav>
+<div class="workspace">
+<section class="panel" id="remotePane">
+<h2 id="modeTitle">گفتگو و تحلیل</h2>
+<form id="generateForm">
+<label for="engine">موتور پردازش</label><select id="engine"><option value="self">اختصاصی</option><option value="cloud">ابری</option></select>
+<p class="hint" id="engineHint"></p>
+<label id="promptLabel" for="prompt">درخواست شما</label><textarea id="prompt" rows="6" maxlength="8000" required placeholder="موضوع یا ایده‌ات را بنویس…"></textarea>
+<div id="chatOptions"><label for="depth">عمق پاسخ</label><select id="depth"><option value="normal">عادی</option><option value="deep">تحلیل عمیق</option><option value="creative">خلاقانه</option></select></div>
+<div id="imageOptions" hidden><label for="imageSize">ابعاد تصویر</label><select id="imageSize"><option value="square_hd">مربع</option><option value="landscape_16_9">افقی</option><option value="portrait_16_9">عمودی</option></select></div>
+<div id="videoOptions" hidden><div class="fields"><div><label for="duration">مدت ویدیو (ثانیه)</label><input id="duration" type="number" min="1" max="15" step="1" value="10"></div><div><label for="resolution">کیفیت</label><select id="resolution"><option value="480P">480p</option><option value="768P" selected>768p</option></select></div><div><label for="ratio">نسبت تصویر</label><select id="ratio"><option value="16:9">16:9</option><option value="9:16">9:16</option><option value="1:1">1:1</option></select></div></div><p class="hint" id="durationHint"></p></div>
+<div id="musicOptions" hidden><label for="lyrics">متن ترانه (اختیاری)</label><textarea id="lyrics" rows="4" maxlength="5000" placeholder="متن ترانه خودت…"></textarea><div class="fields"><div><label for="voice">نوع آواز</label><select id="voice"><option value="">انتخاب موتور</option><option value="male">مردانه</option><option value="female">زنانه</option></select></div><div><label for="songDuration">مدت آهنگ</label><select id="songDuration"><option value="">خودکار</option><option value="120">۲ دقیقه</option><option value="180">۳ دقیقه</option><option value="240">۴ دقیقه</option><option value="300">۵ دقیقه</option></select></div><div><label for="format">فرمت</label><select id="format"><option value="mp3">MP3</option><option value="wav">WAV</option><option value="flac">FLAC</option></select></div></div></div>
+<p class="hint">درخواست‌های پردازشی با مجوز مدیریت و طبق امکانات موتور اجرا می‌شوند. در حالت ابری ممکن است هزینه داشته باشند.</p>
+<button class="primary" id="generate" type="submit" disabled>ارسال درخواست</button>
+</form>
+</section>
+<section class="panel" id="audioPane" hidden>
+<h2>تنظیم فایل صوتی</h2><p class="hint">فایل آهنگ را در همین دستگاه پردازش و خروجی WAV دریافت کن. سرعت و زیر و بمی با هم تغییر می‌کنند؛ این ابزار جایگزین مدل تبدیل هویت صدای خواننده نیست.</p>
+<form id="audioForm"><label for="audioFile">فایل موسیقی</label><input id="audioFile" type="file" accept="audio/*,.wav,.mp3,.m4a,.flac,.ogg" required>
+<label for="speed">سرعت / زیر و بمی <output id="speedValue">1.00×</output></label><input type="range" id="speed" min="0.5" max="1.5" step="0.05" value="1">
+<label for="gain">بلندی صدا <output id="gainValue">0 dB</output></label><input type="range" id="gain" min="-12" max="12" value="0">
+<label for="bass">صدای بم <output id="bassValue">0 dB</output></label><input type="range" id="bass" min="-12" max="12" value="0">
+<label for="treble">صدای زیر <output id="trebleValue">0 dB</output></label><input type="range" id="treble" min="-12" max="12" value="0">
+<button class="primary" id="audioRender" type="submit">تنظیم و ساخت خروجی</button></form>
+<p class="hint">فایل به سرور ارسال نمی‌شود. سقف پردازش به حافظه دستگاه بستگی دارد.</p>
+</section>
+<section class="panel result" aria-labelledby="resultTitle"><div class="row"><h2 id="resultTitle">نتیجه</h2><button id="clear" class="secondary" type="button">پاک کردن</button></div><p id="resultStatus" role="status">هنوز درخواستی ارسال نشده است.</p><div id="result"></div><button id="resume" class="secondary" hidden type="button">بررسی دوباره وضعیت</button></section>
+</div>
+<section class="panel account"><div class="row"><h2>دسترسی مدیریت</h2><button id="logout" type="button" class="secondary" hidden>خروج</button></div><p class="hint" id="authStatus">پردازش ابری و اختصاصی برای حساب مالک سایت فعال می‌شود. ابزار صوتی محلی بدون ورود کار می‌کند.</p>
+<form id="loginForm" hidden><div class="fields"><div><label for="email">ایمیل مدیریت</label><input id="email" type="email" autocomplete="username" required></div><div><label for="password">رمز عبور</label><input id="password" type="password" autocomplete="current-password" required><button type="button" class="secondary" id="togglePassword" aria-pressed="false">نمایش رمز عبور</button></div></div><button class="secondary" type="submit">ورود</button></form>
+<form id="mfaForm" hidden><label for="factor">رمزساز</label><select id="factor"></select><label for="otp">رمز یکبار مصرف</label><input id="otp" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" autocomplete="one-time-code" required><button class="primary" type="submit">تأیید ورود</button></form>
+</section>
+</main><footer>آزاد اندیشان · استودیو هوش مصنوعی</footer>
+</body></html>
