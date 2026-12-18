@@ -103,5 +103,6 @@ with sync_playwright() as pw:
     page.set_input_files('#localFiles',dict(name='poem.txt',mimeType='text/plain',buffer='غروب در جنگل'.encode()))
     page.fill('#prompt','جنگل')
     page.click('#lookupLocal')
+    page.wait_for_selector('#result p',timeout=8000)
     assert 'غروب در جنگل' in page.inner_text('#result')
     browser.close()

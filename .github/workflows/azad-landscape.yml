@@ -40,7 +40,7 @@ jobs:
         run: |
           python - <<'PY'
           import urllib.request, pathlib
-          for name in ['film.html','sound.js','studio.js','local-search.js']:
+          for name in ['index.html','film.html','sound.js','studio.js','local-search.js']:
               try:
                   with urllib.request.urlopen('https://azadandishan.com/ai/'+name,timeout=8) as response:
                       print('PUBLIC',name,response.status,response.read(500000)==(pathlib.Path('ai')/name).read_bytes())
