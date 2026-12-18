@@ -1,0 +1,29 @@
+name: Offline landscape verification
+on:
+  push:
+    paths:
+      - 'training/*landscape*'
+      - 'tests/landscape*'
+      - '.github/workflows/azad-landscape.yml'
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    env:
+      OPENBLAS_NUM_THREADS: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install numpy==2.3.5 Pillow==13.0.0 playwright
+      - run: |
+          d="$RUNNER_TEMP/landscape"
+          python training/landscape.py "$d"
+          node tests/landscape.cjs "$d"
+          python training/pack_landscape.py "$d"
+          python tests/landscape.browser.py "$d/azad-landscape-v3.html"

@@ -1,0 +1,34 @@
+<!doctype html><html lang="fa" dir="rtl"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:">
+<title>منظره‌ساز آزاد اندیشان</title>
+<style>
+*{box-sizing:border-box}body{max-width:680px;margin:auto;padding:20px;background:#11141f;color:#fff4ea;font:16px/1.8 Tahoma,sans-serif}
+small{color:#ffb89a}h1{font-size:25px;margin:6px 0 16px}canvas{width:100%;display:block;border-radius:16px;background:#242738}
+section{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:16px 0}button,a,select{color:inherit;background:#262c40;padding:10px 14px;font:inherit;border:1px solid #494d60;border-radius:12px;cursor:pointer;text-align:center;text-decoration:none}
+button,a{flex:1}a{background:#ffbc99;color:#231929}input{accent-color:#ffbc99}label{white-space:nowrap}p{font-size:13px;color:#c0bfca}
+</style>
+<small>آزاد اندیشان / آزمایشگاه تصویر</small>
+<h1>دریاچه‌ای میان کوه‌ها</h1>
+<canvas width="600" height="400" aria-label="پیش‌نمایش منظره"></canvas>
+<section><select id="sky" aria-label="زمان روز"><option>غروب</option><option>روز</option><option>شب</option></select>
+<label><input id="trees" type="checkbox" checked> کاج‌ها</label>
+<label><input id="sun" type="checkbox" checked> خورشید یا ماه</label></section>
+<section><button id="new" disabled>منظرهٔ تازه</button><a id="save" hidden download="azad-landscape.png">ذخیرهٔ PNG</a></section>
+<p role="status">در حال آماده‌سازی مدل روی دستگاه…</p>
+<script>
+__ENGINE__
+const el=id=>document.getElementById(id),canvas=document.querySelector('canvas'),statusLine=document.querySelector('p');
+let model,seed=915;
+function paint(){
+ if(!model)return;
+ const data=landscape(model,el('sky').selectedIndex,el('trees').checked,seed,el('sun').checked);
+ canvas.getContext('2d').putImageData(new ImageData(data,600,400),0,0);
+ el('save').href=canvas.toDataURL();el('save').hidden=false;
+ statusLine.textContent='تصویرسازی آزمایشی · ۶۰۰ × ۴۰۰ پیکسل · پردازش روی دستگاه';
+}
+el('new').onclick=()=>{seed=(seed+1)>>>0;paint()};
+document.addEventListener('change',paint);
+setTimeout(()=>{try{model=landscapeModel(__NET__);paint();el('new').disabled=false}
+catch(e){statusLine.textContent='اجرای مدل ناموفق بود. فایل را در مرورگر به‌روز باز کن.';throw e}},40)
+</script></html>
