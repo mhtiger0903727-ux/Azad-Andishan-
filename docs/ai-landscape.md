@@ -47,3 +47,5 @@ node training/landscape-sound.cjs . 4 "غروب ابری با جنگل" "روز 
 ffmpeg -i sample.mp4 -i soundtrack.wav -c:v copy -c:a aac -movflags +faststart film.mp4
 ```
 The standalone sound script holds up to 300 seconds in memory. Browser recording duration remains device-dependent.
+
+The optional low and high vocal parts synthesize only sustained vowels from harmonic bands. No lyrics or identities are imitated. The browser search panel can rank selected UTF-8 text files locally, with source names and line numbers. It uses term frequency and inverse document frequency. It does not crawl the public web. The standalone film page also offers the two synthetic vocal timbres.

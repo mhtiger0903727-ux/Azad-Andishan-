@@ -2,7 +2,7 @@ const recordButton=el('record'),stopButton=el('stop'),download=el('film');
 const format=window.MediaRecorder&&canvas.captureStream&&['video/webm','video/mp4'].find(type=>MediaRecorder.isTypeSupported(type));
 let previewURL='';
 function soundOptions(){
- return {seed,weather:el('weather').value,style:el('style').value,nature:+el('nature').value/100,music:+el('music').value/100}
+ return {seed,vocal:el('vocal').value,weather:el('weather').value,style:el('style').value,nature:+el('nature').value/100,music:+el('music').value/100}
 }
 el('listen').onclick=()=>{
  const preview=el('preview');

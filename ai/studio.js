@@ -13,6 +13,7 @@ function clearOutput(){if(blobUrl){URL.revokeObjectURL(blobUrl);blobUrl=null;}$(
 function selectMode(next){
   mode=next;
   for(const b of document.querySelectorAll('[data-mode]'))b.setAttribute('aria-pressed',String(b.dataset.mode===mode));
+  $('localSearchPane').hidden=mode!=='search';
   $('remotePane').hidden=mode==='audio';$('audioPane').hidden=mode!=='audio';
   $('modeTitle').textContent=titles[mode]||'';
   $('chatOptions').hidden=mode!=='chat';$('imageOptions').hidden=mode!=='image';$('videoOptions').hidden=mode!=='video';$('musicOptions').hidden=mode!=='music';
@@ -30,7 +31,7 @@ function updateAvailability(){
   $('durationHint').textContent='مدت قابل اجرا به مدل نصب‌شده و توان سخت‌افزار اختصاصی بستگی دارد.';
   $('prompt').maxLength=mode==='knowledge'?1000:mode==='music'?($('lyrics').value.trim()?1024:2000):8000;
   $('engineHint').textContent=available?(authorized?(mode==='auto'?'ابزار مناسب پیشنهاد می‌شود؛ هیچ کاری بدون تأیید شما اجرا نمی‌شود.':'موتور آماده دریافت درخواست است.'):'برای استفاده از این موتور وارد حساب مالک شوید.'):'این قابلیت هنوز روی موتور اختصاصی فعال نشده است.';
-  $('generate').disabled=running||!authorized||!available;$('audioRender').disabled=running;$('localMusic').disabled=running;
+  $('generate').disabled=running||!authorized||!available;$('audioRender').disabled=running;$('localMusic').disabled=running;$('lookupLocal').disabled=running;
   for(const b of document.querySelectorAll('[data-mode]'))b.disabled=running;
   $('clear').disabled=running;$('logout').disabled=running;$('resume').hidden=!pending||running||!authorized;
   const memoryAvailable=authorized&&info?.memory===true;
@@ -346,16 +347,28 @@ function wav(buffer){
   for(let i=0;i<length;i++)for(let c=0;c<channels;c++){const s=Math.max(-1,Math.min(1,data[c][i]));v.setInt16(off,s<0?s*32768:s*32767,true);off+=2;}
   return new Blob([array],{type:'audio/wav'});
 }
+$('lookupLocal').addEventListener('click',async()=>{
+  if(running)return;
+  const files=Array.from($('localFiles').files);
+  if(!files.length||files.length>20||files.reduce((n,f)=>n+f.size,0)>5*1024*1024){message('یک تا ۲۰ فایل با مجموع حداکثر ۵ مگابایت انتخاب کن.');return;}
+  const query=$('prompt').value;
+  running=true;updateAvailability();clearOutput();message('در حال جست‌وجو روی دستگاه…');
+  try{
+    const hits=localSearch(await Promise.all(files.map(async f=>({name:f.name,text:await f.text()}))),query);
+    for(const h of hits)$('result').append(node('strong',h.name+' · خط '+h.line),node('p',h.text));
+    message(hits.length?'بخش‌های مرتبط از فایل‌های انتخابی':'واژه‌ای پیدا نشد.');
+  }catch(e){message(e.message);}finally{running=false;updateAvailability();}
+});
 $('localMusic').addEventListener('click',()=>{
   if(running)return;
   clearOutput();
   try{
     const seconds=Number($('songDuration').value)||30;
-    const samples=AzadSound.render({seconds,style:$('localMood').value,seed:crypto.getRandomValues(new Uint32Array(1))[0],nature:0});
+    const samples=AzadSound.render({seconds,style:$('localMood').value,vocal:$('localVocal').value,seed:crypto.getRandomValues(new Uint32Array(1))[0],nature:0});
     blobUrl=URL.createObjectURL(new Blob([AzadSound.wav(samples)],{type:'audio/wav'}));
     const player=node('audio');player.controls=true;player.src=blobUrl;
     const link=node('a','ذخیرهٔ موسیقی WAV');link.href=blobUrl;link.download='azad-music.wav';
-    $('result').append(player,link);message('قطعهٔ بی‌کلام آماده شد.');
+    $('result').append(player,link);message('قطعهٔ موسیقی آماده شد.');
   }catch{message('ساخت موسیقی روی دستگاه انجام نشد.');}
 });
 $('audioForm').addEventListener('submit',async e=>{

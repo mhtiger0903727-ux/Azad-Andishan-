@@ -40,7 +40,10 @@ with sync_playwright() as pw:
     with page.expect_download() as e:page.click('#save')
     assert Image.open(e.value.path()).size==(600,400)
     page.click('#listen')
-    page.wait_for_function("document.querySelector('#preview').currentTime>0")
+    for _ in range(50):
+        if page.locator('#preview').evaluate('e=>e.currentTime')>0:break
+        page.wait_for_timeout(100)
+    else:raise AssertionError('Audio preview did not start')
     page.fill('#duration','0')
     page.click('#record')
     assert 'مثبت' in page.inner_text('#note')
@@ -77,4 +80,28 @@ with sync_playwright() as pw:
     page.wait_for_selector('#save',state='visible',timeout=15000)
     assert page.is_enabled('#record') and page.is_hidden('#modelBox')
     assert page.evaluate('document.documentElement.scrollWidth<=360')
+    # Serve local Studio files under a test origin, with all remote services unavailable.
+    def local(route):
+        name=route.request.url.split('/')[-1]
+        if name in ['index.html','studio.css','sound.js','local-search.js','studio.js']:
+            route.fulfill(path=Path.cwd()/'ai'/name)
+        else:route.abort()
+    page.route('**/*',local)
+    page.goto('https://studio.test/index.html')
+    page.click('[data-mode=music]')
+    page.select_option('#localVocal','low')
+    page.click('#localMusic')
+    with page.expect_download() as song:page.click('#result a')
+    assert song.value.path().stat().st_size>10000
+    page.click('[data-mode=audio]')
+    page.set_input_files('#audioFile',dict(name='test.wav',mimeType='audio/wav',buffer=song.value.path().read_bytes()))
+    page.fill('#pitch','3')
+    page.click('#audioRender')
+    with page.expect_download() as mix:page.click('#result a')
+    assert mix.value.path().stat().st_size>10000
+    page.click('[data-mode=search]')
+    page.set_input_files('#localFiles',dict(name='poem.txt',mimeType='text/plain',buffer='غروب در جنگل'.encode()))
+    page.fill('#prompt','جنگل')
+    page.click('#lookupLocal')
+    assert 'غروب در جنگل' in page.inner_text('#result')
     browser.close()

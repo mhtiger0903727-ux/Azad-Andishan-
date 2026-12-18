@@ -5,7 +5,7 @@ const AzadSound=(()=>{
  const counts=Array.from({length:8},()=>Array(8).fill(0))
  for(const s of phrases)for(let i=1;i<s.length;i++)counts[+s[i-1]][+s[i]]++
  function random(seed){return ()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296)}
- function render({seconds=16,seed=921,weather='dry',nature=.65,music=.75,style='dusk'}={}){
+ function render({seconds=16,seed=921,weather='dry',nature=.65,music=.75,style='dusk',vocal='off'}={}){
   if(!Number.isInteger(seconds)||seconds<1||seconds>300||![nature,music].every(x=>Number.isFinite(x)&&x>=0&&x<=1))throw Error('مقادیر صدا یا زمان معتبر نیست.')
   const a=new Float32Array(seconds*rate),rng=random(seed),noise=random(seed^7919)
   const bright=style==='day',scale=bright?[0,2,4,7,9,12,14,16]:[0,3,5,7,10,12,15,17]
@@ -18,6 +18,25 @@ const AzadSound=(()=>{
     a[start+j]+=vol*env*(Math.sin(phase)+.23*Math.sin(phase*2.002)+.085*Math.sin(phase*3.003))
    }
   }
+  // Voiced vowels via additive harmonics and resonant bands, no voice samples.
+  function vowel(at,midi,len,index){
+   const f=440*2**((midi-69)/12)*(vocal==='low'?.5:1)
+   const [f1,f2]=[[740,1210],[430,910],[310,2150],[600,1450]][index%4]
+   const harmonics=[]
+   for(let h=1;h<=18&&h*f<4500;h++){
+    const weight=.43/h+Math.exp(-(((h*f-f1)/175)**2))+.4*Math.exp(-(((h*f-f2)/230)**2))
+    if(weight>.05)harmonics.push([h,weight])
+   }
+   const start=Math.floor(at*rate)
+   let phase=0
+   for(let j=0;j<len*rate&&start+j<a.length;j++){
+    const t=j/rate
+    phase+=tau*f*(1+.004*Math.sin(32*t)-.035*Math.exp(-38*t))/rate
+    let val=0
+    for(const [h,w] of harmonics)val+=w*Math.sin(h*phase)
+    a[start+j]+=.085*music*val*Math.min(1,t/.09,(len-t)/.17)
+   }
+  }
   let degree=0
   if(music)for(let i=0;i*beat<seconds;i++){
    const at=i*beat
@@ -28,6 +47,7 @@ const AzadSound=(()=>{
    const row=counts[degree];let pick=rng()*row.reduce((x,y)=>x+y)
    degree=row.findIndex(n=>(pick-=n)<0)
    if(i%8===0)degree=0
+   if(vocal!=='off'&&i%2===0)vowel(at,(bright?60:57)+scale[degree],beat*1.95,i/2)
    if(i%8!==7&&i%8!==3)tone(at,(bright?60:57)+scale[degree],1.9,music*(i%2?.135:.19),false)
   }
   let wind=0,water=0,previous=0

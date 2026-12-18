@@ -22,3 +22,12 @@ for(const offset of [-5,0,5]){
  console.log(offset,hz,energy(shifted))
  assert(Math.abs(hz-440*2**(offset/12))<50)
 }
+const low=samples({vocal:'low'}),high=samples({vocal:'high'})
+assert.notDeepEqual(low,high)
+assert.notDeepEqual(low,samples({vocal:'off'}))
+assert(energy(high)>.02&&energy(low)>.02)
+const search=require('../ai/local-search.js')
+const docs=[{name:'a.txt',text:'باران\nشب کوهستانی در سال ۱۴۰۵'},{name:'b.txt',text:'شب'}]
+assert.equal(search(docs,'كوهستاني 1405')[0].line,2)
+assert.equal(search(docs,'دریا').length,0)
+assert.throws(()=>search(docs,''))

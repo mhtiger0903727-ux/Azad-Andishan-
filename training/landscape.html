@@ -32,7 +32,7 @@ textarea{display:block;width:100%;resize:vertical;font:inherit;color:inherit;bac
 <section><label>موسیقی <input id="music" type="range" min="0" max="100" value="75"></label>
 <label>طبیعت <input id="nature" type="range" min="0" max="100" value="65"></label>
 <select id="style" aria-label="سبک موسیقی"><option value="dusk">آرام</option><option value="day">شاد</option></select>
-<button id="listen">شنیدن صدا</button></section>
+<select id="vocal" aria-label="آوای مصنوعی"><option value="off">بدون آوا</option><option value="low">آوای بم</option><option value="high">آوای زیر</option></select><button id="listen">شنیدن صدا</button></section>
 <audio id="preview" controls hidden style="width:100%"></audio>
 <section><label>ثانیه <input type="number" id="duration" min="1" step="1" value="10" inputmode="numeric"></label>
 <button id="record" disabled>ضبط فیلم</button><button id="stop" hidden>پایان ضبط</button></section>

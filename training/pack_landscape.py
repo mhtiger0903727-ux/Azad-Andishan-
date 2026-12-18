@@ -53,4 +53,5 @@ with zipfile.ZipFile(p/'azad-film-v7.zip','w',zipfile.ZIP_DEFLATED) as z:
     z.write(root.parent/'tests/landscape-motion.cjs','tests/landscape-motion.cjs')
     z.write(root.parent/'docs/ai-landscape.md' if (root.parent/'docs/ai-landscape.md').exists() else root.parent/'README.md','README.md')
     z.write(root.parent/'ai/sound.js','ai/sound.js')
+    z.write(root.parent/'ai/local-search.js','ai/local-search.js')
     z.write(root.parent/'tests/landscape-sound.cjs','tests/landscape-sound.cjs')
