@@ -1,0 +1,46 @@
+{
+  "schema": "azad-geometric-images-v1",
+  "native_resolution": [
+    32,
+    32
+  ],
+  "color_channels": 3,
+  "condition_groups": {
+    "train": 88,
+    "validation": 16,
+    "test": 16
+  },
+  "images": {
+    "train": 2112,
+    "validation": 128,
+    "test": 128
+  },
+  "condition_fields": [
+    [
+      "circle",
+      "square",
+      "triangle",
+      "diamond"
+    ],
+    [
+      "red",
+      "blue",
+      "green",
+      "yellow",
+      "purple"
+    ],
+    [
+      "left",
+      "center",
+      "right"
+    ],
+    [
+      "light",
+      "dark"
+    ]
+  ],
+  "dataset_sha256": "efeab9e05e54e99d569e90646f96f3cd3f14b5c79d6f660cc2f83028b33a4be7",
+  "teacher_ai_used": false,
+  "external_images_used": false,
+  "private_data_used": false
+}

@@ -1,0 +1,105 @@
+{
+  "architecture": "azad-image-cvae-v1",
+  "initialization": "random",
+  "external_weights_used": false,
+  "validated_for_production": false,
+  "native_resolution": [
+    32,
+    32
+  ],
+  "parameter_count": 1033368,
+  "latent_dim": 12,
+  "steps": 2200,
+  "batch_size": 32,
+  "seed": 180,
+  "beta": 0.01,
+  "training": "manual_numpy_adam",
+  "dataset": {
+    "schema": "azad-geometric-images-v1",
+    "native_resolution": [
+      32,
+      32
+    ],
+    "color_channels": 3,
+    "condition_groups": {
+      "train": 88,
+      "validation": 16,
+      "test": 16
+    },
+    "images": {
+      "train": 2112,
+      "validation": 128,
+      "test": 128
+    },
+    "condition_fields": [
+      [
+        "circle",
+        "square",
+        "triangle",
+        "diamond"
+      ],
+      [
+        "red",
+        "blue",
+        "green",
+        "yellow",
+        "purple"
+      ],
+      [
+        "left",
+        "center",
+        "right"
+      ],
+      [
+        "light",
+        "dark"
+      ]
+    ],
+    "dataset_sha256": "efeab9e05e54e99d569e90646f96f3cd3f14b5c79d6f660cc2f83028b33a4be7",
+    "teacher_ai_used": false,
+    "external_images_used": false,
+    "private_data_used": false
+  },
+  "before": {
+    "reconstruction_mse": 0.15301746129989624,
+    "prior_samples": {
+      "total": 128,
+      "all_attributes_correct": 0,
+      "valid_detection": 0,
+      "attribute_correct": {
+        "shape": 0,
+        "color": 26,
+        "position": 27,
+        "background": 0
+      }
+    }
+  },
+  "after": {
+    "reconstruction_mse": 0.005160000640898943,
+    "prior_samples": {
+      "total": 128,
+      "all_attributes_correct": 88,
+      "valid_detection": 128,
+      "attribute_correct": {
+        "shape": 88,
+        "color": 128,
+        "position": 128,
+        "background": 128
+      }
+    }
+  },
+  "detector_calibration": {
+    "total": 128,
+    "all_attributes_correct": 128,
+    "valid_detection": 128,
+    "attribute_correct": {
+      "shape": 128,
+      "color": 128,
+      "position": 128,
+      "background": 128
+    }
+  },
+  "mean_absolute_latent_variation": 0.016169169917702675,
+  "checkpoint_sha256": "6f64cb716037ff13b1162ce4666fa047c9fc362cf386b12464e66af5ec4b2851",
+  "preview_sha256": "d66c2b19ec72d64242288f4cc80d940fd4bdc703c9ff7a62c1b5cdafb3229caa"
+}

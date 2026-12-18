@@ -1,0 +1,31 @@
+name: Azad image research CPU check
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'training/image*'
+      - 'training/azad_image_model.py'
+      - 'training/train_image.py'
+      - 'training/sample_image.py'
+      - 'tests/ai-image.test.py'
+      - '.github/workflows/azad-ai-image-check.yml'
+permissions:
+  contents: read
+jobs:
+  image-check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      OPENBLAS_NUM_THREADS: '2'
+      OMP_NUM_THREADS: '2'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install numpy==2.3.5 Pillow==13.0.0
+      - run: python tests/ai-image.test.py
+      - run: |
+          python training/train_image.py --output "$RUNNER_TEMP/azad-image-smoke" --steps 8
+          python training/sample_image.py --checkpoint "$RUNNER_TEMP/azad-image-smoke" --experimental --prompt "red circle left light" --output "$RUNNER_TEMP/sample.png"
+          test -s "$RUNNER_TEMP/sample.png"
