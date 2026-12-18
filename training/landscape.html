@@ -14,13 +14,16 @@ textarea{display:block;width:100%;resize:vertical;font:inherit;color:inherit;bac
 </style>
 <small>آزاد اندیشان / آزمایشگاه تصویر</small>
 <h1>دریاچه‌ای میان کوه‌ها</h1>
-<label for="prompt">زمان روز و حضور کاج، خورشید یا ماه را بنویس</label>
-<textarea id="prompt" rows="2" maxlength="240">غروب کنار دریاچه با کاج‌ها</textarea>
-<section id="examples"><button>شب مهتابی</button><button>غروب بدون درخت</button><button>روز بدون خورشید</button></section>
+<label for="prompt">زمان، آب‌وهوا و پوشش درختی را بنویس</label>
+<textarea id="prompt" rows="2" maxlength="240">غروب ابری با جنگل</textarea>
+<section id="examples"><button>شب مهتابی</button><button>روز بارانی با جنگل</button><button>شب برفی با ماه</button><button>غروب ابری بدون درخت</button></section>
 <button id="apply" disabled>ساخت از روی متن</button>
-<p id="feedback" aria-live="polite">پیش‌فرض‌ها غروب، کاج و خورشید هستند.</p>
+<p id="feedback" aria-live="polite">برای باران یا برف، ابرها خودکار اضافه می‌شوند.</p>
 <canvas width="600" height="400" aria-label="پیش‌نمایش منظره"></canvas>
 <section><select id="sky" aria-label="زمان روز"><option>غروب</option><option>روز</option><option>شب</option></select>
+<select id="weather" aria-label="بارش"><option value="dry">بدون بارش</option><option value="rain">باران</option><option value="snow">برف</option></select>
+<label><input id="clouds" type="checkbox" checked> ابرها</label>
+<label><input id="forest" type="checkbox" checked> جنگل</label>
 <label><input id="trees" type="checkbox" checked> کاج‌ها</label>
 <label><input id="sun" type="checkbox" checked> خورشید یا ماه</label></section>
 <section><button id="new" disabled>منظرهٔ تازه</button><a id="save" hidden download="azad-landscape.png">ذخیرهٔ PNG</a></section>
@@ -30,10 +33,12 @@ __ENGINE__
 __PARSER__
 const language=__LANGUAGE__;
 const el=id=>document.getElementById(id),canvas=document.querySelector('canvas'),statusLine=document.querySelector('p');
-let model,seed=915;
+let model,seed=921;
 function paint(){
  if(!model)return;
- const data=landscape(model,el('sky').selectedIndex,el('trees').checked,seed,el('sun').checked);
+ const data=landscape(model,el('sky').selectedIndex,el('trees').checked,seed,el('sun').checked,{
+  weather:el('weather').value,clouds:el('clouds').checked,forest:el('forest').checked
+ });
  canvas.getContext('2d').putImageData(new ImageData(data,600,400),0,0);
  el('save').href=canvas.toDataURL();el('save').hidden=false;
  statusLine.textContent='تصویرسازی آزمایشی · ۶۰۰ × ۴۰۰ پیکسل · پردازش روی دستگاه';
@@ -43,15 +48,23 @@ function applyPrompt(){
  try{
   const c=readLandscape(language,el('prompt').value);
   el('sky').selectedIndex=c.mode;el('trees').checked=c.trees;el('sun').checked=c.sun;
+  el('weather').value=c.weather||'dry';el('clouds').checked=!!c.clouds;
+  el('forest').checked=!!c.forest;el('clouds').disabled=!!c.weather;
   paint();
-  el('feedback').textContent=[['غروب','روز','شب'][c.mode],c.trees?'با کاج':'بدون کاج',(c.sun?'با ':'بدون ')+(c.mode===2?'ماه':'خورشید')].join(' · ');
+  el('feedback').textContent=[['غروب','روز','شب'][c.mode],c.weather==='rain'?'بارانی':c.weather==='snow'?'برفی':c.clouds?'ابری':'صاف',c.forest?'جنگلی':c.trees?'با کاج':'بدون کاج',(c.sun?'با ':'بدون ')+(c.mode===2?'ماه':'خورشید')].join(' · ');
  }catch(e){el('feedback').textContent=e.message+' تصویر قبلی حفظ شد.'}
 }
 el('apply').onclick=applyPrompt;
 document.querySelectorAll('#examples button').forEach(button=>button.onclick=()=>{
  el('prompt').value=button.textContent;if(model)applyPrompt()
 });
-for(const id of ['sky','trees','sun'])el(id).onchange=()=>{
+for(const id of ['sky','trees','sun','weather','clouds','forest'])el(id).onchange=()=>{
+ if(id==='forest'&&el('forest').checked)el('trees').checked=true;
+ if(id==='trees'&&!el('trees').checked)el('forest').checked=false;
+ if(id==='weather'){
+  const wet=el('weather').value!=='dry';
+  el('clouds').disabled=wet;if(wet)el('clouds').checked=true
+ }
  el('feedback').textContent='تنظیمات دستی اعمال شد.';paint()
 };
 el('prompt').oninput=()=>{el('feedback').textContent='برای اعمال متن، دکمهٔ ساخت را بزن.'};

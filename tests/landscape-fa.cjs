@@ -11,7 +11,7 @@ for(const [mode,sky] of ['غروب','روز','شب','غروبگاه','روزهن
   }
  }
 }
-for(const s of ['شب و روز','شب با خورشید','غروب با ماه','بدون درخت با کاج','بدون کوه','تصویر ماشین','بدون','غروب بدون','شب بدون ماه با ماه','روز بدون دریاچه','شب با باران',''])assert.throws(()=>readLandscape(net,s))
+for(const s of ['شب و روز','شب با خورشید','غروب با ماه','بدون درخت با کاج','بدون کوه','تصویر ماشین','بدون','غروب بدون','شب بدون ماه با ماه','روز بدون دریاچه','شب با طوفان',''])assert.throws(()=>readLandscape(net,s))
 for(const s of ['شب مهتابی','ماهتابی','شب با ماه','شب با كاج'])assert.deepEqual(readLandscape(net,s),{mode:2,trees:true,sun:true})
 assert.equal(readLandscape(net,'کاج نباشه').trees,false)
 console.log(total,'composition cases passed')

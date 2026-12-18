@@ -22,7 +22,10 @@ function landscapeModel(p){
  const masks=[4,5].map(k=>Float32Array.from({length:128*160},(_,i)=>predict((i%128+.5)/64-1,(Math.floor(i/128)+.5)/160,k)));
  return {ridges,masks}
 }
-function landscape(model,mode,trees,seed,sun=true){
+function landscape(model,mode,trees,seed,sun=true,{weather='dry',clouds=false,forest=false}={}){
+ let noiseSeed=(seed^0xad5379)>>>0;
+ function random(){noiseSeed=(Math.imul(noiseSeed,1664525)+1013904223)>>>0;return noiseSeed/4294967296}
+ const snow=weather==='snow',rain=weather==='rain';
  let state=seed>>>0;
  function rand(){state=(Math.imul(1664525,state)+1013904223)>>>0;return state/4294967296}
  const W=600,H=400,water=288, pixels=new Uint8ClampedArray(W*H*4);
@@ -35,6 +38,9 @@ function landscape(model,mode,trees,seed,sun=true){
  function put(x,y,c,t=1){
   const i=(y*W+x)*4;for(let j=0;j<3;j++)pixels[i+j]+=(c[j]-pixels[i+j])*t;pixels[i+3]=255
  }
+ if(rain||snow)colors.forEach((c,i)=>{
+  if(i!==3)colors[i]=mix(c,mode===2?[51,63,92]:snow?[195,218,237]:[75,97,125],i<3?.56:.26)
+ });
  const sx=150+Math.floor(rand()*300),sy=mode===0?146:90,r=mode===2?23:36;
  for(let y=0;y<water;y++){
   const sky=y<144?mix(colors[0],colors[1],y/144):mix(colors[1],colors[2],(y-144)/105);
@@ -46,6 +52,21 @@ function landscape(model,mode,trees,seed,sun=true){
    if(sun&&Math.abs(u)<1&&Math.abs(v)<1)put(x,y,colors[3],model.masks[1][Math.floor((v+1)*80)*128+Math.floor((u+1)*64)])
   }
  }
+ if(clouds){
+  const grid=Float32Array.from({length:65536},random);
+  function noise(x,y){
+   const i=Math.floor(x),j=Math.floor(y),k=i+256*j;
+   let u=x-i,v=y-j;u*=u*(3-2*u);v*=v*(3-2*v);
+   return (grid[k]*(1-u)+grid[k+1]*u)*(1-v)+(grid[k+256]*(1-u)+grid[k+257]*u)*v
+  }
+  const shade=mode===2?[48,51,83]:rain?[60,76,103]:mode===0?[207,107,113]:[164,191,218];
+  for(let y=0;y<240;y++)for(let x=0;x<W;x++){
+   const u=x/120+1,v=y/48+1;
+   const f=.5*noise(u,v)+.27*noise(u*2,v*2)+.14*noise(u*4,v*4)+.06*noise(u*8,v*8)+.03*noise(u*16,v*16);
+   const opacity=Math.max(0,Math.min(.94,(f-(rain?.29:.41))*4));
+   if(opacity)put(x,y,mix(shade,colors[3],(f-.43)*(rain?.5:mode===2?.75:2.6)),opacity)
+  }
+ }
  const shift=Math.floor(rand()*4);
  for(let l=0;l<4;l++){
   const ridge=model.ridges[(l+shift)%4],center=[80,510,20,590][l]+rand()*120-60;
@@ -54,6 +75,15 @@ function landscape(model,mode,trees,seed,sun=true){
    const h=ridge[index];
    const start=Math.floor([86,125,186,230][l]+h*[176,142,96,60][l]+5*Math.sin(x/46+l));
    for(let y=start;y<water;y++)put(x,y,mix(colors[4+l],colors[2],.18*(y-start)/(water-start)))
+  }
+ }
+ if(trees&&forest){
+  for(let layer=0;layer<3;layer++){
+   const tint=mix(colors[7],colors[2],.24-.09*layer);
+   for(let x=0;x<W;x+=2+Math.floor(random()*4)){
+    const h=12+Math.floor(random()*19+(2-layer)*(12+10*Math.sin(x/48+layer)));
+    pine(x,water-1,h,tint)
+   }
   }
  }
  for(let y=water;y<H;y++){
@@ -70,17 +100,43 @@ function landscape(model,mode,trees,seed,sun=true){
   for(let j=0;j<h;j++)for(let dx=-w;dx<w;dx++){
    const x=cx+dx,y=base-h+j;
    if(x<0||x>=W||y<0||y>=H)continue;
-   put(x,y,c,model.masks[0][Math.floor(j*160/h)*128+Math.floor((dx+w)*64/w)])
+   const ix=Math.floor((dx+w)*64/w),iy=Math.floor(j*160/h);
+   const alpha=model.masks[0][iy*128+ix];
+   if(alpha<.001)continue;
+   const above=iy<6?0:model.masks[0][(iy-6)*128+ix];
+   const coat=snow&&j<h*.84?(1-above)*(mode===2?.43:.77):0;
+   put(x,y,coat?mix(c,[221,236,255],coat):c,alpha)
   }
  }
  for(let side=0;side<2;side++){
   const span=side?165:245;
   for(let j=0;j<span;j++){
    const x=side?599-j:j,base=Math.round(331+65*j/span+5*Math.sin(j/28));
-   for(let y=base;y<H;y++)put(x,y,colors[8]);
-   if(trees&&rand()<.19)pine(x,base+5,Math.round((1-j/span)*rand()*120+16),colors[8])
+   for(let y=base;y<H;y++)put(x,y,snow?mix(colors[8],[219,233,247],mode===2?.36:.8):colors[8]);
+   if(trees&&rand()<(forest?.52:.19))pine(x,base+5,Math.round((1-j/span)*rand()*120+16),colors[8])
   }
   if(trees)pine(side?565:57,371,side?127:190,colors[8])
+ }
+ if(rain||snow){
+  const light=snow?[250,253,255]:[186,215,244];
+  for(let n=0;n<(snow?1450:1820);n++){
+   const x=Math.floor(random()*W),y=Math.floor(random()*H),depth=random();
+   if(snow){
+    const r=.5+depth**4*1.95;
+    for(let i=-2;i<=2;i++)for(let j=-2;j<=2;j++){
+     if(x+i<0||x+i>=W||y+j<0||y+j>=H)continue;
+     put(x+i,y+j,light,(.4+.55*depth)*Math.max(0,Math.min(1,r-Math.hypot(i,j))))
+    }
+   }else{
+    const length=4+Math.floor(depth*12);
+    for(let i=0;i<length&&y+i<H;i++){
+     const xx=x-.32*i,left=Math.floor(xx),alpha=(.14+.27*depth)*Math.sin(Math.PI*i/length);
+     if(left>=0)put(left,y+i,light,alpha*(1-xx+left));
+     if(left>=-1&&left+1<W)put(left+1,y+i,light,alpha*(xx-left))
+    }
+    if(y>water&&x>10&&x<W-10&&n%4===0)for(let i=-5;i<=5;i++)put(x+i,y,light,.3*(1-Math.abs(i)/6))
+   }
+  }
  }
  for(let i=0;i<pixels.length;i+=4){const n=(rand()-.5)*7;for(let j=0;j<3;j++)pixels[i+j]+=n}
  return pixels
