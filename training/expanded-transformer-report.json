@@ -1,0 +1,72 @@
+{
+  "schema": "azad-expanded-experiment-report-v1",
+  "github_actions_run_id": 50281583796,
+  "github_actions_job_id": 155088962918,
+  "code_commit": "dbef6303cf95c86acd3216dcc9456503589ee51f",
+  "run_conclusion": "success",
+  "checkpoint_recovery": {
+    "ciphertext_artifact_id": 17220650893,
+    "artifact_sha256": "8f97969a4b25cca09b97c5fc7d353bf2fcfb5466b1b9541e8699353c76f47a7c",
+    "ciphertext_sha256": "b9464a464d0ea6ed6cf193f7b4052e2b1e0fcd869027b250dcd52c050fbd16eb",
+    "decrypted_checkpoint_sha256_verified": true,
+    "private_owner_copy_saved": true,
+    "public_plaintext_weights": false
+  },
+  "corpus": {
+    "schema": "azad-seed-report-v1",
+    "manifest_sha256": "8d853ac5c343e4d974d187ea4922cb809ddc6db17139e6b2bbee1028d440e53f",
+    "catalog_sha256": "e2e0ae62d50692154fd31dd3b68815149f58ac540bd86e3d4730f9c0748448b1",
+    "documents": {
+      "train_en": 2,
+      "train_fa": 131,
+      "validation_en": 1,
+      "validation_fa": 46
+    },
+    "byte_tokens_including_bos_eos": {
+      "train_en": 255997,
+      "train_fa": 553476,
+      "validation_en": 127998,
+      "validation_fa": 125555
+    },
+    "source_groups": {
+      "train": 7,
+      "validation": 3
+    },
+    "source_count": 180,
+    "validated_for_production": false
+  },
+  "model": {
+    "architecture": "azad-decoder-v1",
+    "initialization": "random",
+    "tokenizer": "azad-utf8-byte-v1",
+    "training_steps": 600,
+    "seed": 42,
+    "config": {
+      "context": 96,
+      "width": 128,
+      "heads": 4,
+      "layers": 3,
+      "dropout": 0.1
+    },
+    "device": "cpu",
+    "learning_rate": 0.0007,
+    "batch_size": 6,
+    "evaluation_batches": 16,
+    "initial_evaluation_loss": {
+      "validation": 5.7298130095005035,
+      "validation_en": 5.7101500034332275,
+      "validation_fa": 5.733048170804977
+    },
+    "final_evaluation_loss": {
+      "validation": 2.0664509013295174,
+      "validation_en": 2.6784779876470566,
+      "validation_fa": 1.6161316633224487
+    },
+    "parameter_count": 673408,
+    "training_tokens": 809473,
+    "validation_tokens": 253553,
+    "corpus_manifest_sha256": "8d853ac5c343e4d974d187ea4922cb809ddc6db17139e6b2bbee1028d440e53f",
+    "checkpoint_sha256": "0abe7b538e4ea7186af97a462ffcc7f0e1fe223e00adb9c163c55613399aea29",
+    "validated_for_production": false
+  }
+}
