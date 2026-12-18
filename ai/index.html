@@ -9,11 +9,13 @@
 <title>استودیو هوش مصنوعی | آزاد اندیشان</title>
 <link rel="icon" href="../icon.svg">
 <link rel="stylesheet" href="./studio.css">
+<script src="./sound.js"></script>
 <script type="module" src="./studio.js"></script>
 </head>
 <body>
 <header><a class="brand" href="../"><img src="../icon.svg" width="38" height="38" alt=""><span>آزاد اندیشان</span></a><a href="../" class="back">بازگشت به سایت</a></header>
 <main>
+<a class="back" href="./film.html">فیلم‌ساز محلی با صدا · نیازمند فایل مدل</a>
 <section class="hero"><div><p class="eyebrow">استودیو خلاقیت</p><h1>هوش مصنوعی آزاد اندیشان</h1><p>از یک ایده تا تصویر، ویدیو، ترانه و پاسخ هوشمند.</p></div><div class="orb" aria-hidden="true">✦</div></section>
 <div id="connection" class="status" role="status">در حال بررسی موتورهای پردازش…</div>
 <nav aria-label="ابزارها" id="tools">
@@ -37,15 +39,16 @@
 <div id="memoryChoice" hidden><label class="check-line"><input id="useMemory" type="checkbox"> استفاده از حافظه و ذخیره این گفتگو</label><p class="hint">فقط در صورت انتخاب شما، متن و پاسخ گفتگو در حافظه خصوصی سرور ذخیره می‌شود. اطلاعات حساس وارد نکنید.</p></div>
 <div id="imageOptions" hidden><label for="imageSize">ابعاد تصویر</label><select id="imageSize"><option value="square_hd">مربع</option><option value="landscape_16_9">افقی</option><option value="portrait_16_9">عمودی</option></select></div>
 <div id="videoOptions" hidden><div class="fields"><div><label for="duration">مدت ویدیو (ثانیه)</label><input id="duration" type="number" min="1" max="15" step="1" value="10"></div><div><label for="resolution">کیفیت</label><select id="resolution"><option value="480P">480p</option><option value="768P" selected>768p</option></select></div><div><label for="ratio">نسبت تصویر</label><select id="ratio"><option value="16:9">16:9</option><option value="9:16">9:16</option><option value="1:1">1:1</option></select></div></div><p class="hint" id="durationHint"></p></div>
-<div id="musicOptions" hidden><label for="lyrics">متن ترانه (اختیاری)</label><textarea id="lyrics" rows="4" maxlength="5000" placeholder="متن ترانه خودت…"></textarea><div class="fields"><div><label for="voice">نوع آواز</label><select id="voice"><option value="">انتخاب موتور</option><option value="male">مردانه</option><option value="female">زنانه</option></select></div><div><label for="songDuration">مدت آهنگ</label><select id="songDuration"><option value="">خودکار</option><option value="120">۲ دقیقه</option><option value="180">۳ دقیقه</option><option value="240">۴ دقیقه</option><option value="300">۵ دقیقه</option></select></div><div><label for="format">فرمت</label><select id="format"><option value="mp3">MP3</option><option value="wav">WAV</option><option value="flac">FLAC</option></select></div></div></div>
+<div id="musicOptions" hidden><button type="button" class="secondary" id="localMusic">ساخت قطعهٔ بی‌کلام روی دستگاه</button><select aria-label="حال‌وهوای قطعه" id="localMood"><option value="dusk">آرام</option><option value="day">شاد</option></select><p class="hint">موسیقی محلی فقط از حال‌وهوا و مدت استفاده می‌کند و خروجی WAV می‌دهد.</p><label for="lyrics">متن ترانه (اختیاری)</label><textarea id="lyrics" rows="4" maxlength="5000" placeholder="متن ترانه خودت…"></textarea><div class="fields"><div><label for="voice">نوع آواز</label><select id="voice"><option value="">انتخاب موتور</option><option value="male">مردانه</option><option value="female">زنانه</option></select></div><div><label for="songDuration">مدت آهنگ</label><select id="songDuration"><option value="">خودکار</option><option value="120">۲ دقیقه</option><option value="180">۳ دقیقه</option><option value="240">۴ دقیقه</option><option value="300">۵ دقیقه</option></select></div><div><label for="format">فرمت</label><select id="format"><option value="mp3">MP3</option><option value="wav">WAV</option><option value="flac">FLAC</option></select></div></div></div>
 <p class="hint" id="engineNote">پردازش پس از آموزش و تأیید مدل اختصاصی، فقط روی سرور خودمان و با مجوز مدیریت انجام می‌شود.</p>
 <button class="primary" id="generate" type="submit" disabled>ارسال درخواست</button>
 </form>
 </section>
 <section class="panel" id="audioPane" hidden>
-<h2>تنظیم فایل صوتی</h2><p class="hint">فایل آهنگ را در همین دستگاه پردازش و خروجی WAV دریافت کن. سرعت و زیر و بمی با هم تغییر می‌کنند؛ این ابزار جایگزین مدل تبدیل هویت صدای خواننده نیست.</p>
+<h2>تنظیم فایل صوتی</h2><p class="hint">فایل آهنگ را در همین دستگاه پردازش و خروجی WAV دریافت کن. کنترل زیر و بمی روی کل فایل اثر می‌گذارد؛ این ابزار جایگزین مدل تبدیل هویت صدای خواننده نیست.</p>
 <form id="audioForm"><label for="audioFile">فایل موسیقی</label><input id="audioFile" type="file" accept="audio/*,.wav,.mp3,.m4a,.flac,.ogg" required>
 <label for="speed">سرعت / زیر و بمی <output id="speedValue">1.00×</output></label><input type="range" id="speed" min="0.5" max="1.5" step="0.05" value="1">
+<label for="pitch">تغییر زیر و بمی با حفظ زمان (نیم‌پرده)</label><input id="pitch" type="number" min="-12" max="12" step="1" value="0">
 <label for="gain">بلندی صدا <output id="gainValue">0 dB</output></label><input type="range" id="gain" min="-12" max="12" value="0">
 <label for="bass">صدای بم <output id="bassValue">0 dB</output></label><input type="range" id="bass" min="-12" max="12" value="0">
 <label for="treble">صدای زیر <output id="trebleValue">0 dB</output></label><input type="range" id="treble" min="-12" max="12" value="0">

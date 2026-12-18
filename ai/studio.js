@@ -30,7 +30,7 @@ function updateAvailability(){
   $('durationHint').textContent='مدت قابل اجرا به مدل نصب‌شده و توان سخت‌افزار اختصاصی بستگی دارد.';
   $('prompt').maxLength=mode==='knowledge'?1000:mode==='music'?($('lyrics').value.trim()?1024:2000):8000;
   $('engineHint').textContent=available?(authorized?(mode==='auto'?'ابزار مناسب پیشنهاد می‌شود؛ هیچ کاری بدون تأیید شما اجرا نمی‌شود.':'موتور آماده دریافت درخواست است.'):'برای استفاده از این موتور وارد حساب مالک شوید.'):'این قابلیت هنوز روی موتور اختصاصی فعال نشده است.';
-  $('generate').disabled=running||!authorized||!available;$('audioRender').disabled=running;
+  $('generate').disabled=running||!authorized||!available;$('audioRender').disabled=running;$('localMusic').disabled=running;
   for(const b of document.querySelectorAll('[data-mode]'))b.disabled=running;
   $('clear').disabled=running;$('logout').disabled=running;$('resume').hidden=!pending||running||!authorized;
   const memoryAvailable=authorized&&info?.memory===true;
@@ -346,6 +346,18 @@ function wav(buffer){
   for(let i=0;i<length;i++)for(let c=0;c<channels;c++){const s=Math.max(-1,Math.min(1,data[c][i]));v.setInt16(off,s<0?s*32768:s*32767,true);off+=2;}
   return new Blob([array],{type:'audio/wav'});
 }
+$('localMusic').addEventListener('click',()=>{
+  if(running)return;
+  clearOutput();
+  try{
+    const seconds=Number($('songDuration').value)||30;
+    const samples=AzadSound.render({seconds,style:$('localMood').value,seed:crypto.getRandomValues(new Uint32Array(1))[0],nature:0});
+    blobUrl=URL.createObjectURL(new Blob([AzadSound.wav(samples)],{type:'audio/wav'}));
+    const player=node('audio');player.controls=true;player.src=blobUrl;
+    const link=node('a','ذخیرهٔ موسیقی WAV');link.href=blobUrl;link.download='azad-music.wav';
+    $('result').append(player,link);message('قطعهٔ بی‌کلام آماده شد.');
+  }catch{message('ساخت موسیقی روی دستگاه انجام نشد.');}
+});
 $('audioForm').addEventListener('submit',async e=>{
   e.preventDefault();if(running)return;const file=$('audioFile').files[0];if(!file)return;
   if(file.size>60*1024*1024){message('حجم این فایل برای پردازش در مرورگر زیاد است (حداکثر ۶۰ مگابایت).');return;}
@@ -355,6 +367,8 @@ $('audioForm').addEventListener('submit',async e=>{
     const data=await new Context(2,1,44100).decodeAudioData(await file.arrayBuffer());const speed=Number($('speed').value),seconds=data.duration/speed;
     if(!Number.isFinite(seconds)||seconds>600)throw Error('برای مدیریت حافظه دستگاه، خروجی حداکثر ۱۰ دقیقه باشد.');
     const ctx=new Context(Math.min(data.numberOfChannels,2),Math.ceil(seconds*44100),44100);
+    const shift=Number($('pitch').value);
+    if(shift)for(let k=0;k<data.numberOfChannels;k++)data.copyToChannel(AzadSound.pitch(data.getChannelData(k),shift),k);
     const src=ctx.createBufferSource();src.buffer=data;src.playbackRate.value=speed;
     const low=ctx.createBiquadFilter();low.type='lowshelf';low.frequency.value=180;low.gain.value=Number($('bass').value);
     const high=ctx.createBiquadFilter();high.type='highshelf';high.frequency.value=3500;high.gain.value=Number($('treble').value);

@@ -1,0 +1,544 @@
+<!doctype html><html lang="fa" dir="rtl"><meta charset="utf-8"><meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; media-src blob:; img-src data:">
+<title>فیلم‌ساز آزاد اندیشان</title>
+<style>
+*{box-sizing:border-box}body{max-width:680px;margin:auto;padding:20px;background:#11141f;color:#fff4ea;font:16px/1.8 Tahoma,sans-serif}
+small{color:#ffb89a}h1{font-size:25px;margin:6px 0 16px}canvas{width:100%;display:block;border-radius:16px;background:#242738}
+section{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:16px 0}button,a,select{color:inherit;background:#262c40;padding:10px 14px;font:inherit;border:1px solid #494d60;border-radius:12px;cursor:pointer;text-align:center;text-decoration:none}
+button,a{flex:1}a{background:#ffbc99;color:#231929}input{accent-color:#ffbc99}label{white-space:nowrap}p{font-size:13px;color:#c0bfca}
+textarea{display:block;width:100%;resize:vertical;font:inherit;color:inherit;background:#1a2030;border:1px solid #52586a;padding:10px;border-radius:12px}
+#examples{gap:6px;margin:10px 0}#examples button{font-size:13px;padding:5px 8px;flex:auto}
+#apply{width:100%;background:#ffbc99;color:#231929;margin:8px 0}
+#feedback{margin:4px 0 12px;color:#ffd9ac}button:disabled{opacity:.55}
+#duration{width:78px;background:#1a2030;color:white;border:1px solid #52586a;font:inherit;border-radius:10px;padding:6px}
+#record{background:#ffbc99;color:#231929}#film{display:block}#film[hidden]{display:none}
+</style>
+<small>آزاد اندیشان / آزمایشگاه تصویر</small>
+<div id="modelBox"><label>فایل خصوصی azad-models-v7.json را انتخاب کن. پردازش روی دستگاه انجام می‌شود.<input type="file" id="models" accept=".json" style="max-width:100%"></label></div><h1>فیلم‌ساز منظره</h1>
+<label for="prompt">زمان، آب‌وهوا و پوشش درختی را بنویس</label>
+<textarea id="prompt" rows="2" maxlength="240">غروب ابری با جنگل</textarea>
+<section id="examples"><button>شب مهتابی</button><button>روز بارانی با جنگل</button><button>شب برفی با ماه</button><button>غروب ابری بدون درخت</button></section>
+<button id="apply" disabled>ساخت از روی متن</button>
+<p id="feedback" aria-live="polite">برای باران یا برف، ابرها خودکار اضافه می‌شوند.</p>
+<canvas width="600" height="400" aria-label="پیش‌نمایش منظره"></canvas>
+<section><select id="sky" aria-label="زمان روز"><option>غروب</option><option>روز</option><option>شب</option></select>
+<select id="weather" aria-label="بارش"><option value="dry">بدون بارش</option><option value="rain">باران</option><option value="snow">برف</option></select>
+<label><input id="clouds" type="checkbox" checked> ابرها</label>
+<label><input id="forest" type="checkbox" checked> جنگل</label>
+<label><input id="trees" type="checkbox" checked> کاج‌ها</label>
+<label><input id="sun" type="checkbox" checked> خورشید یا ماه</label></section>
+<section><button id="new" disabled>منظرهٔ تازه</button><a id="save" hidden download="azad-landscape.png">ذخیرهٔ PNG</a></section>
+<section><label>موسیقی <input id="music" type="range" min="0" max="100" value="75"></label>
+<label>طبیعت <input id="nature" type="range" min="0" max="100" value="65"></label>
+<select id="style" aria-label="سبک موسیقی"><option value="dusk">آرام</option><option value="day">شاد</option></select>
+<button id="listen">شنیدن صدا</button></section>
+<audio id="preview" controls hidden style="width:100%"></audio>
+<section><label>ثانیه <input type="number" id="duration" min="1" step="1" value="10" inputmode="numeric"></label>
+<button id="record" disabled>ضبط فیلم</button><button id="stop" hidden>پایان ضبط</button></section>
+<p id="note" aria-live="polite">برای فیلم بی‌صدا هر دو لغزنده را صفر کن. تا پایان ضبط صفحه را باز نگه دار. فیلم طولانی حافظهٔ بیشتری می‌خواهد.</p>
+<a id="film" hidden>ذخیرهٔ آخرین فیلم</a>
+<p role="status">منتظر انتخاب فایل مدل</p>
+<script>
+// Neural silhouettes are cached locally. Light, layout, reflection and grain use code.
+function landscapeModel(p){
+ const a=new Float64Array(48),b=new Float64Array(32),o=[0];
+ function layer(x,w,b,out){
+  for(let j=0;j<b.length;j++){
+   let t=b[j];for(let i=0;i<x.length;i++)t+=x[i]*w[i][j];
+   out[j]=out.length===1?t:Math.max(0,t);
+  }
+ }
+ function predict(x,y,k){
+  const v=[x,Math.abs(x),y];
+  for(const t of [3,7,17,37,83])v.push(Math.sin(x*t),Math.cos(x*t));
+  v.push(Math.sin(16*Math.PI*y),Math.cos(16*Math.PI*y));for(let i=0;i<6;i++)v.push(+(i===k));
+  layer(v,p[0],p[1],a);layer(a,p[2],p[3],b);layer(b,p[4],p[5],o);
+  return 1/(1+Math.exp(-o[0]));
+ }
+ const ridges=Array.from({length:4},(_,k)=>Array.from({length:720},(_,i)=>{
+  let lo=0,hi=1;
+  for(let n=0;n<10;n++){const m=(lo+hi)/2;if(predict(i/360-1,m,k)>.5)hi=m;else lo=m}
+  return (lo+hi)/2
+ }));
+ const masks=[4,5].map(k=>Float32Array.from({length:128*160},(_,i)=>predict((i%128+.5)/64-1,(Math.floor(i/128)+.5)/160,k)));
+ return {ridges,masks}
+}
+function landscape(model,mode,trees,seed,sun=true,{weather='dry',clouds=false,forest=false,motion=null}={}){
+ let noiseSeed=(seed^0xad5379)>>>0;
+ function random(){noiseSeed=(Math.imul(noiseSeed,1664525)+1013904223)>>>0;return noiseSeed/4294967296}
+ const snow=weather==='snow',rain=weather==='rain';
+ let state=seed>>>0;
+ function rand(){state=(Math.imul(1664525,state)+1013904223)>>>0;return state/4294967296}
+ const W=600,H=400,water=288, pixels=new Uint8ClampedArray(W*H*4);
+ const colors=[
+ ['37285b','ed7470','ffcf85','fff6c2','ca6371','944461','533051','281f40','14162c'],
+ ['204f89','80c9dd','ffe2b1','ffffed','91b8bd','598c9d','305e76','1b4058','102737'],
+ ['10112e','433c72','ce8290','fff3db','76547c','523e69','302d52','201f40','101226']
+ ][mode].map(s=>s.match(/../g).map(t=>parseInt(t,16)));
+ const mix=(a,b,t)=>a.map((v,i)=>v+(b[i]-v)*Math.max(0,Math.min(1,t)));
+ let layerId=0;
+ function put(x,y,c,t=1){
+  if(motion&&t>.08)motion.mask[y*W+x]=layerId;
+  const i=(y*W+x)*4;for(let j=0;j<3;j++)pixels[i+j]+=(c[j]-pixels[i+j])*t;pixels[i+3]=255
+ }
+ if(rain||snow)colors.forEach((c,i)=>{
+  if(i!==3)colors[i]=mix(c,mode===2?[51,63,92]:snow?[195,218,237]:[75,97,125],i<3?.56:.26)
+ });
+ const sx=150+Math.floor(rand()*300),sy=mode===0?146:90,r=mode===2?23:36;
+ for(let y=0;y<water;y++){
+  const sky=y<144?mix(colors[0],colors[1],y/144):mix(colors[1],colors[2],(y-144)/105);
+  for(let x=0;x<W;x++){
+   const u=(x-sx)/r,v=(y-sy)/r;
+   const glow=sun ? .39*Math.exp(-(u*u+v*v)/8):0;
+   put(x,y,mix(sky,colors[3],glow));
+   if(mode===2&&y<130&&rand()<.002)put(x,y,colors[3],rand());
+   if(sun&&Math.abs(u)<1&&Math.abs(v)<1)put(x,y,colors[3],model.masks[1][Math.floor((v+1)*80)*128+Math.floor((u+1)*64)])
+  }
+ }
+ layerId=1;
+ if(clouds){
+  const grid=Float32Array.from({length:65536},random);
+  function noise(x,y){
+   const i=Math.floor(x),j=Math.floor(y),k=i+256*j;
+   let u=x-i,v=y-j;u*=u*(3-2*u);v*=v*(3-2*v);
+   return (grid[k]*(1-u)+grid[k+1]*u)*(1-v)+(grid[k+256]*(1-u)+grid[k+257]*u)*v
+  }
+  const shade=mode===2?[48,51,83]:rain?[60,76,103]:mode===0?[207,107,113]:[164,191,218];
+  for(let y=0;y<240;y++)for(let x=0;x<W;x++){
+   const u=x/120+1,v=y/48+1;
+   const f=.5*noise(u,v)+.27*noise(u*2,v*2)+.14*noise(u*4,v*4)+.06*noise(u*8,v*8)+.03*noise(u*16,v*16);
+   const opacity=Math.max(0,Math.min(.94,(f-(rain?.29:.41))*4));
+   if(opacity){
+    const c=mix(shade,colors[3],(f-.43)*(rain?.5:mode===2?.75:2.6));
+    if(motion)motion.cloud.set([...c,opacity],4*(y*W+x));
+    else put(x,y,c,opacity)
+   }
+  }
+ }
+ layerId=2;
+ const shift=Math.floor(rand()*4);
+ for(let l=0;l<4;l++){
+  const ridge=model.ridges[(l+shift)%4],center=[80,510,20,590][l]+rand()*120-60;
+  for(let x=0;x<W;x++){
+   const index=Math.max(0,Math.min(719,Math.floor(360+(x-center)*.58)));
+   const h=ridge[index];
+   const start=Math.floor([86,125,186,230][l]+h*[176,142,96,60][l]+5*Math.sin(x/46+l));
+   for(let y=start;y<water;y++)put(x,y,mix(colors[4+l],colors[2],.18*(y-start)/(water-start)))
+  }
+ }
+ if(trees&&forest){
+  for(let layer=0;layer<3;layer++){
+   const tint=mix(colors[7],colors[2],.24-.09*layer);
+   for(let x=0;x<W;x+=2+Math.floor(random()*4)){
+    const h=12+Math.floor(random()*19+(2-layer)*(12+10*Math.sin(x/48+layer)));
+    pine(x,water-1,h,tint)
+   }
+  }
+ }
+ layerId=3;
+ for(let y=water;y<H;y++){
+  const t=(y-water)/(H-water),off=(rand()-.5)*(6+55*t);
+  for(let x=0;x<W;x++){
+   const xx=Math.min(599,Math.max(0,Math.round(x+off+2*Math.sin(x/10+y))));
+   const i=(Math.round(287-(y-water)*1.36+rand()*2-2)*W+xx)*4;
+   const reflected=mix(Array.from(pixels.subarray(i,i+3)),colors[1],.25+.28*t);
+   put(x,y,mix(reflected,colors[3],sun?Math.exp(-(((x+2*off-sx)/(17+40*t))**2))*(.2+.65*rand()):0))
+  }
+ }
+ function pine(cx,base,h,c){
+  const w=Math.ceil(h*.235);
+  for(let j=0;j<h;j++)for(let dx=-w;dx<w;dx++){
+   const x=cx+dx,y=base-h+j;
+   if(x<0||x>=W||y<0||y>=H)continue;
+   const ix=Math.floor((dx+w)*64/w),iy=Math.floor(j*160/h);
+   const alpha=model.masks[0][iy*128+ix];
+   if(alpha<.001)continue;
+   const above=iy<6?0:model.masks[0][(iy-6)*128+ix];
+   const coat=snow&&j<h*.84?(1-above)*(mode===2?.43:.77):0;
+   put(x,y,coat?mix(c,[221,236,255],coat):c,alpha)
+  }
+ }
+ layerId=2;
+ for(let side=0;side<2;side++){
+  const span=side?165:245;
+  for(let j=0;j<span;j++){
+   const x=side?599-j:j,base=Math.round(331+65*j/span+5*Math.sin(j/28));
+   for(let y=base;y<H;y++)put(x,y,snow?mix(colors[8],[219,233,247],mode===2?.36:.8):colors[8]);
+   if(trees&&rand()<(forest?.52:.19))pine(x,base+5,Math.round((1-j/span)*rand()*120+16),colors[8])
+  }
+  if(trees)pine(side?565:57,371,side?127:190,colors[8])
+ }
+ if(!motion&&(rain||snow)){
+  const light=snow?[250,253,255]:[186,215,244];
+  for(let n=0;n<(snow?1450:1820);n++){
+   const x=Math.floor(random()*W),y=Math.floor(random()*H),depth=random();
+   if(snow){
+    const r=.5+depth**4*1.95;
+    for(let i=-2;i<=2;i++)for(let j=-2;j<=2;j++){
+     if(x+i<0||x+i>=W||y+j<0||y+j>=H)continue;
+     put(x+i,y+j,light,(.4+.55*depth)*Math.max(0,Math.min(1,r-Math.hypot(i,j))))
+    }
+   }else{
+    const length=4+Math.floor(depth*12);
+    for(let i=0;i<length&&y+i<H;i++){
+     const xx=x-.32*i,left=Math.floor(xx),alpha=(.14+.27*depth)*Math.sin(Math.PI*i/length);
+     if(left>=0)put(left,y+i,light,alpha*(1-xx+left));
+     if(left>=-1&&left+1<W)put(left+1,y+i,light,alpha*(xx-left))
+    }
+    if(y>water&&x>10&&x<W-10&&n%4===0)for(let i=-5;i<=5;i++)put(x+i,y,light,.3*(1-Math.abs(i)/6))
+   }
+  }
+ }
+ for(let i=0;i<pixels.length;i+=4){const n=(rand()-.5)*7;for(let j=0;j<3;j++)pixels[i+j]+=n}
+ return pixels
+}
+if(typeof module!=='undefined')module.exports={landscape,landscapeModel}
+
+// Small supervised softmax classifier. Grammar isolates one requested attribute at a time.
+function faWords(s){
+ return s.normalize('NFKC').replace(/ي|ى/g,'ی').replace(/ك/g,'ک').replace(/[\u064b-\u065fـ]/g,'').replace(/\u200c/g,' ')
+ .replace(/بی(ابر|باران|برف|جنگل|درخت|کاج|ماه|خورشید|آفتاب)/g,'بی $1').replace(/(کاج|ابر|درخت|کوه)ها/g,'$1 ها')
+ .replace(/نمی (خوام|خواهم)/g,'نمی$1').replace(/می خوام/g,'میخوام')
+ .replace(/بدون (درخت|کاج|ماه|خورشید|ابر|برف|باران|جنگل) و (ماه|خورشید|درخت|کاج|باران|برف|ابر|جنگل)(?= |$)(?! (?:نباش|نکش|نذار|نمی|نداشته|حذف))/g,'بدون $1 و بدون $2')
+ .replace(/[،,؛.!؟]/g,' و ').trim().split(/\s+/).filter(Boolean)
+}
+const faSkip=new Set('و یک یه منظره منظره‌ای ای تصویر عکس بساز بکش بده لطفا میخوام می خواهم میخواهم برام برای من از در کنار نزدیک روی با به همراه میان بین دریاچه کوه کوهستان کوهستانی ها های آسمان آب آرام زیبا قشنگ هنگام وقت صحنه را رو نشان بده درست کن باشه باشد باشن باشند هم که تو توی اطراف طبیعت هوای هوا بارش پرپشت انبوه متراکم'.split(' '));
+const faPre=['بدون','بی','فاقد'],faPost=['نباشه','نباشد','نباشن','نباشند','نکش','نذار','نداشته','نمیخوام','نمیخواهم','حذف'];
+function faFeatures(word,neg){
+ const f=['bias',neg?'neg':'pos'];
+ const s='^'+word+'$';
+ for(let i=0;i<s.length;i++)for(let n=2;n<=4&&i+n<=s.length;n++){
+  const g=s.slice(i,i+n);f.push(g,(neg?'-':'+')+g)
+ }
+ return f
+}
+function faPredict(net,word,neg){
+ const a=Array(15).fill(0);
+ for(const key of faFeatures(word,neg)){
+  const w=net.w[key];if(w)for(let i=0;i<15;i++)a[i]+=w[i]
+ }
+ const top=Math.max(...a);
+ if(1/a.reduce((v,t)=>v+Math.exp(t-top),0)<.72)throw Error('این عبارت روشن نیست. از نمونه‌های زیر کمک بگیر.');
+ return a.indexOf(top)
+}
+function readLandscape(net,text){
+ const words=faWords(text);
+ const fail=()=>{throw Error('زمان، درخت، ماه، خورشید، ابر، باران یا برف را بنویس.')};
+ const conflict=()=>{throw Error('توضیحات با هم سازگار نیستند. زمان و اجزای منظره را بررسی کن.')};
+ if(text.length>240)fail();
+ const settings={};
+ function set(k,v){if(k in settings&&settings[k]!==v)conflict();settings[k]=v}
+ let pending=false;
+ for(let i=0;i<words.length;i++){
+  const w=words[i];
+  if(faPre.includes(w)){if(pending)fail();pending=true;continue}
+  if(faSkip.has(w)){if(pending)fail();continue}
+  if(!net.vocab.includes(w))fail();
+  if(['ها','های'].includes(words[i+1]))i++;
+  if(words[i+1]==='رو'||words[i+1]==='را')i++;
+  const post=faPost.includes(words[i+1]);
+  if(post)i++;
+  if(post&&pending)conflict();
+  const neg=pending||post;pending=false;
+  const label=faPredict(net,w,neg);
+  if(label<3){if(neg)fail();set('mode',label)}
+  else if(label<5)set('trees',label===3);
+  else if(label>=7){
+   const key=['rain','snow','clouds','forest'][Math.floor((label-7)/2)];
+   set(key,label%2===1);
+   if(key==='forest'&&!neg)set('trees',true)
+  }
+  else{
+   set(/^(ماه|مهتاب)/.test(w)?'moon':'solar',label===5)
+  }
+ }
+ if(pending||!Object.keys(settings).length)fail();
+ if(settings.moon===true)set('mode',2);
+ if(settings.solar===true&&settings.mode===2)conflict();
+ const mode=settings.mode??(settings.moon===false&&settings.solar===undefined?2:0);
+ if(settings.rain&&settings.snow)conflict();
+ const wet=!!(settings.rain||settings.snow);
+ if(wet&&settings.clouds===false)conflict();
+ const result={mode,trees:settings.trees??(settings.forest!==false),sun:(mode===2?settings.moon:settings.solar)??!wet};
+ if(wet)result.weather=settings.rain?'rain':'snow';
+ if(settings.clouds||wet)result.clouds=true;
+ if(settings.forest)result.forest=true;
+ return result
+}
+if(typeof module!=='undefined')module.exports={faFeatures,readLandscape}
+
+let language;
+const el=id=>document.getElementById(id),canvas=document.querySelector('canvas'),statusLine=document.querySelector('[role=status]');
+let model,seed=921;
+// Fixed geometry, time-dependent cloud and water samples, particles with stable trajectories.
+function movieFrames(render,model,c,seed){
+ const W=600,H=400,mask=new Uint8Array(W*H),cloud=new Float32Array(W*240*4);
+ const base=render(model,c.mode,c.trees,seed,c.sun,{...c,motion:{mask,cloud}});
+ // Crossfade the edges of the cloud texture before wrapping it.
+ if(c.clouds)for(let y=0;y<240;y++)for(let x=0;x<80;x++){
+  const a=4*(y*W+x),b=4*(y*W+W-1-x);
+  const f=.25*(1+Math.cos(Math.PI*x/80));
+  for(let k=0;k<4;k++){
+   const delta=(cloud[b+k]-cloud[a+k])*f;
+   cloud[a+k]+=delta;cloud[b+k]-=delta
+  }
+ }
+ const rain=c.weather==='rain',snow=c.weather==='snow';
+ let state=seed>>>0;
+ const rand=()=>((state=Math.imul(state,1664525)+1013904223>>>0)/4294967296);
+ const particles=Array.from({length:rain?1500:snow?1050:0},()=>[rand()*W,rand()*430,rand(),rand()*6.28]);
+ const wrap=(v,m)=>v-Math.floor(v/m)*m;
+ return function frame(t){
+  if(!Number.isFinite(t)||t<0)throw Error('Invalid video timestamp');
+  const out=base.slice();
+  if(c.clouds)for(let y=0;y<240;y++){
+   const off=wrap(t*(rain?16:7)*(1-y/600),W),whole=Math.floor(off),w=off-whole;
+   for(let x=0;x<W;x++){
+    const i=y*W+x;if(mask[i]!==0)continue;
+    const u=(x+whole)%W;
+    const a=4*(y*W+u),b=4*(y*W+(u+1)%W);
+    const alpha=(1-w)*cloud[a+3],beta=w*cloud[b+3];
+    for(let j=0;j<3;j++)out[i*4+j]=base[i*4+j]*(1-alpha-beta)+cloud[a+j]*alpha+cloud[b+j]*beta
+   }
+  }
+  for(let y=288;y<H;y++){
+   const drift=3*Math.sin(y*.5+t*2.7)+1.6*Math.cos(y*1.1-t*3.2);
+   for(let x=0;x<W;x++){
+    const i=y*W+x;if(mask[i]!==3)continue;
+    const dx=drift+1.6*Math.sin(x*.05+y*.45+t*2),u=Math.floor(dx),f=dx-u;
+    const k=i+u;if(x+u<0||x+u>=599||mask[k]!==3||mask[k+1]!==3)continue;
+    for(let j=0;j<3;j++)out[4*i+j]=(1-f)*base[4*k+j]+f*base[4*k+j+4]
+   }
+  }
+  function dot(x,y,a){
+   if(x<0||x>=W||y<0||y>=H)return;
+   const i=(y*W+x)*4;
+   for(let j=0;j<3;j++)out[i+j]+=((rain?197:243)+j*(rain?23:6)-out[i+j])*a
+  }
+  for(const [x0,y0,z,phase] of particles){
+   const fall=t*(rain?290+280*z:21+44*z);
+   const y=wrap(y0+fall,430)-20;
+   const x=wrap(x0-(rain?.32:.16)*fall+(snow?10*Math.sin(phase+t*1.4):0),W);
+   if(rain){
+    const n=6+Math.floor(z*12);
+    for(let j=0;j<n;j++){
+     const u=x-.32*j,l=Math.floor(u),a=(.14+.27*z)*Math.sin(Math.PI*j/n);
+     dot(l,Math.floor(y)+j,a*(1-u+l));dot(l+1,Math.floor(y)+j,a*(u-l))
+    }
+   }else{
+    const r=.8+1.8*z**4;
+    for(let j=-2;j<=2;j++)for(let k=-2;k<=2;k++){
+     const u=Math.round(x)+j,v=Math.round(y)+k;
+     dot(u,v,(.55+.45*z)*Math.min(1,Math.max(0,r-Math.hypot(u-x,v-y))))
+    }
+   }
+  }
+  return out
+ }
+}
+if(typeof module!=='undefined')module.exports=movieFrames
+
+// Original scale-degree phrases. Fit a first-order transition table locally.
+const AzadSound=(()=>{
+ const rate=24000, tau=2*Math.PI
+ const phrases=['02454210','42012420','05421020','24575420','01245210','45754212','21024520','02475742','54212010','24542012','42102450','05754210']
+ const counts=Array.from({length:8},()=>Array(8).fill(0))
+ for(const s of phrases)for(let i=1;i<s.length;i++)counts[+s[i-1]][+s[i]]++
+ function random(seed){return ()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296)}
+ function render({seconds=16,seed=921,weather='dry',nature=.65,music=.75,style='dusk'}={}){
+  if(!Number.isInteger(seconds)||seconds<1||seconds>300||![nature,music].every(x=>Number.isFinite(x)&&x>=0&&x<=1))throw Error('مقادیر صدا یا زمان معتبر نیست.')
+  const a=new Float32Array(seconds*rate),rng=random(seed),noise=random(seed^7919)
+  const bright=style==='day',scale=bright?[0,2,4,7,9,12,14,16]:[0,3,5,7,10,12,15,17]
+  const beat=bright?.4:.5
+  function tone(at,midi,len,vol,soft){
+   const start=Math.floor(at*rate),w=tau*440*2**((midi-69)/12)/rate
+   for(let j=0;j<len*rate&&j+start<a.length;j++){
+    const t=j/rate,phase=j*w
+    const env=Math.min(1,t/(soft?.32:.009),(len-t)/.18)*Math.exp(-t*(soft?.35:2.05))
+    a[start+j]+=vol*env*(Math.sin(phase)+.23*Math.sin(phase*2.002)+.085*Math.sin(phase*3.003))
+   }
+  }
+  let degree=0
+  if(music)for(let i=0;i*beat<seconds;i++){
+   const at=i*beat
+   if(i%8===0){
+    const chord=(bright?[[48,55,64],[43,50,59],[45,52,60],[41,48,57]]:[[45,52,60],[41,48,57],[48,55,64],[43,50,59]])[(i/8)%4]
+    chord.forEach((m,k)=>tone(at+.075*k,m,beat*9,.088*music,true))
+   }
+   const row=counts[degree];let pick=rng()*row.reduce((x,y)=>x+y)
+   degree=row.findIndex(n=>(pick-=n)<0)
+   if(i%8===0)degree=0
+   if(i%8!==7&&i%8!==3)tone(at,(bright?60:57)+scale[degree],1.9,music*(i%2?.135:.19),false)
+  }
+  let wind=0,water=0,previous=0
+  const rain=weather==='rain',snow=weather==='snow'
+  for(let i=0;i<a.length;i++){
+   const t=i/rate,n=noise()*2-1
+   wind+=.019*(n-wind);water+=.16*(n-water)
+   const ambience=wind*(.42+.23*Math.sin(t*1.6))+(water-wind)*(.052+.04*Math.sin(t*2.3))+(rain?.095*(n-.38*previous):0)
+   previous=n
+   const echo=i>7800?.21*a[i-7800]:0
+   a[i]=Math.tanh(a[i]+echo+nature*ambience*(snow?.55:1))*Math.min(1,t*6,(seconds-t)*3)
+  }
+  return a
+ }
+ function wav(a){
+  const u=new Uint8Array(44+a.length*2),v=new DataView(u.buffer)
+  for(const [i,s] of [[0,'RIFF'],[8,'WAVEfmt '],[36,'data']])for(let j=0;j<s.length;j++)u[i+j]=s.charCodeAt(j)
+  for(const [i,n] of [[4,u.length-8],[16,16],[24,rate],[28,rate*2],[40,u.length-44]])v.setUint32(i,n,true)
+  for(const [i,n] of [[20,1],[22,1],[32,2],[34,16]])v.setUint16(i,n,true)
+  for(let i=0;i<a.length;i++)v.setInt16(44+2*i,Math.round(a[i]*32767),true)
+  return u
+ }
+ // Overlapping Hann-windowed grains retain the input buffer duration.
+ function pitch(input,semitones){
+  if(!semitones)return input.slice()
+  const ratio=2**(semitones/12),out=new Float32Array(input.length),N=2048
+  for(let center=-N/4;center<input.length+N/2;center+=N/4){
+   for(let j=-N/2;j<N/2;j++){
+    const i=center+j,x=center+j*ratio,k=Math.floor(x)
+    if(i<0||i>=out.length||k<0||k+1>=input.length)continue
+    out[i]+=(input[k]*(1-x+k)+input[k+1]*(x-k))*(.25+.25*Math.cos(tau*j/N))
+   }
+  }
+  return out
+ }
+ return {rate,counts,render,wav,pitch}
+})()
+if(typeof module!=='undefined')module.exports=AzadSound
+
+const recordButton=el('record'),stopButton=el('stop'),download=el('film');
+const format=window.MediaRecorder&&canvas.captureStream&&['video/webm','video/mp4'].find(type=>MediaRecorder.isTypeSupported(type));
+let previewURL='';
+function soundOptions(){
+ return {seed,weather:el('weather').value,style:el('style').value,nature:+el('nature').value/100,music:+el('music').value/100}
+}
+el('listen').onclick=()=>{
+ const preview=el('preview');
+ preview.pause();
+ if(previewURL)URL.revokeObjectURL(previewURL);
+ previewURL=URL.createObjectURL(new Blob([AzadSound.wav(AzadSound.render(soundOptions()))],{type:'audio/wav'}));
+ preview.src=previewURL;preview.hidden=false;preview.play().catch(()=>{})
+};
+let movieURL='';
+function unlockMovie(){
+ recordButton.disabled=!format;
+ if(!format)el('note').textContent='مرورگر فعلی ضبط فیلم را پشتیبانی نمی‌کند.'
+}
+recordButton.onclick=async()=>{
+ const seconds=Number(el('duration').value);
+ if(!Number.isSafeInteger(seconds)||seconds<1){el('note').textContent='مدت را به ثانیه و با عدد صحیح مثبت وارد کن.';return}
+ const controls=Array.from(document.querySelectorAll('button,textarea,select,input')).filter(x=>!x.disabled&&x!==stopButton);
+ controls.forEach(x=>x.disabled=true);
+ const chunks=[],ctx=canvas.getContext('2d'),still=ctx.getImageData(0,0,600,400);
+ let context,source,stream,recorder,animation,started,closed=false;
+ function finish(error){
+  if(closed)return;
+  closed=true;
+  cancelAnimationFrame(animation);
+  if(context)context.close().catch(()=>{});
+  if(stream)stream.getTracks().forEach(track=>track.stop());
+  controls.forEach(x=>x.disabled=false);stopButton.hidden=true;
+  ctx.putImageData(still,0,0);
+  document.removeEventListener('visibilitychange',background);
+  if(error||!chunks.length){el('note').textContent='ضبط کامل نشد. مدت کوتاه‌تری را امتحان کن.';return}
+  if(movieURL)URL.revokeObjectURL(movieURL);
+  movieURL=URL.createObjectURL(new Blob(chunks,{type:format}));
+  download.href=movieURL;download.download='azad-film.'+(format.includes('mp4')?'mp4':'webm');
+  download.hidden=false;
+  el('note').textContent='فیلم آماده شد. پیش از ضبط دوباره، آن را ذخیره کن.'
+ }
+ function stop(){
+  cancelAnimationFrame(animation);
+  if(recorder&&recorder.state==='recording')recorder.stop();
+  stopButton.hidden=true
+ }
+ function background(){if(document.hidden)stop()}
+ try{
+  el('preview').pause();
+  const opts=soundOptions();
+  if(opts.nature||opts.music){
+   context=new AudioContext();
+   await context.resume();
+   if(context.state!=='running')throw Error('audio');
+  }
+  const c={mode:el('sky').selectedIndex,trees:el('trees').checked,sun:el('sun').checked,weather:el('weather').value,clouds:el('clouds').checked,forest:el('forest').checked};
+  const frame=movieFrames(landscape,model,c,seed);
+  stream=canvas.captureStream(24);
+  if(context){
+   const samples=AzadSound.render(opts),buf=context.createBuffer(1,samples.length,AzadSound.rate);
+   buf.copyToChannel(samples,0);
+   source=context.createBufferSource();source.buffer=buf;source.loop=true;
+   const dest=context.createMediaStreamDestination();source.connect(dest);
+   stream.addTrack(dest.stream.getAudioTracks()[0]);
+  }
+  const mimeType=context&&MediaRecorder.isTypeSupported('video/webm;codecs=vp8,opus')?'video/webm;codecs=vp8,opus':format;
+  recorder=new MediaRecorder(stream,{mimeType,videoBitsPerSecond:3000000,audioBitsPerSecond:128000});
+  recorder.ondataavailable=e=>{if(e.data.size)chunks.push(e.data)};
+  recorder.onstop=()=>finish(false);recorder.onerror=()=>finish(true);
+  stopButton.onclick=stop;
+  document.addEventListener('visibilitychange',background);
+  const draw=()=>{
+   const elapsed=(performance.now()-started)/1000;
+   if(elapsed>=seconds){stop();return}
+   ctx.putImageData(new ImageData(frame(elapsed),600,400),0,0);
+   el('note').textContent='در حال ضبط · '+Math.floor(elapsed)+' از '+seconds+' ثانیه';
+   animation=requestAnimationFrame(draw)
+  };
+  recorder.start(1000);if(source)source.start();started=performance.now();stopButton.hidden=false;download.hidden=true;draw()
+ }catch(e){finish(true)}
+}
+
+function paint(){
+ if(!model)return;
+ const data=landscape(model,el('sky').selectedIndex,el('trees').checked,seed,el('sun').checked,{
+  weather:el('weather').value,clouds:el('clouds').checked,forest:el('forest').checked
+ });
+ canvas.getContext('2d').putImageData(new ImageData(data,600,400),0,0);
+ el('save').href=canvas.toDataURL();el('save').hidden=false;
+ statusLine.textContent='تصویرسازی آزمایشی · ۶۰۰ × ۴۰۰ پیکسل · پردازش روی دستگاه';
+}
+el('new').onclick=()=>{seed=(seed+1)>>>0;paint()};
+function applyPrompt(){
+ try{
+  const c=readLandscape(language,el('prompt').value);
+  el('sky').selectedIndex=c.mode;el('trees').checked=c.trees;el('sun').checked=c.sun;
+  el('weather').value=c.weather||'dry';el('clouds').checked=!!c.clouds;
+  el('forest').checked=!!c.forest;el('clouds').disabled=!!c.weather;
+  paint();
+  el('feedback').textContent=[['غروب','روز','شب'][c.mode],c.weather==='rain'?'بارانی':c.weather==='snow'?'برفی':c.clouds?'ابری':'صاف',c.forest?'جنگلی':c.trees?'با کاج':'بدون کاج',(c.sun?'با ':'بدون ')+(c.mode===2?'ماه':'خورشید')].join(' · ');
+ }catch(e){el('feedback').textContent=e.message+' تصویر قبلی حفظ شد.'}
+}
+el('apply').onclick=applyPrompt;
+document.querySelectorAll('#examples button').forEach(button=>button.onclick=()=>{
+ el('prompt').value=button.textContent;if(model)applyPrompt()
+});
+for(const id of ['sky','trees','sun','weather','clouds','forest'])el(id).onchange=()=>{
+ if(id==='forest'&&el('forest').checked)el('trees').checked=true;
+ if(id==='trees'&&!el('trees').checked)el('forest').checked=false;
+ if(id==='weather'){
+  const wet=el('weather').value!=='dry';
+  el('clouds').disabled=wet;if(wet)el('clouds').checked=true
+ }
+ el('feedback').textContent='تنظیمات دستی اعمال شد.';paint()
+};
+el('prompt').oninput=()=>{el('feedback').textContent='برای اعمال متن، دکمهٔ ساخت را بزن.'};
+
+const picker=el('models');
+picker.onchange=async()=>{
+ const file=picker.files[0];if(!file)return;
+ try{
+  if(file.size>1000000)throw Error();
+  const data=JSON.parse(await file.text());
+  const sizes=[[21,48],[48],[48,32],[32],[32,1],[1]];
+  function valid(a,d){return d.length?Array.isArray(a)&&a.length===d[0]&&a.every(x=>valid(x,d.slice(1))):Number.isFinite(a)}
+  if(data.weights.length!==6||!sizes.every((s,i)=>valid(data.weights[i],s))||
+     !Array.isArray(data.language.vocab)||!data.language.vocab.every(x=>typeof x==='string')||
+     !Object.values(data.language.w).every(a=>valid(a,[15])))throw Error();
+  model=landscapeModel(data.weights);language=data.language;
+  paint();el('new').disabled=false;el('apply').disabled=false;unlockMovie();
+  el('modelBox').hidden=true
+ }catch{picker.value='';statusLine.textContent='فایل مدل معتبر نیست.'}
+};
+</script></html>

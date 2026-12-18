@@ -39,6 +39,8 @@ with sync_playwright() as pw:
     assert page.is_enabled('#clouds')
     with page.expect_download() as e:page.click('#save')
     assert Image.open(e.value.path()).size==(600,400)
+    page.click('#listen')
+    page.wait_for_function("document.querySelector('#preview').currentTime>0")
     page.fill('#duration','0')
     page.click('#record')
     assert 'مثبت' in page.inner_text('#note')
@@ -48,6 +50,21 @@ with sync_playwright() as pw:
     page.wait_for_selector('#film',state='visible',timeout=15000)
     with page.expect_download() as video:page.click('#film')
     assert video.value.path().stat().st_size>1000
+    import base64
+    encoded=base64.b64encode(video.value.path().read_bytes()).decode()
+    check=page.evaluate('''async encoded=>{
+      const bytes=Uint8Array.from(atob(encoded),s=>s.charCodeAt(0));
+      const ctx=new AudioContext(),audio=await ctx.decodeAudioData(bytes.buffer.slice(0));
+      const peak=audio.getChannelData(0).reduce((a,b)=>Math.max(a,Math.abs(b)),0);
+      await ctx.close();
+      const v=document.createElement('video');v.muted=true;
+      v.src=URL.createObjectURL(new Blob([bytes],{type:'video/webm'}));
+      await v.play();
+      const w=v.videoWidth;v.pause();URL.revokeObjectURL(v.src);
+      return [audio.duration,peak,w]
+    }''',encoded)
+    print('Recorded audio seconds, peak and video width',check)
+    assert 1.4<check[0]<3.5 and .01<check[1]<=1 and check[2]==600
     assert page.is_enabled('#sky')
     page.fill('#duration','60')
     page.click('#record')
@@ -55,4 +72,9 @@ with sync_playwright() as pw:
     page.click('#stop')
     page.wait_for_selector('#film',state='visible',timeout=15000)
     assert page.is_enabled('#record')
+    page.goto((Path.cwd()/'ai/film.html').as_uri())
+    page.set_input_files('#models',str(Path(sys.argv[1]).parent/'azad-models-v7.json'))
+    page.wait_for_selector('#save',state='visible',timeout=15000)
+    assert page.is_enabled('#record') and page.is_hidden('#modelBox')
+    assert page.evaluate('document.documentElement.scrollWidth<=360')
     browser.close()

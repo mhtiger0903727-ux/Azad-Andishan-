@@ -3,6 +3,8 @@ on:
   push:
     paths:
       - 'training/*landscape*'
+      - 'ai/film.html'
+      - 'ai/sound.js'
       - 'tests/landscape*'
       - '.github/workflows/azad-landscape.yml'
 permissions:
@@ -29,5 +31,7 @@ jobs:
           node tests/landscape-fa.cjs "$d"
           node tests/landscape-weather.cjs "$d"
           node tests/landscape-motion.cjs "$d"
+          node tests/landscape-sound.cjs
           python training/pack_landscape.py "$d"
-          python tests/landscape.browser.py "$d/azad-film-v6.html"
+          cmp "$d/film.html" ai/film.html
+          python tests/landscape.browser.py "$d/azad-film-v7.html"
