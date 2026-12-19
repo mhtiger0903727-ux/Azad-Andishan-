@@ -13,7 +13,9 @@ textarea{display:block;width:100%;resize:vertical;font:inherit;color:inherit;bac
 #feedback{margin:4px 0 12px;color:#ffd9ac}button:disabled{opacity:.55}
 #duration{width:78px;background:#1a2030;color:white;border:1px solid #52586a;font:inherit;border-radius:10px;padding:6px}
 #record{background:#ffbc99;color:#231929}#film{display:block}#film[hidden]{display:none}
-body{background:#061a27;color:#edfaff}button,#record{background:#63e5ca;color:#042227}a{background:#63e5ca;color:#042227}#parts a{display:block}progress{accent-color:#63e5ca}</style>
+body{background:#061a27;color:#edfaff}button,#record{background:#63e5ca;color:#042227}a{background:#63e5ca;color:#042227}#parts a{display:block}progress{accent-color:#63e5ca}details{background:#0d2435;border:1px solid #264252;border-radius:16px;padding:12px;margin:12px 0}summary{cursor:pointer;color:#76e6d5;font-weight:bold}
+#quickStart{display:block;width:100%;margin-top:12px}#songFile,#sceneList,#audioTrack{max-width:100%;width:100%}#sceneList{font-size:14px}#songName,#storyHint{overflow-wrap:anywhere}#apply{background:#63e5ca;color:#042227}#stop{background:#ffc2ac}
+</style>
 <small>آزاد اندیشان / آزمایشگاه تصویر</small>
 <h1>فیلم‌ساز منظره</h1>
 <label for="prompt">زمان، آب‌وهوا و پوشش درختی را بنویس</label>
@@ -29,7 +31,25 @@ body{background:#061a27;color:#edfaff}button,#record{background:#63e5ca;color:#0
 <label><input id="trees" type="checkbox" checked> کاج‌ها</label>
 <label><input id="sun" type="checkbox" checked> خورشید یا ماه</label></section>
 <section><button id="new" disabled>منظرهٔ تازه</button><a id="save" hidden download="azad-landscape.png">ذخیرهٔ PNG</a></section>
-<div id="motionOptions"><section><label>موسیقی <input id="music" type="range" min="0" max="100" value="75"></label>
+<div id="motionOptions">
+<details id="sequence"><summary>فیلم چندصحنه‌ای</summary>
+<label><input type="checkbox" id="story"> اجرای فهرست صحنه‌ها</label>
+<p>در هر خط مدت به ثانیه، سپس | و توضیح منظره را بنویس. تا ۸ صحنه. در حالت توقف دستی فهرست تکرار می‌شود.</p>
+<textarea id="sceneList" rows="4" maxlength="2100" aria-label="فهرست صحنه‌ها">۵ | روز بارانی با جنگل
+۴ | غروب ابری با جنگل
+۶ | شب مهتابی</textarea>
+<section><select id="transition" aria-label="گذار بین صحنه‌ها"><option value="fade">محو تدریجی</option><option value="cut">برش مستقیم</option></select><button id="testStory">بررسی صحنه‌ها</button></section>
+<p id="storyHint" role="note"></p>
+</details>
+<details id="soundtrack"><summary>موسیقی یا صدای خودم</summary>
+<p>فایل صوتی روی دستگاه خوانده می‌شود و هنگام ضبط جای موسیقی ساخته‌شده را می‌گیرد. صدای طبیعت را می‌توانی جداگانه تنظیم کنی. ذخیرهٔ خودکار گالری، فیلم نهایی همراه صدای انتخابی را ذخیره می‌کند.</p>
+<input id="songFile" type="file" accept="audio/*,.wav,.mp3,.m4a">
+<p id="songName"></p>
+<audio id="audioTrack" controls hidden></audio>
+<section><label>بلندی صدا <input id="trackVolume" type="range" min="0" max="100" value="85"></label>
+<label><input type="checkbox" id="loopTrack"> تکرار صدا</label><button id="removeTrack">حذف صدا</button></section>
+</details>
+<section><label>موسیقی <input id="music" type="range" min="0" max="100" value="75"></label>
 <label>طبیعت <input id="nature" type="range" min="0" max="100" value="65"></label>
 <select id="style" aria-label="سبک موسیقی"><option value="dusk">آرام</option><option value="day">شاد</option></select>
 <select id="vocal" aria-label="آوای مصنوعی"><option value="off">بدون آوا</option><option value="low">آوای بم</option><option value="high">آوای زیر</option></select><button id="listen">شنیدن صدا</button></section>

@@ -82,7 +82,7 @@ $('tools').addEventListener('click',e=>{
    }
   };
   scene.onload=configure;
-  if(!scene.hasAttribute('src'))scene.src='./film.html?v=20261219b';else configure();
+  if(!scene.hasAttribute('src'))scene.src='./film.html?v=story8';else configure();
   return
  }
  show('work');
@@ -113,7 +113,7 @@ $('send').onclick=()=>{
  if(intent==='calculation')return reply(en?'On-device calculation':'محاسبه روی دستگاه',[],answer);
  if(greet)return reply(en?'Hello! I can compare documents, calculate or help you edit audio.':'سلام! می‌تونی چند متن رو مقایسه کنی، همین‌جا محاسبه انجام بدی یا صدای آهنگت رو تنظیم کنی.',['chat','audio','numbers']);
  if(intent==='chat'&&/^(چطور|چگونه|راهنمای|آموزش|how (to|do))/i.test(q)){
-  if(/فیلم|وید[یئ]و|کلیپ|video|movie/i.test(q))return reply('برای ساخت منظرهٔ متحرک، فایل مدل اختصاصی را انتخاب کن. زمان روز و آب‌وهوا را بنویس، مدت ضبط یا توقف دستی را انتخاب کن و «ضبط فیلم» را بزن.',['video']);
+  if(/فیلم|وید[یئ]و|کلیپ|video|movie/i.test(q))return reply('برای ساخت منظرهٔ متحرک، «شروع بدون فایل مدل» را بزن یا فایل مدل خصوصی را انتخاب کن. زمان روز و آب‌وهوا را بنویس، مدت ضبط یا توقف دستی را انتخاب کن و «ضبط فیلم» را بزن.',['video']);
   if(/صدا|آهنگ|موسیقی|audio|music/i.test(q))return reply('برای ویرایش، فایل صوتی را انتخاب کن و زیر و بمی یا سرعت را تغییر بده. برای قطعهٔ جدید، در بخش موسیقی حال‌وهوا و آوا را انتخاب کن.',['audio','music']);
   if(/گفتگو|منبع|خلاصه|مقایسه|متن/.test(q))return reply('در گفتگو متن را وارد کن یا چند فایل متنی انتخاب کن. بعد از پرسش، روی شمارهٔ جمله بزن تا منبع پاسخ را ببینی.',['chat'])
  }

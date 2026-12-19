@@ -71,7 +71,7 @@ async function modelText(file){
 }
 picker.onchange=async()=>{
  const file=picker.files[0];if(!file)return;
- picker.disabled=true;
+ picker.disabled=true;el('quickStart').disabled=true;
  try{
   cacheNote.textContent='در حال آماده‌سازی مدل…';
   const raw=await modelText(file);
@@ -81,7 +81,7 @@ picker.onchange=async()=>{
    catch{cacheNote.textContent='مدل اجرا شد، اما مرورگر نتوانست آن را ذخیره کند.'}
   }else cacheNote.textContent='مدل فقط در این صفحه فعال است.'
  }catch{cacheNote.textContent='فایل خوانده نشد. بستهٔ azad-model.zip یا فایل JSON مدل را انتخاب کن.'}
- finally{picker.value='';picker.disabled=false}
+ finally{picker.value='';picker.disabled=false;el('quickStart').disabled=false}
 };
 try{
  const raw=localStorage.getItem(storageKey);
@@ -91,14 +91,14 @@ try{
  }
 }catch{el('remember').disabled=true;cacheNote.textContent='فقط استفادهٔ موقت در این مرورگر ممکن است.'}
 """
-site=html.split('setTimeout(()=>{try{model=landscapeModel')[0].replace('const language=__LANGUAGE__;','let language;').replace('<h1>', '<div id="modelBox"><p>فایل azad-model.zip را از پوشهٔ دانلودها انتخاب کن. لازم نیست بازش کنی.</p><label><input id="remember" type="checkbox"> مدل را در این مرورگر نگه دار</label><p>روی دستگاه مشترک این گزینه را خاموش بگذار. فایل روی این دستگاه بدون رمزگذاری ذخیره می‌شود.</p><input aria-label="انتخاب فایل مدل" type="file" id="models" accept=".zip,.json,application/zip,application/x-zip-compressed,application/json" style="max-width:100%"></div><p id="cacheNote" aria-live="polite"></p><button hidden id="forget">حذف مدل از مرورگر</button><h1>').replace('در حال آماده‌سازی مدل روی دستگاه…','منتظر انتخاب فایل مدل').replace('<meta charset="utf-8">','<meta charset="utf-8"><meta name="robots" content="noindex">')
+site=html.split('setTimeout(()=>{try{model=landscapeModel')[0].replace('const language=__LANGUAGE__;','let language;').replace('<h1>', '<div id="modelBox"><button id="quickStart">شروع بدون فایل مدل</button><p>برای اجرای مدل خصوصی، فایل azad-model.zip را از پوشهٔ دانلودها انتخاب کن. لازم نیست بازش کنی.</p><label><input id="remember" type="checkbox"> مدل را در این مرورگر نگه دار</label><p>روی دستگاه مشترک این گزینه را خاموش بگذار. فایل روی این دستگاه بدون رمزگذاری ذخیره می‌شود.</p><input aria-label="انتخاب فایل مدل" type="file" id="models" accept=".zip,.json,application/zip,application/x-zip-compressed,application/json" style="max-width:100%"></div><p id="cacheNote" aria-live="polite"></p><button hidden id="forget">حذف مدل از مرورگر</button><h1>').replace('در حال آماده‌سازی مدل روی دستگاه…','منتظر انتخاب فایل مدل').replace('<meta charset="utf-8">','<meta charset="utf-8"><meta name="robots" content="noindex">')
 assert '__NET__' not in site and '__LANGUAGE__' not in site
-(p/'film.html').write_text(site+loader+'</script></html>')
+(p/'film.html').write_text(site+loader+(root/'landscape-words.js').read_text()+(root/'landscape-lite.js').read_text()+'</script></html>')
 
 with zipfile.ZipFile(p/'azad-film-v7.zip','w',zipfile.ZIP_DEFLATED) as z:
     for name in ['azad-models-v7.json','persian.json','weights.json','landscape-report.json','azad-weather-v5.png','azad-film-v7.html']:
         z.write(p/name,name)
-    for name in ['landscape-sound.cjs','landscape-motion.js','landscape-video.cjs','landscape-record.js','landscape-fa.js','landscape-train.cjs','landscape.py','landscape.js','landscape.html','pack_landscape.py']:
+    for name in ['landscape-sound.cjs','landscape-motion.js','landscape-video.cjs','landscape-record.js','landscape-fa.js','landscape-train.cjs','landscape-words.js','landscape-lite.js','landscape.py','landscape.js','landscape.html','pack_landscape.py']:
         z.write(root/name,'training/'+name)
     z.write(root.parent/'tests/landscape.cjs','tests/landscape.cjs')
     z.write(root.parent/'tests/landscape-fa.cjs','tests/landscape-fa.cjs')

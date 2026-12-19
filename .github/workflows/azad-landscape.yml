@@ -88,6 +88,15 @@ jobs:
                       page.click('#askLocal button[type=submit]',timeout=3500)
                       assert '۳۰۰۰۰' in page.inner_text('#result') and page.locator('#result h3').count()==2
                       print('PUBLIC reader comparison ready')
+                      page.click('#dock [data-page=home]')
+                      page.click('[data-go=video]')
+                      frame=page.frame_locator('#scene')
+                      frame.locator('#quickStart').click(timeout=5000)
+                      frame.locator('#save').wait_for(state='visible',timeout=5000)
+                      frame.locator('#sequence summary').click()
+                      frame.locator('#story').check()
+                      assert '3 صحنه' in frame.locator('#storyHint').inner_text()
+                      print('PUBLIC storyboard ready')
                       break
                   except Exception as error:
                       print('PUBLIC reader check',str(error)[:120])

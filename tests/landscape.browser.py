@@ -125,6 +125,49 @@ with sync_playwright() as pw:
     page.evaluate("localStorage.setItem('azad.landscape.v7','broken')")
     page.reload()
     assert page.is_visible('#modelBox') and page.evaluate("localStorage.getItem('azad.landscape.v7')") is None
+    page.click('#quickStart')
+    assert page.is_enabled('#record') and page.is_visible('#save')
+    page.click('#sequence summary')
+    page.check('#story')
+    page.fill('#sceneList','۱ | روز با خورشید\n۱ | شب با خورشید')
+    page.click('#record')
+    assert 'خط 2' in page.inner_text('#note') and page.is_enabled('#record')
+    page.fill('#sceneList','۱ | روز با خورشید\n۱ | شب مهتابی')
+    page.click('#testStory')
+    assert '2 صحنه' in page.inner_text('#storyHint') and page.is_disabled('#duration')
+    page.click('#soundtrack summary')
+    import io, math, wave, struct
+    test_song=io.BytesIO()
+    with wave.open(test_song,'wb') as f:
+        f.setparams((1,2,24000,0,'NONE','NONE'))
+        f.writeframes(b''.join(struct.pack('<h',int(10000*math.sin(2*math.pi*523*j/24000))) for j in range(60000)))
+    page.set_input_files('#songFile',dict(name='test-tone.wav',mimeType='audio/wav',buffer=test_song.getvalue()))
+    page.locator('#nature').evaluate('e=>e.value=0')
+    assert page.is_disabled('#listen') and page.evaluate('document.documentElement.scrollWidth<=360')
+    page.click('#record')
+    page.wait_for_selector('#film',state='visible',timeout=20000)
+    with page.expect_download() as exported:page.click('#film')
+    data=base64.b64encode(exported.value.path().read_bytes()).decode()
+    metrics=page.evaluate("""async encoded=>{
+      const bytes=Uint8Array.from(atob(encoded),s=>s.charCodeAt(0));
+      const ctx=new AudioContext(),audio=await ctx.decodeAudioData(bytes.buffer.slice(0));
+      const a=audio.getChannelData(0),rate=audio.sampleRate;
+      let crosses=0;
+      for(let j=Math.floor(rate*.3);j<Math.floor(rate*1.3);j++)if(a[j-1]<=0&&a[j]>0)crosses++;
+      await ctx.close();
+      const v=document.createElement('video');v.muted=true;
+      v.src=URL.createObjectURL(new Blob([bytes],{type:'video/webm'}));
+      const cv=document.createElement('canvas'),g=cv.getContext('2d');
+      const brightness=()=>{g.drawImage(v,0,0,300,150);return g.getImageData(0,0,300,24).data.reduce((s,n,i)=>s+(i%4===3?0:n),0)/21600};
+      await v.play();await new Promise(r=>setTimeout(r,200));const first=brightness();
+      await new Promise(r=>setTimeout(r,1300));const last=brightness();
+      v.pause();URL.revokeObjectURL(v.src);
+      return [audio.duration,crosses,first,last]
+    }""",data)
+    print('Recorded storyboard duration, frequency, day and night luminance',metrics)
+    assert 1.4<metrics[0]<3.5 and 515<metrics[1]<531 and metrics[2]>metrics[3]+20
+    page.click('#removeTrack')
+    assert page.is_enabled('#listen')
     page.goto('https://studio.test/index.html')
     assert page.is_visible('#idea') and page.evaluate('document.documentElement.scrollWidth<=360')
     page.fill('#idea','حاصل ۱۲×(۵+۳)؟')
