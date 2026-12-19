@@ -51,4 +51,18 @@ jobs:
                       print('PUBLIC',name,response.status,response.headers.get_content_type(),response.read(500000)==(pathlib.Path('ai')/name).read_bytes())
               except Exception as e:
                   print('PUBLIC',name,str(e))
+          from playwright.sync_api import sync_playwright
+          with sync_playwright() as pw:
+              browser=pw.chromium.launch(channel='chrome')
+              page=browser.new_page(viewport={'width':360,'height':800})
+              page.on('pageerror',lambda error:print('PUBLIC error',str(error)[:150]))
+              page.on('requestfailed',lambda request:print('PUBLIC failed',request.url.split('?')[0][:140],request.failure))
+              try:
+                  page.goto('https://azadandishan.com/ai/',wait_until='domcontentloaded',timeout=20000)
+                  page.click('#dock [data-page=projects]',timeout=10000)
+                  page.wait_for_selector('#enterGallery:enabled',timeout=15000)
+                  print('PUBLIC gallery ready')
+              except Exception as error:
+                  print('PUBLIC gallery check',str(error)[:140])
+              browser.close()
           PY

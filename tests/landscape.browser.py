@@ -96,7 +96,7 @@ with sync_playwright() as pw:
     assert page.evaluate('document.documentElement.scrollWidth<=360')
     # Serve local Studio files under a test origin, with all remote services unavailable.
     def local(route):
-        name=route.request.url.split('/')[-1]
+        name=route.request.url.split('?')[0].split('/')[-1]
         if name in ['film.html','reason.js','index.html','studio.css','sound.js','local-search.js','studio.js','shell.js','shell.css']:
             route.fulfill(path=Path.cwd()/'ai'/name)
         else:route.abort()

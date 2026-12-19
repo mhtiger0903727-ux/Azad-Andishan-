@@ -79,7 +79,7 @@ $('tools').addEventListener('click',e=>{
    }
   };
   scene.onload=configure;
-  if(!scene.hasAttribute('src'))scene.src='./film.html';else configure();
+  if(!scene.hasAttribute('src'))scene.src='./film.html?v=20261219b';else configure();
   return
  }
  show('work');
