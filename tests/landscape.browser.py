@@ -74,7 +74,8 @@ with sync_playwright() as pw:
     print('Recorded audio seconds, peak and video width',check)
     assert 1.4<check[0]<3.5 and .01<check[1]<=1 and check[2]==600
     assert page.is_enabled('#sky')
-    page.fill('#duration','60')
+    page.check('#untilStop')
+    assert page.is_disabled('#duration')
     page.click('#record')
     page.wait_for_timeout(800)
     page.click('#stop')
@@ -88,7 +89,7 @@ with sync_playwright() as pw:
     # Serve local Studio files under a test origin, with all remote services unavailable.
     def local(route):
         name=route.request.url.split('/')[-1]
-        if name in ['film.html','reason.js','index.html','studio.css','sound.js','local-search.js','studio.js']:
+        if name in ['film.html','reason.js','index.html','studio.css','sound.js','local-search.js','studio.js','shell.js','shell.css']:
             route.fulfill(path=Path.cwd()/'ai'/name)
         else:route.abort()
     page.route('**/*',local)
@@ -117,23 +118,34 @@ with sync_playwright() as pw:
     page.reload()
     assert page.is_visible('#modelBox') and page.evaluate("localStorage.getItem('azad.landscape.v7')") is None
     page.goto('https://studio.test/index.html')
-    page.click('[data-mode=music]')
+    assert page.is_visible('#idea') and page.evaluate('document.documentElement.scrollWidth<=360')
+    page.click('[data-go=video]')
+    scene=page.frame_locator('#scene')
+    scene.locator('#untilStop').check(timeout=8000)
+    assert scene.locator('#duration').is_disabled()
+    page.click('#dock [data-page=projects]')
+    assert page.is_hidden('#private')
+    page.click('#dock [data-page=home]')
+    page.click('[data-go=music]')
     page.select_option('#localVocal','low')
     page.click('#localMusic')
     with page.expect_download() as song:page.click('#result a')
     assert song.value.path().stat().st_size>10000
+    page.click('#menu')
     page.click('[data-mode=audio]')
     page.set_input_files('#audioFile',dict(name='test.wav',mimeType='audio/wav',buffer=song.value.path().read_bytes()))
     page.fill('#pitch','3')
     page.click('#audioRender')
     with page.expect_download() as mix:page.click('#result a')
     assert mix.value.path().stat().st_size>10000
+    page.click('#menu')
     page.click('[data-mode=search]')
     page.set_input_files('#localFiles',dict(name='poem.txt',mimeType='text/plain',buffer='غروب در جنگل'.encode()))
     page.fill('#prompt','جنگل')
     page.click('#lookupLocal')
     page.wait_for_selector('#result p',timeout=8000)
     assert 'غروب در جنگل' in page.inner_text('#result')
+    page.click('#menu')
     page.click('[data-mode=numbers]')
     page.click('#numberExample')
     page.click('#numberSubmit')

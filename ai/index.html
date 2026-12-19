@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
-<meta name="theme-color" content="#111a24">
+<meta name="theme-color" content="#031722">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net; style-src 'self'; connect-src 'self' https://ouqojodxcipwfmdywmsb.supabase.co https://cdn.jsdelivr.net; img-src 'self' https: blob:; media-src 'self' https: blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
 <title>استودیو هوش مصنوعی | آزاد اندیشان</title>
 <link rel="icon" href="../icon.svg">
@@ -13,14 +13,10 @@
 <script src="./reason.js"></script>
 <script src="./sound.js"></script>
 <script type="module" src="./studio.js"></script>
-</head>
+<link rel="stylesheet" href="./shell.css"><script type="module" src="./shell.js"></script></head>
 <body>
-<header><a class="brand" href="../"><img src="../icon.svg" width="38" height="38" alt=""><span>آزاد اندیشان</span></a><a href="../" class="back">بازگشت به سایت</a></header>
-<main>
-<a class="back" href="./film.html">فیلم‌ساز محلی با صدا · نیازمند فایل مدل</a>
-<section class="hero"><div><p class="eyebrow">استودیو خلاقیت</p><h1>هوش مصنوعی آزاد اندیشان</h1><p>از یک ایده تا تصویر، ویدیو، ترانه و پاسخ هوشمند.</p></div><div class="orb" aria-hidden="true">✦</div></section>
-<div id="connection" class="status" role="status">در حال بررسی موتورهای پردازش…</div>
-<nav aria-label="ابزارها" id="tools">
+<header><a class="brand" href="../"><svg width="37" height="37" viewBox="0 0 40 40"><path fill="currentColor" d="M1 7l19 9 18-13-9 22-13 12 2-13z"/><path fill="#107e85" d="M18 24L38 3 23 25l-7 12z"/></svg>آزاد اندیشان</a><button id="menu" data-icon="menu" aria-label="همه ابزارها"></button></header>
+<main><dialog id="drawer"><div class="row"><strong>ابزارهای استودیو</strong><button id="closeMenu">بستن</button></div><nav aria-label="ابزارها" id="tools">
 <button data-mode="auto" aria-pressed="false" type="button">✧ انتخاب خودکار ابزار</button>
 <button data-mode="chat" aria-pressed="true" type="button">✦ گفتگو و تحلیل</button>
 <button data-mode="numbers" aria-pressed="false" type="button">∑ تحلیل عددی</button>
@@ -31,7 +27,45 @@
 <button data-mode="music" aria-pressed="false" type="button">♫ ساخت ترانه</button>
 <button data-mode="audio" aria-pressed="false" type="button">≋ تنظیم فایل صوتی</button>
 </nav>
-<div class="workspace">
+<a href="../">بازگشت به سایت</a></dialog>
+<section id="home">
+<canvas id="wave" width="1160" height="256" aria-hidden="true"></canvas>
+<h1>چی بسازیم؟</h1>
+<div id="composer"><textarea id="idea" maxlength="8000" rows="2" placeholder="ایده‌ات را بنویس…" aria-label="ایده"></textarea>
+<div class="line"><button id="attach" data-icon="clip" aria-label="افزودن فایل"></button><input id="upload" type="file" accept="audio/*,.txt,.csv,.md,image/png,image/jpeg,image/webp,video/webm,video/mp4" hidden><button id="mic" data-icon="mic" aria-label="ضبط یا توقف صدا"></button><button id="send" data-icon="send" aria-label="انتخاب ابزار برای ایده"></button></div></div>
+<div class="shortcuts"><button data-go="chat" data-icon="chat">گفتگو</button><button data-go="image" data-icon="image">تصویر</button><button data-go="video" data-icon="video">ویدیو</button><button data-go="music" data-icon="music">موسیقی</button></div>
+<div class="row"><h2>پروژه‌های اخیر</h2><button data-page="projects">مشاهده همه</button></div><div id="recent"></div>
+</section>
+<section id="projects" hidden><div class="row"><h1>گالری من</h1><button id="refresh">تازه‌سازی</button></div>
+<p id="who"></p><a id="signin" href="../">ورود از سایت با گزینهٔ ماندن در حساب</a>
+<div id="private" hidden><label class="check-line"><input id="autoSave" type="checkbox">ذخیرهٔ خودکار خروجی‌های محلی و توضیحات در گالری خصوصی حسابم</label>
+<p class="hint">هر فایل تا ۵۰ مگابایت. فیلم‌های طولانی در چند بخش ذخیره می‌شوند.</p>
+<div class="line"><input id="filter" type="search" placeholder="جستجو در پروژه‌ها"><select id="category" aria-label="نوع پروژه"><option value="">همه</option><option value="favorite">علاقه‌مندی</option><option value="image">عکس</option><option value="video">فیلم</option><option value="audio">صوت</option><option value="text">متن</option></select></div>
+<div id="list"></div></div></section>
+<section id="prefs" hidden><h1>تنظیمات</h1>
+<section class="panel"><div class="fields">
+<label>ظاهر<select id="theme"><option value="dark">تیره</option><option value="light">روشن</option></select></label>
+<label>رنگ<select id="accent"><option value="mint">نعنایی</option><option value="blue">آبی</option><option value="lilac">یاسی</option></select></label>
+<label>اندازهٔ متن<select id="size"><option value="normal">عادی</option><option value="big">درشت</option></select></label>
+<label>پس‌زمینه<select id="wall"><option value="glow">نور ملایم</option><option value="plain">ساده</option></select></label></div>
+<label class="check-line"><input id="animate" type="checkbox" checked>حرکت موج</label></section>
+<div id="connection" class="status" role="status">در حال بررسی موتورهای پردازش…</div>
+<section class="panel account"><div class="row"><h2>دسترسی مدیریت</h2><button id="logout" type="button" class="secondary" hidden>خروج</button></div><p class="hint" id="authStatus">موتور اختصاصی برای حساب مالک سایت فعال می‌شود. ابزار صوتی محلی بدون ورود کار می‌کند.</p>
+<form id="loginForm" hidden><div class="fields"><div><label for="email">ایمیل مدیریت</label><input id="email" type="email" autocomplete="username" required></div><div><label for="password">رمز عبور</label><input id="password" type="password" autocomplete="current-password" required><button type="button" class="secondary" id="togglePassword" aria-pressed="false">نمایش رمز عبور</button></div></div><button class="secondary" type="submit">ورود</button></form>
+<form id="mfaForm" hidden><label for="factor">رمزساز</label><select id="factor"></select><label for="otp">رمز یکبار مصرف</label><input id="otp" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" autocomplete="one-time-code" required><button class="primary" type="submit">تأیید ورود</button></form>
+</section>
+<section class="panel memory-panel" id="memoryPanel" hidden aria-labelledby="memoryTitle">
+<div class="row"><h2 id="memoryTitle">حافظه اختصاصی</h2><button class="secondary" id="memoryRefresh" type="button">نمایش / تازه‌سازی</button></div>
+<p class="hint">یادداشت‌های شخصی و گفتگوهایی که با اجازه شما ذخیره شده‌اند. یادداشت‌ها هنگام گفتگو فقط در صورت فعال بودن گزینه حافظه بررسی می‌شوند.</p>
+<form id="memoryNoteForm"><label for="memoryNote">یادداشت برای گفتگوهای آینده</label><textarea id="memoryNote" rows="2" maxlength="2000" required placeholder="مثلاً نام پروژه یا ترجیح شما…"></textarea><button class="secondary" id="memorySave" type="submit">ذخیره یادداشت</button></form>
+<p id="memoryStatus" role="status" class="hint">برای مشاهده حافظه، «نمایش / تازه‌سازی» را بزنید.</p>
+<div id="memoryRecords" class="memory-records"></div>
+<div class="row" id="memoryPaging" hidden><button class="secondary" id="memoryPrev" type="button">قبلی</button><button class="secondary" id="memoryNext" type="button">بعدی</button></div>
+<div class="memory-clear"><label class="check-line"><input type="checkbox" id="memoryConfirm"> تأیید حذف همه یادداشت‌ها و گفتگوهای ذخیره‌شده</label><button class="secondary danger" id="memoryClear" type="button" disabled>پاک کردن همه حافظه</button></div>
+</section>
+</section>
+<section id="visual" hidden><iframe title="استودیو منظره" id="scene"></iframe></section>
+<section id="work" hidden><div class="workspace">
 <section class="panel" id="numberPane" hidden>
 <h2>تحلیل عددی با ارجاع به منابع</h2>
 <p class="hint">برای بررسی یک عنوان یا جمع، اختلاف، میانگین و مقایسهٔ دو عنوان، از اعداد صحیح با واحد یکسان استفاده کن. داده‌ها روی دستگاه می‌مانند.</p>
@@ -72,21 +106,8 @@
 <button class="primary" id="audioRender" type="submit">تنظیم و ساخت خروجی</button></form>
 <p class="hint">فایل به سرور ارسال نمی‌شود. سقف پردازش به حافظه دستگاه بستگی دارد.</p>
 </section>
-<section class="panel result" aria-labelledby="resultTitle"><div class="row"><h2 id="resultTitle">نتیجه</h2><button id="clear" class="secondary" type="button">پاک کردن</button></div><p id="resultStatus" role="status">هنوز درخواستی ارسال نشده است.</p><div id="result"></div><button id="resume" class="secondary" hidden type="button">بررسی دوباره وضعیت</button></section>
+<section class="panel result" aria-labelledby="resultTitle"><div class="row"><h2 id="resultTitle">نتیجه</h2><button id="clear" class="secondary" type="button">پاک کردن</button></div><p id="resultStatus" role="status">هنوز درخواستی ارسال نشده است.</p><div id="result"></div><button id="saveText" class="secondary">ذخیرهٔ متن در گالری</button><button id="resume" class="secondary" hidden type="button">بررسی دوباره وضعیت</button></section>
 </div>
-<section class="panel account"><div class="row"><h2>دسترسی مدیریت</h2><button id="logout" type="button" class="secondary" hidden>خروج</button></div><p class="hint" id="authStatus">موتور اختصاصی برای حساب مالک سایت فعال می‌شود. ابزار صوتی محلی بدون ورود کار می‌کند.</p>
-<form id="loginForm" hidden><div class="fields"><div><label for="email">ایمیل مدیریت</label><input id="email" type="email" autocomplete="username" required></div><div><label for="password">رمز عبور</label><input id="password" type="password" autocomplete="current-password" required><button type="button" class="secondary" id="togglePassword" aria-pressed="false">نمایش رمز عبور</button></div></div><button class="secondary" type="submit">ورود</button></form>
-<form id="mfaForm" hidden><label for="factor">رمزساز</label><select id="factor"></select><label for="otp">رمز یکبار مصرف</label><input id="otp" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" autocomplete="one-time-code" required><button class="primary" type="submit">تأیید ورود</button></form>
-</section>
-<section class="panel memory-panel" id="memoryPanel" hidden aria-labelledby="memoryTitle">
-<div class="row"><h2 id="memoryTitle">حافظه اختصاصی</h2><button class="secondary" id="memoryRefresh" type="button">نمایش / تازه‌سازی</button></div>
-<p class="hint">یادداشت‌های شخصی و گفتگوهایی که با اجازه شما ذخیره شده‌اند. یادداشت‌ها هنگام گفتگو فقط در صورت فعال بودن گزینه حافظه بررسی می‌شوند.</p>
-<form id="memoryNoteForm"><label for="memoryNote">یادداشت برای گفتگوهای آینده</label><textarea id="memoryNote" rows="2" maxlength="2000" required placeholder="مثلاً نام پروژه یا ترجیح شما…"></textarea><button class="secondary" id="memorySave" type="submit">ذخیره یادداشت</button></form>
-<p id="memoryStatus" role="status" class="hint">برای مشاهده حافظه، «نمایش / تازه‌سازی» را بزنید.</p>
-<div id="memoryRecords" class="memory-records"></div>
-<div class="row" id="memoryPaging" hidden><button class="secondary" id="memoryPrev" type="button">قبلی</button><button class="secondary" id="memoryNext" type="button">بعدی</button></div>
-<div class="memory-clear"><label class="check-line"><input type="checkbox" id="memoryConfirm"> تأیید حذف همه یادداشت‌ها و گفتگوهای ذخیره‌شده</label><button class="secondary danger" id="memoryClear" type="button" disabled>پاک کردن همه حافظه</button></div>
-</section>
 <section class="panel knowledge-panel" id="knowledgePanel" hidden aria-labelledby="knowledgeTitle">
 <div class="row"><h2 id="knowledgeTitle">مدیریت منابع دانش</h2><button class="secondary" id="knowledgeRefresh" type="button">نمایش منابع</button></div>
 <p class="hint">فقط متن‌هایی را وارد کنید که بررسی کرده‌اید و حق استفاده از آن‌ها را دارید. نشانی منبع برای ارجاع ثبت می‌شود؛ سایت از آن نشانی فایل دریافت نمی‌کند.</p>
@@ -113,5 +134,8 @@
 <div id="knowledgeRecords" class="memory-records"></div>
 <div class="row" id="knowledgePaging" hidden><button class="secondary" id="knowledgePrev" type="button">قبلی</button><button class="secondary" id="knowledgeNext" type="button">بعدی</button></div>
 </section>
-</main><footer>آزاد اندیشان · استودیو هوش مصنوعی</footer>
+</section>
+<div id="pendingFile" hidden class="panel"><span id="fileName"></span><button id="saveFile">ذخیره در گالری</button><button id="discard">بستن</button></div>
+<div role="status" id="toast" hidden></div></main>
+<nav id="dock" aria-label="استودیو"><button data-page="home" data-icon="home" aria-current="page">خانه</button><button data-page="projects" data-icon="folder">گالری من</button><button data-page="prefs" data-icon="gear">تنظیمات</button></nav>
 </body></html>

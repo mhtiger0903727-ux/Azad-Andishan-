@@ -390,7 +390,7 @@ $('localMusic').addEventListener('click',()=>{
   try{
     const seconds=Number($('songDuration').value)||30;
     const samples=AzadSound.render({seconds,style:$('localMood').value,vocal:$('localVocal').value,seed:crypto.getRandomValues(new Uint32Array(1))[0],nature:0});
-    blobUrl=URL.createObjectURL(new Blob([AzadSound.wav(samples)],{type:'audio/wav'}));
+    blobUrl=audioOutput(new Blob([AzadSound.wav(samples)],{type:'audio/wav'}));
     const player=node('audio');player.controls=true;player.src=blobUrl;
     const link=node('a','ذخیرهٔ موسیقی WAV');link.href=blobUrl;link.download='azad-music.wav';
     $('result').append(player,link);message('قطعهٔ موسیقی آماده شد.');
@@ -413,9 +413,13 @@ $('audioForm').addEventListener('submit',async e=>{
     const gain=ctx.createGain();gain.gain.value=Math.pow(10,Number($('gain').value)/20);
     const limiter=ctx.createDynamicsCompressor();limiter.threshold.value=-2;limiter.ratio.value=20;
     src.connect(low).connect(high).connect(gain).connect(limiter).connect(ctx.destination);src.start();
-    const rendered=await ctx.startRendering();blobUrl=URL.createObjectURL(wav(rendered));
+    const rendered=await ctx.startRendering();blobUrl=audioOutput(wav(rendered));
     const audio=node('audio');audio.src=blobUrl;audio.controls=true;const link=node('a','دانلود WAV تنظیم‌شده');link.href=blobUrl;link.download=file.name.replace(/\.[^.]+$/,'')+'-azad.wav';$('result').append(audio,link);
     message('فایل تنظیم شده آماده دانلود است.');
   }catch(err){message(err.message||'پردازش فایل صوتی انجام نشد.');}finally{running=false;updateAvailability();}
 });
 selectMode('chat');void status();
+function audioOutput(blob){
+ if(typeof CustomEvent!=='undefined')document.dispatchEvent(new CustomEvent('studio-audio',{detail:blob}));
+ return URL.createObjectURL(blob)
+}

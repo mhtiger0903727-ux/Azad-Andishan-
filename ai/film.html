@@ -13,7 +13,7 @@ textarea{display:block;width:100%;resize:vertical;font:inherit;color:inherit;bac
 #feedback{margin:4px 0 12px;color:#ffd9ac}button:disabled{opacity:.55}
 #duration{width:78px;background:#1a2030;color:white;border:1px solid #52586a;font:inherit;border-radius:10px;padding:6px}
 #record{background:#ffbc99;color:#231929}#film{display:block}#film[hidden]{display:none}
-</style>
+body{background:#061a27;color:#edfaff}button,#record{background:#63e5ca;color:#042227}a{background:#63e5ca;color:#042227}#parts a{display:block}progress{accent-color:#63e5ca}</style>
 <small>آزاد اندیشان / آزمایشگاه تصویر</small>
 <div id="modelBox"><p>فایل azad-model.zip را از پوشهٔ دانلودها انتخاب کن. لازم نیست بازش کنی.</p><label><input id="remember" type="checkbox"> مدل را در این مرورگر نگه دار</label><p>روی دستگاه مشترک این گزینه را خاموش بگذار. فایل روی این دستگاه بدون رمزگذاری ذخیره می‌شود.</p><input aria-label="انتخاب فایل مدل" type="file" id="models" accept=".zip,.json,application/zip,application/x-zip-compressed,application/json" style="max-width:100%"></div><p id="cacheNote" aria-live="polite"></p><button hidden id="forget">حذف مدل از مرورگر</button><h1>فیلم‌ساز منظره</h1>
 <label for="prompt">زمان، آب‌وهوا و پوشش درختی را بنویس</label>
@@ -29,15 +29,17 @@ textarea{display:block;width:100%;resize:vertical;font:inherit;color:inherit;bac
 <label><input id="trees" type="checkbox" checked> کاج‌ها</label>
 <label><input id="sun" type="checkbox" checked> خورشید یا ماه</label></section>
 <section><button id="new" disabled>منظرهٔ تازه</button><a id="save" hidden download="azad-landscape.png">ذخیرهٔ PNG</a></section>
-<section><label>موسیقی <input id="music" type="range" min="0" max="100" value="75"></label>
+<div id="motionOptions"><section><label>موسیقی <input id="music" type="range" min="0" max="100" value="75"></label>
 <label>طبیعت <input id="nature" type="range" min="0" max="100" value="65"></label>
 <select id="style" aria-label="سبک موسیقی"><option value="dusk">آرام</option><option value="day">شاد</option></select>
 <select id="vocal" aria-label="آوای مصنوعی"><option value="off">بدون آوا</option><option value="low">آوای بم</option><option value="high">آوای زیر</option></select><button id="listen">شنیدن صدا</button></section>
 <audio id="preview" controls hidden style="width:100%"></audio>
 <section><label>ثانیه <input type="number" id="duration" min="1" step="1" value="10" inputmode="numeric"></label>
+<label><input id="untilStop" type="checkbox"> ∞ تا توقف دستی</label>
+<select id="bitrate" aria-label="کیفیت ضبط"><option value="3000000">کیفیت بالا</option><option value="1200000">کم‌حجم</option></select>
 <button id="record" disabled>ضبط فیلم</button><button id="stop" hidden>پایان ضبط</button></section>
-<p id="note" aria-live="polite">برای فیلم بی‌صدا هر دو لغزنده را صفر کن. تا پایان ضبط صفحه را باز نگه دار. فیلم طولانی حافظهٔ بیشتری می‌خواهد.</p>
-<a id="film" hidden>ذخیرهٔ آخرین فیلم</a>
+<p id="note" aria-live="polite">برای فیلم بی‌صدا هر دو لغزنده را صفر کن. تا پایان ضبط صفحه را باز نگه دار. هر دقیقه یک فایل جدا می‌شود. با رفتن به پس‌زمینه ضبط متوقف می‌شود.</p>
+<progress hidden id="timeline"></progress><div id="parts"></div><a id="film" hidden>ذخیرهٔ آخرین فیلم</a></div>
 <p role="status">منتظر انتخاب فایل مدل</p>
 <script>
 // Neural silhouettes are cached locally. Light, layout, reflection and grain use code.
@@ -433,14 +435,20 @@ el('listen').onclick=()=>{
  previewURL=URL.createObjectURL(new Blob([AzadSound.wav(AzadSound.render(soundOptions()))],{type:'audio/wav'}));
  preview.src=previewURL;preview.hidden=false;preview.play().catch(()=>{})
 };
+const until=el('untilStop'),bar=el('timeline');
+until.onchange=()=>el('duration').disabled=until.checked;
+function deliver(blob){
+ if(parent!==window && location.protocol==='https:')parent.postMessage({type:'studio-file',blob,prompt:el('prompt').value},location.origin)
+}
+el('save').addEventListener('click',()=>canvas.toBlob(deliver));
 let movieURL='';
 function unlockMovie(){
  recordButton.disabled=!format;
  if(!format)el('note').textContent='مرورگر فعلی ضبط فیلم را پشتیبانی نمی‌کند.'
 }
 recordButton.onclick=async()=>{
- const seconds=Number(el('duration').value);
- if(!Number.isSafeInteger(seconds)||seconds<1){el('note').textContent='مدت را به ثانیه و با عدد صحیح مثبت وارد کن.';return}
+ const seconds=until.checked?Infinity:Number(el('duration').value);
+ if(!until.checked&&(!Number.isSafeInteger(seconds)||seconds<1)){el('note').textContent='مدت را به ثانیه و با عدد صحیح مثبت وارد کن.';return}
  if(promptPending&&!applyPrompt()){
   el('note').textContent='ضبط شروع نشد. متن را اصلاح کن یا تنظیمات دستی را تغییر بده.';
   el('prompt').focus();return
@@ -449,6 +457,25 @@ recordButton.onclick=async()=>{
  controls.forEach(x=>x.disabled=true);
  const chunks=[],ctx=canvas.getContext('2d'),still=ctx.getImageData(0,0,600,400);
  let context,source,stream,recorder,animation,started,closed=false;
+ let final=false,part=0,cut=60;
+ const stamp=Date.now();
+ function exportPart(){
+  const blob=new Blob(chunks.splice(0),{type:format});
+  const link=final?download:document.createElement('a');
+  if(final&&movieURL)URL.revokeObjectURL(movieURL);
+  link.href=URL.createObjectURL(blob);
+  link.download='azad-'+stamp+'-'+(++part)+(format.includes('mp4')?'.mp4':'.webm');
+  link.textContent='دانلود فیلم · بخش '+part;
+  link.hidden=false;
+  if(final)movieURL=link.href;
+  else{
+   const row=document.createElement('section'),remove=document.createElement('button');
+   remove.textContent='حذف از فهرست';
+   remove.onclick=()=>{URL.revokeObjectURL(link.href);row.remove()};
+   row.append(link,remove);el('parts').append(row)
+  }
+  deliver(blob)
+ }
  function finish(error){
   if(closed)return;
   closed=true;
@@ -458,14 +485,13 @@ recordButton.onclick=async()=>{
   controls.forEach(x=>x.disabled=false);stopButton.hidden=true;
   ctx.putImageData(still,0,0);
   document.removeEventListener('visibilitychange',background);
-  if(error||!chunks.length){el('note').textContent='ضبط کامل نشد. مدت کوتاه‌تری را امتحان کن.';return}
-  if(movieURL)URL.revokeObjectURL(movieURL);
-  movieURL=URL.createObjectURL(new Blob(chunks,{type:format}));
-  download.href=movieURL;download.download='azad-film.'+(format.includes('mp4')?'mp4':'webm');
-  download.hidden=false;
+  bar.hidden=true;
+  if(error||(!chunks.length&&!part)){el('note').textContent='ضبط کامل نشد. فضای دستگاه را بررسی کن.';return}
+  if(chunks.length)exportPart();
   el('note').textContent='فیلم آماده شد. پیش از ضبط دوباره، آن را ذخیره کن.'
  }
  function stop(){
+  final=true;
   cancelAnimationFrame(animation);
   if(recorder&&recorder.state==='recording')recorder.stop();
   stopButton.hidden=true
@@ -490,18 +516,25 @@ recordButton.onclick=async()=>{
    stream.addTrack(dest.stream.getAudioTracks()[0]);
   }
   const mimeType=context&&MediaRecorder.isTypeSupported('video/webm;codecs=vp8,opus')?'video/webm;codecs=vp8,opus':format;
-  recorder=new MediaRecorder(stream,{mimeType,videoBitsPerSecond:3000000,audioBitsPerSecond:128000});
+  recorder=new MediaRecorder(stream,{mimeType,videoBitsPerSecond:+el('bitrate').value,audioBitsPerSecond:128000});
   recorder.ondataavailable=e=>{if(e.data.size)chunks.push(e.data)};
-  recorder.onstop=()=>finish(false);recorder.onerror=()=>finish(true);
+  recorder.onstop=()=>{
+   if(closed)return;
+   if(final||!chunks.length){finish(!final);return}
+   try{exportPart();recorder.start(1000)}catch{finish(true)}
+  };recorder.onerror=()=>finish(true);
   stopButton.onclick=stop;
   document.addEventListener('visibilitychange',background);
   const draw=()=>{
    const elapsed=(performance.now()-started)/1000;
    if(elapsed>=seconds){stop();return}
    ctx.putImageData(new ImageData(frame(elapsed),600,400),0,0);
-   el('note').textContent='در حال ضبط · '+Math.floor(elapsed)+' از '+seconds+' ثانیه';
+   if(elapsed>=cut&&seconds-cut>0.5&&recorder.state==='recording'){cut+=60;recorder.stop()}
+   if(!until.checked)bar.value=elapsed;
+   el('note').textContent='در حال ضبط · '+Math.floor(elapsed)+' ثانیه'+(until.checked?' · تا توقف دستی':' · باقی‌مانده '+Math.ceil(seconds-elapsed)+' ثانیه');
    animation=requestAnimationFrame(draw)
   };
+  bar.hidden=false;bar.removeAttribute('value');if(!until.checked)bar.max=seconds;
   recorder.start(1000);if(source)source.start();started=performance.now();stopButton.hidden=false;download.hidden=true;draw()
  }catch(e){finish(true)}
 }
