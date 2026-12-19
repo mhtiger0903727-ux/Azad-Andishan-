@@ -48,8 +48,13 @@ with sync_playwright() as pw:
     page.click('#record')
     assert 'مثبت' in page.inner_text('#note')
     page.fill('#duration','2')
+    page.fill('#prompt','شب با خورشید')
+    page.click('#record')
+    assert page.is_enabled('#record') and 'شروع نشد' in page.inner_text('#note')
+    page.fill('#prompt','غروب بارانی کنار دریاچه با جنگل کاج')
     page.click('#record')
     assert page.is_disabled('#sky')
+    assert page.input_value('#weather')=='rain' and page.is_checked('#forest')
     page.wait_for_selector('#film',state='visible',timeout=15000)
     with page.expect_download() as video:page.click('#film')
     assert video.value.path().stat().st_size>1000

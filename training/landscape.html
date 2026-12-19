@@ -44,7 +44,7 @@ __ENGINE__
 __PARSER__
 const language=__LANGUAGE__;
 const el=id=>document.getElementById(id),canvas=document.querySelector('canvas'),statusLine=document.querySelector('[role=status]');
-let model,seed=921;
+let model,seed=921,promptPending=false;
 __MOTION__
 __SOUND__
 __RECORD__
@@ -59,6 +59,7 @@ function paint(){
 }
 el('new').onclick=()=>{seed=(seed+1)>>>0;paint()};
 function applyPrompt(){
+ promptPending=true;
  try{
   const c=readLandscape(language,el('prompt').value);
   el('sky').selectedIndex=c.mode;el('trees').checked=c.trees;el('sun').checked=c.sun;
@@ -66,7 +67,8 @@ function applyPrompt(){
   el('forest').checked=!!c.forest;el('clouds').disabled=!!c.weather;
   paint();
   el('feedback').textContent=[['غروب','روز','شب'][c.mode],c.weather==='rain'?'بارانی':c.weather==='snow'?'برفی':c.clouds?'ابری':'صاف',c.forest?'جنگلی':c.trees?'با کاج':'بدون کاج',(c.sun?'با ':'بدون ')+(c.mode===2?'ماه':'خورشید')].join(' · ');
- }catch(e){el('feedback').textContent=e.message+' تصویر قبلی حفظ شد.'}
+  promptPending=false;return true
+ }catch(e){el('feedback').textContent=e.message+' تصویر قبلی حفظ شد.';return false}
 }
 el('apply').onclick=applyPrompt;
 document.querySelectorAll('#examples button').forEach(button=>button.onclick=()=>{
@@ -79,9 +81,9 @@ for(const id of ['sky','trees','sun','weather','clouds','forest'])el(id).onchang
   const wet=el('weather').value!=='dry';
   el('clouds').disabled=wet;if(wet)el('clouds').checked=true
  }
- el('feedback').textContent='تنظیمات دستی اعمال شد.';paint()
+ promptPending=false;el('feedback').textContent='تنظیمات دستی اعمال شد.';paint()
 };
-el('prompt').oninput=()=>{el('feedback').textContent='برای اعمال متن، دکمهٔ ساخت را بزن.'};
+el('prompt').oninput=()=>{promptPending=true;el('feedback').textContent='متن جدید هنگام ساخت یا ضبط اعمال می‌شود.'};
 setTimeout(()=>{try{model=landscapeModel(__NET__);paint();el('new').disabled=false;el('apply').disabled=false;unlockMovie()}
 catch(e){statusLine.textContent='اجرای مدل ناموفق بود. فایل را در مرورگر به‌روز باز کن.';throw e}},40)
 </script></html>

@@ -99,15 +99,15 @@ function landscape(model,mode,trees,seed,sun=true,{weather='dry',clouds=false,fo
  layerId=1;
  if(clouds){
   const grid=Float32Array.from({length:65536},random);
-  function noise(x,y){
-   const i=Math.floor(x),j=Math.floor(y),k=i+256*j;
+  function noise(x,y,period){
+   const i=Math.floor(x),j=Math.floor(y),k=i%period+256*j,next=(i+1)%period+256*j;
    let u=x-i,v=y-j;u*=u*(3-2*u);v*=v*(3-2*v);
-   return (grid[k]*(1-u)+grid[k+1]*u)*(1-v)+(grid[k+256]*(1-u)+grid[k+257]*u)*v
+   return (grid[k]*(1-u)+grid[next]*u)*(1-v)+(grid[k+256]*(1-u)+grid[next+256]*u)*v
   }
   const shade=mode===2?[48,51,83]:rain?[60,76,103]:mode===0?[207,107,113]:[164,191,218];
   for(let y=0;y<240;y++)for(let x=0;x<W;x++){
    const u=x/120+1,v=y/48+1;
-   const f=.5*noise(u,v)+.27*noise(u*2,v*2)+.14*noise(u*4,v*4)+.06*noise(u*8,v*8)+.03*noise(u*16,v*16);
+   const f=.5*noise(u,v,5)+.27*noise(u*2,v*2,10)+.14*noise(u*4,v*4,20)+.06*noise(u*8,v*8,40)+.03*noise(u*16,v*16,80);
    const opacity=Math.max(0,Math.min(.94,(f-(rain?.29:.41))*4));
    if(opacity){
     const c=mix(shade,colors[3],(f-.43)*(rain?.5:mode===2?.75:2.6));
@@ -270,24 +270,16 @@ if(typeof module!=='undefined')module.exports={faFeatures,readLandscape}
 
 let language;
 const el=id=>document.getElementById(id),canvas=document.querySelector('canvas'),statusLine=document.querySelector('[role=status]');
-let model,seed=921;
+let model,seed=921,promptPending=false;
 // Fixed geometry, time-dependent cloud and water samples, particles with stable trajectories.
 function movieFrames(render,model,c,seed){
  const W=600,H=400,mask=new Uint8Array(W*H),cloud=new Float32Array(W*240*4);
  const base=render(model,c.mode,c.trees,seed,c.sun,{...c,motion:{mask,cloud}});
- // Crossfade the edges of the cloud texture before wrapping it.
- if(c.clouds)for(let y=0;y<240;y++)for(let x=0;x<80;x++){
-  const a=4*(y*W+x),b=4*(y*W+W-1-x);
-  const f=.25*(1+Math.cos(Math.PI*x/80));
-  for(let k=0;k<4;k++){
-   const delta=(cloud[b+k]-cloud[a+k])*f;
-   cloud[a+k]+=delta;cloud[b+k]-=delta
-  }
- }
+ // The renderer samples periodic noise at each octave, so the sky wraps continuously.
  const rain=c.weather==='rain',snow=c.weather==='snow';
  let state=seed>>>0;
  const rand=()=>((state=Math.imul(state,1664525)+1013904223>>>0)/4294967296);
- const particles=Array.from({length:rain?1500:snow?1050:0},()=>[rand()*W,rand()*430,rand(),rand()*6.28]);
+ const particles=Array.from({length:rain?1800:snow?1050:0},()=>[rand()*W,rand()*430,rand(),rand()*6.28]);
  const wrap=(v,m)=>v-Math.floor(v/m)*m;
  return function frame(t){
   if(!Number.isFinite(t)||t<0)throw Error('Invalid video timestamp');
@@ -323,7 +315,7 @@ function movieFrames(render,model,c,seed){
    if(rain){
     const n=6+Math.floor(z*12);
     for(let j=0;j<n;j++){
-     const u=x-.32*j,l=Math.floor(u),a=(.14+.27*z)*Math.sin(Math.PI*j/n);
+     const u=x-.32*j,l=Math.floor(u),a=(.21+.34*z)*Math.sin(Math.PI*j/n);
      dot(l,Math.floor(y)+j,a*(1-u+l));dot(l+1,Math.floor(y)+j,a*(u-l))
     }
    }else{
@@ -449,6 +441,10 @@ function unlockMovie(){
 recordButton.onclick=async()=>{
  const seconds=Number(el('duration').value);
  if(!Number.isSafeInteger(seconds)||seconds<1){el('note').textContent='مدت را به ثانیه و با عدد صحیح مثبت وارد کن.';return}
+ if(promptPending&&!applyPrompt()){
+  el('note').textContent='ضبط شروع نشد. متن را اصلاح کن یا تنظیمات دستی را تغییر بده.';
+  el('prompt').focus();return
+ }
  const controls=Array.from(document.querySelectorAll('button,textarea,select,input')).filter(x=>!x.disabled&&x!==stopButton);
  controls.forEach(x=>x.disabled=true);
  const chunks=[],ctx=canvas.getContext('2d'),still=ctx.getImageData(0,0,600,400);
@@ -521,6 +517,7 @@ function paint(){
 }
 el('new').onclick=()=>{seed=(seed+1)>>>0;paint()};
 function applyPrompt(){
+ promptPending=true;
  try{
   const c=readLandscape(language,el('prompt').value);
   el('sky').selectedIndex=c.mode;el('trees').checked=c.trees;el('sun').checked=c.sun;
@@ -528,7 +525,8 @@ function applyPrompt(){
   el('forest').checked=!!c.forest;el('clouds').disabled=!!c.weather;
   paint();
   el('feedback').textContent=[['غروب','روز','شب'][c.mode],c.weather==='rain'?'بارانی':c.weather==='snow'?'برفی':c.clouds?'ابری':'صاف',c.forest?'جنگلی':c.trees?'با کاج':'بدون کاج',(c.sun?'با ':'بدون ')+(c.mode===2?'ماه':'خورشید')].join(' · ');
- }catch(e){el('feedback').textContent=e.message+' تصویر قبلی حفظ شد.'}
+  promptPending=false;return true
+ }catch(e){el('feedback').textContent=e.message+' تصویر قبلی حفظ شد.';return false}
 }
 el('apply').onclick=applyPrompt;
 document.querySelectorAll('#examples button').forEach(button=>button.onclick=()=>{
@@ -541,9 +539,9 @@ for(const id of ['sky','trees','sun','weather','clouds','forest'])el(id).onchang
   const wet=el('weather').value!=='dry';
   el('clouds').disabled=wet;if(wet)el('clouds').checked=true
  }
- el('feedback').textContent='تنظیمات دستی اعمال شد.';paint()
+ promptPending=false;el('feedback').textContent='تنظیمات دستی اعمال شد.';paint()
 };
-el('prompt').oninput=()=>{el('feedback').textContent='برای اعمال متن، دکمهٔ ساخت را بزن.'};
+el('prompt').oninput=()=>{promptPending=true;el('feedback').textContent='متن جدید هنگام ساخت یا ضبط اعمال می‌شود.'};
 
 const picker=el('models'),storageKey='azad.landscape.v7',cacheNote=el('cacheNote');
 function loadModel(raw){

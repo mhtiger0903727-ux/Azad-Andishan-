@@ -2,19 +2,11 @@
 function movieFrames(render,model,c,seed){
  const W=600,H=400,mask=new Uint8Array(W*H),cloud=new Float32Array(W*240*4);
  const base=render(model,c.mode,c.trees,seed,c.sun,{...c,motion:{mask,cloud}});
- // Crossfade the edges of the cloud texture before wrapping it.
- if(c.clouds)for(let y=0;y<240;y++)for(let x=0;x<80;x++){
-  const a=4*(y*W+x),b=4*(y*W+W-1-x);
-  const f=.25*(1+Math.cos(Math.PI*x/80));
-  for(let k=0;k<4;k++){
-   const delta=(cloud[b+k]-cloud[a+k])*f;
-   cloud[a+k]+=delta;cloud[b+k]-=delta
-  }
- }
+ // The renderer samples periodic noise at each octave, so the sky wraps continuously.
  const rain=c.weather==='rain',snow=c.weather==='snow';
  let state=seed>>>0;
  const rand=()=>((state=Math.imul(state,1664525)+1013904223>>>0)/4294967296);
- const particles=Array.from({length:rain?1500:snow?1050:0},()=>[rand()*W,rand()*430,rand(),rand()*6.28]);
+ const particles=Array.from({length:rain?1800:snow?1050:0},()=>[rand()*W,rand()*430,rand(),rand()*6.28]);
  const wrap=(v,m)=>v-Math.floor(v/m)*m;
  return function frame(t){
   if(!Number.isFinite(t)||t<0)throw Error('Invalid video timestamp');
@@ -50,7 +42,7 @@ function movieFrames(render,model,c,seed){
    if(rain){
     const n=6+Math.floor(z*12);
     for(let j=0;j<n;j++){
-     const u=x-.32*j,l=Math.floor(u),a=(.14+.27*z)*Math.sin(Math.PI*j/n);
+     const u=x-.32*j,l=Math.floor(u),a=(.21+.34*z)*Math.sin(Math.PI*j/n);
      dot(l,Math.floor(y)+j,a*(1-u+l));dot(l+1,Math.floor(y)+j,a*(u-l))
     }
    }else{

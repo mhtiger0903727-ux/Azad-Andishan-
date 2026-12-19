@@ -19,6 +19,10 @@ function unlockMovie(){
 recordButton.onclick=async()=>{
  const seconds=Number(el('duration').value);
  if(!Number.isSafeInteger(seconds)||seconds<1){el('note').textContent='مدت را به ثانیه و با عدد صحیح مثبت وارد کن.';return}
+ if(promptPending&&!applyPrompt()){
+  el('note').textContent='ضبط شروع نشد. متن را اصلاح کن یا تنظیمات دستی را تغییر بده.';
+  el('prompt').focus();return
+ }
  const controls=Array.from(document.querySelectorAll('button,textarea,select,input')).filter(x=>!x.disabled&&x!==stopButton);
  controls.forEach(x=>x.disabled=true);
  const chunks=[],ctx=canvas.getContext('2d'),still=ctx.getImageData(0,0,600,400);

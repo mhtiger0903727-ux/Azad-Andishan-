@@ -57,15 +57,15 @@ function landscape(model,mode,trees,seed,sun=true,{weather='dry',clouds=false,fo
  layerId=1;
  if(clouds){
   const grid=Float32Array.from({length:65536},random);
-  function noise(x,y){
-   const i=Math.floor(x),j=Math.floor(y),k=i+256*j;
+  function noise(x,y,period){
+   const i=Math.floor(x),j=Math.floor(y),k=i%period+256*j,next=(i+1)%period+256*j;
    let u=x-i,v=y-j;u*=u*(3-2*u);v*=v*(3-2*v);
-   return (grid[k]*(1-u)+grid[k+1]*u)*(1-v)+(grid[k+256]*(1-u)+grid[k+257]*u)*v
+   return (grid[k]*(1-u)+grid[next]*u)*(1-v)+(grid[k+256]*(1-u)+grid[next+256]*u)*v
   }
   const shade=mode===2?[48,51,83]:rain?[60,76,103]:mode===0?[207,107,113]:[164,191,218];
   for(let y=0;y<240;y++)for(let x=0;x<W;x++){
    const u=x/120+1,v=y/48+1;
-   const f=.5*noise(u,v)+.27*noise(u*2,v*2)+.14*noise(u*4,v*4)+.06*noise(u*8,v*8)+.03*noise(u*16,v*16);
+   const f=.5*noise(u,v,5)+.27*noise(u*2,v*2,10)+.14*noise(u*4,v*4,20)+.06*noise(u*8,v*8,40)+.03*noise(u*16,v*16,80);
    const opacity=Math.max(0,Math.min(.94,(f-(rain?.29:.41))*4));
    if(opacity){
     const c=mix(shade,colors[3],(f-.43)*(rain?.5:mode===2?.75:2.6));
