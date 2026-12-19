@@ -60,6 +60,7 @@ document.addEventListener('studio-audio',e=>{
  $('result').append(send)
 });
 function show(name){
+ if(name!=='home')cancelEar();
  for(const id of ['home','work','visual','projects','prefs'])$(id).hidden=name!==id;
  for(const btn of document.querySelectorAll('[data-page]'))btn.setAttribute('aria-current',btn.dataset.page===name?'page':'false');
  $('drawer').close();window.scrollTo(0,0);draw();
@@ -117,6 +118,7 @@ $('tools').addEventListener('click',e=>{
 });
 const quick=$('quickReply'),talk=StudioAssistant.dialogue();
 function clearTalk(){
+ clearEar();
  talk.reset();$('chatter').hidden=true;$('exchanges').replaceChildren();
  $('idea').value='';quick.hidden=true;quick.replaceChildren()
 }
@@ -245,6 +247,97 @@ $('mic').onclick=async()=>{
  }catch{stream?.getTracks().forEach(t=>t.stop());tell('ضبط صدا در دسترس نیست. مجوز میکروفون را بررسی کن.')}
  finally{$('mic').disabled=false}
 };
+const ear=AzadEar.create(),earStatus=$('earStatus');
+let capture=null,guess='';
+function updateEar(){
+ const list=$('earList'),items=ear.entries();
+ list.replaceChildren();
+ for(const {text,count} of items){
+  const row=node('li',text+' · '+count.toLocaleString('fa-IR')+' نمونه '),del=node('button','حذف');
+  del.disabled=!!capture;
+  del.onclick=()=>{ear.remove(text);hideGuess();earStatus.textContent='الگو پاک شد.';updateEar()};
+  row.append(del);list.append(row)
+ }
+ $('earTeach').disabled=!!capture;
+ $('earHear').disabled=!!capture||items.filter(x=>x.count>=2).length<2;
+ $('earStop').hidden=capture?.rec?.state!=='recording';
+ for(const key of ['earPhrase','earFile'])$(key).disabled=!!capture;
+ $('mic').disabled=!!capture
+}
+function hideGuess(){guess='';$('earUse').hidden=true}
+function cancelEar(){
+ const job=capture;
+ if(!job)return;
+ capture=null;clearTimeout(job.timer);
+ if(job.rec?.state==='recording')job.rec.stop();
+ job.stream?.getTracks().forEach(t=>t.stop());
+ earStatus.textContent='ضبط لغو شد.';updateEar()
+}
+function clearEar(){
+ cancelEar();hideGuess();ear.reset();
+ $('earPhrase').value=$('earFile').value='';
+ earStatus.textContent='آموزش صدا پاک شد.';updateEar()
+}
+$('earClear').onclick=clearEar;
+$('earUse').onclick=()=>{
+ if(!guess)return;
+ const field=$('idea');
+ if(field.value.trim()){earStatus.textContent='اول پیام قبلی رو بفرست یا کادر رو خالی کن.';return}
+ field.value=guess;field.dispatchEvent(new Event('input'));hideGuess();
+ $('earPanel').open=false;field.focus();field.scrollIntoView({block:'center'})
+};
+$('earStop').onclick=()=>{if(capture?.rec?.state==='recording')capture.rec.stop()};
+$('earPanel').ontoggle=()=>{if(!$('earPanel').open)cancelEar()};
+document.addEventListener('visibilitychange',()=>{if(document.hidden)cancelEar()});
+window.addEventListener('pagehide',clearEar);
+async function learnAudio(teaching){
+ const text=$('earPhrase').value.trim(),file=$('earFile').files[0];
+ if(capture||$('mic').disabled||mic?.state==='recording'){earStatus.textContent='اول ضبط قبلی رو تموم کن.';return}
+ if(teaching&&!text){earStatus.textContent='اول عبارت رو بنویس.';return}
+ const job={};capture=job;hideGuess();updateEar();
+ try{
+  let blob=file;
+  if(!file){
+   earStatus.textContent='منتظر اجازهٔ میکروفون…';
+   job.stream=await navigator.mediaDevices.getUserMedia({audio:true});
+   if(capture!==job)return;
+   job.rec=new MediaRecorder(job.stream);
+   const chunks=[];
+   blob=await new Promise((resolve,reject)=>{
+    job.rec.ondataavailable=e=>{if(e.data.size)chunks.push(e.data)};
+    job.rec.onstop=()=>resolve(new Blob(chunks,{type:job.rec.mimeType}));
+    job.rec.onerror=()=>reject(Error('ضبط قطع شد.'));
+    job.rec.start();updateEar();
+    earStatus.textContent='دارم گوش می‌دم، الان بگو…';
+    job.timer=setTimeout(()=>{if(job.rec.state==='recording')job.rec.stop()},4000)
+   });
+   job.stream.getTracks().forEach(t=>t.stop())
+  }
+  if(capture!==job)return;
+  if(blob.size>3000000)throw Error('یه نمونهٔ کوتاه‌تر و کم‌حجم‌تر انتخاب کن.');
+  earStatus.textContent='دارم صدا رو روی دستگاه بررسی می‌کنم…';
+  const ctx=new OfflineAudioContext(1,1,16000);
+  const buffer=await ctx.decodeAudioData(await blob.arrayBuffer());
+  if(capture!==job)return;
+  const samples=buffer.getChannelData(0);
+  if(teaching){
+   ear.teach(text,samples);
+   const n=ear.entries().find(x=>x.text===text).count;
+   earStatus.textContent=n===1?'یه بار دیگه «'+text+'» رو بگو.':'«'+text+'» آماده‌ست. '+(ear.entries().filter(x=>x.count>=2).length<2?'حالا یه عبارت دیگه یادم بده.':'حالا «گوش کن» رو امتحان کن.')
+  }else{
+   guess=ear.hear(samples)||'';
+   $('earUse').hidden=!guess;
+   earStatus.textContent=guess?'فکر کنم گفتی «'+guess+'». درست شنیدم؟':'مطمئن نیستم چی شنیدم. یه بار دیگه می‌گی؟'
+  }
+ }catch(e){
+  if(capture===job)earStatus.textContent=e.name==='NotAllowedError'?'دسترسی به میکروفون داده نشد. می‌تونی فایل بدی.':/[آ-ی]/.test(e.message)?e.message:'نتونستم صدا رو بخونم. فایل WAV کوتاه رو امتحان کن.'
+ }finally{
+  job.stream?.getTracks().forEach(t=>t.stop());clearTimeout(job.timer);
+  if(capture===job){capture=null;$('earFile').value='';updateEar()}
+ }
+}
+$('earTeach').onclick=()=>learnAudio(true);
+$('earHear').onclick=()=>learnAudio(false);
 let temporary=false;
 let db,owner='',rows=[],epoch=0,serial=0,pending=null;
 const urls=new Set();

@@ -11,6 +11,8 @@ on:
       - 'ai/reader.js'
       - 'ai/assistant.js'
       - 'ai/spoken.js'
+      - 'ai/listen.js'
+      - 'ai/relations.js'
       - 'training/*spoken*'
       - 'tests/spoken*'
       - 'ai/phrases.js'
@@ -45,6 +47,7 @@ jobs:
           PYTHONPATH=training python -c "from planner_benchmark import CASES;import json;print(json.dumps(CASES))" | node tests/assistant.cjs
           node training/train-spoken.cjs | cmp - ai/spoken.js
           node tests/spoken.cjs
+          node tests/spoken-ear.cjs
           node tests/reader.cjs
           node tests/landscape.cjs "$d"
           node training/landscape-train.cjs "$d"
@@ -63,7 +66,7 @@ jobs:
         run: |
           python - <<'PY'
           import urllib.request, pathlib
-          for name in ['spoken.js','assistant.js','phrases.js','reader.js','shell.js','shell.css','reason.js','index.html','film.html','sound.js','tune.js','studio.js','local-search.js']:
+          for name in ['listen.js','relations.js','spoken.js','assistant.js','phrases.js','reader.js','shell.js','shell.css','reason.js','index.html','film.html','sound.js','tune.js','studio.js','local-search.js']:
               try:
                   with urllib.request.urlopen('https://azadandishan.com/ai/'+name,timeout=8) as response:
                       print('PUBLIC',name,response.status,response.headers.get_content_type(),response.read(500000)==(pathlib.Path('ai')/name).read_bytes())
@@ -91,6 +94,11 @@ jobs:
                       assert 'مرسی' in page.inner_text('#exchanges',timeout=4000)
                       page.click('#freshTalk',timeout=4000)
                       print('PUBLIC colloquial chat ready')
+                      page.fill('#idea','علی از امیر بلندتره. امیر از رضا بلندتره. کی بلندتره؟')
+                      page.click('#send')
+                      assert 'علی از بقیه' in page.inner_text('#exchanges') and page.is_visible('#earPanel')
+                      print('PUBLIC local reasoning and voice panel ready')
+                      page.click('#freshTalk')
                       page.fill('#idea','میخوام زیرنویس با موزیک هماهنگ شه')
                       page.click('#send')
                       assert 'ثبت زمان سطر' in page.inner_text('#exchanges')

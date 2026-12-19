@@ -160,6 +160,7 @@ const StudioAssistant=(()=>{
  // This context belongs to a single open tab. It never writes to storage.
  function dialogue(){
   let name='',topic='',song='',step=0,last=null,pendingGuide=null;
+  const logic=(typeof module!=='undefined'?require('./relations.js'):AzadRelations).session();
   const counts=new Map();
   function pick(key,...lines){
    const n=counts.get(key)||0;
@@ -173,7 +174,7 @@ const StudioAssistant=(()=>{
    image:['برای یه منظره از «شروع بدون فایل مدل» شروع کن. مثلاً بنویس «غروب بارانی با جنگل».','زمان روز و آب‌وهوا رو تنظیم کن. اگه ترکیبش رو دوست نداری، «منظرهٔ تازه» رو بزن.','وقتی از نتیجه راضی بودی، «ذخیرهٔ PNG» رو بزن.'],
    chat:['یه متن یا فایل متنی بذار توی «پرسش از متن». بعد مثلاً بپرس «کنسرت کجاست؟»','برای سؤال بعدی لازم نیست اسم کنسرت رو تکرار کنی. بپرس «چه روزیه؟»','روی شمارهٔ جمله بزن تا ببینی جواب رو کجای متن پیدا کردم.']
   };
-  function reset(){name=topic=song='';step=0;last=pendingGuide=null;counts.clear()}
+  function reset(){logic.reset();name=topic=song='';step=0;last=pendingGuide=null;counts.clear()}
   function say(text,options=[],extra={}){
    if(!help[extra.skill]&&extra.skill!=='thanks'&&extra.small!=='thanks')pendingGuide=null;
    return last={text,options,...extra}
@@ -185,6 +186,9 @@ const StudioAssistant=(()=>{
   }
   function answer(raw){
    if(raw.length>600)return null;
+   const derived=logic.turn(raw);
+   if(derived){topic='';return say(derived.text,[],derived)}
+   logic.interrupt();
    const original=clean(raw).replace(/[\u064b-\u065fـ]/g,'').replace(/[؟?!.,،…؛\p{Extended_Pictographic}\uFE0F\u200d\p{Emoji_Modifier}]+/gu,' ').replace(/\s+/g,' ').trim();
    if(!original||!/[آ-ی]/.test(original))return null;
    // Collapse expressive spellings for matching.
@@ -200,6 +204,51 @@ const StudioAssistant=(()=>{
    const no=/^(نه|نخیر|نه مرسی|نه ممنون|نه اصلا|فعلا نه)$/.test(s);
    const you=/^(تو|تو بگو|خودت بگو|تو شروع کن|تو چی|تو چی میگی|تو چی می گی|تو انتخاب کن|نظرت چیه|تو پیشنهاد بده)$/.test(s);
    const prev=last?.small;
+   if(/^(?:گفتگوی تازه|گفتگوی جدید|همه چی رو فراموش کن|اسممو یادت بره)$/.test(s)){
+    reset();return say('باشه، از اول شروع کنیم.',[],{clear:true})
+   }
+   const style=spoken?.(original);
+   if((style==='vent'&&/نصیحت|گوش|شنونده|حرفم|حرفام|حرف بزنم|بشنو|قضاوت|خالی|درد ?دل|راه ?حل|توصیه|راهنمایی/.test(s))||/^(فقط گوش بده|فقط گوش کن|فقط شنونده باش)$/.test(s)){
+    topic='';pendingGuide=null;
+    return say('باشه'+who+'، گوش می‌دم. هر جا دوست داری شروع کن.',[],{small:'vent',skill:'listen',choices:['حرفم تموم شد','با هم راه حل پیدا کنیم']})
+   }
+   if(style==='repair'&&/اشتباه|نگرفتی|منظورم|حرفم|نپرسیدم|نفهمیدی|نخواستم|جواب سوال|بد فهمیدی/.test(s)){
+    topic='';pendingGuide=null;
+    return say('انگار بد فهمیدم. تکه‌ای که اشتباه گرفتم رو می‌گی؟',[],{small:'repair',skill:'repair'})
+   }
+   if(prev==='repair')s=s.replace(/^(نه |منظورم |می گم |میگم )+/,'');
+   if(style==='advice'&&/راه ?حل|راهکار|گزینه|انتخاب|تصمیم|سبک سنگین|دو راه|دودل|دو دل|راه بهتر/.test(s)&&!/نمی ?خوام|نده|نکن/.test(s)){
+    topic='';pendingGuide=null;
+    return say('بیا با هم سبک‌سنگینش کنیم. بین چه گزینه‌هایی موندی؟ مثلاً «بین خرید و اجاره».',[],{small:'decide',skill:'advice'})
+   }
+   if(prev==='decide'){
+    const m=s.match(/^(?:بین )?([آ-ی ]{1,32}?) (?:و|یا) ([آ-ی ]{1,32}?)(?: موندم| گیر کردم)?$/);
+    if(m&&m[1]!==m[2])return say('بین «'+m[1]+'» و «'+m[2]+'»، چی برات مهم‌تره؟',[],{small:'criteria',pair:m.slice(1),choices:['هزینه','زمان','کیفیت']})
+   }
+   if(prev==='criteria'&&/^(هزینه|زمان|کیفیت)$/.test(s)){
+    const [a,b]=last.pair;
+    return say('برای «'+a+'» و «'+b+'» '+(s==='کیفیت'?'به کیفیت هر کدوم از ۱۰ نمره بده.':'مقدار '+s+' رو با یه واحد بنویس.')+' مثلاً «۳ و ۵» به همون ترتیب.',[],{small:'values',pair:last.pair,criterion:s})
+   }
+   if(prev==='values'){
+    const m=s.replace(/[۰-۹٠-٩]/g,d=>String(d.charCodeAt(0)&15)).match(/^(\d{1,12}) و (\d{1,12})$/);
+    if(m&&!/[.٫,،]/.test(raw)){
+     const a=+m[1],b=+m[2],quality=last.criterion==='کیفیت';
+     if(quality&&Math.max(a,b)>10)return say('نمره‌ها رو بین صفر تا ده بگو.',[],{small:'values',pair:last.pair,criterion:last.criterion});
+     if(a===b)return say('از نظر '+last.criterion+' مساوی‌ان. یه معیار دیگه رو بررسی کنیم؟',[],{small:'criteria',pair:last.pair,choices:['هزینه','زمان','کیفیت'].filter(c=>c!==last.criterion)});
+     const best=last.pair[Number(quality?b>a:b<a)],gap=Math.abs(a-b).toLocaleString('fa-IR');
+     return say('فقط از نظر '+last.criterion+'، «'+best+'» جلوتره. '+gap+(quality?' امتیاز بیشتر گرفته.':' واحد کمتر می‌خواد.')+' معیار دیگه‌ای هم مهمه؟',[],{small:'criteria',pair:last.pair,choices:['هزینه','زمان','کیفیت'].filter(c=>c!==last.criterion)})
+    }
+    if(/[۰-۹٠-٩0-9]/.test(s))return say('دو عدد صحیح با «و» بفرست، مثلاً «۳ و ۵».',[],{small:'values',pair:last.pair,criterion:last.criterion})
+   }
+   if(prev==='vent'&&/^(حرفم تموم شد|تموم شد|همین|همین بود|بسه|مرسی|تمومه)$/.test(s))return say('مرسی که برام گفتی'+who+'.',[],{choices:['با هم راه حل پیدا کنیم','موضوع رو عوض کن']});
+   if(prev==='vent'&&!/[؟?]|خودکشی|خودمو بکشم|آسیب|بساز|بی ?خیال|موضوع رو عوض کن|راهنمایی|کمکم کن|می ?خوام بمیرم|بیشتر بگو/.test(raw)){
+    const line=/قطع کرد|نذاشت.+حرف|گوش نداد/.test(s)?'انگار فقط می‌خواستی حرفت رو تا آخر بشنوه.':/قول داد|زیر قول/.test(s)?'روی قولش حساب کرده بودی، آره؟':pick('listening','گوشم با توئه'+who+'.','اگه هنوز حرفی مونده، بگو.','عجله‌ای نیست. هرقدر دوست داری بگو.');
+    return say(line,[],{small:'vent',choices:['حرفم تموم شد','با هم راه حل پیدا کنیم']})
+   }
+   if(/^(صدامو درست کن|صدای منو درست کن|صدامو بهتر کن|صدام مشکل داره|صدا رو درست کن)$/.test(s)){
+    return say('کجای صدا رو می‌خوای عوض کنیم؟',[],{choices:['فالش می‌خونم','صدامو بم کن','وکالمو میکس کن']})
+   }
+
    if(/^(موضوع رو عوض کن|یه چیز دیگه بگو|بیا از یه چیز دیگه حرف بزنیم|بحثو عوض کن|بحث رو عوض کن)$/.test(s)){
     pendingGuide=null;topic='';step=0;
     return say('باشه، عوضش کنیم. الان بیشتر دلت یه جای شلوغ می‌خواد یا یه گوشهٔ دنج؟',[],{small:'escape',choices:['یه جای شلوغ','یه گوشه دنج']})
@@ -243,7 +292,6 @@ const StudioAssistant=(()=>{
    if(prev==='title'&&no)return say('باشه، ولش کنیم.');
    if(prev==='mood'&&no)return say('باشه، خودت بگو چه حسی تو ذهنت بود؟');
    if(!s&&casual==='خب')return say(pick('prompt','خب، بگو ببینم چی تو ذهنته؟','گوشم با توئه، بگو.'));
-   if(/^(گفتگوی تازه|گفتگوی جدید|همه چی رو فراموش کن|اسممو یادت بره)$/.test(s)){reset();return say('باشه، از اول شروع کنیم.',[],{clear:true})}
    if(/^(اسمم چیه|اسم من چیه|یادته اسمم چیه|من کیم|اسممو یادته|اسمم چی بود|اسم من چی بود)$/.test(s))return say(name?'گفتی '+name+' صدات کنم.':'هنوز بهم نگفتی چی صدات کنم. دوست داری چی صدات کنم؟');
    const intro=s.match(/^(?:اسمم|اسم من|منو صدا کن) ([آ-ی]+(?: [آ-ی]+){0,2}?)(?: هست| است| هستش)?$/);
    const call=s.match(/^منو ([آ-ی]+(?: [آ-ی]+){0,2}) صدا (?:کن|بزن)$/);
@@ -352,7 +400,7 @@ const StudioAssistant=(()=>{
   function missed(){
    return say(pick('miss','این تیکه رو نگرفتم. یه جور دیگه می‌گی؟','یه کم بیشتر برام بگو، منظورت چی بود؟','فکر کنم درست نفهمیدم. یه مثال می‌زنی؟'))
   }
-  return {answer,reset,missed,interrupt(){last=pendingGuide=null}}
+  return {answer,reset,missed,interrupt(){logic.interrupt();last=pendingGuide=null}}
  }
  return {route,count,dialogue,understand}
 })();

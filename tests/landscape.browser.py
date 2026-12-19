@@ -99,7 +99,7 @@ with sync_playwright() as pw:
     # Serve local Studio files under a test origin, with all remote services unavailable.
     def local(route):
         name=route.request.url.split('?')[0].split('/')[-1]
-        if name in ['film.html','spoken.js','assistant.js','phrases.js','reader.js','reason.js','index.html','studio.css','sound.js','tune.js','local-search.js','studio.js','shell.js','shell.css']:
+        if name in ['film.html','listen.js','relations.js','spoken.js','assistant.js','phrases.js','reader.js','reason.js','index.html','studio.css','sound.js','tune.js','local-search.js','studio.js','shell.js','shell.css']:
             route.fulfill(path=Path.cwd()/'ai'/name)
         else:route.abort()
     page.route('**/*',local)
@@ -266,6 +266,36 @@ with sync_playwright() as pw:
     assert page.is_visible('#pitch') and not page.locator('#tunePanel').evaluate('e=>e.open')
     page.click('#dock [data-page=home]')
     page.click('#freshTalk')
+    page.fill('#idea','علی از امیر بلندتره. امیر از رضا بلندتره. کی بلندتره؟')
+    page.click('#send')
+    assert 'علی از بقیه' in page.inner_text('#exchanges')
+    page.locator('#exchanges').get_by_role('button',name='چرا؟').click(timeout=4000)
+    assert 'چون علی از امیر' in page.inner_text('#exchanges')
+    page.click('#freshTalk')
+    page.click('#earPanel summary')
+    def utterance(start,end,seconds):
+        buf=io.BytesIO()
+        with wave.open(buf,'wb') as w:
+            w.setparams((1,2,16000,0,'NONE','NONE'))
+            w.writeframes(b''.join(struct.pack('<h',int(12000*math.sin(2*math.pi*(start*j/16000+(end-start)*(j/16000)**2/(2*seconds))))) for j in range(int(seconds*16000))))
+        page.set_input_files('#earFile',dict(name='sound.wav',mimeType='audio/wav',buffer=buf.getvalue()))
+    for label,lo,hi in [('سلام',250,980),('خداحافظ',980,250)]:
+        page.fill('#earPhrase',label)
+        for seconds in [.7,.85]:
+            utterance(lo,hi,seconds)
+            page.click('#earTeach')
+            page.wait_for_function("document.getElementById('earFile').files.length===0",timeout=5000)
+    assert page.is_enabled('#earHear') and page.evaluate('document.documentElement.scrollWidth<=360')
+    utterance(254,984,.76)
+    page.click('#earHear')
+    page.wait_for_selector('#earUse',timeout=5000)
+    assert page.input_value('#idea')=='' and 'سلام' in page.inner_text('#earStatus')
+    page.click('#earUse')
+    assert page.input_value('#idea')=='سلام' and page.is_hidden('#chatter')
+    page.click('#send')
+    page.click('#freshTalk')
+    assert page.locator('#earList li').count()==0
+    print('Local taught sounds, confirmation and comparison explanations passed')
     print('Spoken v2 mic and pitch controls ready')
     print('Persian conversation, suggested replies, followup and reset passed')
     page.fill('#idea','حاصل ۱۲×(۵+۳)؟')

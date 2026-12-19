@@ -54,3 +54,12 @@ dialog{border:1px solid var(--line);border-radius:18px;width:min(420px,95vw)}dia
 #exchanges p{width:fit-content;max-width:92%;background:var(--panel);border:1px solid var(--line);border-radius:16px 16px 16px 3px;padding:10px 14px;margin:6px auto 6px 0;overflow-wrap:anywhere;white-space:pre-wrap;line-height:1.9}
 #exchanges p:first-child{background:var(--accent);color:#06202c;margin:12px 0 6px auto;border-radius:16px 16px 3px 16px}
 #composer{scroll-margin-block-end:108px}
+#earPanel{margin:12px 0;padding:10px 14px;border:1px solid var(--line);border-radius:15px;background:var(--panel);overflow-wrap:anywhere;font-size:.92em}
+#earPanel summary{color:var(--accent);cursor:pointer;padding:4px}
+#earPanel input{width:100%;min-width:0}
+#earPanel small{color:var(--muted);display:block}
+#earPanel button{margin:6px 0;padding:8px 12px;scroll-margin-block:85px 120px}
+#earPanel .earActions{display:flex;gap:8px;flex-wrap:wrap}
+#earList{padding:0;list-style:none}
+#earList li{border-bottom:1px solid var(--line)}
+#earStatus{color:var(--accent)}
