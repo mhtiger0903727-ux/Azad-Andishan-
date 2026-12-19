@@ -198,7 +198,7 @@ recordButton.onclick=async()=>{
  }
  const controls=Array.from(document.querySelectorAll('button,textarea,select,input')).filter(x=>!x.disabled&&x!==stopButton);
  controls.forEach(x=>x.disabled=true);
- finished.pause();finished.hidden=true;
+ finished.pause();finished.hidden=true;download.hidden=true;
  const video=videoOutput();
  el('frameView').replaceChildren(video.output);
  const chunks=[],ctx=canvas.getContext('2d'),still=ctx.getImageData(0,0,600,400);
@@ -235,7 +235,7 @@ recordButton.onclick=async()=>{
   ctx.putImageData(still,0,0);
   document.removeEventListener('visibilitychange',background);
   bar.hidden=true;
-  if(error||(!chunks.length&&!part)){el('note').textContent=failure;return}
+  if(error||(!chunks.length&&!part)){finished.hidden=download.hidden=!movieURL;el('note').textContent=failure;return}
   if(chunks.length)exportPart();
   el('note').textContent='فیلم آماده شد. پیش از ضبط دوباره، آن را ذخیره کن.'
  }
@@ -321,6 +321,6 @@ recordButton.onclick=async()=>{
    animation=requestAnimationFrame(draw)
   };
   bar.hidden=false;bar.removeAttribute('value');if(!until.checked)bar.max=seconds;
-  recorder.start(1000);started=context?context.currentTime:performance.now();for(const source of sources)source.start(started);stopButton.hidden=false;download.hidden=true;draw()
+  recorder.start(1000);started=context?context.currentTime:performance.now();for(const source of sources)source.start(started);stopButton.hidden=false;draw()
  }catch(e){finish(true)}
 }
