@@ -14,8 +14,15 @@ const AzadReader=(()=>{
   [/چرا|چه دلیل|\bwhy\b/,/زیرا|چون|به (دلیل|علت|خاطر)|because|due to/],
   [/چه کسی|کی بود|\bwho\b/,/توسط|مسئول|بر عهده|نویسنده|خواننده|\bby\b/]
  ]
+ function casual(q){
+  return clean(q).replace(/[،؟?!]+/g,' ').replace(/\s+/g,' ').trim()
+   .replace(/^(?:(?:خب|حالا|پس|داداش|راستی|میشه|بهم|بگو|بگی|لطفا) )+/,'')
+   .replace(/کجاست|کجاس|کجا بودش|کجایه/g,'کجا').replace(/چه روزیه|چه روزی بودش|کدوم روزه|چه روزی میشه/g,'چه روزی')
+   .replace(/ساعت چنده|ساعت چند بودش|ساعتش چنده/g,'ساعت چند').replace(/چند تومنه|چند تومن|چند پول|چنده/g,'چقدر')
+   .replace(/کیه$/,'چه کسی').replace(/چه موقعه/g,'چه موقع').replace(/کی برگزار میشه/g,'کی برگزار')
+ }
  function parse(q){
-  const text=clean(q).replace(/[^\p{L}\p{N}]+/gu,' ').trim()+' ';
+  const text=casual(q).replace(/[^\p{L}\p{N}]+/gu,' ').trim()+' ';
   return {keys:terms(text),slot:slots.find(([re])=>re.test(text))?.[1]}
  }
  // A time after "at" or "در" is not evidence of a venue.
@@ -117,7 +124,7 @@ const AzadReader=(()=>{
   }
   function turn(raw,question){
    const docs=setSources(raw);
-   const text=clean(question.slice(0,600)).trim();
+   const text=casual(question.slice(0,600));
    const q=parse(text);
    if(/(?:^| )(قیمتش|هزینهاش|قیمت|هزینه)(?: |$|[؟?])|\bcost\b/.test(text)&&!q.slot)q.slot=slots[3][1];
    const named=[...q.keys].filter(w=>!generic.has(w));
@@ -127,11 +134,15 @@ const AzadReader=(()=>{
    const anchors=previous?topic:named;
    if(previous||shift)q.keys=new Set(anchors);
    const asksCost=/(?:^| )(?:قیمتش|هزینهاش|قیمت|هزینه)(?: |$|[؟?])|\b(?:cost|price)\b/.test(text);
+   const detail=/چه روزی|کدوم روز|کدام روز/.test(text)?/شنبه|جمعه|امروز|فردا|دیروز|فروردین|اردیبهشت|خرداد|تیر |مرداد|شهریور|مهر |آبان|آذر|دی |بهمن|اسفند/:/ساعت چند|چه ساعتی/.test(text)?/ساعت|\d+:\d+/:null;
    const hits=[];
    if(anchors.length)docs.forEach((doc,docIndex)=>{
     const matches=rank(doc,q,anchors).filter(hit=>!asksCost||/قیمت|هزینه|بها|تومان|ریال|دلار|\b(?:price|costs?|dollars?|euros?)\b|[$€]/.test(clean(hit.sentence)));
     for(const match of matches)hits.push({...match,docIndex})
    });
+   if(detail&&hits.some(h=>detail.test(clean(h.sentence)))){
+    for(let i=hits.length-1;i>=0;i--)if(!detail.test(clean(hits[i].sentence)))hits.splice(i,1)
+   }
    if(named.length)topic=hits.length?named:[];
    if(hits.length)lastSlot=q.slot;
    if(!topic.length)lastSlot=undefined;

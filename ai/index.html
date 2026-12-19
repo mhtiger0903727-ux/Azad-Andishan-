@@ -11,13 +11,13 @@
 <link rel="stylesheet" href="./studio.css">
 <script src="./local-search.js"></script>
 <script src="./phrases.js?v=1"></script>
-<script src="./assistant.js?v=1"></script>
-<script src="./reader.js?v=3"></script>
+<script src="./assistant.js?v=14"></script>
+<script src="./reader.js?v=14"></script>
 <script src="./reason.js"></script>
 <script src="./tune.js?v=1"></script>
 <script src="./sound.js?v=11"></script>
 <script type="module" src="./studio.js?v=13"></script>
-<link rel="stylesheet" href="./shell.css?v=studio5"><script type="module" src="./shell.js?v=clip12"></script></head>
+<link rel="stylesheet" href="./shell.css?v=14"><script type="module" src="./shell.js?v=14"></script></head>
 <body>
 <header><a class="brand" href="../"><svg width="37" height="37" viewBox="0 0 40 40"><path fill="currentColor" d="M1 7l19 9 18-13-9 22-13 12 2-13z"/><path fill="#107e85" d="M18 24L38 3 23 25l-7 12z"/></svg>آزاد اندیشان</a><button id="menu" data-icon="menu" aria-label="همه ابزارها"></button></header>
 <main><dialog id="drawer"><div class="row"><strong>ابزارهای استودیو</strong><button id="closeMenu">بستن</button></div><nav aria-label="ابزارها" id="tools">
@@ -35,7 +35,8 @@
 <section id="home">
 <canvas id="wave" width="1160" height="256" aria-hidden="true"></canvas>
 <h1>چی بسازیم؟</h1>
-<div id="composer"><textarea id="idea" maxlength="8000" rows="2" placeholder="ایده‌ات را بنویس…" aria-label="ایده"></textarea>
+<section id="chatter" hidden aria-label="گپ خودمونی"><div class="row"><small>گپ خودمونی · فقط توی همین صفحه</small><button type="button" class="secondary" id="freshTalk">گفت‌وگوی تازه</button></div><div id="exchanges" role="log" aria-live="polite"></div></section>
+<div id="composer"><textarea id="idea" maxlength="8000" rows="2" placeholder="سلام، چی تو ذهنته؟" aria-label="پیام یا ایده"></textarea>
 <div class="line"><button id="attach" data-icon="clip" aria-label="افزودن فایل"></button><input id="upload" type="file" accept="audio/*,.txt,.csv,.md,image/png,image/jpeg,image/webp,video/webm,video/mp4" hidden><button id="mic" data-icon="mic" aria-label="ضبط یا توقف صدا"></button><button id="send" data-icon="send" aria-label="پاسخ یا انتخاب ابزار"></button></div></div>
 <div id="quickReply" aria-live="polite" hidden></div>
 <div class="shortcuts"><button data-go="chat" data-icon="chat">گفتگو</button><button data-go="image" data-icon="image">تصویر</button><button data-go="video" data-icon="video">ویدیو</button><button data-go="music" data-icon="music">موسیقی</button></div>
@@ -92,9 +93,10 @@
 <section class="panel" id="remotePane">
 <h2 id="modeTitle">گفتگو و تحلیل</h2>
 <div id="readerPane" hidden>
-<p class="hint">پرسش از متن فارسی یا انگلیسی روی همین دستگاه. بعد از پاسخ می‌توانی کوتاه بپرسی «چه روزی؟» یا «کجا؟». برای دیدن منبع، شمارهٔ جمله را بزن.</p>
+<button type="button" class="secondary" id="toTalk">گپ خودمونی بدون فایل</button>
+<p class="hint">متنت رو بذار اینجا و راحت بپرس «کنسرت کجاست؟». بعدش فقط بگو «چه روزیه؟». روی شمارهٔ جمله بزن تا ببینی جواب رو کجا پیدا کردم.</p>
 <label for="sourceBody" id="firstLabel">متن مرجع</label>
-<textarea id="sourceBody" rows="5" maxlength="60000" placeholder="متن را اینجا قرار بده…"></textarea>
+<textarea id="sourceBody" rows="5" maxlength="60000" placeholder="متنت رو اینجا بذار…"></textarea>
 <div id="moreSources"></div>
 <div class="readerActions"><button type="button" class="secondary" id="moreText">＋ متن دیگر</button>
 <button type="button" class="secondary" id="pickSources">انتخاب فایل‌ها</button><small id="sourceCount"></small></div>
@@ -105,7 +107,7 @@
 <div class="row" id="readerContext" hidden><span class="hint" id="topicLabel"></span><button type="button" class="secondary" id="forgetTopic">موضوع تازه</button></div>
 <form id="askLocal" autocomplete="off">
 <label for="sourceQuestion">سؤال از این متن</label>
-<input id="sourceQuestion" required maxlength="600" placeholder="مثلاً کنسرت کجا برگزار شد؟">
+<input id="sourceQuestion" required maxlength="600" placeholder="مثلاً کنسرت کجاست؟">
 <button class="primary" type="submit">پیدا کردن پاسخ</button>
 <button class="secondary" type="button" id="eraseSource">پاک کردن متن و سؤال</button>
 </form>
@@ -119,7 +121,7 @@
 <form id="generateForm">
 <p><strong id="engineTitle">مدل اختصاصی آزاد اندیشان (آموزش از صفر)</strong></p>
 <p class="hint" id="engineHint"></p>
-<label id="promptLabel" for="prompt">درخواست شما</label><textarea id="prompt" rows="6" maxlength="8000" required placeholder="موضوع یا ایده‌ات را بنویس…"></textarea>
+<label id="promptLabel" for="prompt">درخواست شما</label><textarea id="prompt" rows="6" maxlength="8000" required placeholder="موضوع یا سلام، چی تو ذهنته؟"></textarea>
 <div id="localSearchPane" hidden><label for="localFiles">جست‌وجو در فایل‌های متنی روی دستگاه</label><input id="localFiles" type="file" accept=".txt,.md,.csv" multiple><button type="button" class="secondary" id="lookupLocal">جست‌وجوی متن بالا در فایل‌ها</button><p class="hint">حداکثر ۲۰ فایل UTF-8 با مجموع ۵ مگابایت. فایل‌ها به سرور ارسال نمی‌شوند.</p></div>
 <div id="chatOptions"><label for="depth">عمق پاسخ</label><select id="depth"><option value="normal">عادی</option><option value="deep">تحلیل عمیق</option><option value="creative">خلاقانه</option></select></div>
 <div id="memoryChoice" hidden><label class="check-line"><input id="useMemory" type="checkbox"> استفاده از حافظه و ذخیره این گفتگو</label><p class="hint">فقط در صورت انتخاب شما، متن و پاسخ گفتگو در حافظه خصوصی سرور ذخیره می‌شود. اطلاعات حساس وارد نکنید.</p></div>

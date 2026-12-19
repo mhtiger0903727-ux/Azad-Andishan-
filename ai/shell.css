@@ -47,3 +47,10 @@ dialog{border:1px solid var(--line);border-radius:18px;width:min(420px,95vw)}dia
 #tuneInfo,#voiceInfo{display:block;float:none;clear:both;direction:rtl;overflow-wrap:anywhere;line-height:1.9;margin-top:8px}
 #audioPane progress{width:100%;accent-color:var(--accent)}
 #audioPane details button{margin-top:10px}
+#chatter{margin:12px 0 16px}
+#chatter small{color:var(--muted)}
+#chatter button{font-size:.83em;padding:7px 12px;border-radius:20px;margin:4px}
+#exchanges{max-height:min(42dvh,410px);overflow:auto;overscroll-behavior:contain;padding:4px;scrollbar-width:thin}
+#exchanges p{width:fit-content;max-width:92%;background:var(--panel);border:1px solid var(--line);border-radius:16px 16px 16px 3px;padding:10px 14px;margin:6px auto 6px 0;overflow-wrap:anywhere;white-space:pre-wrap;line-height:1.9}
+#exchanges p:first-child{background:var(--accent);color:#06202c;margin:12px 0 6px auto;border-radius:16px 16px 3px 16px}
+#composer{scroll-margin-block-end:108px}

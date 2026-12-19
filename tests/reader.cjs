@@ -80,3 +80,6 @@ assert.deepEqual(restored.session.turn(documents,'کجا؟').hits.map(h=>h.docIn
 assert.equal(restored.session.turn(documents.slice(1),'کجا؟').needsTopic,true);
 for(const diff of [{version:2},{context:null},{turns:[{q:'x',refs:[[0,999]]}]},{docs:[]},{docs:Array(6).fill(saved.docs[0])},{docs:[{name:'a',text:'a'.repeat(60001)}]}])assert.throws(()=>r.unpack({...saved,...diff}));
 console.log('Multiple documents, numeric units, saved discussions and invalid data passed');
+const informal=r.dialogue(),notice='کنسرت در رشت برگزار شد. کنسرت جمعه برگزار شد. کنسرت ساعت ۱۰ شروع شد.';
+for(const [q,idx] of [['داداش کنسرت کجاست؟',1],['خب چه روزیه؟',2],['ساعت چنده؟',3]])
+ assert.deepEqual(informal.turn(notice,q).hits.map(x=>x.index),[idx]);

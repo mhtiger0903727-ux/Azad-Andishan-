@@ -16,3 +16,18 @@ assert.equal(engine.route('سرعت آهنگ را تنظیم کن').intent,'audi
 assert.equal(engine.route('چطور فیلم بسازم؟').intent,'chat');
 assert.equal(engine.route('music video').intent,'video');
 assert.equal(engine.route('ویدیو و آهنگ بساز').candidates.length,2);
+const talk=engine.dialogue();
+assert.match(talk.answer('سلااام داداش خوبی؟').text,/مرسی/);
+assert.match(talk.answer('منو محمد حسین صدا کن').text,/محمد حسین/);
+assert.match(talk.answer('خب، اسمم چی بود؟').text,/محمد حسین/);
+assert.deepEqual(talk.answer('داداش چجوری صدامو کوک کنم؟').options,['audio']);
+assert.match(talk.answer('خب بعدش چی؟').text,/شدت کوک/);
+assert.match(talk.answer('چطور کلیپ بسازم؟').text,/فیلم/);
+assert.match(talk.answer('ادامه بده').text,/آهنگ/);
+assert.equal(talk.answer('فیلم نساز'),null);
+assert.equal(talk.answer('یه عکس و یه فیلم بساز'),null);
+assert.equal(engine.route('داداش ۱۲ ضربدر ۳ چند میشه؟').answer,'36');
+assert.equal(engine.route('۴۵ تقسیم بر ۹ چند می‌شه؟').answer,'5');
+assert.doesNotMatch(engine.dialogue().answer('اسمم چیه؟').text,/محمد/);
+talk.reset();
+assert.doesNotMatch(talk.answer('اسمم چیه؟').text,/محمد/);

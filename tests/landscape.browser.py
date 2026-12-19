@@ -224,6 +224,18 @@ with sync_playwright() as pw:
     assert page.is_enabled('#listen')
     page.goto('https://studio.test/index.html')
     assert page.is_visible('#idea') and page.evaluate('document.documentElement.scrollWidth<=360')
+    for query,expected in [('سلام داداش خوبی؟','مرسی'),('منو محمد حسین صدا کن','محمد حسین'),('چجوری صدامو کوک کنم؟','بدون ساز'),('خب بعدش چی؟','شدت کوک'),('اسمم چیه؟','محمد حسین')]:
+        page.fill('#idea',query)
+        page.click('#send')
+        assert expected in page.locator('#exchanges div:last-child p:last-of-type').inner_text()
+    assert page.evaluate('document.documentElement.scrollWidth<=360')
+    page.click('#freshTalk')
+    assert page.is_hidden('#chatter')
+    page.fill('#idea','اسمم چیه؟')
+    page.click('#send')
+    assert 'محمد حسین' not in page.inner_text('#exchanges')
+    page.click('#freshTalk')
+    print('Persian conversation, followup and reset passed')
     page.fill('#idea','حاصل ۱۲×(۵+۳)؟')
     page.click('#send')
     assert page.inner_text('#quickReply output')=='96'

@@ -81,6 +81,11 @@ jobs:
               for attempt in range(5):
                   try:
                       page.goto('https://azadandishan.com/ai/index.html',wait_until='domcontentloaded',timeout=15000)
+                      page.fill('#idea','سلام داداش خوبی؟',timeout=4000)
+                      page.click('#send',timeout=4000)
+                      assert 'مرسی' in page.inner_text('#exchanges',timeout=4000)
+                      page.click('#freshTalk',timeout=4000)
+                      print('PUBLIC colloquial chat ready')
                       page.fill('#idea','۰٫۱+۰٫۲',timeout=4000)
                       page.click('#send',timeout=4000)
                       assert page.inner_text('#quickReply output',timeout=4000)=='0.3'

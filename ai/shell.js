@@ -115,7 +115,40 @@ $('tools').addEventListener('click',e=>{
  show('work');
  if(idea)$(mode==='numbers'?'numberQuestion':'prompt').value=idea
 });
-const quick=$('quickReply');
+const quick=$('quickReply'),talk=StudioAssistant.dialogue();
+function clearTalk(){
+ talk.reset();$('chatter').hidden=true;$('exchanges').replaceChildren();
+ $('idea').value='';quick.hidden=true;quick.replaceChildren()
+}
+$('freshTalk').onclick=()=>{clearTalk();$('idea').focus()};
+$('toTalk').onclick=()=>{show('home');$('idea').focus()};
+function respond(q,response){
+ const list=$('exchanges');
+ if(response.clear){clearTalk();$('idea').focus();return}
+ const row=node('div',''),user=node('p',q),bot=node('p',response.text);
+ user.dir=bot.dir='auto';row.append(user,bot);
+ for(const id of response.options){
+  const button=node('button',labels[id]);button.className='secondary';
+  button.onclick=()=>{
+   if(response.mood)$('localMood').value=response.mood;
+   go(id);
+   if(id==='audio')$('tunePanel').open=true;
+   if(id==='video'){
+    const open=()=>{
+     const d=scene.contentDocument;
+     for(const key of ['soundtrack','clipPanel'])if(d?.getElementById(key))d.getElementById(key).open=true
+    };
+    if(scene.contentDocument?.getElementById('clipPanel'))open();
+    else scene.addEventListener('load',open,{once:true})
+   }
+  };
+  row.append(button)
+ }
+ quick.hidden=true;quick.replaceChildren();$('chatter').hidden=false;
+ list.append(row);while(list.childElementCount>8)list.firstElementChild.remove();
+ $('idea').value='';list.scrollTop=list.scrollHeight;
+ $('composer').scrollIntoView({block:'nearest'})
+}
 const labels={chat:'پرسش از متن',image:'تصویر منظره',video:'فیلم منظره',music:'ساخت موسیقی',search:'جستجو در فایل',audio:'ویرایش صدا',numbers:'تحلیل عددی'};
 function reply(message,options=[],value=null){
  quick.replaceChildren();quick.hidden=false;
@@ -136,22 +169,27 @@ $('send').onclick=()=>{
  const q=$('idea').value.trim();
  if(!q){$('idea').focus();return}
  const {intent,answer,greet,candidates,suggestion}=StudioAssistant.route(q);
+ const response=intent==='calculation'?null:talk.answer(q);
+ if(response)return respond(q,response);
  const en=/[a-z]/i.test(q)&&!/[آ-ی]/.test(q);
  if(intent==='calculation')return reply(en?'On-device calculation':'محاسبه روی دستگاه',[],answer);
- if(greet)return reply(en?'Hello! I can compare documents, calculate or help you edit audio.':'سلام! می‌تونی چند متن رو مقایسه کنی، همین‌جا محاسبه انجام بدی یا صدای آهنگت رو تنظیم کنی.',['chat','audio','numbers']);
- if(intent==='chat'&&/^(چطور|چگونه|راهنمای|آموزش|how (to|do))/i.test(q)){
-  if(/فیلم|وید[یئ]و|کلیپ|video|movie/i.test(q))return reply('برای ساخت منظرهٔ متحرک، «شروع بدون فایل مدل» را بزن یا فایل مدل خصوصی را انتخاب کن. زمان روز و آب‌وهوا را بنویس، مدت ضبط یا توقف دستی را انتخاب کن و «ضبط فیلم» را بزن.',['video']);
-  if(/صدا|آهنگ|موسیقی|audio|music/i.test(q))return reply('برای ویرایش، فایل صوتی را انتخاب کن و زیر و بمی یا سرعت را تغییر بده. برای قطعهٔ جدید، در بخش موسیقی حال‌وهوا و آوا را انتخاب کن.',['audio','music']);
-  if(/گفتگو|منبع|خلاصه|مقایسه|متن/.test(q))return reply('در گفتگو متن را وارد کن یا چند فایل متنی انتخاب کن. بعد از پرسش، روی شمارهٔ جمله بزن تا منبع پاسخ را ببینی.',['chat'])
+ if(greet)return reply(en?'Hello! I can compare documents, calculate or help you edit audio.':'سلام! دوست داری روی چی کار کنیم؟',['chat','audio','numbers']);
+ if(en&&intent==='chat'&&/^how (to|do)/i.test(q)){
+  if(/فیلم|وید[یئ]و|کلیپ|video|movie/i.test(q))return reply('Pick a scene, set the duration and press Record.',['video']);
+  if(/صدا|آهنگ|موسیقی|audio|music/i.test(q))return reply('Choose an audio file to edit its pitch or speed.',['audio','music']);
+
  }
  if(intent==='voice_conversion')return reply('تبدیل هویت خواننده فعال نیست. می‌تونی زیر و بمی، سرعت و بلندی صدا رو تنظیم کنی.',['audio']);
  if(intent==='clarify'){
   const choices=candidates||[...new Set([suggestion,'chat','search','audio'])];
+  if(!en&&!candidates&&!/نساز|نکن|نمی.?خوام/.test(q)&&q.length<=600)return respond(q,{text:'درست متوجه نشدم. می‌تونی یه جور دیگه بگی؟ مثلاً «چجوری صدامو کوک کنم؟»',options:[]});
   return reply(en?'Choose a tool to continue.':'کدوم ابزار رو می‌خوای؟',choices)
  }
  if(intent==='search'&&/اینترنت|وب |اخبار|آب و هوا|online|news|web |weather/i.test(q))
   return reply('جستجوی زندهٔ وب فعال نیست. می‌تونی در فایل‌های خودت جستجو کنی.',['search','chat']);
  if(intent==='chat'&&q.length>600)return reply('سؤال از متن حداکثر ۶۰۰ نویسه است. برای بررسی متن طولانی، آن را در بخش متن مرجع وارد کن.',['chat']);
+ if(intent==='chat'&&!en&&!/متن|تحلیل|خلاصه|مقایسه|بنویس|توضیح|منبع|فایل/.test(q))
+  return respond(q,{text:'برای این سؤال جواب مطمئنی ندارم. اگه متنی درباره‌ش داری، می‌تونم از توش دنبال جواب بگردم.',options:['chat']});
  if(intent==='music'&&/شاد|پر انرژی|happy|upbeat|غمگین|آرام|calm|sad/i.test(q))$('localMood').value=/شاد|پر انرژی|happy|upbeat/i.test(q)?'day':'dusk';
  go(intent)
 };
@@ -328,7 +366,7 @@ $('reveal').onclick=()=>{
 $('leaveGallery').onclick=async()=>{
  if(!temporary&&!confirm('از حساب عضو در این مرورگر هم خارج می‌شوی. ادامه می‌دهی؟'))return;
  const result=await db.auth.signOut({scope:'local'});
- if(result.error)tell('خروج کامل نشد. اتصال را بررسی کن.');else location.reload()
+ if(result.error)tell('خروج کامل نشد. اتصال را بررسی کن.');else{clearTalk();location.reload()}
 };
 $('memberLogin').onsubmit=async e=>{
  e.preventDefault();$('enterGallery').disabled=true;
@@ -496,8 +534,8 @@ function readText(summary){
  const hits=summary?texts.flatMap((text,docIndex)=>AzadReader.summarize(text).map(h=>({...h,docIndex}))):outcome.hits;
  if(outcome)remember(outcome);
  const result=$('result'),matched=new Set(hits.map(h=>h.docIndex)).size;
- $('resultStatus').textContent=outcome?.needsTopic?'اول موضوع را نام ببر، مثلاً «کنسرت چه روزی بود؟»':!hits.length?'پاسخ روشنی پیدا نشد. موضوع سؤال را دقیق‌تر بنویس.':
-  summary?'گزیده‌ای از جمله‌های هر متن':items.length>1?'جملهٔ مرتبط در '+matched.toLocaleString('fa-IR')+' از '+items.length.toLocaleString('fa-IR')+' منبع':hits.length>1?'چند جملهٔ مرتبط پیدا شد.':'نزدیک‌ترین جملهٔ متن';
+ $('resultStatus').textContent=outcome?.needsTopic?'اول موضوع رو بگو. مثلاً «کنسرت چه روزی بود؟»':!hits.length?'توی متن جواب روشنی پیدا نکردم. می‌تونی دقیق‌تر بپرسی؟':
+  summary?'این بخش‌ها رو از متن جدا کردم':items.length>1?'جملهٔ مرتبط در '+matched.toLocaleString('fa-IR')+' از '+items.length.toLocaleString('fa-IR')+' منبع':hits.length>1?'این چند جمله به سؤالت می‌خورن.':'این جمله رو توی متن پیدا کردم';
  if(outcome?.inherited&&outcome.topic)$('resultStatus').textContent+=' · '+outcome.topic;
  result.dataset.reader='true';
  const comparison=!summary&&AzadReader.compare(hits);
@@ -537,7 +575,7 @@ function openThread(saved,title){
  const topic=saved.context.words.join(' ');
  for(const t of restored.turns)remember({topic,hits:t.hits},t.q);
  $('readerHistory').open=!!turns.length;
- $('resultStatus').textContent='گفتگو باز شد. می‌توانی سؤال بعدی را بپرسی.';
+ $('resultStatus').textContent='گفتگو باز شد. حالا سؤال بعدی رو بپرس.';
  question.focus();question.select()
 }
 $('storeThread').onclick=async()=>{
