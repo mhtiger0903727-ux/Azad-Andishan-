@@ -31,3 +31,16 @@ const docs=[{name:'a.txt',text:'باران\nشب کوهستانی در سال ۱
 assert.equal(search(docs,'كوهستاني 1405')[0].line,2)
 assert.equal(search(docs,'دریا').length,0)
 assert.throws(()=>search(docs,''))
+for(const f of [95,157,221,330,480]){
+ const src=Float32Array.from({length:24000},(_,i)=>.3*Math.sin(i*f*Math.PI/12000)+.15*Math.sin(i*2*f*Math.PI/12000))
+ const profile=sound.learnVoice(src)
+ assert(Math.abs(profile.hz-f)<.6)
+ assert(Math.abs(profile.weights[1]/profile.weights[0]-.5)<.015)
+ const vocal=sound.sing(profile,'A3 - C4',60,0)
+ assert.equal(vocal.length,72000)
+ assert.equal(energy(vocal.slice(24000,48000)),0)
+ assert(energy(vocal)>.02)
+ console.log('voice',f,profile.hz,profile.frames)
+}
+assert.throws(()=>sound.learnVoice(new Float32Array(24000)))
+assert.throws(()=>sound.sing({},'bad'))

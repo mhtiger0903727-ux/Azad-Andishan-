@@ -14,9 +14,9 @@
 <script src="./assistant.js?v=1"></script>
 <script src="./reader.js?v=3"></script>
 <script src="./reason.js"></script>
-<script src="./sound.js"></script>
-<script type="module" src="./studio.js?v=20261219b"></script>
-<link rel="stylesheet" href="./shell.css?v=studio4"><script type="module" src="./shell.js?v=clip10"></script></head>
+<script src="./sound.js?v=11"></script>
+<script type="module" src="./studio.js?v=11"></script>
+<link rel="stylesheet" href="./shell.css?v=studio4"><script type="module" src="./shell.js?v=clip11"></script></head>
 <body>
 <header><a class="brand" href="../"><svg width="37" height="37" viewBox="0 0 40 40"><path fill="currentColor" d="M1 7l19 9 18-13-9 22-13 12 2-13z"/><path fill="#107e85" d="M18 24L38 3 23 25l-7 12z"/></svg>آزاد اندیشان</a><button id="menu" data-icon="menu" aria-label="همه ابزارها"></button></header>
 <main><dialog id="drawer"><div class="row"><strong>ابزارهای استودیو</strong><button id="closeMenu">بستن</button></div><nav aria-label="ابزارها" id="tools">
@@ -132,6 +132,14 @@
 <section class="panel" id="audioPane" hidden>
 <h2>تنظیم فایل صوتی</h2><p class="hint">فایل آهنگ را در همین دستگاه پردازش و خروجی WAV دریافت کن. کنترل زیر و بمی روی کل فایل اثر می‌گذارد؛ این ابزار جایگزین مدل تبدیل هویت صدای خواننده نیست.</p>
 <form id="audioForm"><label for="audioFile">فایل موسیقی</label><input id="audioFile" type="file" accept="audio/*,.wav,.mp3,.m4a,.flac,.ogg" required>
+<details id="singPanel"><summary>ملودی با آوای خودم</summary>
+<p>در فایل بالا یک «آ» با نت ثابت و بدون ساز انتخاب کن. ۲ تا ۵ ثانیه کافی است. از ۲۰ ثانیهٔ اول برای یادگیری رنگ آوا روی دستگاه استفاده می‌شود. فقط آوای کشیده اجرا می‌شود.</p>
+<label for="score">نت‌ها · هر نت یک ضرب، خط تیره برای سکوت</label>
+<textarea id="score" dir="ltr" rows="2">A3 C4 E4 D4 C4 B3 A3 -</textarea>
+<label for="tempo">ضرب در دقیقه</label><input id="tempo" type="number" min="40" max="200" value="88">
+<label for="vibrato">لرزش آوا</label><select id="vibrato"><option value="1">ملایم</option><option value="0">ثابت</option><option value="2">پررنگ</option></select>
+<button type="button" class="primary" id="singNow">یادگیری آوا و اجرای ملودی</button>
+<output id="voiceInfo" aria-live="polite"></output></details>
 <label for="speed">سرعت / زیر و بمی <output id="speedValue">1.00×</output></label><input type="range" id="speed" min="0.5" max="1.5" step="0.05" value="1">
 <label for="pitch">تغییر زیر و بمی با حفظ زمان (نیم‌پرده)</label><input id="pitch" type="number" min="-12" max="12" step="1" value="0">
 <label for="gain">بلندی صدا <output id="gainValue">0 dB</output></label><input type="range" id="gain" min="-12" max="12" value="0">

@@ -83,6 +83,85 @@ const AzadSound=(()=>{
   }
   return out
  }
- return {rate,counts,render,wav,pitch}
+ // Estimate the fundamental by the first strong minimum of normalized
+ // differences, then fit a harmonic basis on multiple windowed frames.
+ function learnVoice(samples){
+  const frames=[],N=1920;
+  for(let at=0;at+N<=samples.length&&at<rate*20;at+=960){
+   let power=0;
+   for(let j=0;j<N;j++)power+=samples[at+j]**2;
+   if(power/N<.000025)continue;
+   const d=new Float64Array(323);
+   let sum=0,lag=0;
+   for(let k=1;k<d.length;k++){
+    let err=0;
+    for(let j=0;j<1500;j+=3)err+=(samples[at+j]-samples[at+j+k])**2;
+    sum+=err;d[k]=sum?err*k/sum:1;
+    if(k>43&&d[k-1]<.14&&d[k]>d[k-1]&&d[k-1]<=d[k-2]){lag=k-1;break}
+   }
+   if(!lag)continue;
+   const period=lag+.5*(d[lag-1]-d[lag+1])/(d[lag-1]+d[lag+1]-2*d[lag]);
+   frames.push({at,hz:rate/period})
+  }
+  const fail=()=>{throw Error('یک «آ» کشیده و یکنواخت، بدون موسیقی و با صدای واضح ضبط کن.')};
+  if(frames.length<8)fail();
+  frames.sort((a,b)=>a.hz-b.hz);
+  const hz=frames[frames.length>>1].hz;
+  const stable=frames.filter(f=>Math.abs(Math.log2(f.hz/hz))<.055);
+  if(stable.length<Math.max(8,frames.length*.55))fail();
+  const weights=new Float64Array(36);
+  let count=0;
+  for(let i=0;i<stable.length;i+=Math.ceil(stable.length/32)){
+   const f=stable[i];count++;
+   for(let h=1;h<=weights.length&&h*f.hz<7000;h++){
+    let x=0,y=0;
+    for(let j=0;j<N;j++){
+     const v=samples[f.at+j]*(1-Math.cos(tau*j/N)),p=tau*h*f.hz*j/rate;
+     x+=v*Math.cos(p);y+=v*Math.sin(p)
+    }
+    weights[h-1]+=Math.hypot(x,y)/N
+   }
+  }
+  const norm=Math.hypot(...weights);
+  if(!norm)fail();
+  return {hz,frames:count,weights:weights.map(x=>x/norm)}
+ }
+ function sing(profile,score,bpm=88,depth=1){
+  const notes=score.trim().toUpperCase().split(/[\s,،]+/);
+  if(!(bpm>=40&&bpm<=200)||!notes.length||notes.length>256)throw Error('۴۰ تا ۲۰۰ ضرب و حداکثر ۲۵۶ نت وارد کن.');
+  const tones=notes.map(s=>{
+   if(s==='-')return 0;
+   const m=/^([A-G])(#?)([2-5])$/.exec(s);
+   if(!m)throw Error('نت نامعتبر است. مثل A3 C4 D4 - بنویس.');
+   const midi=(+m[3]+1)*12+'C D EF G A B'.indexOf(m[1])+m[2].length;
+   return 440*2**((midi-69)/12)
+  });
+  if(!tones.some(Boolean))throw Error('حداقل یک نت بنویس.');
+  const beat=60/bpm,a=new Float32Array(Math.round(tones.length*beat*rate));
+  let phase=0,peak=.001;
+  tones.forEach((f,i)=>{
+   if(!f)return;
+   // Resample the spectral envelope in Hz to keep vowel resonances stable.
+   const partials=[];
+   for(let h=1;h<=48&&h*f<8000;h++){
+    const u=Math.max(0,h*f/profile.hz-1),k=Math.floor(u),w=u-k;
+    const gain=(1-w)*(profile.weights[k]||0)+w*(profile.weights[k+1]||0);
+    if(gain>.003)partials.push([h,gain])
+   }
+   if(!partials.length)partials.push([1,1]);
+   const first=Math.round(i*beat*rate),end=Math.round((i+1)*beat*rate);
+   for(let j=first;j<end;j++){
+    const t=(j-first)/rate,glide=(tones[i-1]||f)-f;
+    phase+=tau*(f*(1+.008*depth*Math.sin(33*t)*Math.min(1,t*5))+glide*Math.exp(-52*t))/rate;
+    let v=0;
+    for(const [h,g] of partials)v+=g*Math.sin(phase*h);
+    a[j]=v*Math.min(1,t/.038,(end-j)/rate/.065);
+    peak=Math.max(peak,Math.abs(a[j]))
+   }
+  });
+  for(let i=0;i<a.length;i++)a[i]*=.84/peak;
+  return a
+ }
+ return {rate,counts,render,wav,pitch,learnVoice,sing}
 })()
 if(typeof module!=='undefined')module.exports=AzadSound

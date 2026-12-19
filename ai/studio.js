@@ -423,3 +423,26 @@ function audioOutput(blob){
  if(typeof CustomEvent!=='undefined')document.dispatchEvent(new CustomEvent('studio-audio',{detail:blob}));
  return URL.createObjectURL(blob)
 }
+
+$('singNow').onclick=async()=>{
+ if(running)return;
+ const file=$('audioFile').files[0],info=$('voiceInfo');
+ if(!file){info.textContent='اول فایل صدای خودت را انتخاب کن.';return}
+ if(file.size>60*1024*1024){info.textContent='یک ضبط کوتاه‌تر انتخاب کن.';return}
+ const score=$('score').value,bpm=Number($('tempo').value),depth=Number($('vibrato').value);
+ running=true;$('singNow').disabled=true;updateAvailability();clearOutput();
+ info.textContent='تحلیل آوا روی دستگاه…';
+ try{
+  const ctx=new OfflineAudioContext(1,1,AzadSound.rate);
+  const buf=await ctx.decodeAudioData(await file.arrayBuffer());
+  const profile=AzadSound.learnVoice(buf.getChannelData(0));
+  const result=AzadSound.sing(profile,score,bpm,depth);
+  blobUrl=audioOutput(new Blob([AzadSound.wav(result)],{type:'audio/wav'}));
+  const player=node('audio'),link=node('a','دانلود ملودی با آوای من');
+  player.src=link.href=blobUrl;player.controls=true;link.download='azad-vocal.wav';
+  $('result').append(player,link);
+  info.textContent='فرکانس پایه '+Math.round(profile.hz)+' هرتز · '+profile.frames+' قاب تحلیل شد.';
+  message('ملودی آمادهٔ پخش است.')
+ }catch(err){info.textContent=err.message;message('اجرای ملودی انجام نشد.')}
+ finally{running=false;$('singNow').disabled=false;updateAvailability()}
+};

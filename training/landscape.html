@@ -56,8 +56,14 @@ body{background:#061a27;color:#edfaff}button,#record{background:#63e5ca;color:#0
 <section><button id="analyzeSong">هماهنگی با آهنگ</button><button id="resetSync" hidden>زمان‌بندی دستی</button></section>
 <canvas id="songWave" aria-label="شدت صدا و محل تغییر صحنه‌ها" width="1000" height="120" hidden></canvas>
 <p id="clipInfo" aria-live="polite">زمان‌بندی دستی</p>
-<label>قاب خروجی <select id="frameShape"><option value="native">اصلی · ۶۰۰×۴۰۰</option><option value="portrait">عمودی · ۷۲۰×۱۲۸۰</option><option value="wide">افقی · ۱۲۸۰×۷۲۰</option><option value="square">مربع · ۷۲۰×۷۲۰</option></select></label>
-<small>قاب‌های جدید از مرکز تصویر برش می‌خورند و بزرگ می‌شوند. متن در اندازهٔ خروجی رسم می‌شود.</small>
+<label for="footage">تصویر از فیلم خودم</label>
+<input id="footage" type="file" accept="video/*,.webm,.mp4">
+<p>فیلم انتخابی جای منظره‌ها را می‌گیرد و در صورت کوتاه بودن تکرار می‌شود. صدای اصلی حذف می‌شود. آهنگ را از بخش بالا انتخاب کن و برای حذف صدای محیط، طبیعت را صفر کن. هنگام ضبط، فیلم نهایی ممکن است در گالری ذخیره شود.</p>
+<video id="reel" muted loop playsinline controls hidden style="width:100%;max-height:34vh"></video>
+<p id="footageInfo" aria-live="polite"></p><button id="removeFootage" hidden>بازگشت به منظره</button>
+<label>جای تصویر <select id="framing"><option value="cover">پر کردن قاب</option><option value="contain">نمایش کامل بدون برش</option></select></label>
+<label>قاب خروجی <select id="frameShape"><option value="native">اصلی · ۶۰۰×۴۰۰</option><option value="portrait">عمودی · ۷۲۰×۱۲۸۰</option><option value="wide">افقی · ۱۲۸۰×۷۲۰</option><option value="full">عمودی · ۱۰۸۰×۱۹۲۰</option><option value="hd">افقی · ۱۹۲۰×۱۰۸۰</option><option value="square">مربع · ۷۲۰×۷۲۰</option></select></label>
+<small>کیفیت به وضوح منبع بستگی دارد. متن در اندازهٔ خروجی رسم می‌شود.</small>
 <label for="lyricText">متن زمان‌دار ترانه</label>
 <textarea id="lyricText" rows="4" dir="auto" maxlength="16000" placeholder="[00:03.00] اولین سطر ترانه&#10;[00:07.50] دومین سطر ترانه&#10;[00:12.00]"></textarea>
 <p>فایل LRC انتخاب کن یا هنگام پخش آهنگ، نشانگر را روی سطر دلخواه بگذار و «ثبت زمان سطر» را بزن. برای پایان نمایش، یک زمان بدون متن بنویس.</p>

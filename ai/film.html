@@ -56,8 +56,14 @@ body{background:#061a27;color:#edfaff}button,#record{background:#63e5ca;color:#0
 <section><button id="analyzeSong">هماهنگی با آهنگ</button><button id="resetSync" hidden>زمان‌بندی دستی</button></section>
 <canvas id="songWave" aria-label="شدت صدا و محل تغییر صحنه‌ها" width="1000" height="120" hidden></canvas>
 <p id="clipInfo" aria-live="polite">زمان‌بندی دستی</p>
-<label>قاب خروجی <select id="frameShape"><option value="native">اصلی · ۶۰۰×۴۰۰</option><option value="portrait">عمودی · ۷۲۰×۱۲۸۰</option><option value="wide">افقی · ۱۲۸۰×۷۲۰</option><option value="square">مربع · ۷۲۰×۷۲۰</option></select></label>
-<small>قاب‌های جدید از مرکز تصویر برش می‌خورند و بزرگ می‌شوند. متن در اندازهٔ خروجی رسم می‌شود.</small>
+<label for="footage">تصویر از فیلم خودم</label>
+<input id="footage" type="file" accept="video/*,.webm,.mp4">
+<p>فیلم انتخابی جای منظره‌ها را می‌گیرد و در صورت کوتاه بودن تکرار می‌شود. صدای اصلی حذف می‌شود. آهنگ را از بخش بالا انتخاب کن و برای حذف صدای محیط، طبیعت را صفر کن. هنگام ضبط، فیلم نهایی ممکن است در گالری ذخیره شود.</p>
+<video id="reel" muted loop playsinline controls hidden style="width:100%;max-height:34vh"></video>
+<p id="footageInfo" aria-live="polite"></p><button id="removeFootage" hidden>بازگشت به منظره</button>
+<label>جای تصویر <select id="framing"><option value="cover">پر کردن قاب</option><option value="contain">نمایش کامل بدون برش</option></select></label>
+<label>قاب خروجی <select id="frameShape"><option value="native">اصلی · ۶۰۰×۴۰۰</option><option value="portrait">عمودی · ۷۲۰×۱۲۸۰</option><option value="wide">افقی · ۱۲۸۰×۷۲۰</option><option value="full">عمودی · ۱۰۸۰×۱۹۲۰</option><option value="hd">افقی · ۱۹۲۰×۱۰۸۰</option><option value="square">مربع · ۷۲۰×۷۲۰</option></select></label>
+<small>کیفیت به وضوح منبع بستگی دارد. متن در اندازهٔ خروجی رسم می‌شود.</small>
 <label for="lyricText">متن زمان‌دار ترانه</label>
 <textarea id="lyricText" rows="4" dir="auto" maxlength="16000" placeholder="[00:03.00] اولین سطر ترانه&#10;[00:07.50] دومین سطر ترانه&#10;[00:12.00]"></textarea>
 <p>فایل LRC انتخاب کن یا هنگام پخش آهنگ، نشانگر را روی سطر دلخواه بگذار و «ثبت زمان سطر» را بزن. برای پایان نمایش، یک زمان بدون متن بنویس.</p>
@@ -457,7 +463,86 @@ const AzadSound=(()=>{
   }
   return out
  }
- return {rate,counts,render,wav,pitch}
+ // Estimate the fundamental by the first strong minimum of normalized
+ // differences, then fit a harmonic basis on multiple windowed frames.
+ function learnVoice(samples){
+  const frames=[],N=1920;
+  for(let at=0;at+N<=samples.length&&at<rate*20;at+=960){
+   let power=0;
+   for(let j=0;j<N;j++)power+=samples[at+j]**2;
+   if(power/N<.000025)continue;
+   const d=new Float64Array(323);
+   let sum=0,lag=0;
+   for(let k=1;k<d.length;k++){
+    let err=0;
+    for(let j=0;j<1500;j+=3)err+=(samples[at+j]-samples[at+j+k])**2;
+    sum+=err;d[k]=sum?err*k/sum:1;
+    if(k>43&&d[k-1]<.14&&d[k]>d[k-1]&&d[k-1]<=d[k-2]){lag=k-1;break}
+   }
+   if(!lag)continue;
+   const period=lag+.5*(d[lag-1]-d[lag+1])/(d[lag-1]+d[lag+1]-2*d[lag]);
+   frames.push({at,hz:rate/period})
+  }
+  const fail=()=>{throw Error('یک «آ» کشیده و یکنواخت، بدون موسیقی و با صدای واضح ضبط کن.')};
+  if(frames.length<8)fail();
+  frames.sort((a,b)=>a.hz-b.hz);
+  const hz=frames[frames.length>>1].hz;
+  const stable=frames.filter(f=>Math.abs(Math.log2(f.hz/hz))<.055);
+  if(stable.length<Math.max(8,frames.length*.55))fail();
+  const weights=new Float64Array(36);
+  let count=0;
+  for(let i=0;i<stable.length;i+=Math.ceil(stable.length/32)){
+   const f=stable[i];count++;
+   for(let h=1;h<=weights.length&&h*f.hz<7000;h++){
+    let x=0,y=0;
+    for(let j=0;j<N;j++){
+     const v=samples[f.at+j]*(1-Math.cos(tau*j/N)),p=tau*h*f.hz*j/rate;
+     x+=v*Math.cos(p);y+=v*Math.sin(p)
+    }
+    weights[h-1]+=Math.hypot(x,y)/N
+   }
+  }
+  const norm=Math.hypot(...weights);
+  if(!norm)fail();
+  return {hz,frames:count,weights:weights.map(x=>x/norm)}
+ }
+ function sing(profile,score,bpm=88,depth=1){
+  const notes=score.trim().toUpperCase().split(/[\s,،]+/);
+  if(!(bpm>=40&&bpm<=200)||!notes.length||notes.length>256)throw Error('۴۰ تا ۲۰۰ ضرب و حداکثر ۲۵۶ نت وارد کن.');
+  const tones=notes.map(s=>{
+   if(s==='-')return 0;
+   const m=/^([A-G])(#?)([2-5])$/.exec(s);
+   if(!m)throw Error('نت نامعتبر است. مثل A3 C4 D4 - بنویس.');
+   const midi=(+m[3]+1)*12+'C D EF G A B'.indexOf(m[1])+m[2].length;
+   return 440*2**((midi-69)/12)
+  });
+  if(!tones.some(Boolean))throw Error('حداقل یک نت بنویس.');
+  const beat=60/bpm,a=new Float32Array(Math.round(tones.length*beat*rate));
+  let phase=0,peak=.001;
+  tones.forEach((f,i)=>{
+   if(!f)return;
+   // Resample the spectral envelope in Hz to keep vowel resonances stable.
+   const partials=[];
+   for(let h=1;h<=48&&h*f<8000;h++){
+    const u=Math.max(0,h*f/profile.hz-1),k=Math.floor(u),w=u-k;
+    const gain=(1-w)*(profile.weights[k]||0)+w*(profile.weights[k+1]||0);
+    if(gain>.003)partials.push([h,gain])
+   }
+   if(!partials.length)partials.push([1,1]);
+   const first=Math.round(i*beat*rate),end=Math.round((i+1)*beat*rate);
+   for(let j=first;j<end;j++){
+    const t=(j-first)/rate,glide=(tones[i-1]||f)-f;
+    phase+=tau*(f*(1+.008*depth*Math.sin(33*t)*Math.min(1,t*5))+glide*Math.exp(-52*t))/rate;
+    let v=0;
+    for(const [h,g] of partials)v+=g*Math.sin(phase*h);
+    a[j]=v*Math.min(1,t/.038,(end-j)/rate/.065);
+    peak=Math.max(peak,Math.abs(a[j]))
+   }
+  });
+  for(let i=0;i<a.length;i++)a[i]*=.84/peak;
+  return a
+ }
+ return {rate,counts,render,wav,pitch,learnVoice,sing}
 })()
 if(typeof module!=='undefined')module.exports=AzadSound
 
@@ -708,23 +793,55 @@ el('saveCues').onclick=()=>{
   link.download='azad-lyrics.lrc';link.click();setTimeout(()=>URL.revokeObjectURL(link.href),30000)
  }catch(e){el('cueError').textContent=e.message}
 };
+const footage=el('footage'),reel=el('reel');
+function clearFootage(){
+ story.disabled=false;
+ reel.pause();
+ if(reel.src)URL.revokeObjectURL(reel.src);
+ reel.removeAttribute('src');reel.load();reel.hidden=true;
+ el('footageInfo').textContent='';
+ el('removeFootage').hidden=true
+}
+el('removeFootage').onclick=()=>{clearFootage();footage.value=''};
+footage.onchange=()=>{
+ clearFootage();
+ const file=footage.files[0];if(!file)return;
+ story.checked=false;story.disabled=true;story.onchange();
+ el('removeFootage').hidden=false;
+ el('footageInfo').textContent='در حال خواندن فیلم…';
+ reel.src=URL.createObjectURL(file)
+};
+reel.onloadeddata=()=>{
+ reel.hidden=false;
+ el('footageInfo').textContent=reel.videoWidth+' × '+reel.videoHeight+' · '+(Number.isFinite(reel.duration)?reel.duration.toFixed(2)+' ثانیه':'مدت نامشخص');
+ if(!analysis&&!story.checked&&Number.isFinite(reel.duration))el('duration').value=Math.ceil(reel.duration)
+};
+reel.onerror=()=>{if(footage.files.length)el('footageInfo').textContent='این فیلم قابل پخش نیست. فایل دیگری انتخاب کن.'};
+function checkFootage(){
+ if(!footage.files.length)return false;
+ if(reel.error||reel.readyState<2)throw Error('صبر کن تا فیلم آماده شود یا فایل دیگری انتخاب کن.');
+ return true
+}
 function videoOutput(input=canvas){
- const [w,h]={native:[600,400],portrait:[720,1280],wide:[1280,720],square:[720,720]}[el('frameShape').value];
+ const [w,h]={native:[600,400],full:[1080,1920],hd:[1920,1080],portrait:[720,1280],wide:[1280,720],square:[720,720]}[el('frameShape').value];
  const output=document.createElement('canvas');output.width=w;output.height=h;
- const ctx=output.getContext('2d'),scale=Math.max(w/600,h/400);
+ const ctx=output.getContext('2d'),iw=input.videoWidth||input.width,ih=input.videoHeight||input.height;
+ const scale=(el('framing').value==='contain'?Math.min:Math.max)(w/iw,h/ih);
  ctx.imageSmoothingQuality='high';
  return {output,render(text){
-  ctx.drawImage(input,(w-600*scale)/2,(h-400*scale)/2,600*scale,400*scale);
+  ctx.fillStyle='#06121e';ctx.fillRect(0,0,w,h);
+  ctx.drawImage(input,(w-iw*scale)/2,(h-ih*scale)/2,iw*scale,ih*scale);
   ClipTimeline.caption(ctx,text,el('captionPosition').value,el('captionColor').value)
  }}
 }
 el('previewFrame').onclick=()=>{
  try{
   if(!model)throw Error('اول حالت سبک یا فایل مدل را انتخاب کن.');
-  const t=track.currentTime,plan=story.checked?syncedPlan(storyboard()):null;
+  const live=checkFootage(),t=live?reel.currentTime:track.currentTime,plan=!live&&story.checked?syncedPlan(storyboard()):null;
   const cues=ClipTimeline.cues(lyric.value,analysis?.duration??Infinity);
   let input=canvas;
-  if(plan){
+  if(live)input=reel;
+  else if(plan){
    const shot=plan.shots.find(s=>t%plan.total<s.end);
    input=document.createElement('canvas');input.width=600;input.height=400;
    const pixels=movieFrames(landscape,model,shot.c,seed)(t);
@@ -740,7 +857,7 @@ until.onchange=story.onchange=()=>{
  if(story.checked)verifyScenes();else if(analysis)syncedPlan(null)
 };
 function deliver(blob){
- if(parent!==window && location.protocol==='https:')parent.postMessage({type:'studio-file',blob,prompt:story.checked&&blob.type.startsWith('video/')?sceneList.value:el('prompt').value},location.origin)
+ if(parent!==window && location.protocol==='https:')parent.postMessage({type:'studio-file',blob,prompt:blob.type.startsWith('video/')&&footage.files.length?'فیلم شخصی':story.checked&&blob.type.startsWith('video/')?sceneList.value:el('prompt').value},location.origin)
 }
 el('save').addEventListener('click',()=>canvas.toBlob(deliver));
 let movieURL='';
@@ -749,22 +866,24 @@ function unlockMovie(){
  if(!format)el('note').textContent='مرورگر فعلی ضبط فیلم را پشتیبانی نمی‌کند.'
 }
 recordButton.onclick=async()=>{
- const plan=story.checked?verifyScenes():null;
- if(story.checked&&!plan){el('sequence').open=true;el('note').textContent=el('storyHint').textContent;return}
+ let live;
+ try{live=checkFootage()}catch(e){el('note').textContent=e.message;return}
+ const plan=!live&&story.checked?verifyScenes():null;
+ if(!live&&story.checked&&!plan){el('sequence').open=true;el('note').textContent=el('storyHint').textContent;return}
  const cycle=analysis?.duration??plan?.total??Number(el('duration').value);
  const seconds=until.checked?Infinity:cycle;
  let cues;
  try{cues=ClipTimeline.cues(lyric.value,until.checked&&!analysis?Infinity:cycle)}
  catch(e){el('clipPanel').open=true;el('cueError').textContent=e.message;el('note').textContent=e.message;return}
  if(!until.checked&&!analysis&&(!Number.isSafeInteger(seconds)||seconds<1)){el('note').textContent='مدت را به ثانیه و با عدد صحیح مثبت وارد کن.';return}
- if(!plan&&promptPending&&!applyPrompt()){
+ if(!live&&!plan&&promptPending&&!applyPrompt()){
   el('note').textContent='ضبط شروع نشد. متن را اصلاح کن یا تنظیمات دستی را تغییر بده.';
   el('prompt').focus();return
  }
  const controls=Array.from(document.querySelectorAll('button,textarea,select,input')).filter(x=>!x.disabled&&x!==stopButton);
  controls.forEach(x=>x.disabled=true);
  finished.pause();finished.hidden=true;download.hidden=true;
- const video=videoOutput();
+ const video=videoOutput(live?reel:canvas);
  el('frameView').replaceChildren(video.output);
  const chunks=[],ctx=canvas.getContext('2d'),still=ctx.getImageData(0,0,600,400);
  let context,stream,recorder,animation,started,closed=false;
@@ -793,6 +912,7 @@ recordButton.onclick=async()=>{
   if(closed)return;
   closed=true;
   cancelAnimationFrame(animation);
+  if(live){reel.pause();reel.controls=true;reel.hidden=false}
   track.hidden=!trackURL;el('frameView').replaceChildren();
   if(context)context.close().catch(()=>{});
   if(stream)stream.getTracks().forEach(track=>track.stop());
@@ -824,7 +944,7 @@ recordButton.onclick=async()=>{
   for(const [i,shot] of shots.entries()){
    el('note').textContent='آماده‌سازی صحنهٔ '+(i+1)+' از '+shots.length;
    if(plan)await new Promise(r=>setTimeout(r,0));
-   shot.frame=movieFrames(landscape,model,shot.c,seed)
+   if(!live)shot.frame=movieFrames(landscape,model,shot.c,seed)
   }
   stream=video.output.captureStream(24);
   if(context){
@@ -871,6 +991,8 @@ recordButton.onclick=async()=>{
     for(const [key,gain] of beds)gain.setTargetAtTime(+(key===weather),context.currentTime,.08);
     lastWeather=weather
    }
+   if(live&&reel.error){failure='پخش فیلم قطع شد.';finish(true);return}
+   if(!live){
    const pixels=shot.frame(elapsed);
    const transition=Math.min(.65,shot.len*.4),remaining=shot.end-local;
    if(plan&&shots.length>1&&el('transition').value==='fade'&&remaining<transition&&(i+1<shots.length||until.checked)){
@@ -878,6 +1000,7 @@ recordButton.onclick=async()=>{
     for(let k=0;k<pixels.length;k++)pixels[k]+=(next[k]-pixels[k])*w
    }
    ctx.putImageData(new ImageData(pixels,600,400),0,0);
+   }
    const cueTime=until.checked&&analysis?elapsed%cycle:elapsed;
    video.render(ClipTimeline.current(cues,cueTime));
    if(elapsed>=cut&&seconds-cut>0.5&&recorder.state==='recording'){cut+=60;recorder.stop()}
@@ -886,6 +1009,13 @@ recordButton.onclick=async()=>{
    animation=requestAnimationFrame(draw)
   };
   bar.hidden=false;bar.removeAttribute('value');if(!until.checked)bar.max=seconds;
+  if(live){
+   reel.pause();reel.controls=false;reel.muted=true;reel.currentTime=0;
+   failure='پخش فیلم ممکن نشد. فیلم دیگری انتخاب کن.';
+   await reel.play();
+   if(document.hidden){finish(true);return}
+   failure='ضبط کامل نشد. فضای دستگاه را بررسی کن.'
+  }
   recorder.start(1000);started=context?context.currentTime:performance.now();for(const source of sources)source.start(started);stopButton.hidden=false;draw()
  }catch(e){finish(true)}
 }

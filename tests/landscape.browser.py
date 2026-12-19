@@ -205,6 +205,21 @@ with sync_playwright() as pw:
     print('Portrait width, height, soundtrack duration, caption pixels',checks)
     assert checks[:2]==[720,1280] and 2.15<checks[2]<3.2 and checks[3]>15
     assert page.evaluate('document.documentElement.scrollWidth<=360')
+    page.set_input_files('#footage',dict(name='source.webm',mimeType='video/webm',buffer=exported.value.path().read_bytes()))
+    page.wait_for_selector('#reel',state='visible',timeout=8000)
+    assert page.is_disabled('#story')
+    page.select_option('#frameShape','hd')
+    page.select_option('#framing','contain')
+    page.click('#previewFrame')
+    assert page.locator('#frameView canvas').get_attribute('width')=='1920'
+    page.click('#record')
+    page.wait_for_selector('#film',state='visible',timeout=18000)
+    with page.expect_download() as dub:page.click('#film')
+    assert dub.value.path().stat().st_size>10000
+    page.wait_for_function('document.querySelector("#finalPreview").videoWidth===1920',timeout=6000)
+    print('Local footage re-recorded at 1920x1080')
+    page.click('#removeFootage')
+    assert page.is_enabled('#story') and page.is_hidden('#reel')
     page.click('#removeTrack')
     assert page.is_enabled('#listen')
     page.goto('https://studio.test/index.html')
@@ -260,6 +275,14 @@ with sync_playwright() as pw:
     page.click('#audioRender')
     with page.expect_download() as mix:page.click('#result a')
     assert mix.value.path().stat().st_size>10000
+    page.set_input_files('#audioFile',dict(name='tone.wav',mimeType='audio/wav',buffer=test_song.getvalue()))
+    page.click('#singPanel summary')
+    page.click('#singNow')
+    page.get_by_text('فرکانس پایه',exact=False).wait_for(timeout=8000)
+    with page.expect_download() as harmony:page.click('#result a')
+    assert harmony.value.path().stat().st_size>10000
+    print('Learned melody',page.inner_text('#voiceInfo'))
+    assert page.evaluate('document.documentElement.scrollWidth<=360')
     page.click('#menu')
     page.click('[data-mode=search]')
     page.set_input_files('#localFiles',dict(name='poem.txt',mimeType='text/plain',buffer='غروب در جنگل'.encode()))
