@@ -10,11 +10,13 @@
 <link rel="icon" href="../icon.svg">
 <link rel="stylesheet" href="./studio.css">
 <script src="./local-search.js"></script>
+<script src="./phrases.js?v=1"></script>
+<script src="./assistant.js?v=1"></script>
 <script src="./reader.js?v=3"></script>
 <script src="./reason.js"></script>
 <script src="./sound.js"></script>
 <script type="module" src="./studio.js?v=20261219b"></script>
-<link rel="stylesheet" href="./shell.css?v=reader3"><script type="module" src="./shell.js?v=reader3"></script></head>
+<link rel="stylesheet" href="./shell.css?v=studio4"><script type="module" src="./shell.js?v=studio4"></script></head>
 <body>
 <header><a class="brand" href="../"><svg width="37" height="37" viewBox="0 0 40 40"><path fill="currentColor" d="M1 7l19 9 18-13-9 22-13 12 2-13z"/><path fill="#107e85" d="M18 24L38 3 23 25l-7 12z"/></svg>آزاد اندیشان</a><button id="menu" data-icon="menu" aria-label="همه ابزارها"></button></header>
 <main><dialog id="drawer"><div class="row"><strong>ابزارهای استودیو</strong><button id="closeMenu">بستن</button></div><nav aria-label="ابزارها" id="tools">
@@ -33,7 +35,8 @@
 <canvas id="wave" width="1160" height="256" aria-hidden="true"></canvas>
 <h1>چی بسازیم؟</h1>
 <div id="composer"><textarea id="idea" maxlength="8000" rows="2" placeholder="ایده‌ات را بنویس…" aria-label="ایده"></textarea>
-<div class="line"><button id="attach" data-icon="clip" aria-label="افزودن فایل"></button><input id="upload" type="file" accept="audio/*,.txt,.csv,.md,image/png,image/jpeg,image/webp,video/webm,video/mp4" hidden><button id="mic" data-icon="mic" aria-label="ضبط یا توقف صدا"></button><button id="send" data-icon="send" aria-label="انتخاب ابزار برای ایده"></button></div></div>
+<div class="line"><button id="attach" data-icon="clip" aria-label="افزودن فایل"></button><input id="upload" type="file" accept="audio/*,.txt,.csv,.md,image/png,image/jpeg,image/webp,video/webm,video/mp4" hidden><button id="mic" data-icon="mic" aria-label="ضبط یا توقف صدا"></button><button id="send" data-icon="send" aria-label="پاسخ یا انتخاب ابزار"></button></div></div>
+<div id="quickReply" aria-live="polite" hidden></div>
 <div class="shortcuts"><button data-go="chat" data-icon="chat">گفتگو</button><button data-go="image" data-icon="image">تصویر</button><button data-go="video" data-icon="video">ویدیو</button><button data-go="music" data-icon="music">موسیقی</button></div>
 <div class="row"><h2>پروژه‌های اخیر</h2><button data-page="projects">مشاهده همه</button></div><div id="recent"></div>
 </section>

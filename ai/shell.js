@@ -67,7 +67,7 @@ $('tools').addEventListener('click',e=>{
  const idea=$('idea').value.trim();
  $('readerPane').hidden=mode!=='chat';
  $('generateForm').hidden=mode==='chat'&&!$('ownerChat').checked;
- if(mode==='chat'&&idea)$('sourceQuestion').value=idea.slice(0,600);
+ if(mode==='chat'&&idea)$('sourceQuestion').value=idea.length<=600?idea:'';
  if(['image','video'].includes(mode)){
   show('visual');
   const configure=()=>{
@@ -88,10 +88,45 @@ $('tools').addEventListener('click',e=>{
  show('work');
  if(idea)$(mode==='numbers'?'numberQuestion':'prompt').value=idea
 });
+const quick=$('quickReply');
+const labels={chat:'پرسش از متن',image:'تصویر منظره',video:'فیلم منظره',music:'ساخت موسیقی',search:'جستجو در فایل',audio:'ویرایش صدا',numbers:'تحلیل عددی'};
+function reply(message,options=[],value=null){
+ quick.replaceChildren();quick.hidden=false;
+ const line=node('p',message);line.dir='auto';quick.append(line);
+ if(value!==null){
+  const output=node('output',value);output.dir='auto';quick.append(output)
+ }
+ for(const mode of options){
+  if(!Object.hasOwn(labels,mode))continue;
+  const b=node('button',labels[mode]);b.className='secondary';b.onclick=()=>go(mode);quick.append(b)
+ }
+}
+$('idea').oninput=()=>{quick.hidden=true;quick.replaceChildren()};
+$('idea').onkeydown=e=>{
+ if(e.key==='Enter'&&(e.ctrlKey||e.metaKey)&&!e.isComposing){e.preventDefault();$('send').click()}
+};
 $('send').onclick=()=>{
  const q=$('idea').value.trim();
  if(!q){$('idea').focus();return}
- go(/فیلم|وید[یئ]و|کلیپ|video/i.test(q)?'video':/تصویر|عکس|پوستر|image/i.test(q)?'image':/موسیقی|آهنگ|ترانه|موزیک|music/i.test(q)?'music':/میانگین|جمع|اختلاف/.test(q)?'numbers':/جست|search/i.test(q)?'search':'chat')
+ const {intent,answer,greet,candidates,suggestion}=StudioAssistant.route(q);
+ const en=/[a-z]/i.test(q)&&!/[آ-ی]/.test(q);
+ if(intent==='calculation')return reply(en?'On-device calculation':'محاسبه روی دستگاه',[],answer);
+ if(greet)return reply(en?'Hello! I can compare documents, calculate or help you edit audio.':'سلام! می‌تونی چند متن رو مقایسه کنی، همین‌جا محاسبه انجام بدی یا صدای آهنگت رو تنظیم کنی.',['chat','audio','numbers']);
+ if(intent==='chat'&&/^(چطور|چگونه|راهنمای|آموزش|how (to|do))/i.test(q)){
+  if(/فیلم|وید[یئ]و|کلیپ|video|movie/i.test(q))return reply('برای ساخت منظرهٔ متحرک، فایل مدل اختصاصی را انتخاب کن. زمان روز و آب‌وهوا را بنویس، مدت ضبط یا توقف دستی را انتخاب کن و «ضبط فیلم» را بزن.',['video']);
+  if(/صدا|آهنگ|موسیقی|audio|music/i.test(q))return reply('برای ویرایش، فایل صوتی را انتخاب کن و زیر و بمی یا سرعت را تغییر بده. برای قطعهٔ جدید، در بخش موسیقی حال‌وهوا و آوا را انتخاب کن.',['audio','music']);
+  if(/گفتگو|منبع|خلاصه|مقایسه|متن/.test(q))return reply('در گفتگو متن را وارد کن یا چند فایل متنی انتخاب کن. بعد از پرسش، روی شمارهٔ جمله بزن تا منبع پاسخ را ببینی.',['chat'])
+ }
+ if(intent==='voice_conversion')return reply('تبدیل هویت خواننده فعال نیست. می‌تونی زیر و بمی، سرعت و بلندی صدا رو تنظیم کنی.',['audio']);
+ if(intent==='clarify'){
+  const choices=candidates||[...new Set([suggestion,'chat','search','audio'])];
+  return reply(en?'Choose a tool to continue.':'کدوم ابزار رو می‌خوای؟',choices)
+ }
+ if(intent==='search'&&/اینترنت|وب |اخبار|آب و هوا|online|news|web |weather/i.test(q))
+  return reply('جستجوی زندهٔ وب فعال نیست. می‌تونی در فایل‌های خودت جستجو کنی.',['search','chat']);
+ if(intent==='chat'&&q.length>600)return reply('سؤال از متن حداکثر ۶۰۰ نویسه است. برای بررسی متن طولانی، آن را در بخش متن مرجع وارد کن.',['chat']);
+ if(intent==='music'&&/شاد|پر انرژی|happy|upbeat|غمگین|آرام|calm|sad/i.test(q))$('localMood').value=/شاد|پر انرژی|happy|upbeat/i.test(q)?'day':'dusk';
+ go(intent)
 };
 function setFiles(id,files){
  const dt=new DataTransfer();for(const f of files)dt.items.add(f);

@@ -97,7 +97,7 @@ with sync_playwright() as pw:
     # Serve local Studio files under a test origin, with all remote services unavailable.
     def local(route):
         name=route.request.url.split('?')[0].split('/')[-1]
-        if name in ['film.html','reader.js','reason.js','index.html','studio.css','sound.js','local-search.js','studio.js','shell.js','shell.css']:
+        if name in ['film.html','assistant.js','phrases.js','reader.js','reason.js','index.html','studio.css','sound.js','local-search.js','studio.js','shell.js','shell.css']:
             route.fulfill(path=Path.cwd()/'ai'/name)
         else:route.abort()
     page.route('**/*',local)
@@ -127,6 +127,17 @@ with sync_playwright() as pw:
     assert page.is_visible('#modelBox') and page.evaluate("localStorage.getItem('azad.landscape.v7')") is None
     page.goto('https://studio.test/index.html')
     assert page.is_visible('#idea') and page.evaluate('document.documentElement.scrollWidth<=360')
+    page.fill('#idea','حاصل ۱۲×(۵+۳)؟')
+    page.click('#send')
+    assert page.inner_text('#quickReply output')=='96'
+    page.fill('#idea','یک عکس و یک فیلم بساز')
+    page.click('#send')
+    assert page.locator('#quickReply button').count()==2
+    page.fill('#idea','سرعت آهنگ را تنظیم کن')
+    page.click('#send')
+    assert page.is_visible('#audioPane')
+    page.click('#dock [data-page=home]')
+    page.fill('#idea','')
     page.click('[data-go=chat]')
     page.click('#readExample')
     page.click('#askLocal button[type=submit]')
