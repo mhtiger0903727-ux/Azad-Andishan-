@@ -31,3 +31,9 @@ assert.equal(engine.route('۴۵ تقسیم بر ۹ چند می‌شه؟').answer
 assert.doesNotMatch(engine.dialogue().answer('اسمم چیه؟').text,/محمد/);
 talk.reset();
 assert.doesNotMatch(talk.answer('اسمم چیه؟').text,/محمد/);
+assert.match(talk.answer('بهم بگو چه کارایی میتونی انجام بدی؟').text,/کوک/);
+assert.match(talk.answer('اسمم محمده').text,/محمد!/);
+assert.match(talk.answer('اسمم ستاره').text,/ستاره!/);
+assert.match(talk.answer('یه سوال ازم بپرس').text,/آهنگ/);
+assert.match(talk.answer('اسمشو می‌ذاشتم کوه عشق').text,/«کوه عشق»/);
+assert.equal(talk.answer('آروم').mood,'dusk');
