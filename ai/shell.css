@@ -41,3 +41,9 @@ dialog{border:1px solid var(--line);border-radius:18px;width:min(420px,95vw)}dia
 #quickReply p{margin:0;color:var(--muted);font-size:.92em}
 #quickReply output{display:block;color:var(--accent);font-size:1.55em;font-weight:700;unicode-bidi:isolate}
 #quickReply button{font-size:.85em;margin:8px 0 0 6px;padding:6px 10px}
+#audioPane details{border:1px solid var(--line);border-radius:14px;padding:12px;margin:14px 0;min-width:0}
+#audioPane summary{cursor:pointer;color:var(--accent);padding-block:8px;font-weight:bold}
+#audioPane :is(button,input,summary),#result :is(button,a){scroll-margin-block:72px calc(105px + env(safe-area-inset-bottom))}
+#tuneInfo,#voiceInfo{display:block;float:none;clear:both;direction:rtl;overflow-wrap:anywhere;line-height:1.9;margin-top:8px}
+#audioPane progress{width:100%;accent-color:var(--accent)}
+#audioPane details button{margin-top:10px}
