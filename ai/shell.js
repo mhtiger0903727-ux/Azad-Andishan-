@@ -142,9 +142,17 @@ function respond(q,response){
   const button=node('button',labels[id]);button.className='secondary';
   button.onclick=()=>{
    if(id==='projects'){show('projects');return}
+   if(id==='microphone'){
+    $('mic').scrollIntoView({block:'center'});$('mic').focus();
+    tell('برای ضبط خودت روی میکروفون بزن.');return
+   }
    if(response.mood)$('localMood').value=response.mood;
    go(id);
-   if(id==='audio')$('tunePanel').open=true;
+   if(id==='audio'){
+    const pitch=(response.skill||response.guide)==='pitch';
+    $('tunePanel').open=!pitch;
+    if(pitch)$('pitch').scrollIntoView({block:'center'})
+   }
    if(id==='video'){
     const open=()=>{
      const d=scene.contentDocument;
@@ -161,7 +169,7 @@ function respond(q,response){
  $('idea').value='';list.scrollTop=list.scrollHeight;
  $('composer').scrollIntoView({block:'nearest'})
 }
-const labels={projects:'گالری من',chat:'پرسش از متن',image:'تصویر منظره',video:'فیلم منظره',music:'ساخت موسیقی',search:'جستجو در فایل',audio:'ویرایش صدا',numbers:'تحلیل عددی'};
+const labels={microphone:'جای میکروفون',projects:'گالری من',chat:'پرسش از متن',image:'تصویر منظره',video:'فیلم منظره',music:'ساخت موسیقی',search:'جستجو در فایل',audio:'ویرایش صدا',numbers:'تحلیل عددی'};
 function reply(message,options=[],value=null){
  quick.replaceChildren();quick.hidden=false;
  const line=node('p',message);line.dir='auto';quick.append(line);
