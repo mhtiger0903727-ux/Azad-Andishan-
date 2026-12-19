@@ -446,3 +446,49 @@ $('singNow').onclick=async()=>{
  }catch(err){info.textContent=err.message;message('اجرای ملودی انجام نشد.')}
  finally{running=false;$('singNow').disabled=false;updateAvailability()}
 };
+
+for(const [slider,output] of [['tuneStrength','tuneValue'],['backGain','backValue']]){
+ $(slider).oninput=()=>{$(output).textContent=Number($(slider).value).toLocaleString('fa-IR')+'٪'}
+}
+$('dropBacking').onclick=()=>{$('instrumental').value=''};
+$('tuneNow').onclick=async()=>{
+ if(running)return;
+ const voice=$('audioFile').files[0],music=$('instrumental').files[0];
+ const info=$('tuneInfo'),bar=$('tuneProgress');
+ if(!voice){info.textContent='اول صدای خودت را در کادر بالای صفحه انتخاب کن.';return}
+ const options={score:$('tuneScore').value,bpm:+$('tuneBpm').value,strength:+$('tuneStrength').value/100,gain:+$('backGain').value/100};
+ let last=0;
+ options.progress=async fraction=>{
+  bar.value=Math.floor(100*fraction);
+  if(performance.now()-last>40){await new Promise(r=>setTimeout(r,0));last=performance.now()}
+ };
+ running=true;updateAvailability();$('tuneNow').disabled=true;
+ bar.hidden=false;bar.value=0;info.textContent='در حال تحلیل صدای تو…';
+ try{
+  AzadTune.notes(options.score);
+  async function decode(file){
+   if(file.size>60*1024*1024)throw Error('برای هر فایل حداکثر ۶۰ مگابایت انتخاب کن.');
+   const ctx=new OfflineAudioContext(1,1,24000);
+   const buf=await ctx.decodeAudioData(await file.arrayBuffer());
+   if(buf.duration>600)throw Error('برای حافظهٔ دستگاه فایل تا ۱۰ دقیقه انتخاب کن.');
+   const mono=buf.getChannelData(0);
+   if(buf.numberOfChannels>=2){
+    const right=buf.getChannelData(1);
+    for(let i=0;i<mono.length;i++)mono[i]=(mono[i]+right[i])*.5
+   }
+   return mono
+  }
+  const input=await decode(voice);
+  if(music)options.backing=await decode(music);
+  const {out,voiced,limited,tuned}=await AzadTune.process(input,options);
+  const blob=new Blob([AzadSound.wav(out)],{type:'audio/wav'});
+  clearOutput();blobUrl=audioOutput(blob);
+  const player=node('audio'),link=node('a','دانلود میکس WAV');
+  player.controls=true;player.src=link.href=blobUrl;
+  link.download=voice.name.replace(/\.[^.]+$/,'')+'-mix.wav';
+  $('result').append(player,link);
+  info.textContent=voiced.toFixed(2)+' ثانیه صدای نت‌دار · '+(options.strength?tuned:0).toFixed(2)+' ثانیه برای کوک'+(limited&&options.strength?' · '+limited.toFixed(2)+' ثانیه خارج از دامنهٔ تغییر کامل':'');
+  message('میکس آماده است. می‌توانی آن را پخش کنی یا به فیلم‌ساز بفرستی.')
+ }catch(err){info.textContent=err.message||'خواندن صدا ممکن نشد.'}
+ finally{bar.hidden=true;running=false;$('tuneNow').disabled=false;updateAvailability()}
+};

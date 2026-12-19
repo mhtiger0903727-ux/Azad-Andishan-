@@ -99,7 +99,7 @@ with sync_playwright() as pw:
     # Serve local Studio files under a test origin, with all remote services unavailable.
     def local(route):
         name=route.request.url.split('?')[0].split('/')[-1]
-        if name in ['film.html','assistant.js','phrases.js','reader.js','reason.js','index.html','studio.css','sound.js','local-search.js','studio.js','shell.js','shell.css']:
+        if name in ['film.html','assistant.js','phrases.js','reader.js','reason.js','index.html','studio.css','sound.js','tune.js','local-search.js','studio.js','shell.js','shell.css']:
             route.fulfill(path=Path.cwd()/'ai'/name)
         else:route.abort()
     page.route('**/*',local)
@@ -276,6 +276,22 @@ with sync_playwright() as pw:
     with page.expect_download() as mix:page.click('#result a')
     assert mix.value.path().stat().st_size>10000
     page.set_input_files('#audioFile',dict(name='tone.wav',mimeType='audio/wav',buffer=test_song.getvalue()))
+    page.click('#tunePanel summary')
+    page.fill('#tuneScore','C9')
+    page.click('#tuneNow')
+    page.get_by_text('نت شمارهٔ',exact=False).wait_for(timeout=5000)
+    page.fill('#tuneScore','A4 - C5')
+    page.fill('#tuneBpm','60')
+    page.set_input_files('#instrumental',dict(name='base.wav',mimeType='audio/wav',buffer=test_song.getvalue()))
+    page.click('#tuneNow')
+    page.get_by_text('ثانیه صدای نت‌دار',exact=False).wait_for(timeout=8000)
+    with page.expect_download() as tuned:page.click('#result a')
+    with wave.open(str(tuned.value.path()),'rb') as result:
+        assert result.getframerate()==24000 and result.getnframes()==60000
+        print('Tuned vocal mix samples',result.getnframes())
+    page.click('#dropBacking')
+    assert not page.input_value('#instrumental')
+    assert page.evaluate('document.documentElement.scrollWidth<=360')
     page.click('#singPanel summary')
     page.click('#singNow')
     page.get_by_text('فرکانس پایه',exact=False).wait_for(timeout=8000)

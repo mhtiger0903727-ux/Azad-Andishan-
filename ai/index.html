@@ -14,8 +14,9 @@
 <script src="./assistant.js?v=1"></script>
 <script src="./reader.js?v=3"></script>
 <script src="./reason.js"></script>
+<script src="./tune.js?v=1"></script>
 <script src="./sound.js?v=11"></script>
-<script type="module" src="./studio.js?v=11"></script>
+<script type="module" src="./studio.js?v=13"></script>
 <link rel="stylesheet" href="./shell.css?v=studio4"><script type="module" src="./shell.js?v=clip12"></script></head>
 <body>
 <header><a class="brand" href="../"><svg width="37" height="37" viewBox="0 0 40 40"><path fill="currentColor" d="M1 7l19 9 18-13-9 22-13 12 2-13z"/><path fill="#107e85" d="M18 24L38 3 23 25l-7 12z"/></svg>آزاد اندیشان</a><button id="menu" data-icon="menu" aria-label="همه ابزارها"></button></header>
@@ -132,6 +133,23 @@
 <section class="panel" id="audioPane" hidden>
 <h2>تنظیم فایل صوتی</h2><p class="hint">فایل آهنگ را در همین دستگاه پردازش و خروجی WAV دریافت کن. کنترل زیر و بمی روی کل فایل اثر می‌گذارد؛ این ابزار جایگزین مدل تبدیل هویت صدای خواننده نیست.</p>
 <form id="audioForm"><label for="audioFile">فایل موسیقی</label><input id="audioFile" type="file" accept="audio/*,.wav,.mp3,.m4a,.flac,.ogg" required>
+<details id="tunePanel"><summary>کوک خوانندگی و میکس با آهنگ</summary>
+<p>بالا صدای تنها و بدون ساز را انتخاب کن. ریتم، واژه‌ها و طول ضبط خودت حفظ می‌شود. از ابتدای ضرب اول بخوان.</p>
+<label for="tuneScore">نت هر ضرب · خالی برای کوک خودکار</label>
+<textarea id="tuneScore" maxlength="8000" rows="2" dir="ltr" placeholder="A3 C4 E4 - D4 C4 B3 A3"></textarea>
+<p>الگو تکرار می‌شود. «-» همان صدای اصلی را نگه می‌دارد. کوک خودکار هر بخش را به نزدیک‌ترین نیم‌پرده می‌برد.</p>
+<label for="tuneBpm">ضرب در دقیقه</label><input id="tuneBpm" type="number" min="40" max="200" value="90">
+<label for="tuneStrength">شدت کوک <output id="tuneValue">۷۵٪</output></label>
+<input id="tuneStrength" type="range" min="0" max="100" value="75">
+<label for="instrumental">آهنگ بی‌کلام اختیاری · هم‌زمان از آغاز ضبط</label>
+<input type="file" id="instrumental" accept="audio/*,.wav,.mp3,.m4a">
+<button type="button" class="secondary" id="dropBacking">حذف آهنگ همراه</button>
+<label for="backGain">بلندی آهنگ <output id="backValue">۴۰٪</output></label><input id="backGain" type="range" min="0" max="100" value="40">
+<p>خروجی تک‌کاناله و به طول صدای توست. نت‌های خیلی دور محدود می‌شوند. اگر ذخیرهٔ خودکار روشن باشد، خروجی در گالری حسابت هم ذخیره می‌شود.</p>
+<button type="button" class="primary" id="tuneNow">کوک و ساخت میکس</button>
+<progress id="tuneProgress" hidden max="100" value="0"></progress>
+<output id="tuneInfo" aria-live="polite"></output>
+</details>
 <details id="singPanel"><summary>ملودی با آوای خودم</summary>
 <p>در فایل بالا یک «آ» با نت ثابت و بدون ساز انتخاب کن. ۲ تا ۵ ثانیه کافی است. از ۲۰ ثانیهٔ اول برای یادگیری رنگ آوا روی دستگاه استفاده می‌شود. فقط آوای کشیده اجرا می‌شود.</p>
 <label for="score">نت‌ها · هر نت یک ضرب، خط تیره برای سکوت</label>
