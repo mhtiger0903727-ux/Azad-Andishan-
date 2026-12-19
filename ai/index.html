@@ -10,6 +10,7 @@
 <link rel="icon" href="../icon.svg">
 <link rel="stylesheet" href="./studio.css">
 <script src="./local-search.js"></script>
+<script src="./reason.js"></script>
 <script src="./sound.js"></script>
 <script type="module" src="./studio.js"></script>
 </head>
@@ -22,6 +23,7 @@
 <nav aria-label="ابزارها" id="tools">
 <button data-mode="auto" aria-pressed="false" type="button">✧ انتخاب خودکار ابزار</button>
 <button data-mode="chat" aria-pressed="true" type="button">✦ گفتگو و تحلیل</button>
+<button data-mode="numbers" aria-pressed="false" type="button">∑ تحلیل عددی</button>
 <button data-mode="search" aria-pressed="false" type="button">⌕ جستجوی هوشمند</button>
 <button data-mode="knowledge" aria-pressed="false" type="button">▤ موتور دانش</button>
 <button data-mode="image" aria-pressed="false" type="button">▧ ساخت تصویر</button>
@@ -30,6 +32,19 @@
 <button data-mode="audio" aria-pressed="false" type="button">≋ تنظیم فایل صوتی</button>
 </nav>
 <div class="workspace">
+<section class="panel" id="numberPane" hidden>
+<h2>تحلیل عددی با ارجاع به منابع</h2>
+<p class="hint">برای بررسی یک عنوان یا جمع، اختلاف، میانگین و مقایسهٔ دو عنوان، از اعداد صحیح با واحد یکسان استفاده کن. داده‌ها روی دستگاه می‌مانند.</p>
+<form id="numberForm" autocomplete="off">
+<label for="numberFacts">هر خط یک منبع | عنوان | عدد</label>
+<textarea id="numberFacts" rows="5" maxlength="12000" required placeholder="گزارش اول | فروش شنبه | ۱۲۰&#10;گزارش دوم | فروش یکشنبه | ۹۰"></textarea>
+<label for="numberQuestion">سؤال</label>
+<input id="numberQuestion" maxlength="300" required placeholder="جمع فروش شنبه و فروش یکشنبه چقدر است؟">
+<p class="hint">حداقل دو نام منبع لازم است. برنامه فقط داده‌های واردشده را بررسی می‌کند.</p>
+<button type="button" class="secondary" id="numberExample">درج نمونه</button>
+<button type="submit" class="primary" id="numberSubmit">تحلیل روی دستگاه</button>
+</form>
+</section>
 <section class="panel" id="remotePane">
 <h2 id="modeTitle">گفتگو و تحلیل</h2>
 <form id="generateForm">

@@ -110,3 +110,19 @@ test('structured analysis displays contradiction and source lines without genera
   assert.equal(nodes.result.children[0].children[2].textContent,'fact | budget | 10');
   assert.ok(requests.every(p=>p.action!=='generate'));
 });
+
+test('local numerical analysis requires no account, preserves the input and never posts data',async()=>{
+ const {nodes,requests,ctx}=await harness();
+ vm.runInContext(readFileSync(new URL('../ai/reason.js',import.meta.url),'utf8'),ctx);
+ vm.runInContext("authorized=false; selectMode('numbers')",ctx);
+ const n=requests.length;
+ nodes.numberExample.events.click();
+ nodes.numberForm.events.submit({preventDefault(){}});
+ assert.equal(nodes.result.children[0].textContent,'120 + 90 = 210');
+ nodes.numberFacts.value+='\nگزارش سوم | فروش شنبه | ۴۲';
+ nodes.numberFacts.events.input();
+ assert.equal(nodes.result.children.length,0);
+ nodes.numberForm.events.submit({preventDefault(){}});
+ assert.match(nodes.resultStatus.textContent,/متفاوت/);
+ assert.equal(requests.length,n);
+});

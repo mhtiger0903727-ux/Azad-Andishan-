@@ -14,7 +14,7 @@ function selectMode(next){
   mode=next;
   for(const b of document.querySelectorAll('[data-mode]'))b.setAttribute('aria-pressed',String(b.dataset.mode===mode));
   $('localSearchPane').hidden=mode!=='search';
-  $('remotePane').hidden=mode==='audio';$('audioPane').hidden=mode!=='audio';
+  $('numberPane').hidden=mode!=='numbers';$('remotePane').hidden=mode==='audio'||mode==='numbers';$('audioPane').hidden=mode!=='audio';
   $('modeTitle').textContent=titles[mode]||'';
   $('chatOptions').hidden=mode!=='chat';$('imageOptions').hidden=mode!=='image';$('videoOptions').hidden=mode!=='video';$('musicOptions').hidden=mode!=='music';
   $('promptLabel').textContent=mode==='music'?'سبک، احساس، سازها و ویژگی‌های صدا':mode==='video'?'شرح صحنه و حرکت':mode==='image'?'شرح تصویر':'درخواست شما';
@@ -33,6 +33,8 @@ function updateAvailability(){
   $('engineHint').textContent=available?(authorized?(mode==='auto'?'ابزار مناسب پیشنهاد می‌شود؛ هیچ کاری بدون تأیید شما اجرا نمی‌شود.':'موتور آماده دریافت درخواست است.'):'برای استفاده از این موتور وارد حساب مالک شوید.'):'این قابلیت هنوز روی موتور اختصاصی فعال نشده است.';
   $('generate').disabled=running||!authorized||!available;$('audioRender').disabled=running;$('localMusic').disabled=running;$('lookupLocal').disabled=running;
   for(const b of document.querySelectorAll('[data-mode]'))b.disabled=running;
+  $('numberSubmit').disabled=running;
+  $('numberExample').disabled=running||!!($('numberFacts').value||$('numberQuestion').value);
   $('clear').disabled=running;$('logout').disabled=running;$('resume').hidden=!pending||running||!authorized;
   const memoryAvailable=authorized&&info?.memory===true;
   $('memoryPanel').hidden=!memoryAvailable;
@@ -174,6 +176,29 @@ async function poll(){
   }
   message('پردازش هنوز پایان نیافته؛ وضعیت را دوباره بررسی کنید.');
 }
+function refreshNumbers(){
+  $('numberExample').disabled=running||!!($('numberFacts').value||$('numberQuestion').value);
+  if(mode==='numbers'){clearOutput();message('برای بررسی داده‌های جدید، تحلیل را اجرا کن.');}
+}
+for(const id of ['numberFacts','numberQuestion'])$(id).addEventListener('input',refreshNumbers);
+$('numberExample').addEventListener('click',()=>{
+  if($('numberFacts').value||$('numberQuestion').value)return;
+  $('numberFacts').value='گزارش اول | فروش شنبه | ۱۲۰\nگزارش دوم | فروش یکشنبه | ۹۰';
+  $('numberQuestion').value='جمع فروش شنبه و فروش یکشنبه چقدر است؟';
+  refreshNumbers();
+});
+$('numberForm').addEventListener('submit',e=>{
+  e.preventDefault();if(running||mode!=='numbers')return;
+  clearOutput();
+  try{
+    const r=AzadReason.run($('numberQuestion').value,$('numberFacts').value);
+    message(r.text);
+    if(r.formula){const formula=node('strong',r.formula);formula.dir='ltr';$('result').append(formula);}
+    if(r.matches.length)$('result').append(node('h3','ردیف‌های مرتبط'));
+    for(const m of r.matches)$('result').append(node('p','خط '+m.line+' — '+m.text));
+  }catch(err){message(err instanceof ReferenceError?'ابزار تحلیل بارگذاری نشد. صفحه را تازه کن.':err.message);}
+  $('resultStatus').scrollIntoView?.({block:'nearest'});
+});
 $('generateForm').addEventListener('submit',async e=>{
   e.preventDefault();if(running||!authorized||!modeAvailable())return;
   pending=null;running=true;updateAvailability();clearOutput();message('در حال ارسال درخواست…');

@@ -88,7 +88,7 @@ with sync_playwright() as pw:
     # Serve local Studio files under a test origin, with all remote services unavailable.
     def local(route):
         name=route.request.url.split('/')[-1]
-        if name in ['film.html','index.html','studio.css','sound.js','local-search.js','studio.js']:
+        if name in ['film.html','reason.js','index.html','studio.css','sound.js','local-search.js','studio.js']:
             route.fulfill(path=Path.cwd()/'ai'/name)
         else:route.abort()
     page.route('**/*',local)
@@ -134,4 +134,15 @@ with sync_playwright() as pw:
     page.click('#lookupLocal')
     page.wait_for_selector('#result p',timeout=8000)
     assert 'غروب در جنگل' in page.inner_text('#result')
+    page.click('[data-mode=numbers]')
+    page.click('#numberExample')
+    page.click('#numberSubmit')
+    assert '120 + 90 = 210' in page.inner_text('#result')
+    assert page.locator('#result p').count()==2
+    data=page.input_value('#numberFacts')
+    page.fill('#numberFacts',data+'\nگزارش سوم | فروش شنبه | ۱۱۱')
+    page.click('#numberSubmit')
+    assert 'متفاوت' in page.inner_text('#resultStatus')
+    assert page.locator('#result strong').count()==0
+    assert page.evaluate('document.documentElement.scrollWidth<=360')
     browser.close()
