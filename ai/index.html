@@ -37,7 +37,12 @@
 <div class="row"><h2>پروژه‌های اخیر</h2><button data-page="projects">مشاهده همه</button></div><div id="recent"></div>
 </section>
 <section id="projects" hidden><div class="row"><h1>گالری من</h1><button id="refresh">تازه‌سازی</button></div>
-<p id="who"></p><a id="signin" href="../">ورود از سایت با گزینهٔ ماندن در حساب</a>
+<p id="who"></p><div id="signin"><form class="panel" id="memberLogin">
+<label>ایمیل حساب<input autocomplete="username" type="email" required id="memberEmail"></label>
+<label>رمز عبور<input autocomplete="current-password" type="password" required id="memberPass"></label>
+<button type="button" id="reveal">نمایش رمز</button><button type="submit" id="enterGallery" disabled class="primary">ورود موقت به گالری</button>
+</form><form id="memberMfa" hidden><label>رمزساز<select id="memberFactor"></select></label><label>کد یک‌بارمصرف<input id="memberCode" required inputmode="numeric" pattern="[0-9]{6}" maxlength="6" autocomplete="one-time-code"></label><button>تأیید ورود</button></form>
+<a href="../">ثبت‌نام یا بازیابی رمز در سایت</a></div><button hidden id="leaveGallery">خروج از حساب گالری</button>
 <div id="private" hidden><label class="check-line"><input id="autoSave" type="checkbox">ذخیرهٔ خودکار خروجی‌های محلی و توضیحات در گالری خصوصی حسابم</label>
 <p class="hint">هر فایل تا ۵۰ مگابایت. فیلم‌های طولانی در چند بخش ذخیره می‌شوند.</p>
 <div class="line"><input id="filter" type="search" placeholder="جستجو در پروژه‌ها"><select id="category" aria-label="نوع پروژه"><option value="">همه</option><option value="favorite">علاقه‌مندی</option><option value="image">عکس</option><option value="video">فیلم</option><option value="audio">صوت</option><option value="text">متن</option></select></div>

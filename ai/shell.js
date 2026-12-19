@@ -120,6 +120,7 @@ $('mic').onclick=async()=>{
  }catch{stream?.getTracks().forEach(t=>t.stop());tell('ضبط صدا در دسترس نیست. مجوز میکروفون را بررسی کن.')}
  finally{$('mic').disabled=false}
 };
+let temporary=false;
 let db,owner='',rows=[],epoch=0,serial=0,pending=null;
 const urls=new Set();
 const table=()=>db.from('studio_gallery'),bucket=()=>db.storage.from('studio-gallery');
@@ -134,7 +135,7 @@ function account(user){
   $('autoSave').checked=!!id&&get('auto.'+id)==='true';
   render()
  }
- $('private').hidden=!id;$('signin').hidden=!!id;
+ $('leaveGallery').hidden=!id; $('private').hidden=!id;$('signin').hidden=!!id;
  $('who').textContent=id?user.email:'برای دسترسی به پروژه‌های خصوصی وارد حساب عضو شو.';
  if(!id)$('recent').textContent='برای دیدن گالری، وارد حساب عضو شو.';
  else refresh()
@@ -248,20 +249,64 @@ window.addEventListener('message',e=>{
  offer(e.data.blob,(e.data.blob.type.startsWith('video')?'فیلم ':'تصویر ')+new Date().toLocaleString('fa-IR'),e.data.prompt,true)
 });
 account(null);
+$('reveal').onclick=()=>{
+ const password=$('memberPass');
+ password.type=password.type==='password'?'text':'password';
+ $('reveal').textContent=password.type==='password'?'نمایش رمز':'پنهان کردن رمز'
+};
+$('leaveGallery').onclick=async()=>{
+ if(!temporary&&!confirm('از حساب عضو در این مرورگر هم خارج می‌شوی. ادامه می‌دهی؟'))return;
+ const result=await db.auth.signOut({scope:'local'});
+ if(result.error)tell('خروج کامل نشد. اتصال را بررسی کن.');else location.reload()
+};
+$('memberLogin').onsubmit=async e=>{
+ e.preventDefault();$('enterGallery').disabled=true;
+ try{
+  if(!temporary){location.reload();return}
+  requireOK(await db.auth.signInWithPassword({email:$('memberEmail').value.trim(),password:$('memberPass').value}));
+  await verify()
+ }catch{tell('ورود انجام نشد. ایمیل، رمز و تأیید حساب را بررسی کن.')}
+ finally{$('memberPass').value='';$('enterGallery').disabled=false}
+};
+$('memberMfa').onsubmit=async e=>{
+ e.preventDefault();
+ try{
+  requireOK(await db.auth.mfa.challengeAndVerify({factorId:$('memberFactor').value,code:$('memberCode').value}));
+  await verify()
+ }catch{tell('کد تأیید پذیرفته نشد.')}
+ finally{$('memberCode').value=''}
+};
+async function verify(){
+ const rev=epoch;
+ const user=requireOK(await db.auth.getUser()).user;
+ const level=requireOK(await db.auth.mfa.getAuthenticatorAssuranceLevel());
+ if(rev!==epoch)return;
+ if(level.nextLevel==='aal2'&&level.currentLevel!=='aal2'){
+  const factors=requireOK(await db.auth.mfa.listFactors()).totp;
+  $('memberFactor').replaceChildren(...factors.map(f=>new Option(f.friendly_name||'رمزساز',f.id)));
+  $('memberLogin').hidden=true;$('memberMfa').hidden=false;return
+ }
+ if(!user?.email_confirmed_at)throw Error();
+ account(user)
+}
 async function connect(){
  try{
   const mod=await import('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/+esm');
-  db=mod.createClient(base,key,{auth:{storageKey:'azad-member-auth-v2',detectSessionInUrl:false}});
+  const storageKey='azad-member-auth-v2';
+  temporary=true;
+  try{temporary=!localStorage.getItem(storageKey)}catch{}
+  db=mod.createClient(base,key,{auth:{storageKey:temporary?'azad-gallery-temp':storageKey,persistSession:!temporary,detectSessionInUrl:false}});
   db.auth.onAuthStateChange((event,session)=>{
-   const user=session?.user;
-   if(!user){account(null);return}
-   if(owner&&owner!==user.id){location.reload();return}
-   if(!owner)setTimeout(async()=>{
-    const rev=epoch;
-    const {data}=await db.auth.getUser();
-    if(epoch===rev&&data.user?.id===user.id)account(data.user)
-   },0)
-  })
+   if(!session){if(owner)location.reload();else account(null);return}
+   if(owner&&owner!==session.user.id){location.reload();return}
+   if(!temporary&&!owner)setTimeout(()=>verify().catch(()=>tell('نشست عضو را از سایت بررسی کن.')),0)
+  });
+  if(temporary)$('enterGallery').disabled=false;
+  else{
+   $('memberLogin').hidden=true;
+   const session=requireOK(await db.auth.getSession()).session;
+   if(!session){$('who').textContent='نشست معتبر نیست. از سایت دوباره وارد شو.'}
+  }
  }catch{$('who').textContent='گالری به اتصال اینترنت نیاز دارد.'}
 }
 connect();

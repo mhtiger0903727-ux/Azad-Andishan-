@@ -78,8 +78,16 @@ with sync_playwright() as pw:
     assert page.is_disabled('#duration')
     page.click('#record')
     page.wait_for_timeout(800)
+    # Advance only the elapsed-time display to exercise a segment boundary with real codecs.
+    page.evaluate("() => {const clock=performance.now.bind(performance); performance.now=()=>clock()+60000}")
+    page.wait_for_selector('#parts a',timeout=15000)
+    page.wait_for_timeout(1100)
     page.click('#stop')
     page.wait_for_selector('#film',state='visible',timeout=15000)
+    assert '۲' in page.inner_text('#film') or '2' in page.inner_text('#film')
+    for selector in ['#parts a','#film']:
+        with page.expect_download() as segment:page.click(selector)
+        assert segment.value.path().stat().st_size>1000
     assert page.is_enabled('#record')
     page.goto((Path.cwd()/'ai/film.html').as_uri())
     page.set_input_files('#models',str(Path(sys.argv[1]).parent/'azad-models-v7.json'))
@@ -157,4 +165,47 @@ with sync_playwright() as pw:
     assert 'متفاوت' in page.inner_text('#resultStatus')
     assert page.locator('#result strong').count()==0
     assert page.evaluate('document.documentElement.scrollWidth<=360')
+    # Exercise the gallery UI offline with an in-memory SDK test double.
+    def sdk(route):
+        route.fulfill(headers={'Access-Control-Allow-Origin':'*'},content_type='application/javascript',body="""
+          export function createClient(){
+            let rows=[],files={},listener;
+            const ok=data=>({data});
+            return {auth:{
+              onAuthStateChange(fn){listener=fn;fn('INITIAL_SESSION',null)},
+              signInWithPassword:async()=>ok({}),
+              getUser:async()=>ok({user:{id:'tester',email:'studio@example.invalid',email_confirmed_at:'today'}}),
+              mfa:{getAuthenticatorAssuranceLevel:async()=>ok({nextLevel:'aal1',currentLevel:'aal1'})}
+            },from:()=>({
+              select(){return this},order(){return this},range(){return ok(rows.slice())},
+              insert(row){rows.push({...row,created_at:new Date().toISOString()});return ok(null)},
+              update(patch){return {eq:(_,id)=>ok(Object.assign(rows.find(r=>r.id===id),patch))}},
+              delete(){return {eq:(_,id)=>ok(rows=rows.filter(r=>r.id!==id))}}
+            }),storage:{from:()=>({
+              upload:(name,file)=>ok(files[name]=file),download:name=>ok(files[name]),
+              remove:([name])=>ok(delete files[name])
+            })}}
+          }""")
+    page.route('https://cdn.jsdelivr.net/**',sdk)
+    page.reload()
+    page.click('#dock [data-page=projects]')
+    page.fill('#memberEmail','studio@example.invalid')
+    page.fill('#memberPass','test')
+    page.click('#enterGallery',timeout=8000)
+    page.check('#autoSave',timeout=8000)
+    page.click('#dock [data-page=home]')
+    page.click('[data-go=music]')
+    page.click('#localMusic')
+    page.wait_for_selector('#pendingFile',state='hidden')
+    page.click('#dock [data-page=projects]')
+    page.click('#list summary',timeout=8000)
+    page.click('#list button:text("نمایش و دانلود")')
+    with page.expect_download() as stored:page.click('#list a')
+    assert stored.value.path().stat().st_size>10000
+    page.click('#list button:text("★ علاقه‌مندی")')
+    page.select_option('#category','favorite')
+    page.click('#list summary',timeout=8000)
+    page.once('dialog',lambda dialog:dialog.accept())
+    page.get_by_role('button',name='حذف',exact=True).click()
+    page.wait_for_selector('#list summary',state='detached',timeout=8000)
     browser.close()

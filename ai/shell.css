@@ -22,7 +22,7 @@ h1{font-size:1.55em;margin:20px 0}#home h1{text-align:center;margin:0 0 23px;fon
 #dock button{flex:0 0 29%;max-width:195px;gap:2px;font-size:.8em;padding:11px 0}#dock button[aria-current],.row button[data-page]{color:var(--accent)}
 dialog{border:1px solid var(--line);border-radius:18px;width:min(420px,95vw)}dialog::backdrop{background:#0009}#tools{display:grid;grid-template-columns:1fr 1fr;margin-top:18px}
 #scene{border:0;width:100%;height:calc(100dvh - 165px);border-radius:16px}
-#toast{position:fixed;bottom:96px;left:50%;transform:translateX(-50%);background:var(--panel);border:1px solid var(--accent);border-radius:12px;padding:10px 16px;width:max-content;max-width:92vw;z-index:4}
+#toast{pointer-events:none;position:fixed;bottom:96px;left:50%;transform:translateX(-50%);background:var(--panel);border:1px solid var(--accent);border-radius:12px;padding:10px 16px;width:max-content;max-width:92vw;z-index:4}
 #category{width:42%}#pendingFile,.tile,#prefs .panel,#connection{margin-top:14px}
 .tile{border:1px solid var(--line);border-radius:16px;padding:12px;background:var(--panel);overflow-wrap:anywhere}
 .tile summary{cursor:pointer}.tile small,#recent{color:var(--muted)}.tile button,.tile a,#pendingFile button{font-size:.84em;padding:6px;margin:5px}
