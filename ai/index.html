@@ -11,13 +11,13 @@
 <link rel="stylesheet" href="./studio.css">
 <script src="./local-search.js"></script>
 <script src="./phrases.js?v=1"></script>
-<script src="./assistant.js?v=15"></script>
+<script src="./assistant.js?v=16"></script>
 <script src="./reader.js?v=14"></script>
 <script src="./reason.js"></script>
 <script src="./tune.js?v=1"></script>
 <script src="./sound.js?v=11"></script>
 <script type="module" src="./studio.js?v=13"></script>
-<link rel="stylesheet" href="./shell.css?v=14"><script type="module" src="./shell.js?v=14"></script></head>
+<link rel="stylesheet" href="./shell.css?v=14"><script type="module" src="./shell.js?v=16"></script></head>
 <body>
 <header><a class="brand" href="../"><svg width="37" height="37" viewBox="0 0 40 40"><path fill="currentColor" d="M1 7l19 9 18-13-9 22-13 12 2-13z"/><path fill="#107e85" d="M18 24L38 3 23 25l-7 12z"/></svg>آزاد اندیشان</a><button id="menu" data-icon="menu" aria-label="همه ابزارها"></button></header>
 <main><dialog id="drawer"><div class="row"><strong>ابزارهای استودیو</strong><button id="closeMenu">بستن</button></div><nav aria-label="ابزارها" id="tools">
@@ -121,7 +121,7 @@
 <form id="generateForm">
 <p><strong id="engineTitle">مدل اختصاصی آزاد اندیشان (آموزش از صفر)</strong></p>
 <p class="hint" id="engineHint"></p>
-<label id="promptLabel" for="prompt">درخواست شما</label><textarea id="prompt" rows="6" maxlength="8000" required placeholder="موضوع یا سلام، چی تو ذهنته؟"></textarea>
+<label id="promptLabel" for="prompt">درخواست شما</label><textarea id="prompt" rows="6" maxlength="8000" required placeholder="موضوع یا ایده‌ت رو بنویس…"></textarea>
 <div id="localSearchPane" hidden><label for="localFiles">جست‌وجو در فایل‌های متنی روی دستگاه</label><input id="localFiles" type="file" accept=".txt,.md,.csv" multiple><button type="button" class="secondary" id="lookupLocal">جست‌وجوی متن بالا در فایل‌ها</button><p class="hint">حداکثر ۲۰ فایل UTF-8 با مجموع ۵ مگابایت. فایل‌ها به سرور ارسال نمی‌شوند.</p></div>
 <div id="chatOptions"><label for="depth">عمق پاسخ</label><select id="depth"><option value="normal">عادی</option><option value="deep">تحلیل عمیق</option><option value="creative">خلاقانه</option></select></div>
 <div id="memoryChoice" hidden><label class="check-line"><input id="useMemory" type="checkbox"> استفاده از حافظه و ذخیره این گفتگو</label><p class="hint">فقط در صورت انتخاب شما، متن و پاسخ گفتگو در حافظه خصوصی سرور ذخیره می‌شود. اطلاعات حساس وارد نکنید.</p></div>

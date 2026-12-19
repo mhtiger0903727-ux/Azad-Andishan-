@@ -224,7 +224,7 @@ with sync_playwright() as pw:
     assert page.is_enabled('#listen')
     page.goto('https://studio.test/index.html')
     assert page.is_visible('#idea') and page.evaluate('document.documentElement.scrollWidth<=360')
-    for query,expected in [('سلام داداش خوبی؟','مرسی'),('منو محمد حسین صدا کن','محمد حسین'),('چجوری صدامو کوک کنم؟','بدون ساز'),('خب بعدش چی؟','شدت کوک'),('اسمم چیه؟','محمد حسین')]:
+    for query,expected in [('سلااام داداش خوبی؟ 😎','مرسی'),('چخبرا رفیق؟','رفیق'),('هیچی سلامتی','سلامتی خودت'),('داداش','جانم داداش'),('منو محمد حسین صدا کن','محمد حسین'),('چجوری صدامو کوک کنم؟','بدون ساز'),('خب بعدش چی؟','شدت کوک'),('اسمم چیه؟','محمد حسین')]:
         page.fill('#idea',query)
         page.click('#send')
         assert expected in page.locator('#exchanges div:last-child p:last-of-type').inner_text()

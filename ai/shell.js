@@ -182,14 +182,14 @@ $('send').onclick=()=>{
  if(intent==='voice_conversion')return reply('تبدیل هویت خواننده فعال نیست. می‌تونی زیر و بمی، سرعت و بلندی صدا رو تنظیم کنی.',['audio']);
  if(intent==='clarify'){
   const choices=candidates||[...new Set([suggestion,'chat','search','audio'])];
-  if(!en&&!candidates&&!/نساز|نکن|نمی.?خوام/.test(q)&&q.length<=600)return respond(q,{text:'درست متوجه نشدم. می‌تونی یه جور دیگه بگی؟ مثلاً «چجوری صدامو کوک کنم؟»',options:[]});
-  return reply(en?'Choose a tool to continue.':'کدوم ابزار رو می‌خوای؟',choices)
+  if(!en&&!candidates&&!/نساز|نکن|نمی.?خوام/.test(q)&&q.length<=600)return respond(q,talk.missed());
+  return reply(en?'Choose a tool to continue.':'کدومش رو می‌خوای؟',choices)
  }
  if(intent==='search'&&/اینترنت|وب |اخبار|آب و هوا|online|news|web |weather/i.test(q))
   return reply('جستجوی زندهٔ وب فعال نیست. می‌تونی در فایل‌های خودت جستجو کنی.',['search','chat']);
  if(intent==='chat'&&q.length>600)return reply('سؤال از متن حداکثر ۶۰۰ نویسه است. برای بررسی متن طولانی، آن را در بخش متن مرجع وارد کن.',['chat']);
  if(intent==='chat'&&!en&&!/متن|تحلیل|خلاصه|مقایسه|بنویس|توضیح|منبع|فایل/.test(q))
-  return respond(q,{text:'برای این سؤال جواب مطمئنی ندارم. اگه متنی درباره‌ش داری، می‌تونم از توش دنبال جواب بگردم.',options:['chat']});
+  return respond(q,{text:'راستش اینو مطمئن نیستم. اگه متنی درباره‌ش داری، بده با هم نگاه کنیم.',options:['chat']});
  if(intent==='music'&&/شاد|پر انرژی|happy|upbeat|غمگین|آرام|calm|sad/i.test(q))$('localMood').value=/شاد|پر انرژی|happy|upbeat/i.test(q)?'day':'dusk';
  go(intent)
 };
