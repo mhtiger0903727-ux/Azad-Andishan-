@@ -141,6 +141,7 @@ function respond(q,response){
  for(const id of response.options){
   const button=node('button',labels[id]);button.className='secondary';
   button.onclick=()=>{
+   if(id==='projects'){show('projects');return}
    if(response.mood)$('localMood').value=response.mood;
    go(id);
    if(id==='audio')$('tunePanel').open=true;
@@ -160,7 +161,7 @@ function respond(q,response){
  $('idea').value='';list.scrollTop=list.scrollHeight;
  $('composer').scrollIntoView({block:'nearest'})
 }
-const labels={chat:'پرسش از متن',image:'تصویر منظره',video:'فیلم منظره',music:'ساخت موسیقی',search:'جستجو در فایل',audio:'ویرایش صدا',numbers:'تحلیل عددی'};
+const labels={projects:'گالری من',chat:'پرسش از متن',image:'تصویر منظره',video:'فیلم منظره',music:'ساخت موسیقی',search:'جستجو در فایل',audio:'ویرایش صدا',numbers:'تحلیل عددی'};
 function reply(message,options=[],value=null){
  quick.replaceChildren();quick.hidden=false;
  const line=node('p',message);line.dir='auto';quick.append(line);

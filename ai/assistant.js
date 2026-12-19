@@ -114,9 +114,40 @@ const StudioAssistant=(()=>{
   const choice=predict(s);
   return {intent:choice==='chat'||/بنویس|تحلیل|خلاصه|توضیح|\b(write|describe|summarize|analyze)\b/.test(s)?'chat':'clarify',suggestion:choice}
  }
+ // A classifier may suggest a guide or a conversational reply, never run a tool.
+ const spoken=typeof module!=='undefined'?require('./spoken.js'):typeof AzadSpoken==='function'?AzadSpoken:null;
+ const evidence={
+  happy:/ذوق|خوشحال|خبر.{0,12}(خوب|عالی)|حالم.{0,10}خوب|موفق|خوش گذشت|بال در/,
+  tired:/خست|له شدم|جون ندارم|کوفته|انرژی ندارم/,
+  listen:/درد ?دل|دلم|ناراحت|کلافه|حالم|حرفام|تنهایی|خوب نیستم|غمگینم|گوش بده/,
+  thanks:/ممنون|مرسی|دمت|لطف کردی|دستت|حال دادی|زحمت|کمکم کردی|راه افتاد/,
+  bored:/حوصل|بیکاری|سرگرم|بازی|حواسم/,
+  goodbye:/خدا|فعلا|شب|وقت خواب|بخواب|بعدا|می ?بینمت|برم دیگه/,
+  captions:/زیر ?نویس|متن|نوشته|تران|کلم|حروف|شعر|جمله/,
+  sync:/ضرب|صحنه|ریتم|برش|زمان|مدت|تایم|طول|کات/,
+  mix:/میکس|بیت|وکال|ساز|بی ?کلام|قاطی|ترکیب|روی (آهنگ|موزیک)/,
+  tune:/فالش|کوک|وکال|نت|خوندن|خوندم/,
+  gallery:/ذخیر|گالری|خصوصی|پروژه|قبلی|قبلا|نگه دار/,
+  summary:/خلاص|چکیده|اصل|نکت|نکات|کوتاه|لب کلام/,
+  compare:/مقایسه|فرق|اختلاف|یکی|دو تا|دوتا|دو متن|تفاوت/
+ };
+ function understand(s){
+  if(!spoken||/نمی ?خوام|نمی ?خواهم|نریز|نیار|نه ممنون|نساز|نکن(?!ه)|نذار|ننداز|نگو|انجام نده|نباش|حذف کن|شبیه|هویت|صدای خواننده|ایمیل|رمز عبور|خودکشی|خودمو بکشم|خوشحال نیستم|خوب نیست|خبر بد/.test(s))return null;
+  const label=spoken(s);
+  return label&&evidence[label]?.test(s)?label:null
+ }
+ const help={
+  tune:['audio','اگه صدات یه جاهایی از نت خارج شده، اول صدای بدون ساز رو انتخاب کن. توی «کوک خوانندگی و میکس با آهنگ» کادر نت رو خالی بذار تا خودش نزدیک‌ترین نت رو پیدا کنه.','شدت کوک رو از کم شروع کن. یه بار گوش بده و اگه هنوز فالش بود، یه کم بیشترش کن.'],
+  mix:['audio','صدای تنها رو بالا انتخاب کن، بعد توی «کوک خوانندگی و میکس با آهنگ» فایل بی‌کلام رو بذار. هر دو از اول با هم پخش می‌شن.','اگه فقط میکس می‌خوای، شدت کوک رو صفر کن. بلندی آهنگ رو جوری بگیر که صدات زیر ساز گم نشه. بعد «کوک و ساخت میکس» رو بزن.'],
+  captions:['video','توی فیلم‌ساز آهنگت رو انتخاب کن. توی «موزیک‌ویدیو» متن ترانه رو خط‌به‌خط بنویس. آهنگ رو پخش کن و اول هر خط «ثبت زمان سطر» رو بزن.','اگه فایل LRC داری، «ورود متن» رو بزن. قبل از ضبط، جای نوشته رو توی پیش‌نمایش ببین.'],
+  sync:['video','توی فیلم‌ساز، فهرست صحنه‌ها رو فعال کن و آهنگت رو بذار. حالا «هماهنگی با آهنگ» رو بزن تا مرز صحنه‌ها بره نزدیک ضرب‌ها.','اگه ضرب واضح نباشه، زمان صحنه‌ها متناسب با طول آهنگ تنظیم می‌شه. فیلم شخصی رو خودش برش نمی‌زنه.'],
+  gallery:['projects','از پایین صفحه برو توی «گالری من» و با همون حساب قبلی وارد شو. فقط کارهایی که ذخیره کردی اونجا هستن.','اگه می‌خوای خروجی‌های بعدی هم برن تو گالریت، «ذخیرهٔ خودکار» رو روشن کن.'],
+  summary:['chat','متنت رو بذار توی «پرسش از متن» و «خلاصهٔ سه‌جمله‌ای» رو بزن. برای هر متن تا سه جمله از خودش برات جدا می‌کنم.','اگه خواستی یه بخش رو دقیق‌تر ببینی، روی شمارهٔ جمله بزن.'],
+  compare:['chat','توی «پرسش از متن» اولی رو بذار و با «متن دیگر» دومی رو اضافه کن. بعد یه سؤال مشترک از هر دو بپرس.','مثلاً بپرس «هزینهٔ بلیت چقدره؟». برای مقایسهٔ عددی، واحدها باید یکی باشن.']
+ };
  // This context belongs to a single open tab. It never writes to storage.
  function dialogue(){
-  let name='',topic='',song='',step=0,last=null;
+  let name='',topic='',song='',step=0,last=null,pendingGuide=null;
   const counts=new Map();
   function pick(key,...lines){
    const n=counts.get(key)||0;
@@ -130,8 +161,11 @@ const StudioAssistant=(()=>{
    image:['برای یه منظره از «شروع بدون فایل مدل» شروع کن. مثلاً بنویس «غروب بارانی با جنگل».','زمان روز و آب‌وهوا رو تنظیم کن. اگه ترکیبش رو دوست نداری، «منظرهٔ تازه» رو بزن.','وقتی از نتیجه راضی بودی، «ذخیرهٔ PNG» رو بزن.'],
    chat:['یه متن یا فایل متنی بذار توی «پرسش از متن». بعد مثلاً بپرس «کنسرت کجاست؟»','برای سؤال بعدی لازم نیست اسم کنسرت رو تکرار کنی. بپرس «چه روزیه؟»','روی شمارهٔ جمله بزن تا ببینی جواب رو کجای متن پیدا کردم.']
   };
-  function reset(){name=topic=song='';step=0;last=null;counts.clear()}
-  function say(text,options=[],extra={}){return last={text,options,...extra}}
+  function reset(){name=topic=song='';step=0;last=pendingGuide=null;counts.clear()}
+  function say(text,options=[],extra={}){
+   if(!help[extra.skill]&&extra.skill!=='thanks'&&extra.small!=='thanks')pendingGuide=null;
+   return last={text,options,...extra}
+  }
   function songMood(title){
    song=title;
    topic='music';step=0;
@@ -147,7 +181,7 @@ const StudioAssistant=(()=>{
    const greeting=/^(?:سلام|درود|صبح ?بخیر|ظهر ?بخیر|عصر ?بخیر|شب ?بخیر)( |$)/.test(casual);
    let s=casual.replace(/^(?:(?:سلام|درود|داداش|دادا|داش|داداشی|رفیق|رفیقم|عزیزم|ببین|لطفا|خب|راستی|صبح ?بخیر|ظهر ?بخیر|عصر ?بخیر|شب ?بخیر)(?: |$))+/,'').replace(/ (داداش|دادا|داش|داداشی|رفیق|رفیقم|لطفا)$/,'').trim();
    s=s.replace(/^(?:میشه |می شه )?(?:بهم بگی |بهم بگو |بگو ببینم |بگو )/,'');
-   if(!s&&casual==='خب'&&guides[topic])s='بعدش';
+   if(!s&&casual==='خب'&&(pendingGuide||guides[topic]))s='بعدش';
    const who=informal?' '+informal:name?' '+name:'';
    // Short replies only apply to the immediately preceding question.
    const yes=/^(آره|اره|بله|آها|اوهوم|آره خب|آره چرا که نه|باشه|اوکی|حتما|صد درصد)$/.test(s);
@@ -155,7 +189,7 @@ const StudioAssistant=(()=>{
    const you=/^(تو|تو بگو|خودت بگو|تو شروع کن|تو چی|تو چی میگی|تو چی می گی|تو انتخاب کن|نظرت چیه|تو پیشنهاد بده)$/.test(s);
    const prev=last?.small;
    if(/^(موضوع رو عوض کن|یه چیز دیگه بگو|بیا از یه چیز دیگه حرف بزنیم|بحثو عوض کن|بحث رو عوض کن)$/.test(s)){
-    topic='';step=0;
+    pendingGuide=null;topic='';step=0;
     return say('باشه، عوضش کنیم. الان بیشتر دلت یه جای شلوغ می‌خواد یا یه گوشهٔ دنج؟',[],{small:'escape',choices:['یه جای شلوغ','یه گوشه دنج']})
    }
    if(prev==='escape'&&/^(یه جای شلوغ|شلوغ|یه گوشه دنج|دنج)$/.test(s))
@@ -242,7 +276,7 @@ const StudioAssistant=(()=>{
    if(last?.small==='listen'&&/^(نه|نخیر|نه مرسی|نه ممنون)$/.test(s))return say('باشه، اصرار نمی‌کنم.');
    if(last?.small==='listen'&&/کارم|سر کار|فشار کاری|کار زیاد|کلی کار/.test(s)&&!/بساز|حساب کن/.test(s))return say('انگار کار حسابی خسته‌ت کرده. بیشتر حجم کار اذیتت کرد یا اتفاقی افتاد؟');
    if(/^(مرسی|ممنون|ممنونم|دمت گرم|دمتم گرم|دم شما گرم|دمتون گرم|دمتگرم|خیلی ممنون|عالیه|دستت درد نکنه|ممنون ازت|دمت گرم خیلی خوب بود|ایول|عشقی|عشقی به مولا|نوکرتم|چاکرم|قربونت|مرسی ازت|عالی بودی|دمت گرم عالی بود)$/.test(s))
-    return say(pick('thanks','فدات'+who+' ❤️','دمت گرم خودت!','قابلی نداشت'+who+'!'));
+    return say(pick('thanks','فدات'+who+' ❤️','دمت گرم خودت!','قابلی نداشت'+who+'!'),[],{small:'thanks'});
    if(/^(فعلا|خداحافظ|خدانگهدار|تا بعد|شب خوش|بای|خدافظ|فعلا خدافظ)$/.test(s))return say('فعلاً'+who+'، مراقب خودت باش!');
    if(last?.game&&!yes&&!no&&/^[آ-ی]{2,18}$/.test(s))
     return say('«بارون» و «'+s+'»... اگه این دو تا توی یه ترانه بودن، شاد می‌خوندیش یا غمگین؟');
@@ -255,6 +289,25 @@ const StudioAssistant=(()=>{
    if(['title','track','suggest'].includes(prev)&&s.length<60&&!yes&&!no&&!/[؟?]|بساز|نکن|نساز|می ?خوام|چطور|چجور|ادامه بده|بعدش|حساب کن|بکش|بگو|سرچ|چرا|کجا|خلاصه|بنویس/.test(raw)){
     const title=s.replace(/^(اسمش رو |اسمشو |اسمش باشه )?(می ?ذاشتم )?/,'').trim();
     if(/^[آ-ی]+(?: [آ-ی]+){0,6}$/.test(title))return songMood(title)
+   }
+   if(pendingGuide&&/^(خب|بعدی|ادامه بده|بعدش|بعدش چی|حالا چی|بعد چی|بیشتر بگو|حالا چیکار کنم)$/.test(s||casual)){
+    const [mode,,more]=pendingGuide;pendingGuide=null;
+    return say(more,[mode])
+   }
+   const learned=understand(original);
+   if(learned){
+    const tag={skill:learned};
+    if(help[learned]){
+     const [mode,line]=help[learned];
+     pendingGuide=help[learned];topic='';step=0;
+     return say(line,[mode],{...tag,choices:['بیشتر بگو']})
+    }
+    if(learned==='happy')return say(pick('happy','ایول'+who+'! چی شده؟ تعریف کن 😄','چه خبر خوبی! بگو چی شد که این‌قدر ذوق کردی؟'),[],tag);
+    if(learned==='listen')return say('اگه دوست داری، از همون جایی بگو که بیشتر اذیتت کرد. گوش می‌دم'+who+'.',[],{...tag,small:'listen'});
+    if(learned==='tired')return say('خسته نباشی'+who+'. امروز چی این‌قدر خسته‌ت کرد؟',[],{...tag,small:'listen'});
+    if(learned==='bored')return say('بیا یه بازی کنیم. من می‌گم «بارون». اولین چیزی که به ذهنت رسید چی بود؟',[],{...tag,game:true});
+    if(learned==='thanks')return say(pick('thanks2','قربونت'+who+'، خوشحالم به کارت اومد!','دمت گرم خودت ❤️'),[],tag);
+    if(learned==='goodbye')return say(/شب|خواب/.test(s)?'شبت آروم'+who+' 🌙':'فعلاً'+who+'، به خودت برس!',[],tag)
    }
    if(guides[topic]&&/^(متوجه نشدم|نفهمیدم|نشد|پیداش نکردم|کجاست|کجاس|از کجا برم|پیدا نمی ?کنم|گیر کردم)$/.test(s))
     return say('روی دکمهٔ زیر همین پیام بزن. '+guides[topic][step],[topic]);
@@ -278,7 +331,7 @@ const StudioAssistant=(()=>{
    if(how||/^(صدا|کوک صدا|کلیپ|آهنگ|فیلم|ساخت آهنگ|ساخت کلیپ)$/.test(s)){
     const kind=/کلیپ|فیلم|وید[یئ]و/.test(s)?'video':/کوک|صدا|صدای|صدام|صدامو|میکس|وکال|بخونم/.test(s)?'audio':/آهنگ|موزیک|ملودی|موسیقی/.test(s)?'music':/منظره|عکس|تصویر/.test(s)?'image':/از متن|خلاصه|مقایسه متن/.test(s)?'chat':'';
     if(kind&&!/هویت|صدای خواننده|صدای یکی دیگه|شبیه صدای|تقلید|متن آهنگ|ترانه بنویس/.test(s)){
-     topic=kind;step=0;
+     pendingGuide=null;topic=kind;step=0;
      return say(guides[kind][0],[kind])
     }
    }
@@ -287,8 +340,8 @@ const StudioAssistant=(()=>{
   function missed(){
    return say(pick('miss','این تیکه رو نگرفتم. یه جور دیگه می‌گی؟','یه کم بیشتر برام بگو، منظورت چی بود؟','فکر کنم درست نفهمیدم. یه مثال می‌زنی؟'))
   }
-  return {answer,reset,missed,interrupt(){last=null}}
+  return {answer,reset,missed,interrupt(){last=pendingGuide=null}}
  }
- return {route,count,dialogue}
+ return {route,count,dialogue,understand}
 })();
 if(typeof module!=='undefined')module.exports=StudioAssistant;

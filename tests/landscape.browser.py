@@ -99,7 +99,7 @@ with sync_playwright() as pw:
     # Serve local Studio files under a test origin, with all remote services unavailable.
     def local(route):
         name=route.request.url.split('?')[0].split('/')[-1]
-        if name in ['film.html','assistant.js','phrases.js','reader.js','reason.js','index.html','studio.css','sound.js','tune.js','local-search.js','studio.js','shell.js','shell.css']:
+        if name in ['film.html','spoken.js','assistant.js','phrases.js','reader.js','reason.js','index.html','studio.css','sound.js','tune.js','local-search.js','studio.js','shell.js','shell.css']:
             route.fulfill(path=Path.cwd()/'ai'/name)
         else:route.abort()
     page.route('**/*',local)
@@ -249,6 +249,12 @@ with sync_playwright() as pw:
     assert 'آرزوی محال' in page.locator('#exchanges div:last-child p:last-of-type').inner_text()
     assert page.locator('#exchanges [data-quick-answer]').count()==0
     assert page.evaluate('document.documentElement.scrollWidth<=360')
+    page.click('#freshTalk')
+    page.fill('#idea','میخوام زیرنویس با موزیک هماهنگ شه')
+    page.click('#send')
+    assert 'ثبت زمان سطر' in page.inner_text('#exchanges')
+    page.locator('#exchanges').get_by_role('button',name='بیشتر بگو').click(timeout=4000)
+    assert 'LRC' in page.inner_text('#exchanges')
     page.click('#freshTalk')
     print('Persian conversation, suggested replies, followup and reset passed')
     page.fill('#idea','حاصل ۱۲×(۵+۳)؟')
