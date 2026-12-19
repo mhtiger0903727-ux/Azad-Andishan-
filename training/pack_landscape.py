@@ -18,6 +18,8 @@ html=html.replace('__PARSER__',(root/'landscape-fa.js').read_text())
 html=html.replace('__SOUND__',(root.parent/'ai/sound.js').read_text())
 bundle=json.dumps(dict(weights=json.loads(raw),language=language),allow_nan=False)
 (p/'azad-models-v7.json').write_text(bundle)
+with zipfile.ZipFile(p/'azad-model.zip','w',zipfile.ZIP_STORED) as package:
+    package.writestr('azad-models-v7.json',bundle)
 standalone=html.replace('__LANGUAGE__',json.dumps(language,allow_nan=False)).replace('__NET__',raw.decode())
 (p/'azad-film-v7.html').write_text(standalone)
 loader="""
@@ -46,18 +48,39 @@ el('forget').onclick=()=>{
   cacheNote.textContent='نسخهٔ ذخیره‌شده پاک شد. تا بستن صفحه می‌توانی از مدل استفاده کنی.'
  }catch{cacheNote.textContent='حذف انجام نشد. تنظیمات ذخیره‌سازی مرورگر را بررسی کن.'}
 };
+async function modelText(file){
+ if(file.size>1000000)throw Error();
+ const bytes=new Uint8Array(await file.arrayBuffer());
+ const decoder=new TextDecoder('utf-8',{fatal:true});
+ if(bytes[0]!==80||bytes[1]!==75)return decoder.decode(bytes);
+ // Only accept the single stored member written by this packer. Never extract paths.
+ const v=new DataView(bytes.buffer),u16=n=>v.getUint16(n,true),u32=n=>v.getUint32(n,true);
+ if(bytes.length<98||u32(0)!==0x04034b50||u16(6)!==0||u16(8)!==0||u16(28)!==0)throw Error();
+ const name='azad-models-v7.json',start=30+name.length,end=start+u32(18),footer=bytes.length-22;
+ if(u16(26)!==name.length||decoder.decode(bytes.subarray(30,start))!==name||u32(22)!==u32(18)||
+    end+46+name.length!==footer||u32(end)!==0x02014b50||u32(footer)!==0x06054b50||
+    u16(footer+10)!==1||u32(footer+16)!==end||u32(end+16)!==u32(14))throw Error();
+ const payload=bytes.subarray(start,end);
+ let crc=-1;
+ for(const byte of payload){
+  crc^=byte;
+  for(let k=0;k<8;k++)crc=(crc>>>1)^((crc&1)?0xedb88320:0)
+ }
+ if((~crc>>>0)!==u32(14))throw Error();
+ return decoder.decode(payload)
+}
 picker.onchange=async()=>{
  const file=picker.files[0];if(!file)return;
  picker.disabled=true;
  try{
-  if(file.size>1000000)throw Error();
-  const raw=await file.text();
+  cacheNote.textContent='در حال آماده‌سازی مدل…';
+  const raw=await modelText(file);
   loadModel(raw);
   if(el('remember').checked){
    try{localStorage.setItem(storageKey,raw);cached()}
    catch{cacheNote.textContent='مدل اجرا شد، اما مرورگر نتوانست آن را ذخیره کند.'}
   }else cacheNote.textContent='مدل فقط در این صفحه فعال است.'
- }catch{cacheNote.textContent='فایل مدل معتبر نیست. دوباره انتخاب کن.'}
+ }catch{cacheNote.textContent='فایل خوانده نشد. بستهٔ azad-model.zip یا فایل JSON مدل را انتخاب کن.'}
  finally{picker.value='';picker.disabled=false}
 };
 try{
@@ -68,7 +91,7 @@ try{
  }
 }catch{el('remember').disabled=true;cacheNote.textContent='فقط استفادهٔ موقت در این مرورگر ممکن است.'}
 """
-site=html.split('setTimeout(()=>{try{model=landscapeModel')[0].replace('const language=__LANGUAGE__;','let language;').replace('<h1>', '<div id="modelBox"><p>فایل azad-models-v7.json را از دستگاه انتخاب کن.</p><label><input id="remember" type="checkbox"> مدل را در این مرورگر نگه دار</label><p>روی دستگاه مشترک این گزینه را خاموش بگذار. فایل روی این دستگاه بدون رمزگذاری ذخیره می‌شود.</p><input aria-label="انتخاب فایل مدل" type="file" id="models" accept=".json,application/json" style="max-width:100%"></div><p id="cacheNote" aria-live="polite"></p><button hidden id="forget">حذف مدل از مرورگر</button><h1>').replace('در حال آماده‌سازی مدل روی دستگاه…','منتظر انتخاب فایل مدل').replace('<meta charset="utf-8">','<meta charset="utf-8"><meta name="robots" content="noindex">')
+site=html.split('setTimeout(()=>{try{model=landscapeModel')[0].replace('const language=__LANGUAGE__;','let language;').replace('<h1>', '<div id="modelBox"><p>فایل azad-model.zip را از پوشهٔ دانلودها انتخاب کن. لازم نیست بازش کنی.</p><label><input id="remember" type="checkbox"> مدل را در این مرورگر نگه دار</label><p>روی دستگاه مشترک این گزینه را خاموش بگذار. فایل روی این دستگاه بدون رمزگذاری ذخیره می‌شود.</p><input aria-label="انتخاب فایل مدل" type="file" id="models" accept=".zip,.json,application/zip,application/x-zip-compressed,application/json" style="max-width:100%"></div><p id="cacheNote" aria-live="polite"></p><button hidden id="forget">حذف مدل از مرورگر</button><h1>').replace('در حال آماده‌سازی مدل روی دستگاه…','منتظر انتخاب فایل مدل').replace('<meta charset="utf-8">','<meta charset="utf-8"><meta name="robots" content="noindex">')
 assert '__NET__' not in site and '__LANGUAGE__' not in site
 (p/'film.html').write_text(site+loader+'</script></html>')
 

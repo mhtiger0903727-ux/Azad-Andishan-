@@ -88,7 +88,12 @@ with sync_playwright() as pw:
         else:route.abort()
     page.route('**/*',local)
     page.goto('https://studio.test/film.html')
-    bundle=str(Path(sys.argv[1]).parent/'azad-models-v7.json')
+    bundle=str(Path(sys.argv[1]).parent/'azad-model.zip')
+    damaged=bytearray(Path(bundle).read_bytes())
+    damaged[100]^=1
+    page.set_input_files('#models',dict(name='broken.zip',mimeType='application/zip',buffer=bytes(damaged)))
+    page.get_by_text('فایل خوانده نشد.',exact=False).wait_for(timeout=5000)
+    assert page.is_disabled('#record')
     assert not page.is_checked('#remember')
     page.set_input_files('#models',bundle)
     page.wait_for_selector('#save',state='visible')
