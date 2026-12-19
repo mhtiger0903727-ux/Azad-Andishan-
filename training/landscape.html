@@ -15,6 +15,8 @@ textarea{display:block;width:100%;resize:vertical;font:inherit;color:inherit;bac
 #record{background:#ffbc99;color:#231929}#film{display:block}#film[hidden]{display:none}
 body{background:#061a27;color:#edfaff}button,#record{background:#63e5ca;color:#042227}a{background:#63e5ca;color:#042227}#parts a{display:block}progress{accent-color:#63e5ca}details{background:#0d2435;border:1px solid #264252;border-radius:16px;padding:12px;margin:12px 0}summary{cursor:pointer;color:#76e6d5;font-weight:bold}
 #quickStart{display:block;width:100%;margin-top:12px}#songFile,#sceneList,#audioTrack{max-width:100%;width:100%}#sceneList{font-size:14px}#songName,#storyHint{overflow-wrap:anywhere}#apply{background:#63e5ca;color:#042227}#stop{background:#ffc2ac}
+#songWave{height:60px;background:#041724;border-radius:10px}#clipPanel input[type=file],#clipPanel select,#clipPanel button{max-width:100%;min-width:0}#clipPanel label{white-space:normal;display:block;margin:8px 0}#lyricText{font-size:14px;line-height:1.9}#cuePreview{display:block;color:#86f5df;min-height:1.8em;text-align:center;overflow-wrap:anywhere}#clipInfo{color:#8ce5dc;overflow-wrap:anywhere}#clipPanel section{gap:7px;margin:9px 0}#clipPanel button{font-size:14px;padding:8px}#clipPanel small{color:#98b3c5}#clipPanel [hidden]{display:none}
+#frameView canvas{max-height:52vh;object-fit:contain;background:#041724}#finalPreview{width:100%;max-height:58vh;background:#021019;border-radius:14px;margin-top:12px}
 </style>
 <small>آزاد اندیشان / آزمایشگاه تصویر</small>
 <h1>فیلم‌ساز منظره</h1>
@@ -49,6 +51,23 @@ body{background:#061a27;color:#edfaff}button,#record{background:#63e5ca;color:#0
 <section><label>بلندی صدا <input id="trackVolume" type="range" min="0" max="100" value="85"></label>
 <label><input type="checkbox" id="loopTrack"> تکرار صدا</label><button id="removeTrack">حذف صدا</button></section>
 </details>
+<details id="clipPanel"><summary>موزیک‌ویدیو · ضرب و زیرنویس</summary>
+<p>آهنگ را از بخش بالا انتخاب کن. با «هماهنگی با آهنگ» زمان فیلم برابر آهنگ می‌شود. در فیلم چندصحنه‌ای، نسبت مدت صحنه‌ها حفظ می‌شود و مرز آن‌ها به ضرب‌های نزدیک جابه‌جا می‌شود. با توقف دستی، آهنگ و متن هماهنگ‌شده تکرار می‌شوند.</p>
+<section><button id="analyzeSong">هماهنگی با آهنگ</button><button id="resetSync" hidden>زمان‌بندی دستی</button></section>
+<canvas id="songWave" aria-label="شدت صدا و محل تغییر صحنه‌ها" width="1000" height="120" hidden></canvas>
+<p id="clipInfo" aria-live="polite">زمان‌بندی دستی</p>
+<label>قاب خروجی <select id="frameShape"><option value="native">اصلی · ۶۰۰×۴۰۰</option><option value="portrait">عمودی · ۷۲۰×۱۲۸۰</option><option value="wide">افقی · ۱۲۸۰×۷۲۰</option><option value="square">مربع · ۷۲۰×۷۲۰</option></select></label>
+<small>قاب‌های جدید از مرکز تصویر برش می‌خورند و بزرگ می‌شوند. متن در اندازهٔ خروجی رسم می‌شود.</small>
+<label for="lyricText">متن زمان‌دار ترانه</label>
+<textarea id="lyricText" rows="4" dir="auto" maxlength="16000" placeholder="[00:03.00] اولین سطر ترانه&#10;[00:07.50] دومین سطر ترانه&#10;[00:12.00]"></textarea>
+<p>فایل LRC انتخاب کن یا هنگام پخش آهنگ، نشانگر را روی سطر دلخواه بگذار و «ثبت زمان سطر» را بزن. برای پایان نمایش، یک زمان بدون متن بنویس.</p>
+<input id="cueFile" type="file" accept=".lrc,.txt,text/plain" hidden>
+<section><button id="chooseCues">ورود متن</button><button id="markCue">ثبت زمان سطر</button><button id="saveCues">دانلود LRC</button></section>
+<section><select id="captionPosition" aria-label="جای متن"><option value="bottom">پایین</option><option value="middle">وسط</option><option value="top">بالا</option></select><select id="captionColor" aria-label="رنگ متن"><option value="#ffffff">سفید</option><option value="#77ffe3">نعنایی</option><option value="#ffdc87">طلایی</option></select></section>
+<output id="cuePreview" dir="auto"></output>
+<button id="previewFrame">پیش‌نمایش قاب و متن در زمان پخش</button><div id="frameView"></div>
+<p id="cueError" aria-live="polite"></p>
+</details>
 <section><label>موسیقی <input id="music" type="range" min="0" max="100" value="75"></label>
 <label>طبیعت <input id="nature" type="range" min="0" max="100" value="65"></label>
 <select id="style" aria-label="سبک موسیقی"><option value="dusk">آرام</option><option value="day">شاد</option></select>
@@ -59,7 +78,7 @@ body{background:#061a27;color:#edfaff}button,#record{background:#63e5ca;color:#0
 <select id="bitrate" aria-label="کیفیت ضبط"><option value="3000000">کیفیت بالا</option><option value="1200000">کم‌حجم</option></select>
 <button id="record" disabled>ضبط فیلم</button><button id="stop" hidden>پایان ضبط</button></section>
 <p id="note" aria-live="polite">برای فیلم بی‌صدا هر دو لغزنده را صفر کن. تا پایان ضبط صفحه را باز نگه دار. هر دقیقه یک فایل جدا می‌شود. با رفتن به پس‌زمینه ضبط متوقف می‌شود.</p>
-<progress hidden id="timeline"></progress><div id="parts"></div><a id="film" hidden>ذخیرهٔ آخرین فیلم</a></div>
+<progress hidden id="timeline"></progress><video id="finalPreview" controls playsinline hidden></video><div id="parts"></div><a id="film" hidden>ذخیرهٔ آخرین فیلم</a></div>
 <p role="status">در حال آماده‌سازی مدل روی دستگاه…</p>
 <script>
 __ENGINE__
@@ -69,6 +88,7 @@ const el=id=>document.getElementById(id),canvas=document.querySelector('canvas')
 let model,seed=921,promptPending=false;
 __MOTION__
 __SOUND__
+__CLIP__
 __RECORD__
 function paint(){
  if(!model)return;

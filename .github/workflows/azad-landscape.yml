@@ -46,6 +46,7 @@ jobs:
           node tests/landscape-weather.cjs "$d"
           node tests/landscape-motion.cjs "$d"
           node tests/landscape-sound.cjs
+          node tests/landscape-clip.cjs
           python tests/ai-reason-fixtures.py | node tests/ai-reason-local.cjs
           python training/pack_landscape.py "$d"
           cmp "$d/film.html" ai/film.html
@@ -97,6 +98,11 @@ jobs:
                       frame.locator('#story').check()
                       assert '3 صحنه' in frame.locator('#storyHint').inner_text()
                       print('PUBLIC storyboard ready')
+                      frame.locator('#clipPanel summary').click(timeout=4000)
+                      frame.locator('#frameShape').select_option('portrait',timeout=4000)
+                      frame.locator('#lyricText').fill('[00:00] نمونه',timeout=4000)
+                      assert frame.locator('#cuePreview').inner_text()=='نمونه'
+                      print('PUBLIC timed captions ready')
                       break
                   except Exception as error:
                       print('PUBLIC reader check',str(error)[:120])

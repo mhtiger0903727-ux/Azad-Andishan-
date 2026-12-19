@@ -74,11 +74,13 @@ with sync_playwright() as pw:
     print('Recorded audio seconds, peak and video width',check)
     assert 1.4<check[0]<3.5 and .01<check[1]<=1 and check[2]==600
     assert page.is_enabled('#sky')
+    page.locator('#music').evaluate('e=>e.value=0')
+    page.locator('#nature').evaluate('e=>e.value=0')
     page.check('#untilStop')
     assert page.is_disabled('#duration')
     page.click('#record')
     page.wait_for_timeout(800)
-    # Advance only the elapsed-time display to exercise a segment boundary with real codecs.
+    # Advance the clock for a silent segment boundary with real video codecs.
     page.evaluate("() => {const clock=performance.now.bind(performance); performance.now=()=>clock()+60000}")
     page.wait_for_selector('#parts a',timeout=15000)
     page.wait_for_timeout(1100)
@@ -166,6 +168,43 @@ with sync_playwright() as pw:
     }""",data)
     print('Recorded storyboard duration, frequency, day and night luminance',metrics)
     assert 1.4<metrics[0]<3.5 and 515<metrics[1]<531 and metrics[2]>metrics[3]+20
+    page.click('#clipPanel summary')
+    page.click('#analyzeSong')
+    page.wait_for_selector('#songWave',state='visible',timeout=8000)
+    assert '2.50' in page.inner_text('#clipInfo')
+    page.select_option('#frameShape','portrait')
+    page.select_option('#captionColor','#ffdc87')
+    page.fill('#lyricText','[00:03] دیر')
+    page.click('#record')
+    assert 'زمان خط' in page.inner_text('#cueError') and page.is_enabled('#record')
+    page.fill('#lyricText','[۰۰:۰۰٫۰۰] دریاچه\n[00:01.20] رویای شب')
+    page.click('#previewFrame')
+    assert page.locator('#frameView canvas').get_attribute('width')=='720'
+    with page.expect_download() as lrc:page.click('#saveCues')
+    assert 'دریاچه' in lrc.value.path().read_text(encoding='utf-8')
+    page.click('#record')
+    page.wait_for_selector('#film',state='visible',timeout=20000)
+    assert page.is_visible('#finalPreview')
+    with page.expect_download() as clip:page.click('#film')
+    data=base64.b64encode(clip.value.path().read_bytes()).decode()
+    checks=page.evaluate("""async encoded=>{
+      const bytes=Uint8Array.from(atob(encoded),s=>s.charCodeAt(0));
+      const ctx=new AudioContext(),audio=await ctx.decodeAudioData(bytes.buffer.slice(0));
+      await ctx.close();
+      const v=document.createElement('video');v.muted=true;
+      v.src=URL.createObjectURL(new Blob([bytes],{type:'video/webm'}));
+      await v.play();await new Promise(r=>setTimeout(r,500));
+      const cv=document.createElement('canvas');cv.width=v.videoWidth;cv.height=v.videoHeight;
+      const g=cv.getContext('2d');g.drawImage(v,0,0);
+      const data=g.getImageData(70,960,580,170).data;
+      let gold=0;
+      for(let i=0;i<data.length;i+=4)if(data[i]>215&&data[i+1]>180&&data[i+2]<175&&data[i]-data[i+2]>65)gold++;
+      v.pause();URL.revokeObjectURL(v.src);
+      return [v.videoWidth,v.videoHeight,audio.duration,gold]
+    }""",data)
+    print('Portrait width, height, soundtrack duration, caption pixels',checks)
+    assert checks[:2]==[720,1280] and 2.15<checks[2]<3.2 and checks[3]>15
+    assert page.evaluate('document.documentElement.scrollWidth<=360')
     page.click('#removeTrack')
     assert page.is_enabled('#listen')
     page.goto('https://studio.test/index.html')

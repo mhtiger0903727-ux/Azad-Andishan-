@@ -76,13 +76,17 @@ $('tools').addEventListener('click',e=>{
    doc.getElementById('motionOptions').hidden=mode==='image';
    doc.querySelector('h1').textContent=mode==='image'?'تصویر منظره':'فیلم‌ساز منظره';
    const field=doc.getElementById('prompt');
+   if(mode==='video'&&/موزیک\s*وید[یئ]و|music video/i.test(idea)){
+    for(const id of ['soundtrack','clipPanel'])doc.getElementById(id).open=true;
+    return
+   }
    if(idea&&!field.disabled){
     field.value=idea.slice(0,field.maxLength);field.dispatchEvent(new Event('input'));
     if(idea.length>field.maxLength)tell('فقط ۲۴۰ نویسهٔ اول به منظره‌ساز منتقل شد.')
    }
   };
   scene.onload=configure;
-  if(!scene.hasAttribute('src'))scene.src='./film.html?v=story8';else configure();
+  if(!scene.hasAttribute('src'))scene.src='./film.html?v=clip9';else configure();
   return
  }
  show('work');

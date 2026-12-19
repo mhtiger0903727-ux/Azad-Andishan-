@@ -3,6 +3,7 @@ const format=window.MediaRecorder&&canvas.captureStream&&['video/webm','video/mp
 let previewURL='',trackURL='';
 const track=el('audioTrack'),story=el('story'),sceneList=el('sceneList');
 function chooseTrack(file){
+ resetSync();if(model)unlockMovie();
  track.pause();el('preview').pause();
  if(trackURL)URL.revokeObjectURL(trackURL);
  trackURL=file?URL.createObjectURL(file):'';
@@ -34,13 +35,13 @@ function storyboard(){
 }
 function verifyScenes(){
  try{
-  const result=storyboard();
-  el('storyHint').textContent=result.shots.length+' صحنه · '+result.total+' ثانیه برای هر دور';
+  const result=syncedPlan(storyboard());
+  el('storyHint').textContent=result.shots.length+' صحنه · '+Number(result.total.toFixed(2))+' ثانیه برای هر دور';
   return result
- }catch(e){el('storyHint').textContent=e.message;return null}
+ }catch(e){el('storyHint').textContent=e.message;if(analysis)clipInfo.textContent=e.message;return null}
 }
 el('testStory').onclick=verifyScenes;
-sceneList.oninput=()=>{el('storyHint').textContent='برای اجرا، فهرست صحنه‌ها را فعال کن.'};
+sceneList.oninput=()=>{if(analysis&&story.checked){verifyScenes();return}el('storyHint').textContent='برای اجرا، فهرست صحنه‌ها را فعال کن.'};
 
 function soundOptions(){
  return {seed,vocal:el('vocal').value,weather:el('weather').value,style:el('style').value,nature:+el('nature').value/100,music:+el('music').value/100}
@@ -53,9 +54,125 @@ el('listen').onclick=()=>{
  preview.src=previewURL;preview.hidden=false;preview.play().catch(()=>{})
 };
 const until=el('untilStop'),bar=el('timeline');
+let analysis=null,analysisToken=0;
+const lyric=el('lyricText'),wave=el('songWave'),clipInfo=el('clipInfo'),finished=el('finalPreview');
+function resetSync(){
+ analysis=null;analysisToken++;
+ el('analyzeSong').disabled=false;
+ wave.hidden=el('resetSync').hidden=true;
+ clipInfo.textContent='زمان‌بندی دستی';
+ el('duration').disabled=until.checked||story.checked
+}
+function syncedPlan(plan){
+ if(!analysis)return plan;
+ const fit=plan?ClipTimeline.fit(plan,analysis,true):null;
+ const ctx=wave.getContext('2d'),energy=analysis.energy;
+ ctx.clearRect(0,0,wave.width,wave.height);
+ let max=.001;
+ for(const v of energy)max=Math.max(max,v);
+ ctx.fillStyle='#57d8c1';
+ for(let i=0;i<250;i++){
+  let peak=0;
+  for(let j=Math.floor(i*energy.length/250);j<(i+1)*energy.length/250;j++)peak=Math.max(peak,energy[j]);
+  const h=2+peak/max*100;ctx.fillRect(i*4,60-h/2,2,h)
+ }
+ ctx.fillStyle='#ffcb74';
+ for(const shot of fit?.shots.slice(0,-1)||[])ctx.fillRect(1000*shot.end/analysis.duration-2,0,4,120);
+ clipInfo.textContent=analysis.duration.toFixed(2)+' ثانیه · '+(fit?fit.matched+' تغییر صحنه روی ضرب از '+(fit.shots.length-1)+' مرز · زمان پایان صحنه‌ها '+fit.shots.map(s=>s.end.toFixed(2)).join('، '):'برای تغییر صحنه، فهرست صحنه‌ها را فعال کن.');
+ return fit
+}
+el('resetSync').onclick=resetSync;
+el('analyzeSong').onclick=async()=>{
+ const file=el('songFile').files[0];
+ if(!file){el('soundtrack').open=true;clipInfo.textContent='ابتدا یک فایل موسیقی انتخاب کن.';return}
+ const token=++analysisToken;
+ el('analyzeSong').disabled=true;recordButton.disabled=true;
+ clipInfo.textContent='در حال تحلیل صدای انتخابی روی دستگاه…';
+ let decoder;
+ try{
+  decoder=new OfflineAudioContext(2,1,24000);
+  const buffer=await decoder.decodeAudioData(await file.arrayBuffer());
+  if(token!==analysisToken)return;
+  analysis=ClipTimeline.analyze(buffer);
+  until.checked=false;el('duration').disabled=true;
+  wave.hidden=el('resetSync').hidden=false;
+  if(story.checked)verifyScenes();else syncedPlan(null)
+ }catch{
+  if(token===analysisToken){resetSync();clipInfo.textContent='خواندن آهنگ ممکن نشد. WAV یا MP3 را امتحان کن.'}
+ }finally{
+  if(token===analysisToken)el('analyzeSong').disabled=false;
+  if(model&&!el('analyzeSong').disabled&&stopButton.hidden)unlockMovie()
+ }
+};
+function cuePreview(){
+ try{
+  const list=ClipTimeline.cues(lyric.value,Infinity);
+  el('cuePreview').textContent=ClipTimeline.current(list,track.currentTime);
+  el('cueError').textContent=''
+ }catch(e){el('cueError').textContent=e.message;el('cuePreview').textContent=''}
+}
+track.ontimeupdate=lyric.oninput=cuePreview;
+el('chooseCues').onclick=()=>el('cueFile').click();
+el('cueFile').onchange=async()=>{
+ const file=el('cueFile').files[0];if(!file)return;
+ el('cueFile').value='';
+ try{
+  if(file.size>64000)throw Error();
+  const text=new TextDecoder('utf-8',{fatal:true}).decode(await file.arrayBuffer());
+  if(text.length>lyric.maxLength||text.includes('\0'))throw Error();
+  if(lyric.value.trim()&&!confirm('متن فعلی با فایل انتخابی جایگزین شود؟'))return;
+  lyric.value=text;cuePreview()
+ }catch{el('cueError').textContent='فایل متنی UTF-8 با حداکثر ۱۶ هزار نویسه انتخاب کن.'}
+};
+el('markCue').onclick=()=>{
+ if(!trackURL){el('cueError').textContent='اول آهنگت را انتخاب کن.';return}
+ const at=lyric.selectionStart,start=at?lyric.value.lastIndexOf('\n',at-1)+1:0;
+ const line=lyric.value.slice(start).split('\n')[0];
+ const next=ClipTimeline.stamp(track.currentTime)+' '+line.replace(/^\s*\[[^\]]+\]\s*/,'');
+ if(lyric.value.length-line.length+next.length>lyric.maxLength)return;
+ lyric.setRangeText(next,start,start+line.length,'end');
+ const offset=Math.min(lyric.value.length,start+next.length+1);
+ lyric.setSelectionRange(offset,offset);
+ cuePreview()
+};
+el('saveCues').onclick=()=>{
+ try{
+  if(!ClipTimeline.cues(lyric.value,Infinity).length)throw Error('متن ترانه را وارد کن.');
+  const link=document.createElement('a');
+  link.href=URL.createObjectURL(new Blob([lyric.value],{type:'text/plain;charset=utf-8'}));
+  link.download='azad-lyrics.lrc';link.click();setTimeout(()=>URL.revokeObjectURL(link.href),30000)
+ }catch(e){el('cueError').textContent=e.message}
+};
+function videoOutput(input=canvas){
+ const [w,h]={native:[600,400],portrait:[720,1280],wide:[1280,720],square:[720,720]}[el('frameShape').value];
+ const output=document.createElement('canvas');output.width=w;output.height=h;
+ const ctx=output.getContext('2d'),scale=Math.max(w/600,h/400);
+ ctx.imageSmoothingQuality='high';
+ return {output,render(text){
+  ctx.drawImage(input,(w-600*scale)/2,(h-400*scale)/2,600*scale,400*scale);
+  ClipTimeline.caption(ctx,text,el('captionPosition').value,el('captionColor').value)
+ }}
+}
+el('previewFrame').onclick=()=>{
+ try{
+  if(!model)throw Error('اول حالت سبک یا فایل مدل را انتخاب کن.');
+  const t=track.currentTime,plan=story.checked?syncedPlan(storyboard()):null;
+  const cues=ClipTimeline.cues(lyric.value,analysis?.duration??Infinity);
+  let input=canvas;
+  if(plan){
+   const shot=plan.shots.find(s=>t%plan.total<s.end);
+   input=document.createElement('canvas');input.width=600;input.height=400;
+   const pixels=movieFrames(landscape,model,shot.c,seed)(t);
+   input.getContext('2d').putImageData(new ImageData(pixels,600,400),0,0)
+  }else if(promptPending&&!applyPrompt())throw Error(el('feedback').textContent);
+  const video=videoOutput(input);
+  video.render(ClipTimeline.current(cues,t));
+  el('frameView').replaceChildren(video.output);el('cueError').textContent=''
+ }catch(e){el('cueError').textContent=e.message}
+};
 until.onchange=story.onchange=()=>{
- el('duration').disabled=until.checked||story.checked;
- if(story.checked)verifyScenes()
+ el('duration').disabled=until.checked||story.checked||!!analysis;
+ if(story.checked)verifyScenes();else if(analysis)syncedPlan(null)
 };
 function deliver(blob){
  if(parent!==window && location.protocol==='https:')parent.postMessage({type:'studio-file',blob,prompt:story.checked&&blob.type.startsWith('video/')?sceneList.value:el('prompt').value},location.origin)
@@ -69,14 +186,21 @@ function unlockMovie(){
 recordButton.onclick=async()=>{
  const plan=story.checked?verifyScenes():null;
  if(story.checked&&!plan){el('sequence').open=true;el('note').textContent=el('storyHint').textContent;return}
- const seconds=until.checked?Infinity:plan?.total??Number(el('duration').value);
- if(!until.checked&&(!Number.isSafeInteger(seconds)||seconds<1)){el('note').textContent='مدت را به ثانیه و با عدد صحیح مثبت وارد کن.';return}
+ const cycle=analysis?.duration??plan?.total??Number(el('duration').value);
+ const seconds=until.checked?Infinity:cycle;
+ let cues;
+ try{cues=ClipTimeline.cues(lyric.value,until.checked&&!analysis?Infinity:cycle)}
+ catch(e){el('clipPanel').open=true;el('cueError').textContent=e.message;el('note').textContent=e.message;return}
+ if(!until.checked&&!analysis&&(!Number.isSafeInteger(seconds)||seconds<1)){el('note').textContent='مدت را به ثانیه و با عدد صحیح مثبت وارد کن.';return}
  if(!plan&&promptPending&&!applyPrompt()){
   el('note').textContent='ضبط شروع نشد. متن را اصلاح کن یا تنظیمات دستی را تغییر بده.';
   el('prompt').focus();return
  }
  const controls=Array.from(document.querySelectorAll('button,textarea,select,input')).filter(x=>!x.disabled&&x!==stopButton);
  controls.forEach(x=>x.disabled=true);
+ finished.pause();finished.hidden=true;
+ const video=videoOutput();
+ el('frameView').replaceChildren(video.output);
  const chunks=[],ctx=canvas.getContext('2d'),still=ctx.getImageData(0,0,600,400);
  let context,stream,recorder,animation,started,closed=false;
  const sources=[],beds=new Map();
@@ -91,7 +215,7 @@ recordButton.onclick=async()=>{
   link.download='azad-'+stamp+'-'+(++part)+(format.includes('mp4')?'.mp4':'.webm');
   link.textContent='دانلود فیلم · بخش '+part;
   link.hidden=false;
-  if(final)movieURL=link.href;
+  if(final){movieURL=link.href;finished.src=movieURL;finished.hidden=false}
   else{
    const row=document.createElement('section'),remove=document.createElement('button');
    remove.textContent='حذف از فهرست';
@@ -104,7 +228,7 @@ recordButton.onclick=async()=>{
   if(closed)return;
   closed=true;
   cancelAnimationFrame(animation);
-  track.hidden=!trackURL;
+  track.hidden=!trackURL;el('frameView').replaceChildren();
   if(context)context.close().catch(()=>{});
   if(stream)stream.getTracks().forEach(track=>track.stop());
   controls.forEach(x=>x.disabled=false);stopButton.hidden=true;
@@ -137,7 +261,7 @@ recordButton.onclick=async()=>{
    if(plan)await new Promise(r=>setTimeout(r,0));
    shot.frame=movieFrames(landscape,model,shot.c,seed)
   }
-  stream=canvas.captureStream(24);
+  stream=video.output.captureStream(24);
   if(context){
    const dest=context.createMediaStreamDestination();
    const limiter=context.createDynamicsCompressor();limiter.connect(dest);
@@ -153,7 +277,7 @@ recordButton.onclick=async()=>{
    if(file){
     failure='خواندن صدا ممکن نشد. WAV یا MP3 کوتاه‌تری انتخاب کن.';
     const buf=await context.decodeAudioData(await file.arrayBuffer());
-    channel(buf,+el('trackVolume').value/100,el('loopTrack').checked);
+    channel(buf,+el('trackVolume').value/100,el('loopTrack').checked||!!analysis&&until.checked);
     failure='ضبط کامل نشد. فضای دستگاه را بررسی کن.'
    }else if(opts.music)channel(generate({...opts,nature:0}),1,true);
    if(opts.nature)for(const {c} of shots){
@@ -174,7 +298,7 @@ recordButton.onclick=async()=>{
   stopButton.onclick=stop;
   document.addEventListener('visibilitychange',background);
   const draw=()=>{
-   const elapsed=(performance.now()-started)/1000;
+   const elapsed=context?context.currentTime-started:(performance.now()-started)/1000;
    if(elapsed>=seconds){stop();return}
    const local=plan?elapsed%plan.total:elapsed;
    const i=shots.findIndex(shot=>local<shot.end),shot=shots[i],weather=shot.c.weather||'dry';
@@ -189,12 +313,14 @@ recordButton.onclick=async()=>{
     for(let k=0;k<pixels.length;k++)pixels[k]+=(next[k]-pixels[k])*w
    }
    ctx.putImageData(new ImageData(pixels,600,400),0,0);
+   const cueTime=until.checked&&analysis?elapsed%cycle:elapsed;
+   video.render(ClipTimeline.current(cues,cueTime));
    if(elapsed>=cut&&seconds-cut>0.5&&recorder.state==='recording'){cut+=60;recorder.stop()}
    if(!until.checked)bar.value=elapsed;
    el('note').textContent=(plan?'صحنهٔ '+(i+1)+' · ':'')+'در حال ضبط · '+Math.floor(elapsed)+' ثانیه'+(until.checked?' · تا توقف دستی':' · باقی‌مانده '+Math.ceil(seconds-elapsed)+' ثانیه');
    animation=requestAnimationFrame(draw)
   };
   bar.hidden=false;bar.removeAttribute('value');if(!until.checked)bar.max=seconds;
-  recorder.start(1000);for(const source of sources)source.start();started=performance.now();stopButton.hidden=false;download.hidden=true;draw()
+  recorder.start(1000);started=context?context.currentTime:performance.now();for(const source of sources)source.start(started);stopButton.hidden=false;download.hidden=true;draw()
  }catch(e){finish(true)}
 }
