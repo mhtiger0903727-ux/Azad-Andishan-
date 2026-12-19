@@ -21,6 +21,7 @@ const cases=[
 for(const [text,q,index] of cases){
  const result=r.ask(text,q);
  assert.equal(result[0]?.index??null,index,q);
+ assert.equal(r.dialogue().turn(text,q).hits[0]?.index??null,index,q);
  assert.ok(result.every(item=>text.includes(item.sentence)));
 }
 assert.equal(r.ask(cases[7][0],cases[7][1]).length,2);
@@ -28,3 +29,35 @@ assert.equal(r.summarize('یک متن. یک متن.').length,1);
 assert.deepEqual(r.ask('', 'why'),[]);
 assert.throws(()=>r.summarize('x'.repeat(60001)),RangeError);
 console.log('Reader training pairs:',r.examples,'evaluation cases:',cases.length);
+const fa='کنسرت جمعه برگزار شد. کنسرت در رشت برگزار شد. جشن دوشنبه برگزار شد. جشن در ساری برگزار شد.';
+const en='The concert was held on Friday. The concert was held in Rome. The workshop was held on Sunday. The workshop was held in Oslo.';
+const turns=r.dialogue();
+function check(raw,q,index){
+ const answer=turns.turn(raw,q);
+ assert.deepEqual(answer.hits.map(h=>h.index),index?[index]:[],q);
+ return answer
+}
+assert.equal(check(fa,'چه روزی؟',null).needsTopic,true);
+check(fa,'کنسرت کجا برگزار شد؟',2);
+assert.equal(check(fa,'چه روزی؟',1).inherited,true);
+check(fa,'جشن چی؟',3);
+check(fa,'کجا؟',4);
+check(fa,'اردو کجا برگزار شد؟',null);
+assert.equal(check(fa,'چه روزی؟',null).needsTopic,true);
+check(fa,'کنسرت کجا بود؟',2);
+assert.equal(check(en,'When?',null).needsTopic,true);
+check(en,'Where was the concert held?',2);
+check(en,'What day?',1);
+check(en,'What about the workshop?',3);
+check(en,'Where was it?',4);
+turns.reset();
+assert.equal(check(en,'When?',null).needsTopic,true);
+check('آزمون در ساعت ۱۰ بود.','آزمون کجا بود؟',null);
+check('The meeting was at noon.','Where was the meeting?',null);
+const repeated='  سلام.  یک روز.\nسلام.  ';
+assert.equal(r.locate(repeated,3)[0],repeated.lastIndexOf('سلام'));
+assert.equal(r.locate(repeated,4),null);
+console.log('Follow-ups, changed subjects, reset and source selection passed.');
+const prices='همایش ساعت ۱۰ شروع شد. هزینه همایش ۱۵ هزار تومان بود.';
+check(prices,'همایش چه ساعتی شروع شد؟',1);
+check(prices,'قیمتش چقدر بود؟',2);

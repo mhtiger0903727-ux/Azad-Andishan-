@@ -315,9 +315,33 @@ async function connect(){
 connect();
 $('ownerChat').onchange=()=>$('generateForm').hidden=!$('ownerChat').checked;
 const source=$('sourceBody'),question=$('sourceQuestion');
+const conversation=AzadReader.dialogue();
 let reading=0;
+function forget(){
+ conversation.reset();
+ $('readerContext').hidden=true;$('topicLabel').textContent='';
+ $('readerHistory').hidden=true;$('readerHistory').open=false;$('pastTurns').replaceChildren()
+}
+$('forgetTopic').onclick=()=>{
+ forget();question.value='';$('clear').click();question.focus()
+};
+function remember(outcome){
+ const {topic,hits}=outcome;
+ $('readerContext').hidden=!topic;
+ $('topicLabel').textContent=topic?'موضوع فعلی · '+topic:'';
+ if(!hits.length)return;
+ const item=node('div','');item.className='memory-record';
+ const label=node('strong',question.value.trim());label.dir='auto';item.append(label);
+ for(const hit of hits){
+  const quote=node('p',hit.sentence);quote.dir='auto';item.append(quote)
+ }
+ const history=$('pastTurns');
+ history.prepend(item);
+ if(history.childElementCount>8)history.lastElementChild.remove();
+ $('readerHistory').hidden=false
+}
 function resetSource(){
- reading++;$('sourceFile').value='';
+ forget();reading++;$('sourceFile').value='';
  if($('result').dataset.reader){$('clear').click();delete $('result').dataset.reader}
 }
 source.oninput=resetSource;
@@ -350,13 +374,23 @@ function readText(summary){
  if(!source.value.trim()){tell('اول متن مرجع را وارد کن یا نمونه را بزن.');source.focus();return}
  if($('clear').disabled)return;
  $('clear').click();
- const hits=summary?AzadReader.summarize(source.value):AzadReader.ask(source.value,question.value);
- $('resultStatus').textContent=!hits.length?'پاسخ روشنی پیدا نشد. موضوع سؤال را دقیق‌تر بنویس.':
+ const outcome=summary?null:conversation.turn(source.value,question.value);
+ const hits=summary?AzadReader.summarize(source.value):outcome.hits;
+ if(outcome)remember(outcome);
+ $('resultStatus').textContent=outcome?.needsTopic?'اول موضوع را نام ببر، مثلاً «کنسرت چه روزی بود؟»':!hits.length?'پاسخ روشنی پیدا نشد. موضوع سؤال را دقیق‌تر بنویس.':
   summary?'گزیده‌ای از جمله‌های متن':hits.length>1?'چند جملهٔ مرتبط پیدا شد. برای مقایسه، منبع هرکدام را ببین.':'نزدیک‌ترین جملهٔ متن';
+ if(outcome?.inherited&&outcome.topic)$('resultStatus').textContent+=' · '+outcome.topic;
  $('result').dataset.reader='true';
  for(const {sentence,index} of hits){
   const quote=node('p',sentence);quote.dir='auto';
-  $('result').append(node('strong','جملهٔ '+index.toLocaleString('fa-IR')),quote)
+  const jump=node('button','جملهٔ '+index.toLocaleString('fa-IR'));
+  jump.className='secondary';jump.type='button';jump.title='نمایش در متن اصلی';
+  jump.onclick=()=>{
+   const range=AzadReader.locate(source.value,index);
+   if(!range)return;
+   source.focus();source.setSelectionRange(...range);source.scrollIntoView({block:'center'})
+  };
+  $('result').append(jump,quote)
  }
  $('resultStatus').scrollIntoView({block:'center'})
 }
