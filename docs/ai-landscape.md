@@ -53,3 +53,21 @@ The optional low and high vocal parts synthesize only sustained vowels from harm
 The site file picker optionally saves only the validated model JSON in same-origin local storage under azad.landscape.v7. This is off by default. Storage is unencrypted and accessible to other scripts on that origin. Use only a private browser profile. Removing the saved copy preserves the current session and other tabs until closed. Clearing site data or browser eviction can require reimport. A failed write leaves temporary operation available. No prompts, media or credentials are saved by this option.
 
 For phones, download azad-model.zip and select the ZIP directly in the film page. The packer writes a single uncompressed azad-models-v7.json member. The local reader checks framing, size and CRC before parsing. It does not unpack files to disk, support general ZIP archives or authenticate the source. Keep using the original JSON if already saved.
+
+## Local storyboards and soundtracks
+
+The public film page offers a file-free option. It trains the small Persian word classifier on the device using the shared examples in training/landscape-words.js and draws procedural geometry. Importing the owner's private landscape model enables learned shapes instead. The language research checkpoint is separate and cannot be loaded by this page.
+
+In the video controls, open «فیلم چندصحنه‌ای» and enable «اجرای فهرست صحنه‌ها». Each line specifies seconds and a Persian description. For example
+
+```
+۵ | روز بارانی با جنگل
+۴ | غروب ابری با جنگل
+۶ | شب مهتابی
+```
+
+A sequence contains up to eight shots. The total duration replaces the single-shot time field. Manual-stop mode repeats the sequence. Keep the tab visible and download all parts before leaving. Parts longer than a minute are split for separate downloads. Memory and codec support vary by device.
+
+A local audio file replaces the generated score. Nature ambience follows the weather and has a separate level. The optional gallery auto-save includes the mixed sound in the video. The original audio file stays local. A long song must fit in device memory when decoded.
+
+The mobile browser test checks day-to-night luminance change and the frequency of a supplied 523 Hz tone in the exported movie.

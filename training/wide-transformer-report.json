@@ -1,0 +1,69 @@
+{
+  "run_id": 50472572683,
+  "training_commit": "ceec16e14f3b645f89088f1765c4297032f7e85d",
+  "encrypted_artifact_sha256": "f2556abae19315f43fd3f91fbe0d0914cbd6797a2ac97868c1bfab8cf53cbece",
+  "ciphertext_sha256": "4a95a1765f600abb4202d7ad77376ffd4790db56a62c6aed50c0bc3c016d8be6",
+  "recovered_and_verified": true,
+  "promoted": false,
+  "model": {
+    "architecture": "azad-decoder-v1",
+    "initialization": "random",
+    "tokenizer": "azad-utf8-byte-v1",
+    "training_steps": 2400,
+    "seed": 42,
+    "config": {
+      "context": 96,
+      "width": 192,
+      "heads": 6,
+      "layers": 4,
+      "dropout": 0.1
+    },
+    "device": "cpu",
+    "learning_rate": 0.0007,
+    "batch_size": 6,
+    "evaluation_batches": 16,
+    "initial_evaluation_loss": {
+      "validation": 5.749150484800339,
+      "validation_en": 5.7763358652591705,
+      "validation_fa": 5.718325197696686
+    },
+    "final_evaluation_loss": {
+      "validation": 1.7418040558695793,
+      "validation_en": 2.236459404230118,
+      "validation_fa": 1.3794665560126305
+    },
+    "parameter_count": 1897344,
+    "training_tokens": 809473,
+    "validation_tokens": 253553,
+    "corpus_manifest_sha256": "8d853ac5c343e4d974d187ea4922cb809ddc6db17139e6b2bbee1028d440e53f",
+    "checkpoint_sha256": "b3ecdf3563d0b3a137ab502f7b162be166a19b0b96265123ca7f8d92e8395430",
+    "validated_for_production": false
+  },
+  "baseline_run_id": 50281583796,
+  "loss_comparison": {
+    "validation": {
+      "old": 2.0664509013295174,
+      "new": 1.7418040558695793,
+      "relative_reduction_percent": 15.71,
+      "wide_step_600": 2.0379201620817184,
+      "matched_steps_relative_reduction_percent": 1.38
+    },
+    "validation_en": {
+      "old": 2.6784779876470566,
+      "new": 2.236459404230118,
+      "relative_reduction_percent": 16.5,
+      "wide_step_600": 2.6600338369607925,
+      "matched_steps_relative_reduction_percent": 0.69
+    },
+    "validation_fa": {
+      "old": 1.6161316633224487,
+      "new": 1.3794665560126305,
+      "relative_reduction_percent": 14.64,
+      "wide_step_600": 1.5759451985359192,
+      "matched_steps_relative_reduction_percent": 2.49
+    }
+  },
+  "artifact_id": 17303488528,
+  "private_copy_saved": true,
+  "comparison_notes": "Held-out literary text, byte-level cross entropy. Matched evaluation seed and windows. Different update counts for final comparison. No dialogue or instruction score inferred."
+}
