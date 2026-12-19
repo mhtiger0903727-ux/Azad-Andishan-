@@ -282,6 +282,10 @@ with sync_playwright() as pw:
     with page.expect_download() as harmony:page.click('#result a')
     assert harmony.value.path().stat().st_size>10000
     print('Learned melody',page.inner_text('#voiceInfo'))
+    page.click('#toFilm')
+    scene.locator('#songWave').wait_for(state='visible',timeout=8000)
+    assert 'azad-melody.wav' in scene.locator('#songName').inner_text()
+    print('Melody transferred to video')
     assert page.evaluate('document.documentElement.scrollWidth<=360')
     page.click('#menu')
     page.click('[data-mode=search]')

@@ -50,6 +50,15 @@ for(const id of ['theme','accent','size','wall','animate']){
 }
 draw();
 const scene=$('scene');
+let nextSong=null;
+document.addEventListener('studio-audio',e=>{
+ const file=new File([e.detail],'azad-melody.wav',{type:'audio/wav'});
+ const send=document.createElement('button');
+ send.type='button';send.className='secondary';send.textContent='ساخت ویدیو با این صدا';
+ send.id='toFilm';
+ send.onclick=()=>{nextSong=file;go('video')};
+ $('result').append(send)
+});
 function show(name){
  for(const id of ['home','work','visual','projects','prefs'])$(id).hidden=name!==id;
  for(const btn of document.querySelectorAll('[data-page]'))btn.setAttribute('aria-current',btn.dataset.page===name?'page':'false');
@@ -76,6 +85,20 @@ $('tools').addEventListener('click',e=>{
    doc.getElementById('motionOptions').hidden=mode==='image';
    doc.querySelector('h1').textContent=mode==='image'?'تصویر منظره':'فیلم‌ساز منظره';
    const field=doc.getElementById('prompt');
+   if(mode==='video'&&nextSong){
+    const file=nextSong;nextSong=null;
+    const input=doc.getElementById('songFile');
+    if(input.disabled){tell('اول ضبط فعلی را تمام کن.');return}
+    if(input.files.length&&!confirm('آهنگ فعلی فیلم عوض شود؟'))return;
+    if(!doc.getElementById('modelBox').hidden)doc.getElementById('quickStart').click();
+    for(const id of ['soundtrack','clipPanel'])doc.getElementById(id).open=true;
+    const dt=new DataTransfer();dt.items.add(file);input.files=dt.files;
+    input.dispatchEvent(new Event('change'));
+    doc.getElementById('nature').value=0;
+    doc.getElementById('analyzeSong').click();
+    doc.getElementById('soundtrack').scrollIntoView();
+    return
+   }
    if(mode==='video'&&/موزیک\s*وید[یئ]و|music video/i.test(idea)){
     for(const id of ['soundtrack','clipPanel'])doc.getElementById(id).open=true;
     return
