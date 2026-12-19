@@ -29,3 +29,10 @@ dialog{border:1px solid var(--line);border-radius:18px;width:min(420px,95vw)}dia
 .tile audio,.tile video,.tile img{display:block;width:100%;max-height:42vh;object-fit:contain}
 #mic.active{color:#ff7373!important}#fileName{overflow-wrap:anywhere}
 #recent button{display:block;width:100%;text-align:right;color:var(--text);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.readerActions{display:flex;flex-wrap:wrap;align-items:center;gap:7px;margin:10px 0}
+#readerPane .secondary{font-size:.87em;padding:8px 11px}
+#readerPane details,#moreSources>div{border:1px solid var(--line);border-radius:12px;padding:12px;margin:12px 0}
+#readerPane summary{cursor:pointer;color:var(--accent)}
+#sourceCount{color:var(--muted)}
+#readerPane,#result h3{overflow-wrap:anywhere}
+#result h3{border-top:1px solid var(--line);padding-top:12px;font-size:1em;color:var(--accent)}

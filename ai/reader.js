@@ -97,8 +97,26 @@ const AzadReader=(()=>{
  function dialogue(){
   let source='',topic=[],lastSlot;
   function reset(){source='';topic=[];lastSlot=undefined}
+  function setSources(raw){
+   const docs=Array.isArray(raw)?raw:[raw];
+   if(!docs.length||docs.length>5||docs.some(t=>typeof t!=='string')||docs.reduce((n,t)=>n+t.length,0)>60000)
+    throw RangeError('حداکثر ۵ متن با مجموع ۶۰ هزار نویسه وارد کن.');
+   const key=JSON.stringify(docs);
+   if(source!==key){reset();source=key}
+   return docs
+  }
+  function context(){
+   return {words:[...topic],slot:slots.findIndex(pair=>pair[1]===lastSlot)}
+  }
+  function restore(raw,state){
+   reset();setSources(raw);
+   if(!state||!Array.isArray(state.words)||state.words.some(w=>typeof w!=='string')||
+      state.words.join(' ').length>1200||!Number.isInteger(state.slot)||state.slot< -1||state.slot>=slots.length)
+     throw TypeError('Invalid context');
+   topic=[...state.words];lastSlot=slots[state.slot]?.[1]
+  }
   function turn(raw,question){
-   if(source!==raw){reset();source=raw}
+   const docs=setSources(raw);
    const text=clean(question.slice(0,600)).trim();
    const q=parse(text);
    if(/(?:^| )(قیمتش|هزینهاش|قیمت|هزینه)(?: |$|[؟?])|\bcost\b/.test(text)&&!q.slot)q.slot=slots[3][1];
@@ -109,13 +127,17 @@ const AzadReader=(()=>{
    const anchors=previous?topic:named;
    if(previous||shift)q.keys=new Set(anchors);
    const asksCost=/(?:^| )(?:قیمتش|هزینهاش|قیمت|هزینه)(?: |$|[؟?])|\b(?:cost|price)\b/.test(text);
-   const hits=anchors.length?rank(raw,q,anchors).filter(hit=>!asksCost||/قیمت|هزینه|بها|تومان|ریال|دلار|\b(?:price|costs?|dollars?|euros?)\b|[$€]/.test(clean(hit.sentence))):[];
+   const hits=[];
+   if(anchors.length)docs.forEach((doc,docIndex)=>{
+    const matches=rank(doc,q,anchors).filter(hit=>!asksCost||/قیمت|هزینه|بها|تومان|ریال|دلار|\b(?:price|costs?|dollars?|euros?)\b|[$€]/.test(clean(hit.sentence)));
+    for(const match of matches)hits.push({...match,docIndex})
+   });
    if(named.length)topic=hits.length?named:[];
    if(hits.length)lastSlot=q.slot;
    if(!topic.length)lastSlot=undefined;
    return {hits,topic:topic.join(' '),inherited:!!(previous||shift),needsTopic:!anchors.length&&!!q.slot}
   }
-  return {turn,reset}
+  return {turn,reset,context,restore}
  }
  function locate(raw,index){
   let start=0;
@@ -145,6 +167,49 @@ const AzadReader=(()=>{
   if(!out.length&&rows.length)out.push({sentence:rows[0].sentence,index:1});
   return out.sort((a,b)=>a.index-b.index)
  }
- return {ask,dialogue,locate,summarize,examples:train.length}
+ // Compare only explicit, single quantities in matching units. Keep the original citations.
+ function compare(hits){
+  if(hits.length<2||new Set(hits.map(h=>h.docIndex)).size!==hits.length)return null;
+  const values=[];
+  for(const {sentence} of hits){
+   const text=clean(sentence);
+   if(/حدود|تقریبا|بیش از|کمتر از|نیست|نبود|نشد|تا |[+−–-]|\b(about|not|under|over|around)\b/.test(text))return null;
+   const nums=text.match(/\d+(?:[.,٫٬]\d+)*/g);
+   if(nums?.length!==1)return null;
+   const m=text.match(/(?:^|\s)(\d+(?:[,٬]\d{3})*(?:[.٫]\d+)?)\s*(هزار|میلیون|میلیارد|thousand|million|billion)?\s*(تومان|ریال|دلار|نفر|درصد|کیلوگرم|کیلومتر|دقیقه|ساعت|متر|people|dollars?|minutes?|hours?|kg|km|[%٪])(?=$|[\s،,.!?؛؟])/u);
+   if(!m||m[1]!==nums[0])return null;
+   const scale=({هزار:3,میلیون:6,میلیارد:9,thousand:3,million:6,billion:9})[m[2]]||0;
+   const [whole,fraction='']=m[1].replace(/[,٬]/g,'').split(/[.٫]/);
+   if(whole.length>18||fraction.length>6)return null;
+   const value=BigInt(whole+fraction.padEnd(6,'0'))*10n**BigInt(scale);
+   const unit=({people:'نفر',dollar:'دلار',dollars:'دلار',minute:'دقیقه',minutes:'دقیقه',hour:'ساعت',hours:'ساعت',kg:'کیلوگرم',km:'کیلومتر','%':'درصد','٪':'درصد'})[m[3]]||m[3];
+   values.push({value,unit})
+  }
+  if(values.some(v=>v.unit!==values[0].unit))return null;
+  const numbers=values.map(v=>v.value);
+  const gap=numbers.reduce((a,b)=>a>b?a:b)-numbers.reduce((a,b)=>a<b?a:b);
+  const decimal=String(gap%1000000n).padStart(6,'0').replace(/0+$/,'');
+  return {equal:gap===0n,gap:String(gap/1000000n)+(decimal?'.'+decimal:''),unit:values[0].unit}
+ }
+ function unpack(snapshot){
+  const valid=(s,n)=>typeof s==='string'&&s.length<=n&&!s.includes('\0');
+  if(snapshot?.version!==1||!Array.isArray(snapshot.docs)||snapshot.docs.some(d=>!valid(d?.name,120)||!valid(d?.text,60000))||
+     !valid(snapshot.question,600)||!Array.isArray(snapshot.turns)||snapshot.turns.length>8)throw TypeError('Invalid project');
+  const docs=snapshot.docs.map(d=>d.text);
+  const session=dialogue();session.restore(docs,snapshot.context);
+  const rows=docs.map(split);
+  const turns=snapshot.turns.map(t=>{
+   if(!valid(t?.q,600)||!Array.isArray(t.refs)||!t.refs.length||t.refs.length>15)throw TypeError('Invalid turn');
+   const hits=t.refs.map(ref=>{
+    if(!Array.isArray(ref)||ref.length!==2||!ref.every(Number.isInteger))throw TypeError('Invalid citation');
+    const [docIndex,index]=ref,sentence=rows[docIndex]?.[index-1];
+    if(!sentence)throw TypeError('Unknown citation');
+    return {docIndex,index,sentence}
+   });
+   return {q:t.q,hits}
+  });
+  return {turns,session}
+ }
+ return {ask,dialogue,locate,summarize,compare,unpack,examples:train.length}
 })();
 if(typeof module!=='undefined')module.exports=AzadReader;

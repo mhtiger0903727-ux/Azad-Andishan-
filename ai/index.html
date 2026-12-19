@@ -10,11 +10,11 @@
 <link rel="icon" href="../icon.svg">
 <link rel="stylesheet" href="./studio.css">
 <script src="./local-search.js"></script>
-<script src="./reader.js?v=2"></script>
+<script src="./reader.js?v=3"></script>
 <script src="./reason.js"></script>
 <script src="./sound.js"></script>
 <script type="module" src="./studio.js?v=20261219b"></script>
-<link rel="stylesheet" href="./shell.css?v=20261219b"><script type="module" src="./shell.js?v=reader2"></script></head>
+<link rel="stylesheet" href="./shell.css?v=reader3"><script type="module" src="./shell.js?v=reader3"></script></head>
 <body>
 <header><a class="brand" href="../"><svg width="37" height="37" viewBox="0 0 40 40"><path fill="currentColor" d="M1 7l19 9 18-13-9 22-13 12 2-13z"/><path fill="#107e85" d="M18 24L38 3 23 25l-7 12z"/></svg>آزاد اندیشان</a><button id="menu" data-icon="menu" aria-label="همه ابزارها"></button></header>
 <main><dialog id="drawer"><div class="row"><strong>ابزارهای استودیو</strong><button id="closeMenu">بستن</button></div><nav aria-label="ابزارها" id="tools">
@@ -46,7 +46,7 @@
 <a href="../">ثبت‌نام یا بازیابی رمز در سایت</a></div><button hidden id="leaveGallery">خروج از حساب گالری</button>
 <div id="private" hidden><label class="check-line"><input id="autoSave" type="checkbox">ذخیرهٔ خودکار خروجی‌های محلی و توضیحات در گالری خصوصی حسابم</label>
 <p class="hint">هر فایل تا ۵۰ مگابایت. فیلم‌های طولانی در چند بخش ذخیره می‌شوند.</p>
-<div class="line"><input id="filter" type="search" placeholder="جستجو در پروژه‌ها"><select id="category" aria-label="نوع پروژه"><option value="">همه</option><option value="favorite">علاقه‌مندی</option><option value="image">عکس</option><option value="video">فیلم</option><option value="audio">صوت</option><option value="text">متن</option></select></div>
+<div class="line"><input id="filter" type="search" placeholder="جستجو در پروژه‌ها"><select id="category" aria-label="نوع پروژه"><option value="">همه</option><option value="favorite">علاقه‌مندی</option><option value="image">عکس</option><option value="video">فیلم</option><option value="audio">صوت</option><option value="text">متن</option><option value="conversation">گفتگو</option></select></div>
 <div id="list"></div></div></section>
 <section id="prefs" hidden><h1>تنظیمات</h1>
 <section class="panel"><div class="fields">
@@ -89,10 +89,14 @@
 <h2 id="modeTitle">گفتگو و تحلیل</h2>
 <div id="readerPane" hidden>
 <p class="hint">پرسش از متن فارسی یا انگلیسی روی همین دستگاه. بعد از پاسخ می‌توانی کوتاه بپرسی «چه روزی؟» یا «کجا؟». برای دیدن منبع، شمارهٔ جمله را بزن.</p>
-<label for="sourceBody">متن مرجع</label>
+<label for="sourceBody" id="firstLabel">متن مرجع</label>
 <textarea id="sourceBody" rows="5" maxlength="60000" placeholder="متن را اینجا قرار بده…"></textarea>
-<details><summary>خواندن فایل متنی</summary><input type="file" id="sourceFile" accept=".txt,.md,.csv,text/plain"></details>
+<div id="moreSources"></div>
+<div class="readerActions"><button type="button" class="secondary" id="moreText">＋ متن دیگر</button>
+<button type="button" class="secondary" id="pickSources">انتخاب فایل‌ها</button><small id="sourceCount"></small></div>
+<input type="file" id="sourceFile" multiple hidden accept=".txt,.md,.csv,text/plain">
 <button type="button" class="secondary" id="readExample">نمونه</button>
+<button type="button" class="secondary" id="compareExample">نمونهٔ مقایسه</button>
 <button type="button" class="secondary" id="readSummary">خلاصهٔ سه‌جمله‌ای</button>
 <div class="row" id="readerContext" hidden><span class="hint" id="topicLabel"></span><button type="button" class="secondary" id="forgetTopic">موضوع تازه</button></div>
 <form id="askLocal" autocomplete="off">
@@ -102,6 +106,10 @@
 <button class="secondary" type="button" id="eraseSource">پاک کردن متن و سؤال</button>
 </form>
 <details id="readerHistory" hidden><summary>پرسش‌های اخیر این متن</summary><div id="pastTurns" class="memory-records"></div></details>
+<details id="readerSave"><summary>ذخیره و ادامهٔ گفتگو</summary>
+<p class="hint">با انتخاب ذخیره، متن کامل منابع، نام فایل‌ها، سؤال فعلی و تا ۸ پرسش و پاسخ اخیر در نسخه‌ای جدا در گالری خصوصی حسابت ذخیره می‌شود. برای ادامه، در «گالری من» روی «ادامهٔ گفتگو» بزن.</p>
+<label>نام گفتگو<input id="threadName" maxlength="120" placeholder="نام دلخواه"></label>
+<div class="readerActions"><button class="secondary" id="storeThread">ذخیرهٔ نسخه در گالری</button><button class="secondary" id="exportThread">دانلود روی دستگاه</button></div></details>
 <label class="check-line"><input id="ownerChat" type="checkbox">نمایش گفتگوی سرور اختصاصی مدیر</label>
 </div>
 <form id="generateForm">

@@ -127,7 +127,8 @@ let temporary=false;
 let db,owner='',rows=[],epoch=0,serial=0,pending=null;
 const urls=new Set();
 const table=()=>db.from('studio_gallery'),bucket=()=>db.storage.from('studio-gallery');
-const types={image:'تصویر',video:'ویدیو',audio:'صدا',text:'متن'};
+const kindOf=row=>row.has_conversation?'conversation':row.kind;
+const types={conversation:'گفتگو',image:'تصویر',video:'ویدیو',audio:'صدا',text:'متن'};
 function node(tag,text){const n=document.createElement(tag);n.textContent=text;return n}
 function requireOK(result){if(result.error)throw result.error;return result.data}
 function account(user){
@@ -150,7 +151,7 @@ async function refresh(){
  try{
   const result=[];
   for(let offset=0;;offset+=100){
-   const page=requireOK(await table().select('*').order('created_at',{ascending:false}).order('id').range(offset,offset+99));
+   const page=requireOK(await table().select('id,member_id,title,kind,prompt,favorite,created_at,has_conversation').order('created_at',{ascending:false}).order('id').range(offset,offset+99));
    if(token!==serial||rev!==epoch)return;
    result.push(...page);if(page.length<100)break
   }
@@ -163,17 +164,17 @@ function render(){
  $('recent').replaceChildren();$('list').replaceChildren();
  const q=$('filter').value.trim().toLowerCase(),cat=$('category').value;
  for(const row of rows.slice(0,3)){
-  const b=node('button',types[row.kind]+' · '+row.title+'  …');b.className='tile';
+  const b=node('button',types[kindOf(row)]+' · '+row.title+'  …');b.className='tile';
   b.onclick=()=>{$('filter').value=row.title;$('category').value='';render();show('projects')};
   $('recent').append(b)
  }
  if(!rows.length&&owner)$('recent').textContent='هنوز پروژه‌ای ذخیره نکردی.';
  for(const r of rows){
-  if(cat&&(cat==='favorite'?!r.favorite:cat!==r.kind))continue;
+  if(cat&&(cat==='favorite'?!r.favorite:cat!==kindOf(r)))continue;
   if(!(r.title+' '+r.prompt).toLowerCase().includes(q))continue;
   const item=node('details','');item.className='tile';
   const head=node('summary',(r.favorite?'★ ':'')+r.title);
-  item.append(head,node('small',types[r.kind]+' · '+new Date(r.created_at).toLocaleString('fa-IR')));
+  item.append(head,node('small',types[kindOf(r)]+' · '+new Date(r.created_at).toLocaleString('fa-IR')));
   const path=owner+'/'+r.id,rev=epoch;
   function action(label,fn){
    const b=node('button',label);
@@ -183,7 +184,12 @@ function render(){
     try{await fn(b)}catch{tell('عملیات انجام نشد. اتصال و دسترسی را بررسی کن.')}finally{b.disabled=false}
    };item.append(b)
   }
-  action('نمایش و دانلود',async b=>{
+  if(r.has_conversation)action('ادامهٔ گفتگو',async()=>{
+   const saved=requireOK(await table().select('conversation').eq('id',r.id).eq('member_id',owner).single());
+   if(rev!==epoch||!item.isConnected)return;
+   openThread(saved.conversation,r.title)
+  });
+  else action('نمایش و دانلود',async b=>{
    const file=r.kind==='text'?new Blob([r.prompt],{type:'text/plain'}):requireOK(await bucket().download(path));
    if(epoch!==rev||!item.isConnected)return;
    const url=URL.createObjectURL(file);urls.add(url);
@@ -197,7 +203,7 @@ function render(){
    const blob=requireOK(await bucket().download(path));if(rev!==epoch)return;
    go('audio');setFiles('audioFile',[new File([blob],r.title,{type:blob.type})])
   });
-  if(r.prompt)action('استفاده از متن',()=>{$('idea').value=r.prompt;show('home');$('idea').focus()});
+  if(r.prompt&&!r.has_conversation)action('استفاده از متن',()=>{$('idea').value=r.prompt;show('home');$('idea').focus()});
   action(r.favorite?'حذف از علاقه‌مندی':'★ علاقه‌مندی',async()=>{requireOK(await table().update({favorite:!r.favorite}).eq('id',r.id));refresh()});
   action('تغییر نام',async()=>{
    const title=prompt('نام پروژه',r.title)?.trim();
@@ -315,25 +321,55 @@ async function connect(){
 connect();
 $('ownerChat').onchange=()=>$('generateForm').hidden=!$('ownerChat').checked;
 const source=$('sourceBody'),question=$('sourceQuestion');
-const conversation=AzadReader.dialogue();
+let conversation=AzadReader.dialogue();
+let turns=[];
+const inputs=()=>[source,...$('moreSources').querySelectorAll('textarea')];
+const docs=()=>inputs().map((field,i)=>({name:field.dataset.name||'منبع '+(i+1).toLocaleString('fa-IR'),text:field.value}));
+function countSources(){
+ const fields=inputs(),total=fields.reduce((n,f)=>n+f.value.length,0);
+ $('moreText').disabled=fields.length>=5;
+ $('sourceCount').textContent=fields.length.toLocaleString('fa-IR')+' از ۵ متن · '+total.toLocaleString('fa-IR')+' از ۶۰٬۰۰۰ نویسه';
+ $('firstLabel').textContent=source.dataset.name||'متن مرجع';
+ return total
+}
+function extra(name='',text=''){
+ if(inputs().length>=5)return;
+ const box=node('div',''),field=node('textarea',''),label=node('label',name||'متن دیگر'),remove=node('button','حذف این منبع');
+ field.rows=3;field.maxLength=60000;field.value=text;field.dataset.name=name;field.dir='auto';field.oninput=resetSource;
+ label.append(field);remove.className='secondary';remove.type='button';
+ remove.onclick=()=>{
+  if(field.value&&!confirm('این منبع و تاریخچهٔ موقت پاک شوند؟'))return;
+  box.remove();resetSource()
+ };
+ box.append(label,remove);$('moreSources').append(box);return field
+}
+function replaceSources(items){
+ $('moreSources').replaceChildren();source.value=items[0].text;source.dataset.name=items[0].name;
+ for(const d of items.slice(1))extra(d.name,d.text);
+ $('threadName').value='';resetSource()
+}
+$('moreText').onclick=()=>{const field=extra();resetSource();field?.focus()};
+$('pickSources').onclick=()=>$('sourceFile').click();
+countSources();
 let reading=0;
 function forget(){
- conversation.reset();
+ conversation.reset();turns=[];
  $('readerContext').hidden=true;$('topicLabel').textContent='';
  $('readerHistory').hidden=true;$('readerHistory').open=false;$('pastTurns').replaceChildren()
 }
 $('forgetTopic').onclick=()=>{
  forget();question.value='';$('clear').click();question.focus()
 };
-function remember(outcome){
+function remember(outcome,q=question.value.trim()){
  const {topic,hits}=outcome;
  $('readerContext').hidden=!topic;
  $('topicLabel').textContent=topic?'موضوع فعلی · '+topic:'';
  if(!hits.length)return;
+ turns.push({q,refs:hits.map(h=>[h.docIndex,h.index])});if(turns.length>8)turns.shift();
  const item=node('div','');item.className='memory-record';
- const label=node('strong',question.value.trim());label.dir='auto';item.append(label);
+ const label=node('strong',q);label.dir='auto';item.append(label);
  for(const hit of hits){
-  const quote=node('p',hit.sentence);quote.dir='auto';item.append(quote)
+  const quote=node('p',docs()[hit.docIndex].name+' · '+hit.sentence);quote.dir='auto';item.append(quote)
  }
  const history=$('pastTurns');
  history.prepend(item);
@@ -341,7 +377,7 @@ function remember(outcome){
  $('readerHistory').hidden=false
 }
 function resetSource(){
- forget();reading++;$('sourceFile').value='';
+ countSources();forget();reading++;$('sourceFile').value='';
  if($('result').dataset.reader){$('clear').click();delete $('result').dataset.reader}
 }
 source.oninput=resetSource;
@@ -349,50 +385,119 @@ $('tools').addEventListener('click',()=>{
  if($('result').dataset.reader){$('clear').click();delete $('result').dataset.reader}
 });
 $('eraseSource').onclick=()=>{
- source.value=question.value='';
- $('idea').value='';$('prompt').value='';resetSource();source.focus()
+ replaceSources([{name:'',text:''}]);question.value='';
+ $('idea').value='';$('prompt').value='';source.focus()
 };
+function canReplace(){
+ return !inputs().some(f=>f.value.trim())||confirm('متن‌های فعلی و تاریخچهٔ موقت جایگزین شوند؟')
+}
 $('readExample').onclick=()=>{
- if(source.value.trim()&&!confirm('متن فعلی با نمونه جایگزین شود؟'))return;
- resetSource();
- source.value='کنسرت جمعه برگزار شد. کنسرت در رشت برگزار شد. قیمت بلیت ۱۲۰ هزار تومان بود.';
+ if(!canReplace())return;
+ replaceSources([{name:'',text:'کنسرت جمعه برگزار شد. کنسرت در رشت برگزار شد. قیمت بلیت ۱۲۰ هزار تومان بود.'}]);
  question.value='کنسرت کجا برگزار شد؟';question.focus()
 };
+$('compareExample').onclick=()=>{
+ if(!canReplace())return;
+ replaceSources([{name:'اطلاعیهٔ اول',text:'کنسرت جمعه در رشت برگزار شد. قیمت بلیت ۱۲۰ هزار تومان بود.'},
+  {name:'اطلاعیهٔ دوم',text:'کنسرت جمعه در رشت برگزار شد. قیمت بلیت ۱۵۰٬۰۰۰ تومان بود.'}]);
+ question.value='قیمت بلیت چقدر بود؟';question.focus()
+};
 $('sourceFile').onchange=async()=>{
- const file=$('sourceFile').files[0];
- if(!file)return;
+ const files=[...$('sourceFile').files];$('sourceFile').value='';
+ if(!files.length)return;
  const token=++reading;
  try{
-  if(file.size>240000)throw Error();
-  const raw=new TextDecoder('utf-8',{fatal:true}).decode(await file.arrayBuffer());
+  const kept=docs().filter(d=>d.text.trim());
+  if(files.length+kept.length>5||files.reduce((n,f)=>n+f.size,0)>240000)throw Error();
+  const added=await Promise.all(files.map(async file=>{
+   const text=new TextDecoder('utf-8',{fatal:true}).decode(await file.arrayBuffer());
+   if(!text.trim()||text.includes('\0'))throw Error();
+   return {name:file.name.slice(0,120),text}
+  }));
   if(token!==reading)return;
-  if(raw.length>60000||raw.includes('\0'))throw Error();
-  source.value=raw;resetSource();question.focus()
- }catch{tell('فایل متنی UTF-8 با حداکثر ۶۰ هزار نویسه انتخاب کن.')}
+  const items=kept.concat(added);
+  if(items.reduce((n,d)=>n+d.text.length,0)>60000)throw Error();
+  replaceSources(items);question.focus()
+ }catch{tell('حداکثر ۵ متن UTF-8 با مجموع ۶۰ هزار نویسه وارد کن.')}
 };
+function validDocs(){
+ if(countSources()>60000){tell('مجموع متن‌ها بیشتر از ۶۰ هزار نویسه است.');return false}
+ const empty=inputs().find(f=>!f.value.trim());
+ if(empty){tell('برای هر منبع متن بنویس یا منبع خالی را حذف کن.');empty.focus();return false}
+ return true
+}
 function readText(summary){
- if(!source.value.trim()){tell('اول متن مرجع را وارد کن یا نمونه را بزن.');source.focus();return}
- if($('clear').disabled)return;
+ if(!validDocs()||$('clear').disabled)return;
  $('clear').click();
- const outcome=summary?null:conversation.turn(source.value,question.value);
- const hits=summary?AzadReader.summarize(source.value):outcome.hits;
+ const items=docs(),texts=items.map(d=>d.text);
+ const outcome=summary?null:conversation.turn(texts,question.value);
+ const hits=summary?texts.flatMap((text,docIndex)=>AzadReader.summarize(text).map(h=>({...h,docIndex}))):outcome.hits;
  if(outcome)remember(outcome);
+ const result=$('result'),matched=new Set(hits.map(h=>h.docIndex)).size;
  $('resultStatus').textContent=outcome?.needsTopic?'اول موضوع را نام ببر، مثلاً «کنسرت چه روزی بود؟»':!hits.length?'پاسخ روشنی پیدا نشد. موضوع سؤال را دقیق‌تر بنویس.':
-  summary?'گزیده‌ای از جمله‌های متن':hits.length>1?'چند جملهٔ مرتبط پیدا شد. برای مقایسه، منبع هرکدام را ببین.':'نزدیک‌ترین جملهٔ متن';
+  summary?'گزیده‌ای از جمله‌های هر متن':items.length>1?'جملهٔ مرتبط در '+matched.toLocaleString('fa-IR')+' از '+items.length.toLocaleString('fa-IR')+' منبع':hits.length>1?'چند جملهٔ مرتبط پیدا شد.':'نزدیک‌ترین جملهٔ متن';
  if(outcome?.inherited&&outcome.topic)$('resultStatus').textContent+=' · '+outcome.topic;
- $('result').dataset.reader='true';
- for(const {sentence,index} of hits){
-  const quote=node('p',sentence);quote.dir='auto';
-  const jump=node('button','جملهٔ '+index.toLocaleString('fa-IR'));
-  jump.className='secondary';jump.type='button';jump.title='نمایش در متن اصلی';
-  jump.onclick=()=>{
-   const range=AzadReader.locate(source.value,index);
-   if(!range)return;
-   source.focus();source.setSelectionRange(...range);source.scrollIntoView({block:'center'})
-  };
-  $('result').append(jump,quote)
+ result.dataset.reader='true';
+ const comparison=!summary&&AzadReader.compare(hits);
+ if(comparison){
+  const gap=comparison.gap.replace(/\d/g,d=>'۰۱۲۳۴۵۶۷۸۹'[+d]).replace('.','٫');
+  result.append(node('strong',comparison.equal?'مقدارهای ذکرشده یکسان‌اند.':'اختلاف بیشترین و کمترین مقدار · '+gap+' '+comparison.unit))
  }
+ if(hits.length)items.forEach(({name,text},i)=>{
+  const group=hits.filter(h=>h.docIndex===i);
+  if(items.length>1)result.append(node('h3',(i+1).toLocaleString('fa-IR')+' · '+name));
+  if(!group.length)result.append(node('p','جملهٔ مرتبط پیدا نشد.'));
+  for(const {sentence,index} of group){
+   const quote=node('p',sentence);quote.dir='auto';
+   const jump=node('button','جملهٔ '+index.toLocaleString('fa-IR'));
+   jump.className='secondary';jump.type='button';jump.title='نمایش در متن اصلی';
+   jump.onclick=()=>{
+    const range=AzadReader.locate(text,index),field=inputs()[i];
+    if(!range||field?.value!==text)return;
+    field.focus();field.setSelectionRange(...range);field.scrollIntoView({block:'center'})
+   };
+   result.append(jump,quote)
+  }
+ });
  $('resultStatus').scrollIntoView({block:'center'})
 }
 $('readSummary').onclick=()=>readText(true);
 $('askLocal').onsubmit=e=>{e.preventDefault();readText(false)};
+function snapshot(){
+ return {version:1,docs:docs(),question:question.value,turns:turns.slice(),context:conversation.context()}
+}
+function openThread(saved,title){
+ const restored=AzadReader.unpack(saved);
+ if($('clear').disabled||!canReplace())return;
+ $('idea').value='';$('prompt').value='';$('ownerChat').checked=false;go('chat');$('clear').click();
+ replaceSources(saved.docs);conversation=restored.session;
+ question.value=saved.question;$('threadName').value=title;
+ const topic=saved.context.words.join(' ');
+ for(const t of restored.turns)remember({topic,hits:t.hits},t.q);
+ $('readerHistory').open=!!turns.length;
+ $('resultStatus').textContent='گفتگو باز شد. می‌توانی سؤال بعدی را بپرسی.';
+ question.focus();question.select()
+}
+$('storeThread').onclick=async()=>{
+ if(!validDocs())return;
+ if(!owner){show('projects');tell('وارد حساب شو و برای ذخیره به گفتگو برگرد.');return}
+ const conversation=snapshot(),rev=epoch;
+ const title=($('threadName').value.trim()||turns[0]?.q||docs()[0].name).slice(0,120);
+ $('storeThread').disabled=true;
+ try{
+  AzadReader.unpack(conversation);
+  requireOK(await table().insert({id:crypto.randomUUID(),title,kind:'text',prompt:'',conversation}));
+  if(rev!==epoch)return;
+  tell('نسخهٔ گفتگو در گالری خصوصی ذخیره شد.');refresh()
+ }catch{tell('ذخیره انجام نشد. می‌توانی نسخهٔ متنی را روی دستگاه دانلود کنی.')}
+ finally{$('storeThread').disabled=false}
+};
+$('exportThread').onclick=()=>{
+ if(!validDocs())return;
+ const data=snapshot(),{turns}=AzadReader.unpack(data);
+ const body=data.docs.map((d,i)=>(i+1)+' · '+d.name+'\n'+d.text);
+ for(const t of turns)body.push(t.q+'\n'+t.hits.map(h=>'['+data.docs[h.docIndex].name+' · '+h.index+'] '+h.sentence).join('\n'));
+ if(data.question&&data.question!==turns.at(-1)?.q)body.push(data.question);
+ const link=node('a','');link.href=URL.createObjectURL(new Blob(['\uFEFF',body.join('\n\n')],{type:'text/plain;charset=utf-8'}));
+ link.download='azad-dialogue.txt';link.click();setTimeout(()=>URL.revokeObjectURL(link.href),30000)
+};

@@ -67,5 +67,18 @@ jobs:
                   print('PUBLIC gallery ready')
               except Exception as error:
                   print('PUBLIC gallery check',str(error)[:140])
+              import time
+              for attempt in range(5):
+                  try:
+                      page.goto('https://azadandishan.com/ai/index.html',wait_until='domcontentloaded',timeout=15000)
+                      page.click('[data-go=chat]',timeout=5000)
+                      page.click('#compareExample',timeout=3500)
+                      page.click('#askLocal button[type=submit]',timeout=3500)
+                      assert '۳۰۰۰۰' in page.inner_text('#result') and page.locator('#result h3').count()==2
+                      print('PUBLIC reader comparison ready')
+                      break
+                  except Exception as error:
+                      print('PUBLIC reader check',str(error)[:120])
+                      if attempt<4:time.sleep(12)
               browser.close()
           PY

@@ -199,7 +199,9 @@ with sync_playwright() as pw:
               mfa:{getAuthenticatorAssuranceLevel:async()=>ok({nextLevel:'aal1',currentLevel:'aal1'})}
             },from:()=>({
               select(){return this},order(){return this},range(){return ok(rows.slice())},
-              insert(row){rows.push({...row,created_at:new Date().toISOString()});return ok(null)},
+              eq(key,value){if(key==='id')this.id=value;return this},
+              single(){return ok(rows.find(r=>r.id===this.id))},
+              insert(row){rows.push({...JSON.parse(JSON.stringify(row)),has_conversation:!!row.conversation,created_at:new Date().toISOString()});return ok(null)},
               update(patch){return {eq:(_,id)=>ok(Object.assign(rows.find(r=>r.id===id),patch))}},
               delete(){return {eq:(_,id)=>ok(rows=rows.filter(r=>r.id!==id))}}
             }),storage:{from:()=>({
@@ -229,4 +231,35 @@ with sync_playwright() as pw:
     page.once('dialog',lambda dialog:dialog.accept())
     page.get_by_role('button',name='حذف',exact=True).click()
     page.wait_for_selector('#list summary',state='detached',timeout=8000)
+    page.click('#dock [data-page=home]')
+    page.click('[data-go=chat]')
+    page.click('#compareExample')
+    page.click('#askLocal button[type=submit]')
+    assert '۳۰۰۰۰' in page.inner_text('#result') and page.locator('#result h3').count()==2
+    page.locator('#result button').last.click()
+    assert '۱۵۰' in page.eval_on_selector('#moreSources textarea','s=>s.value.slice(s.selectionStart,s.selectionEnd)')
+    page.fill('#sourceQuestion','کنسرت کجا بود؟')
+    page.click('#askLocal button[type=submit]')
+    page.click('#readerSave summary')
+    page.fill('#threadName','دو اطلاعیه')
+    with page.expect_download() as exported:page.click('#exportThread')
+    assert 'اطلاعیهٔ دوم' in exported.value.path().read_text(encoding='utf-8-sig')
+    page.click('#storeThread')
+    page.click('#eraseSource')
+    page.click('#dock [data-page=projects]')
+    page.select_option('#category','conversation')
+    page.click('#list summary',timeout=8000)
+    page.get_by_role('button',name='ادامهٔ گفتگو',exact=True).click(timeout=8000)
+    assert page.locator('#pastTurns .memory-record').count()==2
+    assert page.input_value('#threadName')=='دو اطلاعیه'
+    page.fill('#sourceQuestion','چه روزی؟')
+    page.click('#askLocal button[type=submit]')
+    assert 'جمعه' in page.inner_text('#result')
+    assert page.evaluate('document.documentElement.scrollWidth<=360')
+    page.click('#eraseSource')
+    page.set_input_files('#sourceFile',[dict(name=f'source{i}.txt',mimeType='text/plain',buffer=t.encode()) for i,t in enumerate(['جشن شنبه برگزار شد.','جشن جمعه برگزار شد.'])])
+    page.wait_for_selector('#moreSources textarea',timeout=8000)
+    page.fill('#sourceQuestion','جشن چه روزی بود؟')
+    page.click('#askLocal button[type=submit]')
+    assert page.locator('#result p').count()==2
     browser.close()
