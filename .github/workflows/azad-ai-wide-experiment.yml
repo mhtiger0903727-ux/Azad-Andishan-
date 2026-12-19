@@ -1,0 +1,100 @@
+name: Azad bilingual 192-wide CPU training
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/azad-ai-wide-experiment.yml'
+      - 'training/expanded-sources.json'
+      - 'training/checkpoint-recipient.pem'
+permissions:
+  contents: read
+concurrency:
+  group: azad-ai-wide-cpu
+  cancel-in-progress: true
+jobs:
+  experiment:
+    if: github.event.repository.private == false
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    env:
+      OMP_NUM_THREADS: '2'
+      MKL_NUM_THREADS: '2'
+      PYTHONUNBUFFERED: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Validate source handling
+        run: |
+          python tests/ai-seed-corpus.test.py
+          python tests/ai-training-corpus.test.py
+          python tests/ai-corpus-preparation.test.py
+      - name: Install CPU computation library, no models
+        run: python -m pip install --disable-pip-version-check torch==2.8.0 --index-url https://download.pytorch.org/whl/cpu
+      - name: Fetch and verify expanded corpus
+        run: |
+          python training/build_seed_corpus.py --catalog training/expanded-sources.json --cache "$RUNNER_TEMP/azad-wide-raw" --output "$RUNNER_TEMP/azad-wide-corpus" --fetch --workers 8 --report "$RUNNER_TEMP/expanded-corpus-report.json"
+          python - <<'PY'
+          import json, os, pathlib
+          m=json.loads((pathlib.Path(os.environ["RUNNER_TEMP"])/"expanded-corpus-report.json").read_text())
+          assert m["source_count"] >= 170
+          assert m["manifest_sha256"]==json.loads(pathlib.Path("training/expanded-transformer-report.json").read_text())["corpus"]["manifest_sha256"]
+          assert sum(m["byte_tokens_including_bos_eos"].values()) >= 850_000
+          print("AZAD_EXPANDED_CORPUS_REPORT="+json.dumps(m,separators=(",",":")))
+          PY
+      - name: Train expanded Azad Transformer from random weights
+        run: |
+          python training/train.py --corpus "$RUNNER_TEMP/azad-wide-corpus/manifest.json" --output "$RUNNER_TEMP/azad-wide-checkpoint" --device cpu --cpu-threads 2 --steps 2400 --context 96 --width 192 --heads 6 --layers 4 --batch-size 6 --learning-rate 0.0007 --eval-batches 16
+      - name: Verify experimental checkpoint and evaluate both languages
+        run: |
+          PYTHONPATH=training python - <<'PY'
+          import json, os, pathlib, torch
+          from serve import load_checkpoint
+          path = pathlib.Path(os.environ["RUNNER_TEMP"]) / "azad-wide-checkpoint"
+          manifest = json.loads((path / "azad-text.manifest.json").read_text())
+          assert manifest["initialization"] == "random"
+          assert manifest["validated_for_production"] is False
+          assert manifest["parameter_count"] > 1_800_000
+          for lang in ("validation_fa", "validation_en"):
+              assert manifest["final_evaluation_loss"][lang] < manifest["initial_evaluation_loss"][lang], lang
+          try:
+              load_checkpoint(path, "cpu")
+          except RuntimeError as err:
+              assert "experimental" in str(err)
+          else:
+              raise AssertionError("Experimental checkpoint allowed outside private test")
+          os.environ["AZAD_ALLOW_EXPERIMENTAL_MODEL"]="1"
+          model = load_checkpoint(path, "cpu")
+          with torch.inference_mode():
+              x = torch.tensor([[256, 97, 98, 99]])
+              short, long = model(x[:, :3]), model(x)
+              assert short.shape == (1, 3, 258)
+              assert torch.isfinite(long).all()
+              assert torch.allclose(short, long[:, :3], atol=1e-5), "Causal mask broken"
+              assert isinstance(model.generate("سلام", max_new_tokens=8), str)
+          print("AZAD_WIDE_TRAINING_REPORT="+json.dumps(manifest,separators=(",",":")))
+          PY
+      - name: Encrypt checkpoint for owner-only recovery
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/azad-sealed"
+          tar --directory="$RUNNER_TEMP/azad-wide-checkpoint" --create --gzip --file="$RUNNER_TEMP/azad-checkpoint.tar.gz" azad-text.pt azad-text.manifest.json
+          openssl cms -encrypt -binary -aes-256-gcm -outform DER -in "$RUNNER_TEMP/azad-checkpoint.tar.gz" -out "$RUNNER_TEMP/azad-sealed/azad-wide-checkpoint.cms" training/checkpoint-recipient.pem
+          test -s "$RUNNER_TEMP/azad-sealed/azad-wide-checkpoint.cms"
+          openssl cms -cmsout -inform DER -in "$RUNNER_TEMP/azad-sealed/azad-wide-checkpoint.cms" -noout
+          sha256sum "$RUNNER_TEMP/azad-sealed/azad-wide-checkpoint.cms"
+          rm -f "$RUNNER_TEMP/azad-checkpoint.tar.gz" "$RUNNER_TEMP/azad-wide-checkpoint/azad-text.pt"
+      - name: Retain encrypted research checkpoint only
+        uses: actions/upload-artifact@v4
+        with:
+          name: azad-wide-checkpoint-encrypted
+          path: ${{ runner.temp }}/azad-sealed/azad-wide-checkpoint.cms
+          if-no-files-found: error
+          retention-days: 7
+          compression-level: 0
+      # No unencrypted checkpoint or source text is public; no model deployed.
