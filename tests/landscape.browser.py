@@ -235,7 +235,22 @@ with sync_playwright() as pw:
     page.click('#send')
     assert 'محمد حسین' not in page.inner_text('#exchanges')
     page.click('#freshTalk')
-    print('Persian conversation, followup and reset passed')
+    page.fill('#idea','بیا گپ بزنیم')
+    page.click('#send')
+    for choice in ['تو بگو','لب دریا','هر دو']:
+        page.locator('#exchanges').get_by_role('button',name=choice,exact=True).click(timeout=4000)
+    page.fill('#idea','آرزوی محال')
+    page.click('#send')
+    page.fill('#idea','هنوز دارم می‌نویسم')
+    page.locator('#exchanges').get_by_role('button',name='آروم',exact=True).click(timeout=4000)
+    assert page.input_value('#idea')=='هنوز دارم می‌نویسم'
+    page.fill('#idea','')
+    page.locator('#exchanges').get_by_role('button',name='آروم',exact=True).click(timeout=4000)
+    assert 'آرزوی محال' in page.locator('#exchanges div:last-child p:last-of-type').inner_text()
+    assert page.locator('#exchanges [data-quick-answer]').count()==0
+    assert page.evaluate('document.documentElement.scrollWidth<=360')
+    page.click('#freshTalk')
+    print('Persian conversation, suggested replies, followup and reset passed')
     page.fill('#idea','حاصل ۱۲×(۵+۳)؟')
     page.click('#send')
     assert page.inner_text('#quickReply output')=='96'

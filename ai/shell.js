@@ -127,6 +127,17 @@ function respond(q,response){
  if(response.clear){clearTalk();$('idea').focus();return}
  const row=node('div',''),user=node('p',q),bot=node('p',response.text);
  user.dir=bot.dir='auto';row.append(user,bot);
+ for(const prior of list.querySelectorAll('[data-quick-answer]'))prior.remove();
+ for(const choice of response.choices||[]){
+  const button=node('button',choice);
+  button.type='button';button.className='secondary';button.dataset.quickAnswer='';
+  button.onclick=()=>{
+   const field=$('idea');
+   if(field.value.trim()){field.focus();return}
+   field.value=choice;$('send').click()
+  };
+  row.append(button)
+ }
  for(const id of response.options){
   const button=node('button',labels[id]);button.className='secondary';
   button.onclick=()=>{
@@ -171,6 +182,8 @@ $('send').onclick=()=>{
  const {intent,answer,greet,candidates,suggestion}=StudioAssistant.route(q);
  const response=intent==='calculation'?null:talk.answer(q);
  if(response)return respond(q,response);
+ talk.interrupt();
+ for(const prior of $('exchanges').querySelectorAll('[data-quick-answer]'))prior.remove();
  const en=/[a-z]/i.test(q)&&!/[آ-ی]/.test(q);
  if(intent==='calculation')return reply(en?'On-device calculation':'محاسبه روی دستگاه',[],answer);
  if(greet)return reply(en?'Hello! I can compare documents, calculate or help you edit audio.':'سلام! دوست داری روی چی کار کنیم؟',['chat','audio','numbers']);
