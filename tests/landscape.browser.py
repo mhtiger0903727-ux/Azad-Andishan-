@@ -97,7 +97,7 @@ with sync_playwright() as pw:
     # Serve local Studio files under a test origin, with all remote services unavailable.
     def local(route):
         name=route.request.url.split('?')[0].split('/')[-1]
-        if name in ['film.html','reason.js','index.html','studio.css','sound.js','local-search.js','studio.js','shell.js','shell.css']:
+        if name in ['film.html','reader.js','reason.js','index.html','studio.css','sound.js','local-search.js','studio.js','shell.js','shell.css']:
             route.fulfill(path=Path.cwd()/'ai'/name)
         else:route.abort()
     page.route('**/*',local)
@@ -127,6 +127,18 @@ with sync_playwright() as pw:
     assert page.is_visible('#modelBox') and page.evaluate("localStorage.getItem('azad.landscape.v7')") is None
     page.goto('https://studio.test/index.html')
     assert page.is_visible('#idea') and page.evaluate('document.documentElement.scrollWidth<=360')
+    page.click('[data-go=chat]')
+    page.click('#readExample')
+    page.click('#askLocal button[type=submit]')
+    assert 'رشت' in page.inner_text('#result') and 'جمعه' not in page.inner_text('#result')
+    page.fill('#sourceQuestion','کنسرت کی برگزار شد؟')
+    page.click('#askLocal button[type=submit]')
+    assert 'جمعه' in page.inner_text('#result')
+    page.click('#readSummary')
+    assert page.locator('#result p').count()==3
+    page.click('#eraseSource')
+    assert not page.input_value('#sourceBody') and not page.inner_text('#result')
+    page.click('#dock [data-page=home]')
     page.click('[data-go=video]')
     scene=page.frame_locator('#scene')
     scene.locator('#untilStop').check(timeout=8000)

@@ -65,6 +65,9 @@ $('tools').addEventListener('click',e=>{
  const mode=e.target.closest('[data-mode]')?.dataset.mode;
  if(!mode)return;
  const idea=$('idea').value.trim();
+ $('readerPane').hidden=mode!=='chat';
+ $('generateForm').hidden=mode==='chat'&&!$('ownerChat').checked;
+ if(mode==='chat'&&idea)$('sourceQuestion').value=idea.slice(0,600);
  if(['image','video'].includes(mode)){
   show('visual');
   const configure=()=>{
@@ -310,3 +313,52 @@ async function connect(){
  }catch{$('who').textContent='گالری به اتصال اینترنت نیاز دارد.'}
 }
 connect();
+$('ownerChat').onchange=()=>$('generateForm').hidden=!$('ownerChat').checked;
+const source=$('sourceBody'),question=$('sourceQuestion');
+let reading=0;
+function resetSource(){
+ reading++;$('sourceFile').value='';
+ if($('result').dataset.reader){$('clear').click();delete $('result').dataset.reader}
+}
+source.oninput=resetSource;
+$('tools').addEventListener('click',()=>{
+ if($('result').dataset.reader){$('clear').click();delete $('result').dataset.reader}
+});
+$('eraseSource').onclick=()=>{
+ source.value=question.value='';
+ $('idea').value='';$('prompt').value='';resetSource();source.focus()
+};
+$('readExample').onclick=()=>{
+ if(source.value.trim()&&!confirm('متن فعلی با نمونه جایگزین شود؟'))return;
+ resetSource();
+ source.value='کنسرت جمعه برگزار شد. کنسرت در رشت برگزار شد. قیمت بلیت ۱۲۰ هزار تومان بود.';
+ question.value='کنسرت کجا برگزار شد؟';question.focus()
+};
+$('sourceFile').onchange=async()=>{
+ const file=$('sourceFile').files[0];
+ if(!file)return;
+ const token=++reading;
+ try{
+  if(file.size>240000)throw Error();
+  const raw=new TextDecoder('utf-8',{fatal:true}).decode(await file.arrayBuffer());
+  if(token!==reading)return;
+  if(raw.length>60000||raw.includes('\0'))throw Error();
+  source.value=raw;resetSource();question.focus()
+ }catch{tell('فایل متنی UTF-8 با حداکثر ۶۰ هزار نویسه انتخاب کن.')}
+};
+function readText(summary){
+ if(!source.value.trim()){tell('اول متن مرجع را وارد کن یا نمونه را بزن.');source.focus();return}
+ if($('clear').disabled)return;
+ $('clear').click();
+ const hits=summary?AzadReader.summarize(source.value):AzadReader.ask(source.value,question.value);
+ $('resultStatus').textContent=!hits.length?'پاسخ روشنی پیدا نشد. موضوع سؤال را دقیق‌تر بنویس.':
+  summary?'گزیده‌ای از جمله‌های متن':hits.length>1?'چند جملهٔ مرتبط پیدا شد. برای مقایسه، منبع هرکدام را ببین.':'نزدیک‌ترین جملهٔ متن';
+ $('result').dataset.reader='true';
+ for(const {sentence,index} of hits){
+  const quote=node('p',sentence);quote.dir='auto';
+  $('result').append(node('strong','جملهٔ '+index.toLocaleString('fa-IR')),quote)
+ }
+ $('resultStatus').scrollIntoView({block:'center'})
+}
+$('readSummary').onclick=()=>readText(true);
+$('askLocal').onsubmit=e=>{e.preventDefault();readText(false)};

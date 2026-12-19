@@ -7,6 +7,8 @@ on:
       - 'ai/shell.*'
       - 'ai/sound.js'
       - 'ai/reason.js'
+      - 'ai/reader.js'
+      - 'tests/reader.cjs'
       - 'tests/ai-reason-local.cjs'
       - 'tests/ai-reason-fixtures.py'
       - 'tests/landscape*'
@@ -30,6 +32,7 @@ jobs:
       - run: |
           d="$RUNNER_TEMP/landscape"
           python training/landscape.py "$d"
+          node tests/reader.cjs
           node tests/landscape.cjs "$d"
           node training/landscape-train.cjs "$d"
           node tests/landscape-fa.cjs "$d"
@@ -45,7 +48,7 @@ jobs:
         run: |
           python - <<'PY'
           import urllib.request, pathlib
-          for name in ['shell.js','shell.css','reason.js','index.html','film.html','sound.js','studio.js','local-search.js']:
+          for name in ['reader.js','shell.js','shell.css','reason.js','index.html','film.html','sound.js','studio.js','local-search.js']:
               try:
                   with urllib.request.urlopen('https://azadandishan.com/ai/'+name,timeout=8) as response:
                       print('PUBLIC',name,response.status,response.headers.get_content_type(),response.read(500000)==(pathlib.Path('ai')/name).read_bytes())

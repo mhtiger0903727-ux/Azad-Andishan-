@@ -1,0 +1,30 @@
+const assert=require('node:assert/strict');
+const r=require('../ai/reader.js');
+const cases=[
+ ['تور شیراز در بهمن آغاز شد. تور کرمان در مهر آغاز شد.','تور شیراز چه زمانی شروع شد؟',1],
+ ['جشن شنبه برگزار شد. جشن در ساری برگزار شد.','جشن کجا برگزار شد؟',2],
+ ['هزينه سفر ۲۵۰ دلار بود. سفر لغو شد.','قیمت سفر چقدر بود؟',1],
+ ['هوا سرد است. بازی به دلیل بارش لغو شد.','چرا بازی لغو شد؟',2],
+ ['این گزارش توسط نرگس تهیه شد.','چه کسی گزارش را تهیه کرد؟',1],
+ ['آهنگ منتشر شد.','تاریخ انتشار آهنگ چیست؟',null],
+ ['قطار فردا حرکت می‌کند.','هزینه بلیت چقدر است؟',null],
+ ['نشست شنبه برگزار شد. نشست جمعه برگزار شد.','نشست کی برگزار شد؟',1],
+ ['The shop opened on Friday. The shop opened in Rome.','Where did the shop open?',2],
+ ['The boat was built by Ruth.','Who built the boat?',1],
+ ['The road closed because of snow.','Why was the road closed?',1],
+ ['The museum opened yesterday.','When did the museum open?',1],
+ ['Tea costs 12 dollars. Milk costs 4 dollars.','How much does milk cost?',2],
+ ['Our event was held in London.','When was the event held?',null],
+ ['A cat sleeps.','What is the city population?',null],
+ ['The lake is blue.','What color is the lake?',1]
+];
+for(const [text,q,index] of cases){
+ const result=r.ask(text,q);
+ assert.equal(result[0]?.index??null,index,q);
+ assert.ok(result.every(item=>text.includes(item.sentence)));
+}
+assert.equal(r.ask(cases[7][0],cases[7][1]).length,2);
+assert.equal(r.summarize('یک متن. یک متن.').length,1);
+assert.deepEqual(r.ask('', 'why'),[]);
+assert.throws(()=>r.summarize('x'.repeat(60001)),RangeError);
+console.log('Reader training pairs:',r.examples,'evaluation cases:',cases.length);
