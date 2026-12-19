@@ -49,3 +49,5 @@ ffmpeg -i sample.mp4 -i soundtrack.wav -c:v copy -c:a aac -movflags +faststart f
 The standalone sound script holds up to 300 seconds in memory. Browser recording duration remains device-dependent.
 
 The optional low and high vocal parts synthesize only sustained vowels from harmonic bands. No lyrics or identities are imitated. The browser search panel can rank selected UTF-8 text files locally, with source names and line numbers. It uses term frequency and inverse document frequency. It does not crawl the public web. The standalone film page also offers the two synthetic vocal timbres.
+
+The site file picker optionally saves only the validated model JSON in same-origin local storage under azad.landscape.v7. This is off by default. Storage is unencrypted and accessible to other scripts on that origin. Use only a private browser profile. Removing the saved copy preserves the current session and other tabs until closed. Clearing site data or browser eviction can require reimport. A failed write leaves temporary operation available. No prompts, media or credentials are saved by this option.

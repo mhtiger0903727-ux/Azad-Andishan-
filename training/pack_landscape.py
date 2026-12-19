@@ -21,24 +21,54 @@ bundle=json.dumps(dict(weights=json.loads(raw),language=language),allow_nan=Fals
 standalone=html.replace('__LANGUAGE__',json.dumps(language,allow_nan=False)).replace('__NET__',raw.decode())
 (p/'azad-film-v7.html').write_text(standalone)
 loader="""
-const picker=el('models');
+const picker=el('models'),storageKey='azad.landscape.v7',cacheNote=el('cacheNote');
+function loadModel(raw){
+ if(!raw||raw.length>1000000)throw Error();
+ const data=JSON.parse(raw);
+ const sizes=[[21,48],[48],[48,32],[32],[32,1],[1]];
+ function valid(a,d){return d.length?Array.isArray(a)&&a.length===d[0]&&a.every(x=>valid(x,d.slice(1))):Number.isFinite(a)}
+ if(!Array.isArray(data.weights)||data.weights.length!==6||!sizes.every((s,i)=>valid(data.weights[i],s))||
+    !Array.isArray(data.language.vocab)||!data.language.vocab.length||!data.language.vocab.every(x=>typeof x==='string')||
+    !Object.keys(data.language.w).length||!Object.values(data.language.w).every(a=>valid(a,[15])))throw Error();
+ const next=landscapeModel(data.weights);
+ language=data.language;model=next;
+ paint();el('new').disabled=false;el('apply').disabled=false;unlockMovie();
+ el('modelBox').hidden=true
+}
+function cached(){
+ cacheNote.textContent='مدل در این مرورگر ذخیره شده است.';
+ el('forget').hidden=false
+}
+el('forget').onclick=()=>{
+ try{
+  localStorage.removeItem(storageKey);
+  el('forget').hidden=true;
+  cacheNote.textContent='نسخهٔ ذخیره‌شده پاک شد. تا بستن صفحه می‌توانی از مدل استفاده کنی.'
+ }catch{cacheNote.textContent='حذف انجام نشد. تنظیمات ذخیره‌سازی مرورگر را بررسی کن.'}
+};
 picker.onchange=async()=>{
  const file=picker.files[0];if(!file)return;
+ picker.disabled=true;
  try{
   if(file.size>1000000)throw Error();
-  const data=JSON.parse(await file.text());
-  const sizes=[[21,48],[48],[48,32],[32],[32,1],[1]];
-  function valid(a,d){return d.length?Array.isArray(a)&&a.length===d[0]&&a.every(x=>valid(x,d.slice(1))):Number.isFinite(a)}
-  if(data.weights.length!==6||!sizes.every((s,i)=>valid(data.weights[i],s))||
-     !Array.isArray(data.language.vocab)||!data.language.vocab.every(x=>typeof x==='string')||
-     !Object.values(data.language.w).every(a=>valid(a,[15])))throw Error();
-  model=landscapeModel(data.weights);language=data.language;
-  paint();el('new').disabled=false;el('apply').disabled=false;unlockMovie();
-  el('modelBox').hidden=true
- }catch{picker.value='';statusLine.textContent='فایل مدل معتبر نیست.'}
+  const raw=await file.text();
+  loadModel(raw);
+  if(el('remember').checked){
+   try{localStorage.setItem(storageKey,raw);cached()}
+   catch{cacheNote.textContent='مدل اجرا شد، اما مرورگر نتوانست آن را ذخیره کند.'}
+  }else cacheNote.textContent='مدل فقط در این صفحه فعال است.'
+ }catch{cacheNote.textContent='فایل مدل معتبر نیست. دوباره انتخاب کن.'}
+ finally{picker.value='';picker.disabled=false}
 };
+try{
+ const raw=localStorage.getItem(storageKey);
+ if(raw!==null){
+  try{loadModel(raw);cached()}
+  catch{localStorage.removeItem(storageKey);cacheNote.textContent='نسخهٔ ذخیره‌شده معتبر نبود. فایل را دوباره انتخاب کن.'}
+ }
+}catch{el('remember').disabled=true;cacheNote.textContent='فقط استفادهٔ موقت در این مرورگر ممکن است.'}
 """
-site=html.split('setTimeout(()=>{try{model=landscapeModel')[0].replace('const language=__LANGUAGE__;','let language;').replace('<h1>', '<div id="modelBox"><label>فایل خصوصی azad-models-v7.json را انتخاب کن. پردازش روی دستگاه انجام می‌شود.<input type="file" id="models" accept=".json" style="max-width:100%"></label></div><h1>').replace('در حال آماده‌سازی مدل روی دستگاه…','منتظر انتخاب فایل مدل').replace('<meta charset="utf-8">','<meta charset="utf-8"><meta name="robots" content="noindex">')
+site=html.split('setTimeout(()=>{try{model=landscapeModel')[0].replace('const language=__LANGUAGE__;','let language;').replace('<h1>', '<div id="modelBox"><p>فایل azad-models-v7.json را از دستگاه انتخاب کن.</p><label><input id="remember" type="checkbox"> مدل را در این مرورگر نگه دار</label><p>روی دستگاه مشترک این گزینه را خاموش بگذار. فایل روی این دستگاه بدون رمزگذاری ذخیره می‌شود.</p><input aria-label="انتخاب فایل مدل" type="file" id="models" accept=".json,application/json" style="max-width:100%"></div><p id="cacheNote" aria-live="polite"></p><button hidden id="forget">حذف مدل از مرورگر</button><h1>').replace('در حال آماده‌سازی مدل روی دستگاه…','منتظر انتخاب فایل مدل').replace('<meta charset="utf-8">','<meta charset="utf-8"><meta name="robots" content="noindex">')
 assert '__NET__' not in site and '__LANGUAGE__' not in site
 (p/'film.html').write_text(site+loader+'</script></html>')
 

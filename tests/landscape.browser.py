@@ -83,10 +83,29 @@ with sync_playwright() as pw:
     # Serve local Studio files under a test origin, with all remote services unavailable.
     def local(route):
         name=route.request.url.split('/')[-1]
-        if name in ['index.html','studio.css','sound.js','local-search.js','studio.js']:
+        if name in ['film.html','index.html','studio.css','sound.js','local-search.js','studio.js']:
             route.fulfill(path=Path.cwd()/'ai'/name)
         else:route.abort()
     page.route('**/*',local)
+    page.goto('https://studio.test/film.html')
+    bundle=str(Path(sys.argv[1]).parent/'azad-models-v7.json')
+    assert not page.is_checked('#remember')
+    page.set_input_files('#models',bundle)
+    page.wait_for_selector('#save',state='visible')
+    page.reload()
+    assert page.is_visible('#modelBox') and page.is_disabled('#record')
+    page.check('#remember')
+    page.set_input_files('#models',bundle)
+    page.wait_for_selector('#forget',state='visible')
+    page.reload()
+    assert page.is_visible('#forget') and page.is_enabled('#record')
+    page.click('#forget')
+    assert page.is_enabled('#record')
+    page.reload()
+    assert page.is_hidden('#forget') and page.is_visible('#modelBox')
+    page.evaluate("localStorage.setItem('azad.landscape.v7','broken')")
+    page.reload()
+    assert page.is_visible('#modelBox') and page.evaluate("localStorage.getItem('azad.landscape.v7')") is None
     page.goto('https://studio.test/index.html')
     page.click('[data-mode=music]')
     page.select_option('#localVocal','low')
