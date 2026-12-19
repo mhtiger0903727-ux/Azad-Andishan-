@@ -284,7 +284,7 @@ with sync_playwright() as pw:
         for seconds in [.7,.85]:
             utterance(lo,hi,seconds)
             page.click('#earTeach')
-            page.wait_for_function("document.getElementById('earFile').files.length===0",timeout=5000)
+            page.wait_for_selector('#earTeach:enabled',timeout=5000)
     assert page.is_enabled('#earHear') and page.evaluate('document.documentElement.scrollWidth<=360')
     utterance(254,984,.76)
     page.click('#earHear')
