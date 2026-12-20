@@ -347,7 +347,7 @@
     const g=++generation, start=offset, search=$('search').value.trim();
     const feed=$('feed');feed.setAttribute('aria-busy','true');
     try{
-    let q=db.from('posts').select('id,body,created_at,author_id,kind,category,tags,profiles(display_name,avatar_media_id),likes(count),comments(count),polls(options,counts,closes_at),post_media(object_path,mime_type,bytes,scan_status)').order('created_at',{ascending:false}).order('id',{ascending:false}).range(start,start+pageSize-1);
+    let q=db.from('posts').select('id,body,created_at,author_id,kind,category,tags,profiles!posts_author_id_fkey(display_name,avatar_media_id),likes!likes_post_id_fkey(count),comments!comments_post_id_fkey(count),polls!polls_post_id_fkey(options,counts,closes_at),post_media!post_media_post_id_fkey(object_path,mime_type,bytes,scan_status)').order('created_at',{ascending:false}).order('id',{ascending:false}).range(start,start+pageSize-1);
     if(search)q=q.ilike('body','%'+search.replace(/[%_]/g,'')+'%');
     const category=$('feedCategory').value,kind=$('feedKind').value,tag=$('feedTag').value.trim().replace(/^#/,'');
     if(category)q=q.eq('category',category);if(kind)q=q.eq('kind',kind);if(tag)q=q.contains('tags',[tag]);if(sharedPost)q=q.eq('id',sharedPost);
@@ -1554,4 +1554,5 @@ function lyricScore(t,query){
   $('connectionRetry').addEventListener('click',()=>void boot());
   window.addEventListener('online',()=>{if(!db&&publicRouteNeedsDb())void boot();});
   boot();
+  document.getElementById('slowStartup')?.remove();
 })();

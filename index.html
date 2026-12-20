@@ -11,12 +11,15 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="description" content="آزاد اندیشان؛ ایده‌های برتر، اخبار، استوری‌ها و مجموعه موسیقی و متن ترانه‌های محمد حسین تقی پور.">
-  <script src="./app.js?v=member-auth-2" defer></script>
+  <script src="./app.js?v=feed-3" defer></script>
   <title>آزاد اندیشان | ایده های برتر</title>
 
 
 
   <style>
+  #slowStartup{visibility:hidden;animation:showRetry 0s 6s forwards!important;position:fixed;inset:auto 4% 12px;z-index:9999;background:#092032;color:white;padding:14px;border-radius:12px;text-align:center}
+  #slowStartup a{color:#92f7ff;text-decoration:underline;padding:6px;display:inline-block}
+  @keyframes showRetry{to{visibility:visible}}
   /* ================= متغیرها ================= */
   :root{
     --bg:#04060e;
@@ -997,6 +1000,7 @@
   <ul><li><a href="#home">صفحه اصلی</a></li><li><a id="memberAccountLink" href="#account" hidden>ورود / ثبت‌نام</a></li><li><a href="?admin=1#account">ورود مدیریت</a></li><li><a href="#feedTitle">مطالب و ایده‌ها</a></li><li><a href="#storySection">استوری‌ها</a></li><li><a href="#musicSection">موزیک‌های من</a></li><li><a href="./music/">متن ترانه‌ها</a></li><li><a href="./ai/">استودیو هوش مصنوعی</a></li><li><a href="#weeklySection">ایده‌های برتر</a></li><li><a href="#newsSection">اخبار سایت</a></li><li><a href="#installSection">نصب برنامه</a></li><li><button type="button" id="appearanceOpen" aria-haspopup="dialog">شخصی‌سازی ظاهر</button></li><li><a href="#about">درباره ما</a></li></ul>
   <div class="drawer-foot">آزاد اندیشان — ایده‌های برتر</div>
 </nav><div class="overlay" id="overlay"></div>
+<aside id="slowStartup" role="status">بارگذاری کامل نشد. <a href="./index.html?retry=1">تلاش دوباره</a> · <a href="./music/">متن ترانه‌ها</a> · <a href="./ai/">استودیو</a></aside>
 <main id="home">
 <div class="hero">
   <div class="tablo home-identity home-future"><div class="future-grid" aria-hidden="true"></div>

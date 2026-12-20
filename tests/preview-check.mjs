@@ -102,7 +102,9 @@ assert.equal(await (await request('/')).text(),'fresh');
 network=async()=>new Response('busy',{status:503});
 assert.match(await (await request('/')).text(),/^static /);
 network=()=>new Promise(()=>{});
-assert.match(await (await request('/app.js?v=member-auth-2','no-cors')).text(),/^static /);
+assert.match(await (await request('/app.js?v=feed-3','no-cors')).text(),/^static /);
 assert.match(await (await request('/')).text(),/^static /);
 assert(h.indexOf('<script src="./app.js?')>0&&h.indexOf('<script src="./app.js?')<h.indexOf('<style>'));
 console.log('Public loading fallback checks passed');
+
+assert(js.includes('profiles!posts_author_id_fkey(display_name,avatar_media_id)'),'identify the post author explicitly');

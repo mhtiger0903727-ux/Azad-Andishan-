@@ -34,6 +34,18 @@ def check_home(browser):
                 page.wait_for_selector('#menuBtn[aria-expanded=true]')
                 page.click('#closeBtn')
                 print('HOME reload menu ready offline=',offline,res.status,res.from_service_worker)
+            page.on('response', lambda r: print('HOME API',urlsplit(r.url).path,r.status) if '/rest/v1/' in r.url else None)
+            for route,selector in [('feedTitle','#feed article, #emptyFeed'),('storySection','#storyList > *'),('weeklySection','#weeklyList > *'),('newsSection','#newsList > *'),('musicSection','#musicList h3'),('installSection','#installHelp'),('about','#siteAboutText'),('account','#email')]:
+                try:
+                    page.click('#menuBtn')
+                    page.click('#drawer a[href="#'+route+'"]')
+                    page.locator(selector).first.wait_for(state='visible',timeout=12000)
+                    print('HOME route',route,'error' if 'انجام نشد' in page.locator(selector).first.inner_text() else 'ready')
+                except Exception as e:
+                    print('HOME route',route,str(e)[:100])
+            for path in ('music/','ai/','?admin=1#account'):
+                res=page.goto(origin+path,wait_until='domcontentloaded',timeout=14000)
+                print('HOME direct',path,res.status)
         except Exception as e:
             print('HOME diagnostic',url,str(e)[:210])
         finally:
