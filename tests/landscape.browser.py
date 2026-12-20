@@ -462,12 +462,12 @@ with sync_playwright() as pw:
     def sdk(route):
         route.fulfill(headers={'Access-Control-Allow-Origin':'*'},content_type='application/javascript',body="""
           export function createClient(){
-            let rows=[],files={},listener;
+            let rows=[],files={},listener,member='tester';
             const ok=data=>({data});
             return {auth:{
               onAuthStateChange(fn){listener=fn;fn('INITIAL_SESSION',null)},
-              signInWithPassword:async()=>ok({}),
-              getUser:async()=>ok({user:{id:'tester',email:'studio@example.invalid',email_confirmed_at:'today'}}),
+              signInWithPassword:async({email})=>{member=email.split('@')[0];return ok({})},
+              getUser:async()=>ok({user:{id:member,email:member+'@example.invalid',email_confirmed_at:'today'}}),
               mfa:{getAuthenticatorAssuranceLevel:async()=>ok({nextLevel:'aal1',currentLevel:'aal1'})}
             },from:()=>({
               select(){return this},order(){return this},range(){return ok(rows.slice())},
@@ -534,4 +534,42 @@ with sync_playwright() as pw:
     page.fill('#sourceQuestion','جشن چه روزی بود؟')
     page.click('#askLocal button[type=submit]')
     assert page.locator('#result p').count()==2
+    def open_lessons(member):
+        page.reload()
+        assert page.locator('#lessonList li').count()==0
+        page.click('#dock [data-page=projects]')
+        page.fill('#memberEmail',member+'@example.invalid')
+        page.fill('#memberPass','test')
+        page.click('#enterGallery',timeout=8000)
+        page.wait_for_selector('#private',timeout=8000)
+        page.click('#dock [data-page=home]')
+        if not page.evaluate("document.getElementById('earPanel').open"):
+            page.click('#earPanel summary')
+    open_lessons('studio')
+    for phrase,answer in [('آهنگ ۱','آرزوی محال'),('موقت','فقط امروز')]:
+        page.fill('#earPhrase',phrase)
+        page.fill('#lessonText',answer)
+        page.click('#lessonSave')
+    page.locator('#lessonList [data-pin]').first.click()
+    assert page.locator('#lessonList [aria-pressed=true]').count()==1
+    assert page.evaluate('document.documentElement.scrollWidth<=360')
+    open_lessons('another')
+    assert page.locator('#lessonList li').count()==0
+    open_lessons('studio')
+    assert page.locator('#lessonList li').count()==1
+    assert lesson_message('آهنگ 1')=='آرزوی محال'
+    lesson_message('به جاش بگو وارش شو')
+    lesson_message('آره')
+    page.click('#freshTalk')
+    assert lesson_message('آهنگ ۱')=='وارش شو'
+    open_lessons('studio')
+    assert lesson_message('آهنگ ۱')=='وارش شو'
+    page.once('dialog',lambda dialog:dialog.dismiss())
+    page.click('#earClear')
+    assert page.locator('#lessonList li').count()==1
+    page.once('dialog',lambda dialog:dialog.accept())
+    page.click('#earClear')
+    open_lessons('studio')
+    assert page.locator('#lessonList li').count()==0
+    print('Lesson browser persistence, account isolation, edits, cancelled clear and deletion passed')
     browser.close()

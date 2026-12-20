@@ -117,8 +117,8 @@ $('tools').addEventListener('click',e=>{
  if(idea)$(mode==='numbers'?'numberQuestion':'prompt').value=idea
 });
 const quick=$('quickReply'),talk=StudioAssistant.dialogue();
-function clearTalk(){
- clearEar();
+function clearTalk(keep=true){
+ clearEar(keep);
  talk.reset();$('chatter').hidden=true;$('exchanges').replaceChildren();
  $('idea').value='';quick.hidden=true;quick.replaceChildren()
 }
@@ -281,7 +281,23 @@ function updateEar(){
   const row=node('li',item.question+(item.url?' · صوتی ': ' ')),edit=node('button','ویرایش'),del=node('button','حذف جواب');
   edit.disabled=del.disabled=!!capture;
   edit.onclick=()=>{$('earPhrase').value=item.question;$('lessonText').value=item.text;$('lessonText').focus()};
-  del.onclick=()=>{lessons.remove(item.question);updateEar();earStatus.textContent='جواب پاک شد.'};
+  del.onclick=()=>{
+   if(item.pinned&&!confirm('این جواب ماندگار از مرورگر هم پاک بشه؟'))return;
+   try{lessons.remove(item.question);updateEar();earStatus.textContent='جواب پاک شد.'}catch(e){earStatus.textContent=e.message}
+  };
+  if(owner){
+   const pin=node('button',item.pinned?'ماندگار · لغو':'نگه‌دار');
+   pin.dataset.pin='';pin.disabled=!!capture;pin.setAttribute('aria-pressed',String(!!item.pinned));
+   pin.onclick=()=>{
+    if(item.pinned&&!confirm('متن از حافظهٔ مرورگر پاک بشه و فقط توی همین گفت‌وگو بمونه؟'))return;
+    try{
+     lessons.pin(item.question);updateEar();
+     earStatus.textContent=item.pinned?'متن جواب توی این مرورگر موند.':'از حافظهٔ مرورگر پاک شد. فعلاً توی همین گفت‌وگو هست.'
+    }catch(e){earStatus.textContent=e.message}
+    earStatus.scrollIntoView({block:'center'})
+   };
+   row.append(pin)
+  }
   row.append(edit,del);$('lessonList').append(row)
  }
 
@@ -308,14 +324,17 @@ function cancelEar(){
  job.stream?.getTracks().forEach(t=>t.stop());
  earStatus.textContent='ضبط لغو شد.';updateEar()
 }
-function clearEar(){
+function clearEar(keep=false){
  for(const row of $('exchanges').querySelectorAll('[data-practice]'))discardRow(row);
  if(!$('exchanges').childElementCount)$('chatter').hidden=true;
- cancelEar();hideGuess();ear.reset();lessons.reset();$('lessonText').value='';
+ cancelEar();hideGuess();ear.reset();lessons.reset(keep);$('lessonText').value='';
  $('earPhrase').value=$('earFile').value='';
- earStatus.textContent='تمرین‌ها و جواب‌ها پاک شدن.';updateEar()
+ earStatus.textContent=lessons.pinned().length?'فقط جواب‌های ماندگار موندن.':'تمرین‌ها و جواب‌ها پاک شدن.';updateEar()
 }
-$('earClear').onclick=clearEar;
+$('earClear').onclick=()=>{
+ if(lessons.pinned().length&&!confirm('متن‌های ماندگار این حساب هم از این مرورگر پاک بشن؟'))return;
+ try{lessons.forgetPins();clearEar(true)}catch(e){earStatus.textContent=e.message}
+};
 $('earUse').onclick=()=>{
  if(!guess)return;
  const field=$('idea');
@@ -326,7 +345,8 @@ $('earUse').onclick=()=>{
 $('earStop').onclick=()=>{if(capture?.rec?.state==='recording')capture.rec.stop()};
 $('earPanel').ontoggle=()=>{if(!$('earPanel').open)cancelEar()};
 document.addEventListener('visibilitychange',()=>{if(document.hidden)cancelEar()});
-window.addEventListener('pagehide',clearEar);
+window.addEventListener('pagehide',()=>clearEar(false));
+window.addEventListener('pageshow',e=>{if(e.persisted&&owner)location.reload()});
 function saveLesson(url=''){
  lessons.interrupt();
  lessons.save($('earPhrase').value,$('lessonText').value,url);
@@ -402,8 +422,14 @@ function requireOK(result){if(result.error)throw result.error;return result.data
 function account(user){
  const id=user?.id||'';
  if(owner!==id){
+  if(owner)clearTalk(false);
   epoch++;owner=id;rows=[];pending=null;$('pendingFile').hidden=true;
   $('filter').value='';$('category').value='';
+  if(id){
+   try{lessons.restore(localStorage,id)}
+   catch{earStatus.textContent='جواب‌های ماندگار باز نشدن. حافظهٔ مرورگر رو بررسی کن و صفحه رو تازه کن.'}
+   updateEar()
+  }
   $('autoSave').checked=!!id&&get('auto.'+id)==='true';
   render()
  }
@@ -534,7 +560,7 @@ $('reveal').onclick=()=>{
 $('leaveGallery').onclick=async()=>{
  if(!temporary&&!confirm('از حساب عضو در این مرورگر هم خارج می‌شوی. ادامه می‌دهی؟'))return;
  const result=await db.auth.signOut({scope:'local'});
- if(result.error)tell('خروج کامل نشد. اتصال را بررسی کن.');else{clearTalk();location.reload()}
+ if(result.error)tell('خروج کامل نشد. اتصال را بررسی کن.');else{clearTalk(false);location.reload()}
 };
 $('memberLogin').onsubmit=async e=>{
  e.preventDefault();$('enterGallery').disabled=true;
@@ -574,8 +600,8 @@ async function connect(){
   try{temporary=!localStorage.getItem(storageKey)}catch{}
   db=mod.createClient(base,key,{auth:{storageKey:temporary?'azad-gallery-temp':storageKey,persistSession:!temporary,detectSessionInUrl:false}});
   db.auth.onAuthStateChange((event,session)=>{
-   if(!session){if(owner)location.reload();else account(null);return}
-   if(owner&&owner!==session.user.id){location.reload();return}
+   if(!session){if(owner){clearTalk(false);location.reload()}else account(null);return}
+   if(owner&&owner!==session.user.id){clearTalk(false);location.reload();return}
    if(!temporary&&!owner)setTimeout(()=>verify().catch(()=>tell('نشست عضو را از سایت بررسی کن.')),0)
   });
   if(temporary)$('enterGallery').disabled=false;

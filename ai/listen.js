@@ -89,13 +89,56 @@ const AzadEar=(()=>{
    if(!bank.has(k)&&bank.size>=30)throw Error('برای جواب جدید یکی از ۳۰ جواب رو پاک کن.')
    return k
   }
-  function remove(q){
+  // The caller supplies storage only after account verification. Never serialize audio.
+  let storage=null,slot='',snapshot=null
+  function persist(items){
+   if(!storage)throw Error('حافظهٔ ماندگار آماده نیست. بعد از ورود، صفحه رو تازه کن.')
+   const next=items.length?JSON.stringify(items.map(({question,text})=>({question,text}))):null
+   try{
+    if(storage.getItem(slot)!==snapshot)throw Error()
+    if(next===null)storage.removeItem(slot)
+    else storage.setItem(slot,next)
+    snapshot=next
+   }catch{throw Error('ذخیره انجام نشد. حافظهٔ مرورگر رو بررسی کن و صفحه رو تازه کن.')}
+  }
+  function restore(store,id){
+   storage=null;slot='';snapshot=null
+   if(!id)return
+   const name='azad.studio.lessons.v1.'+id
+   const raw=store.getItem(name),items=raw===null?[]:JSON.parse(raw)
+   if(!Array.isArray(items)||items.length>30)throw Error()
+   const merged=new Map(bank)
+   for(const {question,text} of items){
+    if(typeof question!=='string'||typeof text!=='string')throw Error()
+    const k=validate(question,text)
+    if(merged.has(k)||merged.size>=30)throw Error()
+    merged.set(k,{question,text,url:'',pinned:true})
+   }
+   if(items.length)interrupt()
+   for(const [k,item] of merged)bank.set(k,item)
+   storage=store;slot=name;snapshot=raw
+  }
+  const pinned=()=>[...bank.values()].filter(item=>item.pinned)
+  function pin(q){
+   const item=bank.get(key(q))
+   if(!item)return
+   persist(item.pinned?pinned().filter(x=>x!==item):[...pinned(),item])
+   item.pinned=!item.pinned
+  }
+  function forgetPins(){
+   if(pinned().length)persist([])
+   for(const item of bank.values())item.pinned=false
+  }
+  function remove(q,replacing=false){
    const k=key(q),item=bank.get(k)
+   if(item?.pinned&&!replacing)persist(pinned().filter(x=>x!==item))
    if(item){if(item===last||draft?.prior===item)interrupt();bank.delete(k);dispose(item)}
   }
   function save(q,text,url=''){
    const k=validate(q,text)
-   remove(q);bank.set(k,{question:q.trim(),text:text.trim(),url})
+   const old=bank.get(k),item={question:q.trim(),text:text.trim(),url,pinned:!!old?.pinned}
+   if(item.pinned)persist(pinned().map(x=>x===old?item:x))
+   remove(q,true);bank.set(k,item)
   }
   function suggest(q){
    const target=core(key(q))
@@ -125,7 +168,7 @@ const AzadEar=(()=>{
    if(pending?.text&&/^(?:آره|اره|بله|ذخیره کن|آره ذخیره کن|تایید|تأیید)$/.test(k)){
     try{save(pending.question,pending.text)}catch(e){return reply(e.message)}
     last=bank.get(key(pending.question))
-    return {...reply('یاد گرفتم! تا وقتی این گفت‌وگو بازه، می‌تونی امتحانش کنی.',[pending.question]),saved:true}
+    return {...reply(last.pinned?'متن ذخیره‌شده رو عوض کردم.':'یاد گرفتم! از بخش شنیدن می‌تونی متنش رو نگه داری.',[pending.question]),saved:true}
    }
    if(previous&&/^(?:دوباره بگو|چی گفتی|یه بار دیگه بگو|تکرار کن|بازم بگو)$/.test(k))return repeat(previous)
    if(previous&&/^(?:اشتباه گفتم|جوابش رو عوض کن|جواب رو اصلاح کن|اشتباهه)$/.test(k)){
@@ -141,8 +184,15 @@ const AzadEar=(()=>{
    const choices=suggest(q)
    return choices.length?reply('منظورت اینه؟ اگه آره، روش بزن.',choices):null
   }
-  return {save,validate,remove,suggest,turn,interrupt,lookup:q=>bank.get(key(q)),entries:()=>[...bank.values()],
-   reset(){interrupt();for(const item of bank.values())dispose(item);bank.clear()}}
+  return {restore,pin,forgetPins,pinned,save,validate,remove,suggest,turn,interrupt,lookup:q=>bank.get(key(q)),entries:()=>[...bank.values()],
+   reset(keep=false){
+    interrupt()
+    const saved=keep?pinned():[]
+    for(const item of bank.values())dispose(item)
+    bank.clear()
+    for(const item of saved)bank.set(key(item.question),{...item,url:''})
+    if(!keep)restore(null,'')
+   }}
  }
  return {create,lessons}
 })()
