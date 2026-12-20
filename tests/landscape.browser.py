@@ -575,5 +575,5 @@ with sync_playwright() as pw:
     import os
     if os.getenv('GITHUB_ACTIONS')=='true' and os.getenv('GITHUB_REF')=='refs/heads/main':
         from public_home import check_home
-        check_home(browser)  # Verify the rendered member form as well as navigation.
+        check_home(browser)  # Verify the lightweight entry, member form and mobile navigation.
     browser.close()

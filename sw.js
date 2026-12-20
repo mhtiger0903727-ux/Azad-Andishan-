@@ -1,6 +1,6 @@
 'use strict';
 // Only public files fetched at install without cookies. Never cache runtime responses.
-const cacheName='azad-offline-v5';
+const cacheName='azad-offline-v6';
 const absolute=path=>new URL(path,self.registration.scope).href;
 const shell=absolute('./index.html');
 const assets=[absolute('./app.js?v=feed-3'),absolute('./icon.svg?v=2')];
@@ -23,7 +23,13 @@ async function load(event,key){
  const request=event.request;
  const network=(async()=>{
   const early=await event.preloadResponse?.catch(()=>null);
-  return early||fetch(request,request.mode==='navigate'?{cache:'no-cache'}:{})
+  const response=early||await fetch(request,request.mode==='navigate'?{cache:'no-cache'}:{});
+  // A response can stall after its headers. Race the complete small public file.
+  if(key&&response.status===200){
+   const data=await response.clone().arrayBuffer();
+   if(!data.byteLength)throw Error('Empty static response')
+  }
+  return response
  })();
  let timer;
  try{
@@ -45,7 +51,7 @@ self.addEventListener('fetch',event=>{
  if(req.method!=='GET'||url.origin!==self.location.origin||!url.href.startsWith(self.registration.scope))return;
  url.hash='';
  if(req.mode==='navigate'){
-  const home=url.href===absolute('./')||url.href===shell;
+  const home=url.href===absolute('./')||url.href===shell||url.href===shell+'?retry=1';
   event.respondWith(load(event,home?shell:null))
  }else if(assets.includes(url.href))event.respondWith(load(event,url.href))
 });

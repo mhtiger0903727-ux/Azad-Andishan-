@@ -34,6 +34,11 @@ def check_home(browser):
                 page.wait_for_selector('#menuBtn[aria-expanded=true]')
                 page.click('#closeBtn')
                 print('HOME reload menu ready offline=',offline,res.status,res.from_service_worker)
+            recovery=page.goto(origin+'light.html',wait_until='domcontentloaded')
+            print('HOME light',recovery.status,recovery.body()==Path('light.html').read_bytes())
+            page.click('nav a[href$="#home"]',timeout=5000)
+            page.wait_for_selector('#homeExplore',timeout=9000)
+            print('HOME retry ready')
             page.on('response', lambda r: print('HOME API',urlsplit(r.url).path,r.status) if '/rest/v1/' in r.url else None)
             for route,selector in [('feedTitle','#feed article, #emptyFeed'),('storySection','#storyList > *'),('weeklySection','#weeklyList > *'),('newsSection','#newsList > *'),('musicSection','#musicList h3'),('installSection','#installHelp'),('about','#siteAboutText'),('account','#email')]:
                 try:
