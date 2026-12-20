@@ -158,7 +158,7 @@ for(const starter of document.querySelectorAll('[data-start]'))starter.onclick=(
  field.focus();field.dispatchEvent(new Event('input'));
  field.setSelectionRange(field.value.length,field.value.length)
 };
-$('newChat').onclick=()=>$('freshTalk').click();
+$('newChat').onclick=()=>{show('home');$('freshTalk').click()};
 
 function clearTalk(keep=true){
  clearEar(keep);

@@ -3,7 +3,7 @@ const CreativeBrief=(()=>{
  const fa=n=>n.toLocaleString('fa-IR')
  function parse(input){
   const q=input.replace(/[۰-۹٠-٩]/g,d=>String(d.charCodeAt(0)&15)).replace(/‌/g,' ')
-  if(!/بساز|درست کن|میخوام|می خوام/.test(q)||/نساز|نمی ?خوام|چطور|چجوری|عکس|تصویر|ویرایش|تغییر صدا|دانلود/.test(q))return null
+  if(!/بساز|درست کن|میخوام|می خوام/.test(q)||/زیرنویس|هماهنگ|چگونه|آموزش|یادم بده|نساز|نمی ?خوام|چطور|چجوری|عکس|تصویر|ویرایش|تغییر صدا|دانلود/.test(q))return null
   const video=/فیلم|کلیپ|وید[یئ]و/.test(q), music=/موسیقی|موزیک|آهنگ/.test(q)
   if(!video&&!music)return null
   const time=q.match(/(\d+)\s*(ثانیه|دقیقه)/)

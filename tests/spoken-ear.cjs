@@ -194,6 +194,7 @@ console.log('Lesson persistence: opt-in, account separation, text only, edits, c
  s.answer('متن دعوت: جشن تولد')
  check.match(s.answer('رسمی ترش کن').text,/از شما دعوت/)
  check.match(s.answer('خودمونی ترش کن').text,/رفیق/)
+ check.equal(b.parse('میخوام زیرنویس با موزیک هماهنگ شه'),null)
  const m=b.parse('یه آهنگ پاپ شاد ۲۰ ثانیه‌ای با تمپو ۱۱۰ بساز')
  check.deepEqual([m.bpm,m.seconds,m.beat],[110,20,true])
  const v=b.parse('یه فیلم عمودی ۱۵ ثانیه‌ای از غروب بارونی تا شب با جنگل بساز')
