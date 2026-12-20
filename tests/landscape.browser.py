@@ -325,6 +325,15 @@ with sync_playwright() as pw:
     page.click('#send')
     page.click('#exchanges [data-quick-answer]')
     assert page.locator('#exchanges audio').count()==2
+    def lesson_message(msg):
+        page.fill('#idea',msg)
+        page.click('#send')
+        return page.locator('#exchanges div:last-child p:last-of-type').inner_text()
+    assert 'سلام رفیق' in lesson_message('دوباره بگو')
+    assert 'ضبط قبلی' in lesson_message('به جاش بگو سلام محمد')
+    page.click('#exchanges [data-quick-answer]:has-text("بی‌خیال")')
+    assert 'سلام رفیق' in lesson_message('تکرار کن')
+    assert page.locator('#exchanges audio').count()==4
     page.click('#earPanel summary')
     page.fill('#lessonText','یه جواب جدید')
     page.click('#lessonSave')
@@ -335,6 +344,18 @@ with sync_playwright() as pw:
     page.click('#freshTalk')
     assert page.locator('#lessonList li').count()==0
     assert page.locator('#earList li').count()==0
+    assert 'صداتو' in lesson_message('وقتی گفتم بریم ضبط، بگو اول صداتو گرم کن')
+    assert page.locator('#lessonList li').count()==0
+    page.click('#exchanges [data-quick-answer]:has-text("ذخیره")')
+    assert lesson_message('بریم ضبط')=='اول صداتو گرم کن'
+    assert 'بریم ضبط' in lesson_message('اشتباه گفتم')
+    lesson_message('به جاش بگو میکروفون رو چک کن')
+    lesson_message('آره')
+    assert lesson_message('بریم ضبط')=='میکروفون رو چک کن'
+    page.click('#earClear')
+    assert page.locator('#exchanges [data-practice]').count()==0
+    assert page.locator('#lessonList li').count()==0
+    print('Lesson in-chat teaching, correction, voice retention and clearing passed')
     print('Lesson audio playback, confirmation, text replacement and reset passed')
     print('Local taught sounds, confirmation and comparison explanations passed')
     print('Spoken v2 mic and pitch controls ready')

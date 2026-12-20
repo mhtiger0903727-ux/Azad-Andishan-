@@ -85,12 +85,13 @@ const AzadEar=(()=>{
    const k=key(q)
    if(!k||!text.trim())throw Error('هم عبارت بالا رو بنویس، هم جوابش رو.')
    if(/^(گفتگوی تازه|گفتگوی جدید|همه چی رو فراموش کن|اسممو یادت بره)$/.test(k.replace(/گفت ?و ?گو/,'گفتگو')))throw Error('این عبارت برای پاک کردن گفت‌وگوئه.')
+   if(q.length>60||text.length>600)throw Error('عبارت تا ۶۰ حرف و جواب تا ۶۰۰ حرف جا داره.')
    if(!bank.has(k)&&bank.size>=30)throw Error('برای جواب جدید یکی از ۳۰ جواب رو پاک کن.')
    return k
   }
   function remove(q){
    const k=key(q),item=bank.get(k)
-   if(item){bank.delete(k);dispose(item)}
+   if(item){if(item===last||draft?.prior===item)interrupt();bank.delete(k);dispose(item)}
   }
   function save(q,text,url=''){
    const k=validate(q,text)
@@ -100,8 +101,48 @@ const AzadEar=(()=>{
    const target=core(key(q))
    return target?[...bank].filter(([k])=>core(k)===target).slice(0,3).map(([,v])=>v.question):[]
   }
-  return {save,validate,remove,suggest,lookup:q=>bank.get(key(q)),entries:()=>[...bank.values()],
-   reset(){for(const item of bank.values())dispose(item);bank.clear()}}
+  let last=null,draft=null
+  function interrupt(){last=null;draft=null}
+  function turn(input){
+   const q=input.trim(),k=key(q),previous=last,pending=draft
+   interrupt()
+   const reply=(text,choices=[])=>({text,choices,options:[],practice:true})
+   function repeat(item){
+    last=item
+    return {...reply(item.text),lesson:item}
+   }
+   function preview(question,text){
+    try{validate(question,text)}catch(e){return reply(e.message)}
+    const prior=bank.get(key(question))
+    draft={question,text,prior}
+    const note=prior?.url?' با تأییدت، ضبط قبلی هم پاک می‌شه.':''
+    return reply('وقتی گفتی «'+question+'»، بگم «'+text+'»؟'+note,['آره ذخیره کن','بی‌خیال'])
+   }
+   if(pending&&/^(?:بی ?خیال|نه|لغو|ولش کن|ذخیره نکن)$/.test(k)){
+    last=pending.prior
+    return reply('باشه، چیزی رو تغییر ندادم.')
+   }
+   if(pending?.text&&/^(?:آره|اره|بله|ذخیره کن|آره ذخیره کن|تایید|تأیید)$/.test(k)){
+    try{save(pending.question,pending.text)}catch(e){return reply(e.message)}
+    last=bank.get(key(pending.question))
+    return {...reply('یاد گرفتم! تا وقتی این گفت‌وگو بازه، می‌تونی امتحانش کنی.',[pending.question]),saved:true}
+   }
+   if(previous&&/^(?:دوباره بگو|چی گفتی|یه بار دیگه بگو|تکرار کن|بازم بگو)$/.test(k))return repeat(previous)
+   if(previous&&/^(?:اشتباه گفتم|جوابش رو عوض کن|جواب رو اصلاح کن|اشتباهه)$/.test(k)){
+    draft={prior:previous,question:previous.question}
+    return reply('برای «'+previous.question+'» چی بگم؟ بنویس «به جاش بگو» و بعدش جواب درست رو بذار.',['بی‌خیال'])
+   }
+   const edit=q.match(/^(?:نه[،, ]+)?(?:به[ ‌]?جاش بگو|جواب درست اینه|بجاش بگو)[\s:،]+(.+)$/u)
+   if(edit&&(pending||previous))return preview((pending||previous).question,edit[1].trim())
+   const direct=bank.get(k)
+   if(direct)return repeat(direct)
+   const teach=q.match(/^(?:اگه|اگر|وقتی|هر وقت|هروقت) (?:بهت )?(?:گفتم|پرسیدم|میگم|می‌گم)\s+(«[^»]+»|[^«»\n]+?)[،,\s]+(?:تو )?بگو[\s:،]+(.+)$/u)
+   if(teach)return preview(teach[1].trim().replace(/^«(.+)»$/,'$1'),teach[2].trim().replace(/^«(.+)»$/,'$1'))
+   const choices=suggest(q)
+   return choices.length?reply('منظورت اینه؟ اگه آره، روش بزن.',choices):null
+  }
+  return {save,validate,remove,suggest,turn,interrupt,lookup:q=>bank.get(key(q)),entries:()=>[...bank.values()],
+   reset(){interrupt();for(const item of bank.values())dispose(item);bank.clear()}}
  }
  return {create,lessons}
 })()

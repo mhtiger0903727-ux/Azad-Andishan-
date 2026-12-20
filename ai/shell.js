@@ -129,6 +129,7 @@ function respond(q,response){
  if(response.clear){clearTalk();$('idea').focus();return}
  const row=node('div',''),user=node('p',q),bot=node('p',response.text);
  user.dir=bot.dir='auto';row.append(user,bot);
+ if(response.practice)row.dataset.practice="";
  if(response.lesson){
   row.lesson=response.lesson;
   row.append(node('small','جوابی که خودت یادم دادی'));
@@ -199,11 +200,11 @@ $('idea').onkeydown=e=>{
 $('send').onclick=()=>{
  const q=$('idea').value.trim();
  if(!q){$('idea').focus();return}
- const lesson=lessons.lookup(q);
- if(lesson){talk.interrupt();return respond(q,{text:lesson.text,lesson,options:[]})}
- const choices=lessons.suggest(q);
- if(choices.length){
-  talk.interrupt();return respond(q,{text:'منظورت اینه؟ اگه آره، روش بزن.',choices,options:[]})
+ const practice=lessons.turn(q);
+ if(practice){
+  talk.interrupt();
+  if(practice.saved)updateEar();
+  return respond(q,practice)
  }
  const {intent,answer,greet,candidates,suggestion}=StudioAssistant.route(q);
  const response=intent==='calculation'?null:talk.answer(q);
@@ -308,6 +309,8 @@ function cancelEar(){
  earStatus.textContent='ضبط لغو شد.';updateEar()
 }
 function clearEar(){
+ for(const row of $('exchanges').querySelectorAll('[data-practice]'))discardRow(row);
+ if(!$('exchanges').childElementCount)$('chatter').hidden=true;
  cancelEar();hideGuess();ear.reset();lessons.reset();$('lessonText').value='';
  $('earPhrase').value=$('earFile').value='';
  earStatus.textContent='تمرین‌ها و جواب‌ها پاک شدن.';updateEar()
@@ -325,6 +328,7 @@ $('earPanel').ontoggle=()=>{if(!$('earPanel').open)cancelEar()};
 document.addEventListener('visibilitychange',()=>{if(document.hidden)cancelEar()});
 window.addEventListener('pagehide',clearEar);
 function saveLesson(url=''){
+ lessons.interrupt();
  lessons.save($('earPhrase').value,$('lessonText').value,url);
  $('lessonText').value='';earStatus.textContent='یاد گرفتم! حالا عبارت رو توی کادر پیام امتحان کن.';updateEar()
 }
