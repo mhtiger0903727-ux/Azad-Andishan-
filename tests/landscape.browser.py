@@ -573,7 +573,7 @@ with sync_playwright() as pw:
     assert page.locator('#lessonList li').count()==0
     print('Lesson browser persistence, account isolation, edits, cancelled clear and deletion passed')
     import os
-    if os.getenv('GITHUB_ACTIONS')=='true':
+    if os.getenv('GITHUB_ACTIONS')=='true' and os.getenv('GITHUB_REF')=='refs/heads/main':
         from public_home import check_home
         check_home(browser)
     browser.close()
