@@ -55,9 +55,10 @@ def check_home(browser):
             page.click('#drawer a[href="#newsSection"]')
             page.wait_for_selector('#connectionRetry:visible',timeout=15000)
             print('HOME disconnected retry visible')
-            ctx.set_offline(False)
+            with page.expect_response(lambda r:urlsplit(r.url).path=='/rest/v1/site_news' and r.status==200,timeout=14000):
+                ctx.set_offline(False)
             page.wait_for_selector('#connectionRetry',state='hidden')
-            page.wait_for_function("!document.querySelector('#newsList').innerText.includes('انجام نشد')",timeout=12000)
+            page.locator('#newsList').get_by_text('بارگذاری اخبار انجام نشد',exact=False).wait_for(state='hidden')
             print('HOME automatic reconnection ready')
             for path in ('music/','ai/','?admin=1#account'):
                 res=page.goto(origin+path,wait_until='domcontentloaded',timeout=14000)
