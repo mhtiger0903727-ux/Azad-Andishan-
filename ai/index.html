@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#031722">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-Xp2Zpk+IysX1dnkwZKwHajarAHOSFTNJVvZkDoATcMQ=' 'sha256-S5eQ6tRazlVvah7rdQBNppoz+i5vja4eAeOfiGU97a4='; style-src 'self' 'sha256-uvIYMM2uA+VuPj4h4IsFMAneZXWznxA+5twgXdxMw3A='; connect-src 'self' https://ouqojodxcipwfmdywmsb.supabase.co; img-src 'self' https: blob:; media-src 'self' https: blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-aUn+BEG7P/z3a0gScABkiviO6055KaQv3MCmq7ybFMI=' 'sha256-S5eQ6tRazlVvah7rdQBNppoz+i5vja4eAeOfiGU97a4='; style-src 'self' 'sha256-SrX+3cOtMn5KHi+8WFFVhoIlrBqMVZiRK/ecSRKjyLI='; connect-src 'self' https://ouqojodxcipwfmdywmsb.supabase.co; img-src 'self' https: blob:; media-src 'self' https: blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
 <title>استودیو هوش مصنوعی | آزاد اندیشان</title>
 <link rel="icon" href="../icon.svg">
 <style>:root{color-scheme:dark;--base:#101822;--panel:#172330;--line:#2c3b4b;--text:#eef3f8;--muted:#a9bacc;--accent:#77e1cb;--ink:#091d1a}*{box-sizing:border-box}[hidden]{display:none!important}body{margin:0;background:radial-gradient(ellipse at 87% 0,#223b48 0,transparent 37%),var(--base);font:16px/1.7 Tahoma,Arial,sans-serif;color:var(--text);min-height:100vh}header,main,footer{max-width:1120px;margin:auto;padding:20px 24px}header{display:flex;justify-content:space-between;align-items:center;gap:12px;border-bottom:1px solid var(--line);font-size:14px}.brand{display:flex;gap:10px;align-items:center;font-weight:bold}a{color:var(--accent);text-decoration:none}.back{color:var(--muted)}.hero{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:26px 0}.eyebrow{font-size:13px;font-weight:bold;color:var(--accent);margin:0}h1{font-size:clamp(26px,4.4vw,47px);line-height:1.35;letter-spacing:-.03em;margin:8px 0}.hero p:not(.eyebrow),.hint,footer{color:var(--muted)}.orb{border:1px solid #519f91;background:radial-gradient(circle,#315a60,#172630 75%);box-shadow:0 0 42px #388e8040;display:grid;place-items:center;border-radius:50%;width:92px;height:92px;flex-shrink:0;color:var(--accent);font-size:48px}.status{border:1px solid var(--line);padding:11px 15px;border-radius:9px;color:var(--muted);background:#15222e;margin-bottom:16px;font-size:14px}nav{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:17px}button,input,textarea,select{font:inherit}button{cursor:pointer;color:var(--text);border:1px solid var(--line);border-radius:8px;background:#1a2937;padding:10px 15px;transition:background .15s}button:hover:not(:disabled){background:#2b4253}button[aria-pressed=true]{color:var(--ink);background:var(--accent);border-color:var(--accent);font-weight:bold}button:disabled{opacity:.55;cursor:not-allowed}button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--accent);outline-offset:3px}.workspace{display:grid;grid-template-columns:1.03fr .97fr;gap:16px;align-items:start}.panel{background:var(--panel);border:1px solid var(--line);border-radius:15px;padding:22px;min-width:0}.panel h2{margin:0 0 14px;font-size:20px}.row{display:flex;align-items:center;gap:12px;justify-content:space-between}.row h2{margin:0}label{display:block;color:#e3edf7;font-size:14px;font-weight:bold;margin:13px 0 5px}input:not([type=range]),textarea,select{color:var(--text);background:#0d1721;border:1px solid #3b5062;padding:10px 12px;border-radius:8px;width:100%;min-width:0}textarea{resize:vertical;min-height:90px}input[type=range]{width:100%;accent-color:var(--accent)}output{float:left;direction:ltr;color:var(--accent)}.fields{display:flex;gap:10px;flex-wrap:wrap}.fields>div{flex:1;min-width:110px}.hint{font-size:13px;margin:9px 0 12px}.primary{background:var(--accent);border-color:var(--accent);color:var(--ink);font-weight:bold;width:100%;margin-top:14px}.primary:hover:not(:disabled){background:#a1f2de}.secondary{font-size:13px;padding:7px 12px}.result{min-height:310px}.result p{color:var(--muted)}#result{word-break:break-word;white-space:pre-wrap}#result video,#result img,#result audio{display:block;width:100%;max-width:100%;border-radius:8px;margin:12px 0}#result img{max-height:520px;object-fit:contain}#result a{display:block;margin:7px 0;white-space:normal}.account{margin-top:16px}.account form{margin-top:10px}footer{font-size:12px;text-align:center;border-top:1px solid var(--line)}@media(max-width:720px){header,main{padding:16px}.workspace{grid-template-columns:1fr}.panel{padding:16px}.orb{width:63px;height:63px;font-size:32px}.hero{padding:16px 0}nav button{flex:1 1 43%;font-size:13px}.result{min-height:210px}}@media(prefers-reduced-motion:reduce){*{transition:none!important}}
@@ -84,10 +84,51 @@ dialog{border:1px solid var(--line);border-radius:18px;width:min(420px,95vw)}dia
 #lessonList{list-style:none;padding:0;margin:0}
 #lessonList button{margin-inline-start:5px}
 
+/* Conversation workspace */
+:root:not([data-theme=light]){--base:#17191c;--panel:#23262a;--line:#393c40;--text:#f2f4f6;--muted:#b6bcc5}
+body{background:var(--base)}
+header{max-width:none;padding:10px 4%;border:0;gap:10px}
+#newChat{margin-inline-start:auto;border:1px solid var(--line);border-radius:50%;font:24px/1 Arial;width:38px;height:38px;padding:0}
+#home{max-width:740px}
+#home #wave{height:60px;width:210px;margin:clamp(12px,6vh,64px) auto 8px}
+#welcome{text-align:center;margin:0 auto 24px}
+#welcome h1{font-size:clamp(1.35rem,4vw,2rem);margin-bottom:6px;letter-spacing:-.03em}
+#welcome p{margin:0;color:var(--muted);font-size:.92em}
+#composer{padding:10px 15px;border-color:var(--line);border-radius:26px;box-shadow:0 6px 24px #0001}
+#composer:focus-within{border-color:var(--accent)}
+#composer #idea{min-height:56px;max-height:24dvh;line-height:1.75;field-sizing:content}
+#composer #send{background:var(--text);color:var(--base);padding:10px}
+#starters{display:flex;flex-wrap:wrap;justify-content:center;gap:7px;margin:16px 0}
+#starters button,.shortcuts button{font-size:.83em;border:1px solid var(--line);background:transparent;padding:7px 12px;border-radius:22px}
+#starters button:hover,.shortcuts button:hover{border-color:var(--accent)}
+#home .shortcuts{margin:16px 0;gap:5px}
+#home .shortcuts button{display:flex;justify-content:center;align-items:center;gap:6px;padding:9px 2px;border-radius:12px}
+#home .shortcuts svg{width:18px;height:18px}
+#earPanel{background:transparent;border:0;padding:5px 0;margin:6px 0}
+#earPanel summary{color:var(--muted)}
+#chatter{margin:0 0 16px}
+#exchanges{max-height:clamp(245px,50dvh,620px);padding:0 6px}
+#exchanges>div{margin:0 0 22px}
+#exchanges p:first-child{margin:10px 0 12px auto;color:var(--text);background:var(--panel);border-radius:20px;max-width:86%;padding:10px 16px}
+#exchanges p:nth-child(2){background:none;border:0;margin:0;max-width:100%;padding:4px 0 8px;line-height:2}
+#exchanges p:nth-child(2)::before{content:'✦';color:var(--accent);margin-inline-end:9px}
+#exchanges .copyAnswer{color:var(--muted);background:none;border:0;padding:4px;margin:0;font-size:.8em}
+#home:has(#chatter:not([hidden])) :is(#welcome,#starters,#wave){display:none}
+#dock{padding-bottom:env(safe-area-inset-bottom)}
+@media(max-width:460px){#home .shortcuts button{flex-direction:column;font-size:.77em}#home #wave{margin-top:8px}#starters button{font-size:.76em;padding:6px 10px}}
+@media(min-width:1050px){
+ body{padding-inline-start:216px;padding-bottom:24px}
+ #dock{inset:0 0 0 auto;width:216px;border-left:1px solid var(--line);border-top:0;display:flex;flex-direction:column;justify-content:flex-start;align-items:stretch;padding:80px 14px 20px;gap:8px}
+ #dock button{flex:0 0 auto;max-width:none;display:flex;align-items:center;gap:12px;padding:12px 16px;font-size:.95em}
+ #dock button svg{margin:0}
+ #dock button[aria-current=page]{background:var(--panel)}
+ #exchanges{max-height:58dvh}
+}
+
 #startup{font-size:.92rem;color:var(--muted);padding:8px;text-align:center}#startup a{color:var(--accent);padding:6px}#startup .recovery{visibility:hidden;animation:reveal 0s 6s forwards}@keyframes reveal{to{visibility:visible}}</style>
 </head>
 <body>
-<header><a class="brand" href="../"><svg width="37" height="37" viewBox="0 0 40 40"><path fill="currentColor" d="M1 7l19 9 18-13-9 22-13 12 2-13z"/><path fill="#107e85" d="M18 24L38 3 23 25l-7 12z"/></svg>آزاد اندیشان</a><button id="menu" data-icon="menu" aria-label="همه ابزارها"></button></header>
+<header><a class="brand" href="../"><svg width="37" height="37" viewBox="0 0 40 40"><path fill="currentColor" d="M1 7l19 9 18-13-9 22-13 12 2-13z"/><path fill="#107e85" d="M18 24L38 3 23 25l-7 12z"/></svg>آزاد اندیشان</a><button id="newChat" type="button" aria-label="گفت‌وگوی تازه" title="گفت‌وگوی تازه">＋</button><button id="menu" data-icon="menu" aria-label="همه ابزارها"></button></header>
 <main><dialog id="drawer"><div class="row"><strong>ابزارهای استودیو</strong><button id="closeMenu">بستن</button></div><nav aria-label="ابزارها" id="tools">
 <button data-mode="auto" aria-pressed="false" type="button">✧ انتخاب خودکار ابزار</button>
 <button data-mode="chat" aria-pressed="true" type="button">✦ گفتگو و تحلیل</button>
@@ -96,17 +137,25 @@ dialog{border:1px solid var(--line);border-radius:18px;width:min(420px,95vw)}dia
 <button data-mode="knowledge" aria-pressed="false" type="button">▤ موتور دانش</button>
 <button data-mode="image" aria-pressed="false" type="button">▧ ساخت تصویر</button>
 <button data-mode="video" aria-pressed="false" type="button">▷ ساخت ویدیو</button>
-<button data-mode="music" aria-pressed="false" type="button">♫ ساخت ترانه</button>
+<button data-mode="music" aria-pressed="false" type="button">♫ ساخت موسیقی</button>
 <button data-mode="audio" aria-pressed="false" type="button">≋ تنظیم فایل صوتی</button>
 </nav>
 <a href="../">بازگشت به سایت</a></dialog>
 <section id="home">
 <div id="startup" role="status">دارم ابزارها رو آماده می‌کنم… <span class="recovery"><a href="./index.html?open=9">تلاش دوباره</a> · <a href="../light.html">منوی سایت</a></span><noscript>برای کار با استودیو جاوااسکریپت رو روشن کن.</noscript></div>
 <canvas id="wave" width="1160" height="256" aria-hidden="true"></canvas>
-<h1>چی بسازیم؟</h1>
-<section id="chatter" hidden aria-label="گپ خودمونی"><div class="row"><small>گپ خودمونی · فقط توی همین صفحه</small><button type="button" class="secondary" id="freshTalk">گفت‌وگوی تازه</button></div><div id="exchanges" role="log" aria-live="polite"></div></section>
-<div id="composer"><textarea id="idea" maxlength="8000" rows="2" placeholder="سلام، چی تو ذهنته؟" aria-label="پیام یا ایده"></textarea>
+<div id="welcome"><h1>امروز چطور کمکت کنم؟</h1>
+<p>با هم بنویسیم، بخونیم یا یه ایده بسازیم.</p></div>
+<section id="chatter" hidden aria-label="گپ خودمونی"><div class="row"><small>گفت‌وگو · روی دستگاه</small><button type="button" class="secondary" id="freshTalk">گفت‌وگوی تازه</button></div><div id="exchanges" role="log" aria-live="polite"></div></section>
+<div id="composer"><textarea id="idea" maxlength="8000" rows="2" placeholder="پیامت رو بنویس…" aria-label="پیام یا ایده"></textarea>
 <div class="line"><button id="attach" data-icon="clip" aria-label="افزودن فایل"></button><input id="upload" type="file" accept="audio/*,.txt,.csv,.md,image/png,image/jpeg,image/webp,video/webm,video/mp4" hidden><button id="mic" data-icon="mic" aria-label="ضبط یا توقف صدا"></button><button id="send" data-icon="send" aria-label="پاسخ یا انتخاب ابزار"></button></div></div>
+<div id="starters" aria-label="پیشنهاد برای شروع">
+<button data-start="خلاصه کن: ">خلاصه کن</button>
+<button data-start="رسمی کن: ">بازنویسی کن</button>
+<button data-start="ریتم چیه؟">یه چیز یادم بده</button>
+<button data-start="یه آهنگ پاپ شاد ۲۰ ثانیه‌ای با تمپو ۱۱۰ بساز">آهنگ بساز</button>
+<button data-start="یه فیلم عمودی ۱۵ ثانیه‌ای از غروب بارونی تا شب با جنگل بساز">فیلم بساز</button>
+</div><div class="shortcuts"><button data-go="chat" data-icon="chat">خواندن متن</button><button data-go="image" data-icon="image">تصویر</button><button data-go="video" data-icon="video">فیلم</button><button data-go="music" data-icon="music">موسیقی</button></div>
 <details id="earPanel">
 <summary>شنیدن و یادگیری صدای من و جواب دلخواه</summary>
 <p>دو عبارت متفاوت مثل «سلام» و «یه سؤال بپرس» رو جداگانه بنویس و هر کدوم رو دو بار بگو. بعد با «گوش کن» امتحانم کن. فقط عبارت‌های تمرین‌شده رو حدس می‌زنم.</p>
@@ -119,7 +168,7 @@ dialog{border:1px solid var(--line);border-radius:18px;width:min(420px,95vw)}dia
 <button id="earUse" class="secondary" hidden>گذاشتن در کادر پیام</button>
 <ul id="earList"></ul>
 <section id="lessonBox">
-<p>توی چت هم می‌تونی بنویسی «وقتی گفتم شروع کنیم، بگو اول یه نفس عمیق بکش». بعدش با «دوباره بگو» جواب رو دوباره ببین یا با «به جاش بگو …» عوضش کن.</p>
+<p>توی چت هم می‌تونی بنویسی «وقتی گفتم شروع کنیم، بگو اول یه نفس عمیق بکش». بعدش با «دوباره بگو» جواب رو ببین یا با «به جاش بگو …» عوضش کن.</p>
 <label for="lessonText">برای عبارت بالا چی جواب بدم؟</label>
 <textarea id="lessonText" rows="2" maxlength="600" autocomplete="off" placeholder="مثلاً سلام رفیق، امروز چی می‌سازیم؟"></textarea>
 <small>برای جواب متنی نیازی به تمرین صدا نیست. ذخیرهٔ دوباره، جواب قبلی و صداش رو جایگزین می‌کنه.</small>
@@ -132,7 +181,6 @@ dialog{border:1px solid var(--line);border-radius:18px;width:min(420px,95vw)}dia
 <button id="earClear" class="secondary">پاک کردن تمرین‌ها و جواب‌ها</button>
 </details>
 <div id="quickReply" aria-live="polite" hidden></div>
-<div class="shortcuts"><button data-go="chat" data-icon="chat">گفتگو</button><button data-go="image" data-icon="image">تصویر</button><button data-go="video" data-icon="video">ویدیو</button><button data-go="music" data-icon="music">موسیقی</button></div>
 <div class="row"><h2>پروژه‌های اخیر</h2><button data-page="projects">مشاهده همه</button></div><div id="recent"></div>
 </section>
 <section id="projects" hidden><div class="row"><h1>گالری من</h1><button id="refresh">تازه‌سازی</button></div>
@@ -211,7 +259,7 @@ dialog{border:1px solid var(--line);border-radius:18px;width:min(420px,95vw)}dia
 <div class="readerActions"><button class="secondary" id="storeThread">ذخیرهٔ نسخه در گالری</button><button class="secondary" id="exportThread">دانلود روی دستگاه</button></div></details>
 <label class="check-line"><input id="ownerChat" type="checkbox">نمایش گفتگوی سرور اختصاصی مدیر</label>
 </div>
-<form id="generateForm">
+<form id="localControls"></form><form id="generateForm">
 <p><strong id="engineTitle">مدل اختصاصی آزاد اندیشان (آموزش از صفر)</strong></p>
 <p class="hint" id="engineHint"></p>
 <label id="promptLabel" for="prompt">درخواست شما</label><textarea id="prompt" rows="6" maxlength="8000" required placeholder="موضوع یا ایده‌ت رو بنویس…"></textarea>
@@ -220,7 +268,10 @@ dialog{border:1px solid var(--line);border-radius:18px;width:min(420px,95vw)}dia
 <div id="memoryChoice" hidden><label class="check-line"><input id="useMemory" type="checkbox"> استفاده از حافظه و ذخیره این گفتگو</label><p class="hint">فقط در صورت انتخاب شما، متن و پاسخ گفتگو در حافظه خصوصی سرور ذخیره می‌شود. اطلاعات حساس وارد نکنید.</p></div>
 <div id="imageOptions" hidden><label for="imageSize">ابعاد تصویر</label><select id="imageSize"><option value="square_hd">مربع</option><option value="landscape_16_9">افقی</option><option value="portrait_16_9">عمودی</option></select></div>
 <div id="videoOptions" hidden><div class="fields"><div><label for="duration">مدت ویدیو (ثانیه)</label><input id="duration" type="number" min="1" max="15" step="1" value="10"></div><div><label for="resolution">کیفیت</label><select id="resolution"><option value="480P">480p</option><option value="768P" selected>768p</option></select></div><div><label for="ratio">نسبت تصویر</label><select id="ratio"><option value="16:9">16:9</option><option value="9:16">9:16</option><option value="1:1">1:1</option></select></div></div><p class="hint" id="durationHint"></p></div>
-<div id="musicOptions" hidden><button type="button" class="secondary" id="localMusic">ساخت موسیقی روی دستگاه</button><select id="localVocal" aria-label="آوای مصنوعی"><option value="off">بدون آوا</option><option value="low">آوای بم</option><option value="high">آوای زیر</option></select><select aria-label="حال‌وهوای قطعه" id="localMood"><option value="dusk">آرام</option><option value="day">شاد</option></select><p class="hint">آوای مصنوعی فقط واکه می‌خواند. متن ترانه در ساخت محلی استفاده نمی‌شود. خروجی WAV است.</p><label for="lyrics">متن ترانه (اختیاری)</label><textarea id="lyrics" rows="4" maxlength="5000" placeholder="متن ترانه خودت…"></textarea><div class="fields"><div><label for="voice">نوع آواز</label><select id="voice"><option value="">انتخاب موتور</option><option value="male">مردانه</option><option value="female">زنانه</option></select></div><div><label for="songDuration">مدت آهنگ</label><select id="songDuration"><option value="">خودکار</option><option value="120">۲ دقیقه</option><option value="180">۳ دقیقه</option><option value="240">۴ دقیقه</option><option value="300">۵ دقیقه</option></select></div><div><label for="format">فرمت</label><select id="format"><option value="mp3">MP3</option><option value="wav">WAV</option><option value="flac">FLAC</option></select></div></div></div>
+<div id="musicOptions" hidden>
+<div class="fields"><label>مدت محلی (ثانیه)<input type="number" form="localControls" id="localSeconds" min="1" max="300" step="1" placeholder="خودکار"></label>
+<label>تمپو (ضرب در دقیقه)<input type="number" form="localControls" id="localBpm" min="50" max="180" step="1" placeholder="خودکار"></label></div>
+<label class="check-line"><input id="localDrums" type="checkbox">ریتم پاپ با درام</label><button type="button" class="secondary" id="localMusic">ساخت موسیقی روی دستگاه</button><select id="localVocal" aria-label="آوای مصنوعی"><option value="off">بدون آوا</option><option value="low">آوای بم</option><option value="high">آوای زیر</option></select><select aria-label="حال‌وهوای قطعه" id="localMood"><option value="dusk">آرام</option><option value="day">شاد</option></select><p class="hint">آوای مصنوعی فقط واکه می‌خواند. متن ترانه در ساخت محلی استفاده نمی‌شود. خروجی WAV است.</p><label for="lyrics">متن ترانه (اختیاری)</label><textarea id="lyrics" rows="4" maxlength="5000" placeholder="متن ترانه خودت…"></textarea><div class="fields"><div><label for="voice">نوع آواز</label><select id="voice"><option value="">انتخاب موتور</option><option value="male">مردانه</option><option value="female">زنانه</option></select></div><div><label for="songDuration">مدت آهنگ</label><select id="songDuration"><option value="">خودکار</option><option value="120">۲ دقیقه</option><option value="180">۳ دقیقه</option><option value="240">۴ دقیقه</option><option value="300">۵ دقیقه</option></select></div><div><label for="format">فرمت</label><select id="format"><option value="mp3">MP3</option><option value="wav">WAV</option><option value="flac">FLAC</option></select></div></div></div>
 <p class="hint" id="engineNote">پردازش پس از آموزش و تأیید مدل اختصاصی، فقط روی سرور خودمان و با مجوز مدیریت انجام می‌شود.</p>
 <button class="primary" id="generate" type="submit" disabled>ارسال درخواست</button>
 </form>
@@ -1438,6 +1489,165 @@ const AzadReader=(()=>{
 if(typeof module!=='undefined')module.exports=AzadReader;
 
 ;
+// Train a small Persian example classifier on this device. No user messages in the corpus.
+const Workshop=(()=>{
+ const reader=typeof module==='undefined'?AzadReader:require('./reader.js')
+ const clean=s=>s.replace(/[۰-۹٠-٩]/g,d=>String(d.charCodeAt(0)&15)).replace(/ي/g,'ی').replace(/ك/g,'ک').replace(/[\u064b-\u0652]/g,'').replace(/[‌\s]+/g,' ').replace(/[؟!،.]+$/,'').trim()
+ const examples={
+  summary:['خلاصه کن','خلاصه اش کن','این متن رو خلاصه کن','چکیده مطلب رو بگو','خلاصه','اصل مطلب چیه','کوتاهش کن','خلاصه متن رو بنویس','متن رو کوتاه کن','خلاصه تر بگو'],
+  formal:['رسمی بنویس','رسمی ترش کن','این رو رسمی کن','رسمی کن','اداری بنویس','با لحن رسمی بازنویسی کن','رسمی تر بنویس','رسمی'],
+  casual:['خودمونی بنویس','محاوره ای کن','خودمونی ترش کن','صمیمی تر بنویس','این متن رو خودمونی کن','به زبون خودمونی بگو','خودمونی','خودمونی تر بگو'],
+  points:['نکته های مهمش رو بگو','نکات کلیدی','فهرست نکات','نکته هاشو جدا کن','نکات اصلی رو لیست کن','نکات مهم متن','نکات مهمش چیه'],
+  title:['تیتر بزن','عنوان پیشنهاد بده','یه عنوان بده','تیتر پیشنهاد بده','برای متن عنوان بنویس','عنوان کوتاه','یه تیتر بزن'],
+  source:['متن','متن مرجع','این متن رو بخون','بخون','این رو بخون','مطلب رو بخون','مقاله','این مطلب رو بخون'],
+  invite:['دعوت نامه بنویس','دعوتنامه','دعوت به مراسم','یه متن دعوت بنویس','دعوت دوستانه','متن دعوت','دعوت نامه'],
+  announce:['اطلاعیه بنویس','اعلامیه','اطلاع رسانی','یه اطلاعیه بنویس','متن اطلاعیه','اطلاعیه','اعلام برنامه'],
+  thanks:['پیام تشکر','متن تشکر','قدردانی','یه متن تشکر بنویس','تشکر کن','پیام قدردانی بنویس'],
+  example:['یه مثال بزن','مثال بزن','با مثال توضیح بده','یه نمونه بگو','مثلا چی','با مثال بگو']
+ }
+ const features=s=>{
+  const x=' '+clean(s)+' ',f=new Set(x.trim().split(' ').map(w=>'#'+w))
+  for(let i=0;i<x.length-2;i++)f.add(x.slice(i,i+3))
+  return f
+ }
+ const docs=[],df=new Map()
+ for(const [label,rows] of Object.entries(examples))for(const x of rows){
+  const words=features(x);docs.push({label,words})
+  for(const w of words)df.set(w,(df.get(w)||0)+1)
+ }
+ const weight=w=>1+Math.log((docs.length+1)/(1+(df.get(w)||0)))
+ const norm=set=>Math.sqrt([...set].reduce((a,w)=>a+weight(w),0))
+ for(const d of docs)d.norm=norm(d.words)
+ function predict(s){
+  if(!s||s.length>90||/نکن|نویسنده|ننویس|نگو|نمی ?خوام/.test(s))return ''
+  const x=features(s),size=norm(x),scores={}
+  for(const d of docs){
+   let n=0
+   for(const w of d.words)if(x.has(w))n+=weight(w)
+   scores[d.label]=Math.max(scores[d.label]||0,n/(size*d.norm))
+  }
+  const [a,b]=Object.entries(scores).sort((a,b)=>b[1]-a[1])
+  return a[1]>=.57&&a[1]-b[1]>.075?a[0]:''
+ }
+ const knowledge=[
+  ['استدلال','از چیزهایی که می‌دونیم به یه نتیجه می‌رسیم. اگه یکی از فرض‌ها اشتباه باشه، باید نتیجه رو دوباره بررسی کنیم.','اگه هر قطعهٔ آلبوم مجوز داشته باشه و این آهنگ جزو همون آلبوم باشه، پس این آهنگ هم مجوز داره.'],
+  ['خلاصه نویسی','پیام اصلی رو پیدا کن، توضیح تکراری رو کنار بذار و عددها و شرط‌هایی رو نگه دار که معنی رو عوض می‌کنن.','«تمرین ساعت سه بود، ولی به خاطر بارون به فردا افتاد» می‌شه «تمرین به‌خاطر بارون به فردا موکول شد».'],
+  ['استعاره','به جای اینکه بگی دو چیز شبیه همن، اسم یا ویژگی یکی رو به اون یکی می‌دی.','توی «صدات پناه منه»، صدا مثل یه پناهگاه امن توصیف می‌شه.'],
+  ['تشبیه','با یه ویژگی مشترک، دو چیز رو به هم شبیه می‌کنیم.','«صدات مثل بارون آرومه» صدا و بارون رو از نظر آرامش به هم ربط می‌ده.'],
+  ['قافیه','واژه‌های آخر مصراع‌ها که آواهای پایانی مشترک دارن، به شعر آهنگ می‌دن.','توی «تو رفتی و موندم تو بارون / با عکست کنار خیابون»، بارون و خیابون هم‌قافیه‌ان.'],
+  ['ریتم','الگوی زمان‌بندی صداها و سکوت‌هاست. می‌تونی همون ریتم رو با سرعت‌های مختلف اجرا کنی.','چهار ضرب بشمار. روی یک و سه دست بزن و روی دو و چهار مکث کن.'],
+  ['تمپو','سرعت ضرب موسیقیه و معمولاً با تعداد ضرب در دقیقه بیان می‌شه.','با تمپوی ۱۲۰، توی هر ثانیه دو ضرب می‌شنوی.'],
+  ['ملودی','دنباله‌ای از نت‌هاست که معمولاً می‌تونی زمزمه‌ش کنی.','نت‌های دو، می، سل، می، دو رو با کشش دلخواه بخون.'],
+  ['میزانسن','یعنی چطور آدم‌ها، اشیا، نور و حرکت‌ها رو برای یک صحنه کنار هم می‌چینی.','برای نشون دادن تنهایی، صندلی خالی رو روبه‌روی خواننده بذار و نور رو فقط روی خواننده نگه دار.'],
+  ['تدوین','با انتخاب و کنار هم گذاشتن نماها، زمان و حس داستان رو شکل می‌دی.','نمای دست روی گیتار رو سر ضرب به نمای موج دریا وصل کن.'],
+  ['هوش مصنوعی','به برنامه‌هایی می‌گن که کارهایی مثل تشخیص الگو، پیش‌بینی یا انتخاب پاسخ انجام می‌دن.','با چند نمونه از درخواست‌های خلاصه‌نویسی می‌شه یاد گرفت «چکیده‌ش رو بگو» به کدوم دسته نزدیکه.']
+ ]
+ const pairs=[['می‌خواهم','می‌خوام'],['می‌توانم','می‌تونم'],['می‌توانید','می‌تونید'],['می‌خواهم','میخوام'],['می‌خواهیم','می‌خوایم'],['می‌شود','می‌شه'],['می‌شود','میشه'],['نمی‌شود','نمیشه'],['نمی‌توانم','نمیتونم'],['هستند','هستن'],['برای','واسه'],['فردا','فردا'],['اگر','اگه'],['یک','یه'],['را','رو'],['آن','اون'],['کنید','کنین'],['بگویید','بگین'],['سپاسگزارم','ممنونم'],['امروز','امروز']]
+ function rewrite(s,formal){
+  for(const [a,b] of pairs){
+   const from=formal?b:a,to=formal?a:b
+   s=s.replace(new RegExp('(^|[^\\p{L}‌])'+from+'(?=$|[^\\p{L}‌])','gu'),(_,p)=>p+to)
+  }
+  return s
+ }
+ function session(){
+  const chat=reader.dialogue()
+  let kind='',raw='',last='',topic=null,waiting=''
+  function reset(){kind=raw=last=waiting='';topic=null;chat.reset()}
+  function answer(q){
+   const text=clean(q)
+   if(/^(لغو|بی خیال|ولش کن|گفت وگوی تازه|همه چی رو فراموش کن|پاک کن|از اول)$/.test(text)){reset();return null}
+   const reply=(text,choices=[])=>({text,choices,options:[]})
+   const parts=q.match(/^([^:\n：]{1,90})[:：\n]+([\s\S]*)$/)
+   const cmd=clean(parts?parts[1]:q)
+   let task=predict(cmd),body=parts?.[2].trim()
+   if(!parts&&/چیست|چیه|یعنی چی|توضیح بده/.test(text)){
+    const k=knowledge.find(([name])=>[name+' چیه',name+' یعنی چی',name+' چیست',name+' رو توضیح بده','درباره '+name+' توضیح بده'].includes(text))
+    if(k){reset();topic=k;return reply(k[1],['مثال بزن'])}
+   }
+   if(topic&&task==='example')return reply(topic[2])
+   if(task==='example')return null
+   if(waiting&&!parts&&!task){
+    if(/^(لغو|بی خیال|ولش کن|گفت وگوی تازه|سلام)$/.test(text)){reset();return null}
+    task=waiting;body=q.trim()
+   }
+   if(!task&&raw&&!parts&&(/^(طبق متن|بر اساس متن|کجا|چه روزی|چرا|چه کسی|کی |چقدر|ساعت چند)/.test(text)||q.endsWith('؟')||q.endsWith('?'))){
+    const hits=chat.turn(raw,q.replace(/^(طبق متن|بر اساس متن)[ ،]+/,'')).hits.slice(0,2)
+    return reply(hits.length?hits.map(x=>'[جملهٔ '+x.index.toLocaleString('fa-IR')+'] '+x.sentence).join('\n'):'توی متن برای این سؤال مدرک کافی پیدا نکردم.',['نکات کلیدی'])
+   }
+   if(!task||(!parts&&!raw&&!waiting&&!/^(خلاصه کن|رسمی کن|خودمونی کن|متن دعوت|متن تشکر|اطلاعیه بنویس|این متن رو بخون)$/.test(text)))return null
+   if(body){reset();raw=body}
+   if(!raw){waiting=task;return reply('متن یا موضوع رو توی پیام بعدی بفرست. برای انصراف بگو «لغو».')}
+   waiting='';topic=null
+   if(task==='source')return reply('خوندمش. دربارهٔ همین متن سؤال بپرس یا یکی از این‌ها رو انتخاب کن.',['خلاصه کن','نکات کلیدی','تیتر بزن'])
+   if(!['formal','casual'].includes(task))kind=task
+   const rows=reader.summarize(raw)
+   const line=raw.replace(/[.،!؟]+$/,'')
+   if(task==='formal'||task==='casual'){
+    const base=body?raw:last||raw
+    let result=rewrite(base,task==='formal')
+    if(!body&&kind){
+     const formal=task==='formal'
+     if(kind==='invite')result=formal?'از شما دعوت می‌کنم در '+line+' حضور داشته باشید. لطفاً امکان حضور خود را به من اطلاع دهید.':'سلام رفیق! برای '+line+' دعوتت می‌کنم. اگه می‌تونی بیای، بهم خبر بده.'
+     if(kind==='thanks')result=formal?'بابت '+line+' از شما صمیمانه سپاسگزارم.':'بابت '+line+' خیلی ممنونم. خوشحالم که کنارمی!'
+     if(kind==='announce')result=formal?'اطلاعیه\n'+line+'. لطفاً این خبر را به دیگران هم برسانید.':'دوستان، یه خبر! '+line+'. به بقیه هم خبر بدین.'
+    }
+    if(result===base)return reply('توی این متن عبارت مناسبی برای تغییر لحن پیدا نکردم.',['خلاصه کن'])
+    last=result
+   }else if(task==='summary'||task==='points'){
+    last=rows.slice(0,task==='points'?3:Math.max(1,Math.min(2,Math.floor(raw.split(/[.؟!\n]+/).filter(Boolean).length/2)))).map(x=>(task==='points'?'• ':'')+x.sentence).join('\n')
+   }else if(task==='title')last=(rows[0]?.sentence||line).split(/\s+/).slice(0,9).join(' ').replace(/[.،؟!]$/,'')
+   else if(task==='invite')last='سلام رفیق!\nبرای '+line+' دعوتت می‌کنم. خیلی خوشحال می‌شم کنارمون باشی. اگه می‌تونی بیای، بهم خبر بده.'
+   else if(task==='thanks')last='از شما بابت '+line+' صمیمانه سپاسگزارم. همراهی شما برای من ارزشمند است.'
+   else if(task==='announce')last='اطلاعیه\n'+line+'‌.\nلطفاً این خبر را به افرادی که به آن نیاز دارند هم برسانید.'
+   else return null
+   return reply(last||'متن قابل خوندن پیدا نکردم.',task==='formal'?['خودمونی ترش کن']:['رسمی ترش کن','تیتر بزن'])
+  }
+  return {answer,reset}
+ }
+ return {session,predict,examples:docs.length,knowledge}
+})()
+if(typeof module!=='undefined')module.exports=Workshop
+
+;
+// Convert a Persian request into an editable, local production plan.
+const CreativeBrief=(()=>{
+ const fa=n=>n.toLocaleString('fa-IR')
+ function parse(input){
+  const q=input.replace(/[۰-۹٠-٩]/g,d=>String(d.charCodeAt(0)&15)).replace(/‌/g,' ')
+  if(!/بساز|درست کن|میخوام|می خوام/.test(q)||/نساز|نمی ?خوام|چطور|چجوری|عکس|تصویر|ویرایش|تغییر صدا|دانلود/.test(q))return null
+  const video=/فیلم|کلیپ|وید[یئ]و/.test(q), music=/موسیقی|موزیک|آهنگ/.test(q)
+  if(!video&&!music)return null
+  const time=q.match(/(\d+)\s*(ثانیه|دقیقه)/)
+  const seconds=time?+time[1]*(time[2]==='دقیقه'?60:1):video?15:30
+  if(!Number.isSafeInteger(seconds)||seconds<1||(!video&&seconds>300))return {error:video?'مدت فیلم رو با عدد مثبت بگو.':'برای آهنگ محلی بین ۱ تا ۳۰۰ ثانیه انتخاب کن.'}
+  const style=/شاد|پر ?انرژی|رقص/.test(q)?'day':'dusk'
+  const vocal=/بی ?کلام|بدون (صدا|آوا)/.test(q)?'off':/بم/.test(q)?'low':/زیر|آوا/.test(q)?'high':'off'
+  const mood=style==='day'?'شاد':'آرام'
+  if(!video){
+   const tempo=q.match(/(?:تمپو|سرعت|ضرب)\s*(\d+)|(\d+)\s*(?:bpm|ضرب)/i)
+   const bpm=tempo?+(tempo[1]||tempo[2]):style==='day'?124:80
+   if(bpm<50||bpm>180)return {error:'تمپو باید بین ۵۰ و ۱۸۰ ضرب در دقیقه باشه.'}
+   const beat=!/بدون (ریتم|درام|ضرب)/.test(q)&&/پاپ|درام|ریتمیک|رقص/.test(q)
+   const description=[mood,fa(seconds)+' ثانیه',fa(bpm)+' ضرب در دقیقه',beat?'ضرب پاپ':'بدون درام',({low:'آوای بم',high:'آوای زیر',off:'بی‌کلام'})[vocal]].join(' · ')
+   return {type:'music',seconds,bpm,style,vocal,beat,input,text:'پیشنهاد من برای قطعهٔ WAV\n'+description+'\nملودی و آکوردها روی دستگاه ساخته می‌شن. آوای مصنوعی فقط واکه می‌خونه.'}
+  }
+  if(!/جنگل|طبیعت|کوه|دریاچه|منظره|باران|بارون|شب|غروب|برف|مهتاب/.test(q))return {error:'فعلاً فیلم‌ساز محلی منظره می‌سازه. مثلاً بگو «یه فیلم عمودی ۱۵ ثانیه‌ای از غروب بارونی تا شب بساز». برای سوژه‌های دیگه می‌تونی فیلم خودت رو وارد کنی.'}
+  const shape=/عمودی|استوری|ریلز|9:16/.test(q)?'portrait':/مربع/.test(q)?'square':'wide'
+  const silent=/بی ?صدا|بدون صدا/.test(q)
+  const times=[...q.matchAll(/غروب|شب|روز|صبح|شبانه|ظهر|طلوع|مهتاب/g)].map(m=>/شب|مهتاب/.test(m[0])?'شب':m[0]==='غروب'?'غروب':'روز')
+  const modes=(times.length?times:['روز','غروب','شب']).filter((t,i,a)=>t!==a[i-1]).slice(0,Math.min(seconds,8))
+  const weather=/بدون بار|بدون برف/.test(q)?'':/برف/.test(q)?' برفی':/باران|بارون/.test(q)?' بارانی':/ابر/.test(q)?' ابری':''
+  const forest=/بدون درخت|بدون جنگل/.test(q)?' بدون درخت':/جنگل/.test(q)?' با جنگل':''
+  const shots=modes.map((t,i)=>[Math.floor(seconds/modes.length)+(i<seconds%modes.length?1:0),t+weather+forest])
+  const text='طرح فیلم منظره · '+fa(seconds)+' ثانیه · '+({portrait:'عمودی',wide:'افقی',square:'مربع'})[shape]+'\n'+shots.map(([n,s])=>fa(n)+' ثانیه · '+s).join('\n')+'\n'+(silent?'بی‌صدا':'صدای طبیعت'+(/بدون موسیقی/.test(q)?'':' و موسیقی '+mood))+'\nبعد از بازبینی، «ضبط فیلم» رو بزن.'
+  return {type:'video',seconds,shape,shots,text,style,silent,noMusic:/بدون موسیقی/.test(q)}
+ }
+ return {parse}
+})()
+if(typeof module!=='undefined')module.exports=CreativeBrief
+
+;
 // Train a small local intent classifier from original phrases. Arithmetic and evidence rules are explicit.
 const AzadReason=(()=>{
  const names=['بررسی','جمع','اختلاف','میانگین','مقایسه']
@@ -1644,11 +1854,26 @@ const AzadSound=(()=>{
  const counts=Array.from({length:8},()=>Array(8).fill(0))
  for(const s of phrases)for(let i=1;i<s.length;i++)counts[+s[i-1]][+s[i]]++
  function random(seed){return ()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296)}
- function render({seconds=16,seed=921,weather='dry',nature=.65,music=.75,style='dusk',vocal='off'}={}){
+ function render({seconds=16,seed=921,weather='dry',nature=.65,music=.75,style='dusk',vocal='off',bpm=null,drums=false}={}){
   if(!Number.isInteger(seconds)||seconds<1||seconds>300||![nature,music].every(x=>Number.isFinite(x)&&x>=0&&x<=1))throw Error('مقادیر صدا یا زمان معتبر نیست.')
   const a=new Float32Array(seconds*rate),rng=random(seed),noise=random(seed^7919)
   const bright=style==='day',scale=bright?[0,2,4,7,9,12,14,16]:[0,3,5,7,10,12,15,17]
-  const beat=bright?.4:.5
+  if(bpm!==null&&(!Number.isInteger(bpm)||bpm<50||bpm>180))throw Error('تمپوی نامعتبر')
+  const beat=bpm===null?(bright?.4:.5):60/bpm
+  // Kick, snare and offbeat hi-hat share the melodic pulse.
+  if(drums&&music){
+   const hiss=random(seed^818)
+   for(let i=0;i*beat/2<seconds;i++){
+    const start=Math.floor(i*beat/2*rate)
+    for(let j=0;j<rate*.25&&start+j<a.length;j++){
+     const t=j/rate,n=hiss()*2-1
+     const drum=i%2?n*.062*Math.exp(-62*t):i%4?
+      (.13*n+.055*Math.sin(tau*176*t))*Math.exp(-24*t):
+      .36*Math.sin(tau*(49*t+2.7*(1-Math.exp(-34*t))))*Math.exp(-17*t)
+     a[start+j]+=music*drum
+    }
+   }
+  }
   function tone(at,midi,len,vol,soft){
    const start=Math.floor(at*rate),w=tau*440*2**((midi-69)/12)/rate
    for(let j=0;j<len*rate&&j+start<a.length;j++){
@@ -2198,8 +2423,12 @@ $('localMusic').addEventListener('click',()=>{
   if(running)return;
   clearOutput();
   try{
-    const seconds=Number($('songDuration').value)||30;
-    const samples=AzadSound.render({seconds,style:$('localMood').value,vocal:$('localVocal').value,seed:crypto.getRandomValues(new Uint32Array(1))[0],nature:0});
+    const seconds=Number($('localSeconds').value||$('songDuration').value||30);
+    const bpm=Number($('localBpm').value)||null;
+    if(!$('localSeconds').checkValidity()||!$('localBpm').checkValidity()){
+      message('مدت قطعه و تمپو رو بررسی کن.');return
+    }
+    const samples=AzadSound.render({seconds,bpm,drums:$('localDrums').checked,style:$('localMood').value,vocal:$('localVocal').value,seed:crypto.getRandomValues(new Uint32Array(1))[0],nature:0});
     blobUrl=audioOutput(new Blob([AzadSound.wav(samples)],{type:'audio/wav'}));
     const player=node('audio');player.controls=true;player.src=blobUrl;
     const link=node('a','ذخیرهٔ موسیقی WAV');link.href=blobUrl;link.download='azad-music.wav';
@@ -2366,7 +2595,31 @@ for(const id of ['theme','accent','size','wall','animate']){
 }
 draw();
 const scene=$('scene');
-let nextSong=null;
+let nextSong=null,nextFilm=null;
+function prepareFilm(doc,plan){
+ const field=id=>doc.getElementById(id);
+ if(!field('stop').hidden||field('songFile').files.length||(field('story').disabled&&field('modelBox').hidden)){
+  tell('اول ضبط یا فایل فعال رو ببند.');return
+ }
+ if(!field('modelBox').hidden)field('quickStart').click();
+ if(!field('modelBox').hidden){tell('فیلم‌ساز آماده نشد.');return}
+ if(field('story').checked&&!confirm('فهرست صحنه‌های قبلی جایگزین بشه؟'))return;
+ field('prompt').value=plan.shots[0][1];field('apply').click();
+ field('sceneList').value=plan.shots.map(([n,t])=>n+' | '+t).join('\n');
+ field('untilStop').checked=false;field('duration').value=plan.seconds;
+ field('story').checked=plan.shots.length>1;
+ field('story').dispatchEvent(new Event('change'));
+ field('sequence').open=field('story').checked;
+ if(field('story').checked)field('testStory').click();
+ field('frameShape').value=plan.shape;
+ field('frameShape').dispatchEvent(new Event('change'));
+ field('music').value=plan.silent||plan.noMusic?0:75;
+ field('nature').value=plan.silent?0:65;
+ field('style').value=plan.style;field('vocal').value='off';
+ field('clipPanel').open=true;
+ field('apply').scrollIntoView({block:'start'})
+}
+
 document.addEventListener('studio-audio',e=>{
  const file=new File([e.detail],'azad-melody.wav',{type:'audio/wav'});
  const send=document.createElement('button');
@@ -2402,6 +2655,9 @@ $('tools').addEventListener('click',e=>{
    doc.getElementById('motionOptions').hidden=mode==='image';
    doc.querySelector('h1').textContent=mode==='image'?'تصویر منظره':'فیلم‌ساز منظره';
    const field=doc.getElementById('prompt');
+   if(mode==='video'&&nextFilm){
+    const plan=nextFilm;nextFilm=null;prepareFilm(doc,plan);return
+   }
    if(mode==='video'&&nextSong){
     const file=nextSong;nextSong=null;
     const input=doc.getElementById('songFile');
@@ -2426,16 +2682,24 @@ $('tools').addEventListener('click',e=>{
    }
   };
   scene.onload=configure;
-  if(!scene.hasAttribute('src'))scene.src='./film.html?v=clip11';else configure();
+  if(!scene.hasAttribute('src'))scene.src='./film.html?v=clip12';else configure();
   return
  }
  show('work');
  if(idea)$(mode==='numbers'?'numberQuestion':'prompt').value=idea
 });
-const quick=$('quickReply'),talk=StudioAssistant.dialogue();
+const quick=$('quickReply'),talk=StudioAssistant.dialogue(),workshop=Workshop.session();
+for(const starter of document.querySelectorAll('[data-start]'))starter.onclick=()=>{
+ const field=$('idea');
+ if(!field.value.trim())field.value=starter.dataset.start;
+ field.focus();field.dispatchEvent(new Event('input'));
+ field.setSelectionRange(field.value.length,field.value.length)
+};
+$('newChat').onclick=()=>$('freshTalk').click();
+
 function clearTalk(keep=true){
  clearEar(keep);
- talk.reset();$('chatter').hidden=true;$('exchanges').replaceChildren();
+ workshop.reset();nextFilm=null;talk.reset();$('chatter').hidden=true;$('exchanges').replaceChildren();
  $('idea').value='';quick.hidden=true;quick.replaceChildren()
 }
 $('freshTalk').onclick=()=>{clearTalk();$('idea').focus()};
@@ -2445,6 +2709,19 @@ function respond(q,response){
  if(response.clear){clearTalk();$('idea').focus();return}
  const row=node('div',''),user=node('p',q),bot=node('p',response.text);
  user.dir=bot.dir='auto';row.append(user,bot);
+ if(response.plan){
+  const plan=response.plan,review=node('button',plan.type==='music'?'تنظیم و ساخت آهنگ':'بازبینی صحنه‌ها');
+  review.className='primary';review.dataset.plan=plan.type;
+  review.onclick=()=>{
+   if(plan.type==='video'){nextFilm=plan;go('video');return}
+   go('music');$('prompt').value=plan.input;
+   $('localBpm').value=plan.bpm;$('localSeconds').value=plan.seconds;
+   $('localDrums').checked=plan.beat;$('localVocal').value=plan.vocal;
+   $('localMood').value=plan.style;
+   $('musicOptions').scrollIntoView({block:'center'})
+  };
+  row.append(review)
+ }
  if(response.practice)row.dataset.practice="";
  if(response.lesson){
   row.lesson=response.lesson;
@@ -2466,6 +2743,12 @@ function respond(q,response){
   };
   row.append(button)
  }
+ const copy=node('button','کپی');copy.className='copyAnswer';copy.title='کپی پاسخ';
+ copy.onclick=async()=>{
+  try{await navigator.clipboard.writeText(bot.textContent);copy.textContent='کپی شد'}
+  catch{const range=document.createRange();range.selectNodeContents(bot);const selection=getSelection();selection.removeAllRanges();selection.addRange(range);tell('پاسخ انتخاب شد. از گزینهٔ کپی مرورگر استفاده کن.')}
+ };
+ row.append(copy);
  for(const id of response.options){
   const button=node('button',labels[id]);button.className='secondary';
   button.onclick=()=>{
@@ -2521,6 +2804,13 @@ $('send').onclick=()=>{
   talk.interrupt();
   if(practice.saved)updateEar();
   return respond(q,practice)
+ }
+ const writing=workshop.answer(q);
+ if(writing){talk.interrupt();return respond(q,writing)}
+ const plan=CreativeBrief.parse(q);
+ if(plan){
+  talk.interrupt();workshop.reset();
+  return respond(q,plan.error?{text:plan.error,options:[]}:{text:plan.text,options:[],plan})
  }
  const {intent,answer,greet,candidates,suggestion}=StudioAssistant.route(q);
  const response=intent==='calculation'?null:talk.answer(q);

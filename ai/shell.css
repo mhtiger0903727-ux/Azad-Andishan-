@@ -67,3 +67,44 @@ dialog{border:1px solid var(--line);border-radius:18px;width:min(420px,95vw)}dia
 #lessonText,#exchanges audio{display:block;width:100%;max-width:100%;min-width:0;margin-block:8px}
 #lessonList{list-style:none;padding:0;margin:0}
 #lessonList button{margin-inline-start:5px}
+
+/* Conversation workspace */
+:root:not([data-theme=light]){--base:#17191c;--panel:#23262a;--line:#393c40;--text:#f2f4f6;--muted:#b6bcc5}
+body{background:var(--base)}
+header{max-width:none;padding:10px 4%;border:0;gap:10px}
+#newChat{margin-inline-start:auto;border:1px solid var(--line);border-radius:50%;font:24px/1 Arial;width:38px;height:38px;padding:0}
+#home{max-width:740px}
+#home #wave{height:60px;width:210px;margin:clamp(12px,6vh,64px) auto 8px}
+#welcome{text-align:center;margin:0 auto 24px}
+#welcome h1{font-size:clamp(1.35rem,4vw,2rem);margin-bottom:6px;letter-spacing:-.03em}
+#welcome p{margin:0;color:var(--muted);font-size:.92em}
+#composer{padding:10px 15px;border-color:var(--line);border-radius:26px;box-shadow:0 6px 24px #0001}
+#composer:focus-within{border-color:var(--accent)}
+#composer #idea{min-height:56px;max-height:24dvh;line-height:1.75;field-sizing:content}
+#composer #send{background:var(--text);color:var(--base);padding:10px}
+#starters{display:flex;flex-wrap:wrap;justify-content:center;gap:7px;margin:16px 0}
+#starters button,.shortcuts button{font-size:.83em;border:1px solid var(--line);background:transparent;padding:7px 12px;border-radius:22px}
+#starters button:hover,.shortcuts button:hover{border-color:var(--accent)}
+#home .shortcuts{margin:16px 0;gap:5px}
+#home .shortcuts button{display:flex;justify-content:center;align-items:center;gap:6px;padding:9px 2px;border-radius:12px}
+#home .shortcuts svg{width:18px;height:18px}
+#earPanel{background:transparent;border:0;padding:5px 0;margin:6px 0}
+#earPanel summary{color:var(--muted)}
+#chatter{margin:0 0 16px}
+#exchanges{max-height:clamp(245px,50dvh,620px);padding:0 6px}
+#exchanges>div{margin:0 0 22px}
+#exchanges p:first-child{margin:10px 0 12px auto;color:var(--text);background:var(--panel);border-radius:20px;max-width:86%;padding:10px 16px}
+#exchanges p:nth-child(2){background:none;border:0;margin:0;max-width:100%;padding:4px 0 8px;line-height:2}
+#exchanges p:nth-child(2)::before{content:'✦';color:var(--accent);margin-inline-end:9px}
+#exchanges .copyAnswer{color:var(--muted);background:none;border:0;padding:4px;margin:0;font-size:.8em}
+#home:has(#chatter:not([hidden])) :is(#welcome,#starters,#wave){display:none}
+#dock{padding-bottom:env(safe-area-inset-bottom)}
+@media(max-width:460px){#home .shortcuts button{flex-direction:column;font-size:.77em}#home #wave{margin-top:8px}#starters button{font-size:.76em;padding:6px 10px}}
+@media(min-width:1050px){
+ body{padding-inline-start:216px;padding-bottom:24px}
+ #dock{inset:0 0 0 auto;width:216px;border-left:1px solid var(--line);border-top:0;display:flex;flex-direction:column;justify-content:flex-start;align-items:stretch;padding:80px 14px 20px;gap:8px}
+ #dock button{flex:0 0 auto;max-width:none;display:flex;align-items:center;gap:12px;padding:12px 16px;font-size:.95em}
+ #dock button svg{margin:0}
+ #dock button[aria-current=page]{background:var(--panel)}
+ #exchanges{max-height:58dvh}
+}

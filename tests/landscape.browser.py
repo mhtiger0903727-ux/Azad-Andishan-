@@ -578,6 +578,30 @@ with sync_playwright() as pw:
     open_lessons('studio')
     assert page.locator('#lessonList li').count()==0
     print('Lesson browser persistence, account isolation, edits, cancelled clear and deletion passed')
+    page.click('#earPanel summary')
+    page.click('#newChat')
+    lesson_message('متن: کنسرت در رشت برگزار می‌شود. کنسرت روز جمعه شروع می‌شود.')
+    assert 'رشت' in lesson_message('کنسرت کجاست؟')
+    assert 'جمعه' in lesson_message('چه روزی؟')
+    assert 'اگر می‌توانید' in lesson_message('رسمی کن: اگه می‌تونید خبر رو بگین')
+    page.click('#newChat')
+    page.click('#starters [data-start*="پاپ"]')
+    page.click('#send')
+    page.click('#exchanges [data-plan=music]',timeout=5000)
+    assert page.input_value('#localBpm')=='110' and page.input_value('#localSeconds')=='20' and page.is_checked('#localDrums')
+    page.click('#localMusic')
+    with page.expect_download() as exported:page.click('#result a')
+    assert exported.value.path().stat().st_size>10000
+    page.click('#dock [data-page=home]')
+    page.click('#newChat')
+    page.click('#starters [data-start*="عمودی"]')
+    page.click('#send')
+    page.click('#exchanges [data-plan=video]',timeout=5000)
+    scene=page.frame_locator('#scene')
+    scene.locator('#story').wait_for(state='visible',timeout=8000)
+    assert '2 صحنه' in scene.locator('#storyHint').inner_text() and scene.locator('#frameShape').input_value()=='portrait'
+    assert page.evaluate('document.documentElement.scrollWidth<=360')
+    print('Workshop reading, tone, mobile WAV and film handoff passed')
     import os
     if os.getenv('GITHUB_ACTIONS')=='true' and os.getenv('GITHUB_REF')=='refs/heads/main':
         from public_home import check_home

@@ -388,8 +388,12 @@ $('localMusic').addEventListener('click',()=>{
   if(running)return;
   clearOutput();
   try{
-    const seconds=Number($('songDuration').value)||30;
-    const samples=AzadSound.render({seconds,style:$('localMood').value,vocal:$('localVocal').value,seed:crypto.getRandomValues(new Uint32Array(1))[0],nature:0});
+    const seconds=Number($('localSeconds').value||$('songDuration').value||30);
+    const bpm=Number($('localBpm').value)||null;
+    if(!$('localSeconds').checkValidity()||!$('localBpm').checkValidity()){
+      message('مدت قطعه و تمپو رو بررسی کن.');return
+    }
+    const samples=AzadSound.render({seconds,bpm,drums:$('localDrums').checked,style:$('localMood').value,vocal:$('localVocal').value,seed:crypto.getRandomValues(new Uint32Array(1))[0],nature:0});
     blobUrl=audioOutput(new Blob([AzadSound.wav(samples)],{type:'audio/wav'}));
     const player=node('audio');player.controls=true;player.src=blobUrl;
     const link=node('a','ذخیرهٔ موسیقی WAV');link.href=blobUrl;link.download='azad-music.wav';

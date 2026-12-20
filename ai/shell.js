@@ -58,7 +58,31 @@ for(const id of ['theme','accent','size','wall','animate']){
 }
 draw();
 const scene=$('scene');
-let nextSong=null;
+let nextSong=null,nextFilm=null;
+function prepareFilm(doc,plan){
+ const field=id=>doc.getElementById(id);
+ if(!field('stop').hidden||field('songFile').files.length||(field('story').disabled&&field('modelBox').hidden)){
+  tell('اول ضبط یا فایل فعال رو ببند.');return
+ }
+ if(!field('modelBox').hidden)field('quickStart').click();
+ if(!field('modelBox').hidden){tell('فیلم‌ساز آماده نشد.');return}
+ if(field('story').checked&&!confirm('فهرست صحنه‌های قبلی جایگزین بشه؟'))return;
+ field('prompt').value=plan.shots[0][1];field('apply').click();
+ field('sceneList').value=plan.shots.map(([n,t])=>n+' | '+t).join('\n');
+ field('untilStop').checked=false;field('duration').value=plan.seconds;
+ field('story').checked=plan.shots.length>1;
+ field('story').dispatchEvent(new Event('change'));
+ field('sequence').open=field('story').checked;
+ if(field('story').checked)field('testStory').click();
+ field('frameShape').value=plan.shape;
+ field('frameShape').dispatchEvent(new Event('change'));
+ field('music').value=plan.silent||plan.noMusic?0:75;
+ field('nature').value=plan.silent?0:65;
+ field('style').value=plan.style;field('vocal').value='off';
+ field('clipPanel').open=true;
+ field('apply').scrollIntoView({block:'start'})
+}
+
 document.addEventListener('studio-audio',e=>{
  const file=new File([e.detail],'azad-melody.wav',{type:'audio/wav'});
  const send=document.createElement('button');
@@ -94,6 +118,9 @@ $('tools').addEventListener('click',e=>{
    doc.getElementById('motionOptions').hidden=mode==='image';
    doc.querySelector('h1').textContent=mode==='image'?'تصویر منظره':'فیلم‌ساز منظره';
    const field=doc.getElementById('prompt');
+   if(mode==='video'&&nextFilm){
+    const plan=nextFilm;nextFilm=null;prepareFilm(doc,plan);return
+   }
    if(mode==='video'&&nextSong){
     const file=nextSong;nextSong=null;
     const input=doc.getElementById('songFile');
@@ -118,16 +145,24 @@ $('tools').addEventListener('click',e=>{
    }
   };
   scene.onload=configure;
-  if(!scene.hasAttribute('src'))scene.src='./film.html?v=clip11';else configure();
+  if(!scene.hasAttribute('src'))scene.src='./film.html?v=clip12';else configure();
   return
  }
  show('work');
  if(idea)$(mode==='numbers'?'numberQuestion':'prompt').value=idea
 });
-const quick=$('quickReply'),talk=StudioAssistant.dialogue();
+const quick=$('quickReply'),talk=StudioAssistant.dialogue(),workshop=Workshop.session();
+for(const starter of document.querySelectorAll('[data-start]'))starter.onclick=()=>{
+ const field=$('idea');
+ if(!field.value.trim())field.value=starter.dataset.start;
+ field.focus();field.dispatchEvent(new Event('input'));
+ field.setSelectionRange(field.value.length,field.value.length)
+};
+$('newChat').onclick=()=>$('freshTalk').click();
+
 function clearTalk(keep=true){
  clearEar(keep);
- talk.reset();$('chatter').hidden=true;$('exchanges').replaceChildren();
+ workshop.reset();nextFilm=null;talk.reset();$('chatter').hidden=true;$('exchanges').replaceChildren();
  $('idea').value='';quick.hidden=true;quick.replaceChildren()
 }
 $('freshTalk').onclick=()=>{clearTalk();$('idea').focus()};
@@ -137,6 +172,19 @@ function respond(q,response){
  if(response.clear){clearTalk();$('idea').focus();return}
  const row=node('div',''),user=node('p',q),bot=node('p',response.text);
  user.dir=bot.dir='auto';row.append(user,bot);
+ if(response.plan){
+  const plan=response.plan,review=node('button',plan.type==='music'?'تنظیم و ساخت آهنگ':'بازبینی صحنه‌ها');
+  review.className='primary';review.dataset.plan=plan.type;
+  review.onclick=()=>{
+   if(plan.type==='video'){nextFilm=plan;go('video');return}
+   go('music');$('prompt').value=plan.input;
+   $('localBpm').value=plan.bpm;$('localSeconds').value=plan.seconds;
+   $('localDrums').checked=plan.beat;$('localVocal').value=plan.vocal;
+   $('localMood').value=plan.style;
+   $('musicOptions').scrollIntoView({block:'center'})
+  };
+  row.append(review)
+ }
  if(response.practice)row.dataset.practice="";
  if(response.lesson){
   row.lesson=response.lesson;
@@ -158,6 +206,12 @@ function respond(q,response){
   };
   row.append(button)
  }
+ const copy=node('button','کپی');copy.className='copyAnswer';copy.title='کپی پاسخ';
+ copy.onclick=async()=>{
+  try{await navigator.clipboard.writeText(bot.textContent);copy.textContent='کپی شد'}
+  catch{const range=document.createRange();range.selectNodeContents(bot);const selection=getSelection();selection.removeAllRanges();selection.addRange(range);tell('پاسخ انتخاب شد. از گزینهٔ کپی مرورگر استفاده کن.')}
+ };
+ row.append(copy);
  for(const id of response.options){
   const button=node('button',labels[id]);button.className='secondary';
   button.onclick=()=>{
@@ -213,6 +267,13 @@ $('send').onclick=()=>{
   talk.interrupt();
   if(practice.saved)updateEar();
   return respond(q,practice)
+ }
+ const writing=workshop.answer(q);
+ if(writing){talk.interrupt();return respond(q,writing)}
+ const plan=CreativeBrief.parse(q);
+ if(plan){
+  talk.interrupt();workshop.reset();
+  return respond(q,plan.error?{text:plan.error,options:[]}:{text:plan.text,options:[],plan})
  }
  const {intent,answer,greet,candidates,suggestion}=StudioAssistant.route(q);
  const response=intent==='calculation'?null:talk.answer(q);

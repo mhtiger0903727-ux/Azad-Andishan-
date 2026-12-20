@@ -1,0 +1,119 @@
+// Train a small Persian example classifier on this device. No user messages in the corpus.
+const Workshop=(()=>{
+ const reader=typeof module==='undefined'?AzadReader:require('./reader.js')
+ const clean=s=>s.replace(/[۰-۹٠-٩]/g,d=>String(d.charCodeAt(0)&15)).replace(/ي/g,'ی').replace(/ك/g,'ک').replace(/[\u064b-\u0652]/g,'').replace(/[‌\s]+/g,' ').replace(/[؟!،.]+$/,'').trim()
+ const examples={
+  summary:['خلاصه کن','خلاصه اش کن','این متن رو خلاصه کن','چکیده مطلب رو بگو','خلاصه','اصل مطلب چیه','کوتاهش کن','خلاصه متن رو بنویس','متن رو کوتاه کن','خلاصه تر بگو'],
+  formal:['رسمی بنویس','رسمی ترش کن','این رو رسمی کن','رسمی کن','اداری بنویس','با لحن رسمی بازنویسی کن','رسمی تر بنویس','رسمی'],
+  casual:['خودمونی بنویس','محاوره ای کن','خودمونی ترش کن','صمیمی تر بنویس','این متن رو خودمونی کن','به زبون خودمونی بگو','خودمونی','خودمونی تر بگو'],
+  points:['نکته های مهمش رو بگو','نکات کلیدی','فهرست نکات','نکته هاشو جدا کن','نکات اصلی رو لیست کن','نکات مهم متن','نکات مهمش چیه'],
+  title:['تیتر بزن','عنوان پیشنهاد بده','یه عنوان بده','تیتر پیشنهاد بده','برای متن عنوان بنویس','عنوان کوتاه','یه تیتر بزن'],
+  source:['متن','متن مرجع','این متن رو بخون','بخون','این رو بخون','مطلب رو بخون','مقاله','این مطلب رو بخون'],
+  invite:['دعوت نامه بنویس','دعوتنامه','دعوت به مراسم','یه متن دعوت بنویس','دعوت دوستانه','متن دعوت','دعوت نامه'],
+  announce:['اطلاعیه بنویس','اعلامیه','اطلاع رسانی','یه اطلاعیه بنویس','متن اطلاعیه','اطلاعیه','اعلام برنامه'],
+  thanks:['پیام تشکر','متن تشکر','قدردانی','یه متن تشکر بنویس','تشکر کن','پیام قدردانی بنویس'],
+  example:['یه مثال بزن','مثال بزن','با مثال توضیح بده','یه نمونه بگو','مثلا چی','با مثال بگو']
+ }
+ const features=s=>{
+  const x=' '+clean(s)+' ',f=new Set(x.trim().split(' ').map(w=>'#'+w))
+  for(let i=0;i<x.length-2;i++)f.add(x.slice(i,i+3))
+  return f
+ }
+ const docs=[],df=new Map()
+ for(const [label,rows] of Object.entries(examples))for(const x of rows){
+  const words=features(x);docs.push({label,words})
+  for(const w of words)df.set(w,(df.get(w)||0)+1)
+ }
+ const weight=w=>1+Math.log((docs.length+1)/(1+(df.get(w)||0)))
+ const norm=set=>Math.sqrt([...set].reduce((a,w)=>a+weight(w),0))
+ for(const d of docs)d.norm=norm(d.words)
+ function predict(s){
+  if(!s||s.length>90||/نکن|نویسنده|ننویس|نگو|نمی ?خوام/.test(s))return ''
+  const x=features(s),size=norm(x),scores={}
+  for(const d of docs){
+   let n=0
+   for(const w of d.words)if(x.has(w))n+=weight(w)
+   scores[d.label]=Math.max(scores[d.label]||0,n/(size*d.norm))
+  }
+  const [a,b]=Object.entries(scores).sort((a,b)=>b[1]-a[1])
+  return a[1]>=.57&&a[1]-b[1]>.075?a[0]:''
+ }
+ const knowledge=[
+  ['استدلال','از چیزهایی که می‌دونیم به یه نتیجه می‌رسیم. اگه یکی از فرض‌ها اشتباه باشه، باید نتیجه رو دوباره بررسی کنیم.','اگه هر قطعهٔ آلبوم مجوز داشته باشه و این آهنگ جزو همون آلبوم باشه، پس این آهنگ هم مجوز داره.'],
+  ['خلاصه نویسی','پیام اصلی رو پیدا کن، توضیح تکراری رو کنار بذار و عددها و شرط‌هایی رو نگه دار که معنی رو عوض می‌کنن.','«تمرین ساعت سه بود، ولی به خاطر بارون به فردا افتاد» می‌شه «تمرین به‌خاطر بارون به فردا موکول شد».'],
+  ['استعاره','به جای اینکه بگی دو چیز شبیه همن، اسم یا ویژگی یکی رو به اون یکی می‌دی.','توی «صدات پناه منه»، صدا مثل یه پناهگاه امن توصیف می‌شه.'],
+  ['تشبیه','با یه ویژگی مشترک، دو چیز رو به هم شبیه می‌کنیم.','«صدات مثل بارون آرومه» صدا و بارون رو از نظر آرامش به هم ربط می‌ده.'],
+  ['قافیه','واژه‌های آخر مصراع‌ها که آواهای پایانی مشترک دارن، به شعر آهنگ می‌دن.','توی «تو رفتی و موندم تو بارون / با عکست کنار خیابون»، بارون و خیابون هم‌قافیه‌ان.'],
+  ['ریتم','الگوی زمان‌بندی صداها و سکوت‌هاست. می‌تونی همون ریتم رو با سرعت‌های مختلف اجرا کنی.','چهار ضرب بشمار. روی یک و سه دست بزن و روی دو و چهار مکث کن.'],
+  ['تمپو','سرعت ضرب موسیقیه و معمولاً با تعداد ضرب در دقیقه بیان می‌شه.','با تمپوی ۱۲۰، توی هر ثانیه دو ضرب می‌شنوی.'],
+  ['ملودی','دنباله‌ای از نت‌هاست که معمولاً می‌تونی زمزمه‌ش کنی.','نت‌های دو، می، سل، می، دو رو با کشش دلخواه بخون.'],
+  ['میزانسن','یعنی چطور آدم‌ها، اشیا، نور و حرکت‌ها رو برای یک صحنه کنار هم می‌چینی.','برای نشون دادن تنهایی، صندلی خالی رو روبه‌روی خواننده بذار و نور رو فقط روی خواننده نگه دار.'],
+  ['تدوین','با انتخاب و کنار هم گذاشتن نماها، زمان و حس داستان رو شکل می‌دی.','نمای دست روی گیتار رو سر ضرب به نمای موج دریا وصل کن.'],
+  ['هوش مصنوعی','به برنامه‌هایی می‌گن که کارهایی مثل تشخیص الگو، پیش‌بینی یا انتخاب پاسخ انجام می‌دن.','با چند نمونه از درخواست‌های خلاصه‌نویسی می‌شه یاد گرفت «چکیده‌ش رو بگو» به کدوم دسته نزدیکه.']
+ ]
+ const pairs=[['می‌خواهم','می‌خوام'],['می‌توانم','می‌تونم'],['می‌توانید','می‌تونید'],['می‌خواهم','میخوام'],['می‌خواهیم','می‌خوایم'],['می‌شود','می‌شه'],['می‌شود','میشه'],['نمی‌شود','نمیشه'],['نمی‌توانم','نمیتونم'],['هستند','هستن'],['برای','واسه'],['فردا','فردا'],['اگر','اگه'],['یک','یه'],['را','رو'],['آن','اون'],['کنید','کنین'],['بگویید','بگین'],['سپاسگزارم','ممنونم'],['امروز','امروز']]
+ function rewrite(s,formal){
+  for(const [a,b] of pairs){
+   const from=formal?b:a,to=formal?a:b
+   s=s.replace(new RegExp('(^|[^\\p{L}‌])'+from+'(?=$|[^\\p{L}‌])','gu'),(_,p)=>p+to)
+  }
+  return s
+ }
+ function session(){
+  const chat=reader.dialogue()
+  let kind='',raw='',last='',topic=null,waiting=''
+  function reset(){kind=raw=last=waiting='';topic=null;chat.reset()}
+  function answer(q){
+   const text=clean(q)
+   if(/^(لغو|بی خیال|ولش کن|گفت وگوی تازه|همه چی رو فراموش کن|پاک کن|از اول)$/.test(text)){reset();return null}
+   const reply=(text,choices=[])=>({text,choices,options:[]})
+   const parts=q.match(/^([^:\n：]{1,90})[:：\n]+([\s\S]*)$/)
+   const cmd=clean(parts?parts[1]:q)
+   let task=predict(cmd),body=parts?.[2].trim()
+   if(!parts&&/چیست|چیه|یعنی چی|توضیح بده/.test(text)){
+    const k=knowledge.find(([name])=>[name+' چیه',name+' یعنی چی',name+' چیست',name+' رو توضیح بده','درباره '+name+' توضیح بده'].includes(text))
+    if(k){reset();topic=k;return reply(k[1],['مثال بزن'])}
+   }
+   if(topic&&task==='example')return reply(topic[2])
+   if(task==='example')return null
+   if(waiting&&!parts&&!task){
+    if(/^(لغو|بی خیال|ولش کن|گفت وگوی تازه|سلام)$/.test(text)){reset();return null}
+    task=waiting;body=q.trim()
+   }
+   if(!task&&raw&&!parts&&(/^(طبق متن|بر اساس متن|کجا|چه روزی|چرا|چه کسی|کی |چقدر|ساعت چند)/.test(text)||q.endsWith('؟')||q.endsWith('?'))){
+    const hits=chat.turn(raw,q.replace(/^(طبق متن|بر اساس متن)[ ،]+/,'')).hits.slice(0,2)
+    return reply(hits.length?hits.map(x=>'[جملهٔ '+x.index.toLocaleString('fa-IR')+'] '+x.sentence).join('\n'):'توی متن برای این سؤال مدرک کافی پیدا نکردم.',['نکات کلیدی'])
+   }
+   if(!task||(!parts&&!raw&&!waiting&&!/^(خلاصه کن|رسمی کن|خودمونی کن|متن دعوت|متن تشکر|اطلاعیه بنویس|این متن رو بخون)$/.test(text)))return null
+   if(body){reset();raw=body}
+   if(!raw){waiting=task;return reply('متن یا موضوع رو توی پیام بعدی بفرست. برای انصراف بگو «لغو».')}
+   waiting='';topic=null
+   if(task==='source')return reply('خوندمش. دربارهٔ همین متن سؤال بپرس یا یکی از این‌ها رو انتخاب کن.',['خلاصه کن','نکات کلیدی','تیتر بزن'])
+   if(!['formal','casual'].includes(task))kind=task
+   const rows=reader.summarize(raw)
+   const line=raw.replace(/[.،!؟]+$/,'')
+   if(task==='formal'||task==='casual'){
+    const base=body?raw:last||raw
+    let result=rewrite(base,task==='formal')
+    if(!body&&kind){
+     const formal=task==='formal'
+     if(kind==='invite')result=formal?'از شما دعوت می‌کنم در '+line+' حضور داشته باشید. لطفاً امکان حضور خود را به من اطلاع دهید.':'سلام رفیق! برای '+line+' دعوتت می‌کنم. اگه می‌تونی بیای، بهم خبر بده.'
+     if(kind==='thanks')result=formal?'بابت '+line+' از شما صمیمانه سپاسگزارم.':'بابت '+line+' خیلی ممنونم. خوشحالم که کنارمی!'
+     if(kind==='announce')result=formal?'اطلاعیه\n'+line+'. لطفاً این خبر را به دیگران هم برسانید.':'دوستان، یه خبر! '+line+'. به بقیه هم خبر بدین.'
+    }
+    if(result===base)return reply('توی این متن عبارت مناسبی برای تغییر لحن پیدا نکردم.',['خلاصه کن'])
+    last=result
+   }else if(task==='summary'||task==='points'){
+    last=rows.slice(0,task==='points'?3:Math.max(1,Math.min(2,Math.floor(raw.split(/[.؟!\n]+/).filter(Boolean).length/2)))).map(x=>(task==='points'?'• ':'')+x.sentence).join('\n')
+   }else if(task==='title')last=(rows[0]?.sentence||line).split(/\s+/).slice(0,9).join(' ').replace(/[.،؟!]$/,'')
+   else if(task==='invite')last='سلام رفیق!\nبرای '+line+' دعوتت می‌کنم. خیلی خوشحال می‌شم کنارمون باشی. اگه می‌تونی بیای، بهم خبر بده.'
+   else if(task==='thanks')last='از شما بابت '+line+' صمیمانه سپاسگزارم. همراهی شما برای من ارزشمند است.'
+   else if(task==='announce')last='اطلاعیه\n'+line+'‌.\nلطفاً این خبر را به افرادی که به آن نیاز دارند هم برسانید.'
+   else return null
+   return reply(last||'متن قابل خوندن پیدا نکردم.',task==='formal'?['خودمونی ترش کن']:['رسمی ترش کن','تیتر بزن'])
+  }
+  return {answer,reset}
+ }
+ return {session,predict,examples:docs.length,knowledge}
+})()
+if(typeof module!=='undefined')module.exports=Workshop
