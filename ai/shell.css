@@ -63,3 +63,7 @@ dialog{border:1px solid var(--line);border-radius:18px;width:min(420px,95vw)}dia
 #earList{padding:0;list-style:none}
 #earList li{border-bottom:1px solid var(--line)}
 #earStatus{color:var(--accent)}
+#lessonBox{border-block:1px solid var(--line);margin-block:10px;padding-block:12px}
+#lessonText,#exchanges audio{display:block;width:100%;max-width:100%;min-width:0;margin-block:8px}
+#lessonList{list-style:none;padding:0;margin:0}
+#lessonList button{margin-inline-start:5px}

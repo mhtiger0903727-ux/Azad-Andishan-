@@ -75,6 +75,34 @@ const AzadEar=(()=>{
   }
   return {teach,hear,entries,remove:text=>bank.delete(text),reset:()=>bank.clear()}
  }
- return {create}
+ function lessons(dispose=()=>{}){
+  const bank=new Map()
+  const key=q=>q.normalize('NFC').replace(/[يك]/g,c=>c==='ي'?'ی':'ک')
+   .replace(/[۰-۹٠-٩]/g,c=>String(c.charCodeAt(0)%16))
+   .replace(/[\u0640\u064b-\u0652]/g,'').replace(/[\s\u200c]+/g,' ').trim().replace(/[؟?!،.]+$/,'').trim()
+  const core=q=>q.replace(/^(?:لطفا|داداش|میشه|می شه)[ ،]+/,'').replace(/[ ،]+(?:لطفا|داداش)$/,'')
+  function validate(q,text){
+   const k=key(q)
+   if(!k||!text.trim())throw Error('هم عبارت بالا رو بنویس، هم جوابش رو.')
+   if(/^(گفتگوی تازه|گفتگوی جدید|همه چی رو فراموش کن|اسممو یادت بره)$/.test(k.replace(/گفت ?و ?گو/,'گفتگو')))throw Error('این عبارت برای پاک کردن گفت‌وگوئه.')
+   if(!bank.has(k)&&bank.size>=30)throw Error('برای جواب جدید یکی از ۳۰ جواب رو پاک کن.')
+   return k
+  }
+  function remove(q){
+   const k=key(q),item=bank.get(k)
+   if(item){bank.delete(k);dispose(item)}
+  }
+  function save(q,text,url=''){
+   const k=validate(q,text)
+   remove(q);bank.set(k,{question:q.trim(),text:text.trim(),url})
+  }
+  function suggest(q){
+   const target=core(key(q))
+   return target?[...bank].filter(([k])=>core(k)===target).slice(0,3).map(([,v])=>v.question):[]
+  }
+  return {save,validate,remove,suggest,lookup:q=>bank.get(key(q)),entries:()=>[...bank.values()],
+   reset(){for(const item of bank.values())dispose(item);bank.clear()}}
+ }
+ return {create,lessons}
 })()
 if(typeof module!=='undefined')module.exports=AzadEar

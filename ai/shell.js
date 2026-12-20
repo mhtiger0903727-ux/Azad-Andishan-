@@ -129,6 +129,15 @@ function respond(q,response){
  if(response.clear){clearTalk();$('idea').focus();return}
  const row=node('div',''),user=node('p',q),bot=node('p',response.text);
  user.dir=bot.dir='auto';row.append(user,bot);
+ if(response.lesson){
+  row.lesson=response.lesson;
+  row.append(node('small','جوابی که خودت یادم دادی'));
+  if(response.lesson.url){
+   const audio=document.createElement('audio');
+   audio.controls=true;audio.src=response.lesson.url;
+   audio.setAttribute('aria-label','پخش جواب ضبط‌شده');row.append(audio)
+  }
+ }
  for(const prior of list.querySelectorAll('[data-quick-answer]'))prior.remove();
  for(const choice of response.choices||[]){
   const button=node('button',choice);
@@ -167,7 +176,7 @@ function respond(q,response){
   row.append(button)
  }
  quick.hidden=true;quick.replaceChildren();$('chatter').hidden=false;
- list.append(row);while(list.childElementCount>8)list.firstElementChild.remove();
+ list.append(row);while(list.childElementCount>8)discardRow(list.firstElementChild);
  $('idea').value='';list.scrollTop=list.scrollHeight;
  $('composer').scrollIntoView({block:'nearest'})
 }
@@ -190,6 +199,12 @@ $('idea').onkeydown=e=>{
 $('send').onclick=()=>{
  const q=$('idea').value.trim();
  if(!q){$('idea').focus();return}
+ const lesson=lessons.lookup(q);
+ if(lesson){talk.interrupt();return respond(q,{text:lesson.text,lesson,options:[]})}
+ const choices=lessons.suggest(q);
+ if(choices.length){
+  talk.interrupt();return respond(q,{text:'منظورت اینه؟ اگه آره، روش بزن.',choices,options:[]})
+ }
  const {intent,answer,greet,candidates,suggestion}=StudioAssistant.route(q);
  const response=intent==='calculation'?null:talk.answer(q);
  if(response)return respond(q,response);
@@ -249,7 +264,26 @@ $('mic').onclick=async()=>{
 };
 const ear=AzadEar.create(),earStatus=$('earStatus');
 let capture=null,guess='';
+function discardRow(row){
+ const audio=row.querySelector('audio');
+ if(audio){audio.pause();audio.removeAttribute('src');audio.load()}
+ row.remove()
+}
+const lessons=AzadEar.lessons(item=>{
+ for(const row of [...$('exchanges').children])if(row.lesson===item)discardRow(row);
+ if(!$('exchanges').childElementCount)$('chatter').hidden=true;
+ if(item.url)URL.revokeObjectURL(item.url)
+});
 function updateEar(){
+ $('lessonList').replaceChildren();
+ for(const item of lessons.entries()){
+  const row=node('li',item.question+(item.url?' · صوتی ': ' ')),edit=node('button','ویرایش'),del=node('button','حذف جواب');
+  edit.disabled=del.disabled=!!capture;
+  edit.onclick=()=>{$('earPhrase').value=item.question;$('lessonText').value=item.text;$('lessonText').focus()};
+  del.onclick=()=>{lessons.remove(item.question);updateEar();earStatus.textContent='جواب پاک شد.'};
+  row.append(edit,del);$('lessonList').append(row)
+ }
+
  const list=$('earList'),items=ear.entries();
  list.replaceChildren();
  for(const {text,count} of items){
@@ -261,7 +295,7 @@ function updateEar(){
  $('earTeach').disabled=!!capture;
  $('earHear').disabled=!!capture||items.filter(x=>x.count>=2).length<2;
  $('earStop').hidden=capture?.rec?.state!=='recording';
- for(const key of ['earPhrase','earFile'])$(key).disabled=!!capture;
+ for(const key of ['earPhrase','earFile','lessonText','lessonSave','lessonRecord'])$(key).disabled=!!capture;
  $('mic').disabled=!!capture
 }
 function hideGuess(){guess='';$('earUse').hidden=true}
@@ -274,9 +308,9 @@ function cancelEar(){
  earStatus.textContent='ضبط لغو شد.';updateEar()
 }
 function clearEar(){
- cancelEar();hideGuess();ear.reset();
+ cancelEar();hideGuess();ear.reset();lessons.reset();$('lessonText').value='';
  $('earPhrase').value=$('earFile').value='';
- earStatus.textContent='آموزش صدا پاک شد.';updateEar()
+ earStatus.textContent='تمرین‌ها و جواب‌ها پاک شدن.';updateEar()
 }
 $('earClear').onclick=clearEar;
 $('earUse').onclick=()=>{
@@ -290,12 +324,22 @@ $('earStop').onclick=()=>{if(capture?.rec?.state==='recording')capture.rec.stop(
 $('earPanel').ontoggle=()=>{if(!$('earPanel').open)cancelEar()};
 document.addEventListener('visibilitychange',()=>{if(document.hidden)cancelEar()});
 window.addEventListener('pagehide',clearEar);
-async function learnAudio(teaching){
+function saveLesson(url=''){
+ lessons.save($('earPhrase').value,$('lessonText').value,url);
+ $('lessonText').value='';earStatus.textContent='یاد گرفتم! حالا عبارت رو توی کادر پیام امتحان کن.';updateEar()
+}
+$('lessonSave').onclick=()=>{try{saveLesson()}catch(e){earStatus.textContent=e.message}};
+$('lessonRecord').onclick=()=>learnAudio(false,true);
+async function learnAudio(teaching,recordReply=false){
  const text=$('earPhrase').value.trim(),file=$('earFile').files[0];
  if(capture||$('mic').disabled||mic?.state==='recording'){earStatus.textContent='اول ضبط قبلی رو تموم کن.';return}
  if(teaching&&!text){earStatus.textContent='اول عبارت رو بنویس.';return}
  const job={};capture=job;hideGuess();updateEar();
  try{
+  if(recordReply){
+   lessons.validate(text,$('lessonText').value);
+   earStatus.scrollIntoView({block:'center'})
+  }
   let blob=file;
   if(!file){
    earStatus.textContent='منتظر اجازهٔ میکروفون…';
@@ -309,18 +353,23 @@ async function learnAudio(teaching){
     job.rec.onerror=()=>reject(Error('ضبط قطع شد.'));
     job.rec.start();updateEar();
     earStatus.textContent='دارم گوش می‌دم، الان بگو…';
-    job.timer=setTimeout(()=>{if(job.rec.state==='recording')job.rec.stop()},4000)
+    job.timer=setTimeout(()=>{if(job.rec.state==='recording')job.rec.stop()},recordReply?15000:4000)
    });
    job.stream.getTracks().forEach(t=>t.stop())
   }
   if(capture!==job)return;
   if(blob.size>3000000)throw Error('یه نمونهٔ کوتاه‌تر و کم‌حجم‌تر انتخاب کن.');
   earStatus.textContent='دارم صدا رو روی دستگاه بررسی می‌کنم…';
-  const ctx=new OfflineAudioContext(1,1,16000);
+  const ctx=new OfflineAudioContext(1,1,recordReply?AzadSound.rate:16000);
   const buffer=await ctx.decodeAudioData(await blob.arrayBuffer());
   if(capture!==job)return;
   const samples=buffer.getChannelData(0);
-  if(teaching){
+  if(recordReply){
+   if(buffer.duration>15.1)throw Error('یه جواب کوتاه‌تر از ۱۵ ثانیه انتخاب کن.');
+   if(!samples.some(x=>Math.abs(x)>.003))throw Error('صدایی نشنیدم. دوباره ضبط کن.');
+   const url=URL.createObjectURL(new Blob([AzadSound.wav(samples)],{type:'audio/wav'}));
+   try{saveLesson(url)}catch(e){URL.revokeObjectURL(url);throw e}
+  }else if(teaching){
    ear.teach(text,samples);
    const n=ear.entries().find(x=>x.text===text).count;
    earStatus.textContent=n===1?'یه بار دیگه «'+text+'» رو بگو.':'«'+text+'» آماده‌ست. '+(ear.entries().filter(x=>x.count>=2).length<2?'حالا یه عبارت دیگه یادم بده.':'حالا «گوش کن» رو امتحان کن.')

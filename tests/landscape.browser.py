@@ -307,6 +307,11 @@ with sync_playwright() as pw:
             page.click('#earTeach')
             page.wait_for_selector('#earTeach:enabled',timeout=5000)
     assert page.is_enabled('#earHear') and page.evaluate('document.documentElement.scrollWidth<=360')
+    page.fill('#earPhrase','سلام')
+    page.fill('#lessonText','سلام رفیق، امروز چی می‌سازیم؟')
+    utterance(300,600,.8)
+    page.click('#lessonRecord')
+    page.wait_for_selector('#lessonList li',timeout=5000)
     utterance(254,984,.76)
     page.click('#earHear')
     page.wait_for_selector('#earUse',timeout=5000)
@@ -314,8 +319,23 @@ with sync_playwright() as pw:
     page.click('#earUse')
     assert page.input_value('#idea')=='سلام' and page.is_hidden('#chatter')
     page.click('#send')
+    assert 'سلام رفیق' in page.inner_text('#exchanges')
+    assert page.locator('#exchanges audio').evaluate('async a=>{await a.play();a.pause();return a.duration}')>.7
+    page.fill('#idea','داداش سلام؟')
+    page.click('#send')
+    page.click('#exchanges [data-quick-answer]')
+    assert page.locator('#exchanges audio').count()==2
+    page.click('#earPanel summary')
+    page.fill('#lessonText','یه جواب جدید')
+    page.click('#lessonSave')
+    assert page.locator('#exchanges audio').count()==0
+    page.fill('#idea','سَلام!')
+    page.click('#send')
+    assert 'یه جواب جدید' in page.inner_text('#exchanges')
     page.click('#freshTalk')
+    assert page.locator('#lessonList li').count()==0
     assert page.locator('#earList li').count()==0
+    print('Lesson audio playback, confirmation, text replacement and reset passed')
     print('Local taught sounds, confirmation and comparison explanations passed')
     print('Spoken v2 mic and pitch controls ready')
     print('Persian conversation, suggested replies, followup and reset passed')
