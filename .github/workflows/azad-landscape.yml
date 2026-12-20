@@ -23,6 +23,7 @@ on:
       - 'tests/ai-reason-local.cjs'
       - 'tests/ai-reason-fixtures.py'
       - 'tests/landscape*'
+      - 'tests/public_home.py'
       - '.github/workflows/azad-landscape.yml'
 permissions:
   contents: read

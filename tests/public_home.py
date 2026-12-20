@@ -56,7 +56,7 @@ def check_home(browser):
             page.wait_for_selector('#connectionRetry:visible',timeout=15000)
             print('HOME disconnected retry visible')
             ctx.set_offline(False)
-            page.wait_for_selector('#connectionRetry:hidden')
+            page.wait_for_selector('#connectionRetry',state='hidden')
             page.wait_for_function("!document.querySelector('#newsList').innerText.includes('انجام نشد')",timeout=12000)
             print('HOME automatic reconnection ready')
             for path in ('music/','ai/','?admin=1#account'):
