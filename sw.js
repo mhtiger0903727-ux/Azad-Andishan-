@@ -1,8 +1,9 @@
 'use strict';
 // Only public files fetched at install without cookies. Never cache runtime responses.
-const cacheName='azad-offline-v8';
+const cacheName='azad-offline-v9';
 const absolute=path=>new URL(path,self.registration.scope).href;
 const shell=absolute('./index.html'),light=absolute('./light.html');
+const studio=absolute('./ai/index.html');
 const assets=[absolute('./icon.svg?v=2')];
 self.addEventListener('install',event=>event.waitUntil((async()=>{
  const cache=await caches.open(cacheName);
@@ -15,6 +16,12 @@ self.addEventListener('activate',event=>event.waitUntil((async()=>{
  await Promise.all(keys.filter(k=>k.startsWith('azad-offline-')&&k!==cacheName).map(k=>caches.delete(k)));
  if(self.registration.navigationPreload)await self.registration.navigationPreload.enable().catch(()=>{});
  await self.clients.claim();
+ // A missing studio copy must never prevent installation of the home page.
+ const ctrl=new AbortController(),timer=setTimeout(()=>ctrl.abort(),10000);
+ try{
+  const cache=await caches.open(cacheName);
+  await cache.addAll([new Request(studio,{credentials:'omit',cache:'reload',redirect:'error',signal:ctrl.signal})])
+ }catch{}finally{clearTimeout(timer)}
 })()));
 async function cached(key){
  try{return await (await caches.open(cacheName)).match(key)}catch{return null}
@@ -52,7 +59,8 @@ self.addEventListener('fetch',event=>{
  url.hash='';
  if(req.mode==='navigate'){
   const home=url.href===absolute('./')||url.href===shell||url.href===shell+'?retry=1'||url.href===shell+'?start=8';
-  event.respondWith(load(event,home?shell:url.href===light?light:null))
+  const isStudio=url.href===absolute('./ai/')||url.href===studio||url.href===studio+'?open=9';
+  event.respondWith(load(event,home?shell:isStudio?studio:url.href===light?light:null))
  }else if(assets.includes(url.href))event.respondWith(load(event,url.href))
 });
 self.addEventListener('push',event=>{event.waitUntil(self.registration.showNotification('آزاد اندیشان',{body:'اعلان جدیدی در حساب شما وجود دارد.',tag:'azad-activity',icon:'./icon.svg',data:{kind:'activity'}}));});

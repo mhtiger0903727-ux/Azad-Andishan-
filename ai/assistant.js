@@ -115,7 +115,7 @@ const StudioAssistant=(()=>{
   return {intent:choice==='chat'||/بنویس|تحلیل|خلاصه|توضیح|\b(write|describe|summarize|analyze)\b/.test(s)?'chat':'clarify',suggestion:choice}
  }
  // A classifier may suggest a guide or a conversational reply, never run a tool.
- const spoken=typeof module!=='undefined'?require('./spoken.js'):typeof AzadSpoken==='function'?AzadSpoken:null;
+ const spoken=typeof module!=='undefined'?require('./spoken.js'):text=>typeof AzadSpoken==='function'?AzadSpoken(text):null;
  const evidence={
   mic:/میکروف[و]?ن|ضبط|رکورد|ویس/,
   frame:/قاب|عمودی|افقی|مربع|استوری|ابعاد|بریده|برش|کناره|گوشه|نسبت تصویر/,

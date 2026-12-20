@@ -99,7 +99,7 @@ with sync_playwright() as pw:
     # Serve local Studio files under a test origin, with all remote services unavailable.
     def local(route):
         name=route.request.url.split('?')[0].split('/')[-1]
-        if name in ['film.html','listen.js','relations.js','spoken.js','assistant.js','phrases.js','reader.js','reason.js','index.html','studio.css','sound.js','tune.js','local-search.js','studio.js','shell.js','shell.css']:
+        if name in ['film.html','index.html']:
             route.fulfill(path=Path.cwd()/'ai'/name)
         else:route.abort()
     page.route('**/*',local)
@@ -222,7 +222,13 @@ with sync_playwright() as pw:
     assert page.is_enabled('#story') and page.is_hidden('#reel')
     page.click('#removeTrack')
     assert page.is_enabled('#listen')
+    page.on('pageerror',lambda error:print('STUDIO exception',str(error)[:150]))
     page.goto('https://studio.test/index.html')
+    assert page.locator('#startup').count()==0
+    assert page.locator('link[rel=stylesheet],script[src]').count()==0
+    page.click('#menu',timeout=4000)
+    page.click('#closeMenu',timeout=4000)
+    print('STUDIO single document ready with all external assets blocked')
     assert page.is_visible('#idea') and page.evaluate('document.documentElement.scrollWidth<=360')
     for query,expected in [('سلااام داداش خوبی؟ 😎','مرسی'),('چخبرا رفیق؟','رفیق'),('هیچی سلامتی','سلامتی خودت'),('داداش','جانم داداش'),('منو محمد حسین صدا کن','محمد حسین'),('چجوری صدامو کوک کنم؟','بدون ساز'),('خب بعدش چی؟','شدت کوک'),('اسمم چیه؟','محمد حسین')]:
         page.fill('#idea',query)

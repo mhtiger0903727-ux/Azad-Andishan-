@@ -803,3 +803,8 @@ $('exportThread').onclick=()=>{
  const link=node('a','');link.href=URL.createObjectURL(new Blob(['\uFEFF',body.join('\n\n')],{type:'text/plain;charset=utf-8'}));
  link.download='azad-dialogue.txt';link.click();setTimeout(()=>URL.revokeObjectURL(link.href),30000)
 };
+
+// Direct links to the studio may be the first visit to this origin.
+if('serviceWorker' in navigator&&window.isSecureContext){
+ navigator.serviceWorker.register('../sw.js',{scope:'../',updateViaCache:'none'}).catch(()=>{})
+}

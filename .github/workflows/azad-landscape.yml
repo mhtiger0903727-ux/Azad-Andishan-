@@ -5,6 +5,9 @@ on:
       - 'training/*landscape*'
       - 'ai/film.html'
       - 'ai/shell.*'
+      - 'ai/index.html'
+      - 'ai/studio.*'
+      - 'scripts/embed-studio.mjs'
       - 'ai/sound.js'
       - 'ai/tune.js'
       - 'ai/reason.js'
@@ -43,6 +46,7 @@ jobs:
       - run: python -m pip install numpy==2.3.5 Pillow==13.0.0 playwright
       - run: |
           d="$RUNNER_TEMP/landscape"
+          node scripts/embed-studio.mjs --check
           python training/landscape.py "$d"
           python training/export_studio_intents.py | cmp - ai/phrases.js
           PYTHONPATH=training python -c "from planner_benchmark import CASES;import json;print(json.dumps(CASES))" | node tests/assistant.cjs

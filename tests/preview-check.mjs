@@ -78,19 +78,23 @@ const cache={
 };
 let network=()=>Promise.reject(Error('offline'));
 new Script(sw).runInNewContext({
- URL,Request,Response,clearTimeout,setTimeout:fn=>setTimeout(fn,5),
+ URL,Request,Response,AbortController,clearTimeout,setTimeout:fn=>setTimeout(fn,5),
  caches:{open:async()=>cache,keys:async()=>[]},fetch:(...args)=>network(...args),
  self:{location:new URL(scope),registration:{scope},clients:{claim:async()=>{}},skipWaiting:async()=>{},
  addEventListener:(name,fn)=>events[name]=fn}
 });
 for(const phase of ['install','activate'])await new Promise((resolve,reject)=>events[phase]({waitUntil:p=>p.then(resolve,reject)}));
-assert.equal(copies.size,4);
+assert.equal(copies.size,5);
 function request(path,mode='navigate',method='GET',preloadResponse){
  let answer;
  events.fetch({request:{url:new URL(path,scope).href,method,mode},preloadResponse,respondWith:p=>answer=p});
  return answer
 }
 assert.equal(await (await request('/')).text(),'static '+scope+'index.html');
+for(const path of ['/ai/','/ai/index.html','/ai/index.html?open=9']){
+ assert.equal(await (await request(path)).text(),'static '+scope+'ai/index.html')
+}
+assert.equal(await (await request('/ai/?private=1')).text(),'offline');
 assert.equal(await (await request('/?admin=1')).text(),'offline');
 assert.equal(await (await request('/?post=123')).text(),'offline');
 assert.equal(request('/api/private','cors'),undefined);

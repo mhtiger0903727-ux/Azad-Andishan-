@@ -1,0 +1,221 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#031722">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' @SCRIPT_HASHES@; style-src 'self' @STYLE_HASH@; connect-src 'self' https://ouqojodxcipwfmdywmsb.supabase.co; img-src 'self' https: blob:; media-src 'self' https: blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>استودیو هوش مصنوعی | آزاد اندیشان</title>
+<link rel="icon" href="../icon.svg">
+@STYLES@
+</head>
+<body>
+<header><a class="brand" href="../"><svg width="37" height="37" viewBox="0 0 40 40"><path fill="currentColor" d="M1 7l19 9 18-13-9 22-13 12 2-13z"/><path fill="#107e85" d="M18 24L38 3 23 25l-7 12z"/></svg>آزاد اندیشان</a><button id="menu" data-icon="menu" aria-label="همه ابزارها"></button></header>
+<main><dialog id="drawer"><div class="row"><strong>ابزارهای استودیو</strong><button id="closeMenu">بستن</button></div><nav aria-label="ابزارها" id="tools">
+<button data-mode="auto" aria-pressed="false" type="button">✧ انتخاب خودکار ابزار</button>
+<button data-mode="chat" aria-pressed="true" type="button">✦ گفتگو و تحلیل</button>
+<button data-mode="numbers" aria-pressed="false" type="button">∑ تحلیل عددی</button>
+<button data-mode="search" aria-pressed="false" type="button">⌕ جستجوی هوشمند</button>
+<button data-mode="knowledge" aria-pressed="false" type="button">▤ موتور دانش</button>
+<button data-mode="image" aria-pressed="false" type="button">▧ ساخت تصویر</button>
+<button data-mode="video" aria-pressed="false" type="button">▷ ساخت ویدیو</button>
+<button data-mode="music" aria-pressed="false" type="button">♫ ساخت ترانه</button>
+<button data-mode="audio" aria-pressed="false" type="button">≋ تنظیم فایل صوتی</button>
+</nav>
+<a href="../">بازگشت به سایت</a></dialog>
+<section id="home">
+<div id="startup" role="status">دارم ابزارها رو آماده می‌کنم… <span class="recovery"><a href="./index.html?open=9">تلاش دوباره</a> · <a href="../light.html">منوی سایت</a></span><noscript>برای کار با استودیو جاوااسکریپت رو روشن کن.</noscript></div>
+<canvas id="wave" width="1160" height="256" aria-hidden="true"></canvas>
+<h1>چی بسازیم؟</h1>
+<section id="chatter" hidden aria-label="گپ خودمونی"><div class="row"><small>گپ خودمونی · فقط توی همین صفحه</small><button type="button" class="secondary" id="freshTalk">گفت‌وگوی تازه</button></div><div id="exchanges" role="log" aria-live="polite"></div></section>
+<div id="composer"><textarea id="idea" maxlength="8000" rows="2" placeholder="سلام، چی تو ذهنته؟" aria-label="پیام یا ایده"></textarea>
+<div class="line"><button id="attach" data-icon="clip" aria-label="افزودن فایل"></button><input id="upload" type="file" accept="audio/*,.txt,.csv,.md,image/png,image/jpeg,image/webp,video/webm,video/mp4" hidden><button id="mic" data-icon="mic" aria-label="ضبط یا توقف صدا"></button><button id="send" data-icon="send" aria-label="پاسخ یا انتخاب ابزار"></button></div></div>
+<details id="earPanel">
+<summary>شنیدن و یادگیری صدای من و جواب دلخواه</summary>
+<p>دو عبارت متفاوت مثل «سلام» و «یه سؤال بپرس» رو جداگانه بنویس و هر کدوم رو دو بار بگو. بعد با «گوش کن» امتحانم کن. فقط عبارت‌های تمرین‌شده رو حدس می‌زنم.</p>
+<label for="earPhrase">عبارتی که می‌خوای یادم بدی</label>
+<input id="earPhrase" maxlength="60" placeholder="مثلاً سلام" autocomplete="off">
+<div class="earActions"><button id="earTeach" class="secondary">ضبط نمونه</button><button id="earHear" class="primary" disabled>گوش کن</button><button id="earStop" hidden>پایان ضبط</button></div>
+<label for="earFile">یا یه فایل صوتی تا ۵ ثانیه انتخاب کن</label>
+<input type="file" id="earFile" accept="audio/*,.wav,.mp3,.m4a">
+<p id="earStatus" role="status">ضبط بعد از ۴ ثانیه خودکار تموم می‌شه. فایل انتخابی با دکمهٔ «ضبط نمونه» یا «گوش کن» فقط یک بار استفاده می‌شه.</p>
+<button id="earUse" class="secondary" hidden>گذاشتن در کادر پیام</button>
+<ul id="earList"></ul>
+<section id="lessonBox">
+<p>توی چت هم می‌تونی بنویسی «وقتی گفتم شروع کنیم، بگو اول یه نفس عمیق بکش». بعدش با «دوباره بگو» جواب رو دوباره ببین یا با «به جاش بگو …» عوضش کن.</p>
+<label for="lessonText">برای عبارت بالا چی جواب بدم؟</label>
+<textarea id="lessonText" rows="2" maxlength="600" autocomplete="off" placeholder="مثلاً سلام رفیق، امروز چی می‌سازیم؟"></textarea>
+<small>برای جواب متنی نیازی به تمرین صدا نیست. ذخیرهٔ دوباره، جواب قبلی و صداش رو جایگزین می‌کنه.</small>
+<div class="earActions"><button id="lessonSave" class="secondary">ذخیرهٔ جواب متنی</button><button id="lessonRecord" class="secondary">ضبط و ذخیرهٔ جواب با صدای من</button></div>
+<small>برای جواب صوتی، متن جواب رو بنویس و تا ۱۵ ثانیه ضبط کن یا فایل صوتی رو از کادر بالا انتخاب کن و دکمهٔ ضبط و ذخیره رو بزن.</small>
+<small>بعد از ورود به حساب عضو، کنار هر جواب «نگه‌دار» رو بزن. فقط متن سؤال و جواب و ویرایش‌هاش توی همین مرورگر می‌مونه و با ورود بعدی برمی‌گرده. روی دستگاه مشترک متن حساس ذخیره نکن.</small>
+<ul id="lessonList"></ul>
+</section>
+<small>با بستن صفحه یا گفت‌وگوی تازه، صداها و جواب‌های موقت پاک می‌شن. صدا به سرور نمی‌ره. دکمهٔ زیر جواب‌های ماندگار رو هم با تأییدت پاک می‌کنه.</small>
+<button id="earClear" class="secondary">پاک کردن تمرین‌ها و جواب‌ها</button>
+</details>
+<div id="quickReply" aria-live="polite" hidden></div>
+<div class="shortcuts"><button data-go="chat" data-icon="chat">گفتگو</button><button data-go="image" data-icon="image">تصویر</button><button data-go="video" data-icon="video">ویدیو</button><button data-go="music" data-icon="music">موسیقی</button></div>
+<div class="row"><h2>پروژه‌های اخیر</h2><button data-page="projects">مشاهده همه</button></div><div id="recent"></div>
+</section>
+<section id="projects" hidden><div class="row"><h1>گالری من</h1><button id="refresh">تازه‌سازی</button></div>
+<p id="who"></p><div id="signin"><form class="panel" id="memberLogin">
+<label>ایمیل حساب<input autocomplete="username" type="email" required id="memberEmail"></label>
+<label>رمز عبور<input autocomplete="current-password" type="password" required id="memberPass"></label>
+<button type="button" id="reveal">نمایش رمز</button><button type="submit" id="enterGallery" disabled class="primary">ورود موقت به گالری</button>
+</form><form id="memberMfa" hidden><label>رمزساز<select id="memberFactor"></select></label><label>کد یک‌بارمصرف<input id="memberCode" required inputmode="numeric" pattern="[0-9]{6}" maxlength="6" autocomplete="one-time-code"></label><button>تأیید ورود</button></form>
+<a href="../">ثبت‌نام یا بازیابی رمز در سایت</a></div><button hidden id="leaveGallery">خروج از حساب گالری</button>
+<div id="private" hidden><label class="check-line"><input id="autoSave" type="checkbox">ذخیرهٔ خودکار خروجی‌های محلی و توضیحات در گالری خصوصی حسابم</label>
+<p class="hint">هر فایل تا ۵۰ مگابایت. فیلم‌های طولانی در چند بخش ذخیره می‌شوند.</p>
+<div class="line"><input id="filter" type="search" placeholder="جستجو در پروژه‌ها"><select id="category" aria-label="نوع پروژه"><option value="">همه</option><option value="favorite">علاقه‌مندی</option><option value="image">عکس</option><option value="video">فیلم</option><option value="audio">صوت</option><option value="text">متن</option><option value="conversation">گفتگو</option></select></div>
+<div id="list"></div></div></section>
+<section id="prefs" hidden><h1>تنظیمات</h1>
+<section class="panel"><div class="fields">
+<label>ظاهر<select id="theme"><option value="dark">تیره</option><option value="light">روشن</option></select></label>
+<label>رنگ<select id="accent"><option value="mint">نعنایی</option><option value="blue">آبی</option><option value="lilac">یاسی</option></select></label>
+<label>اندازهٔ متن<select id="size"><option value="normal">عادی</option><option value="big">درشت</option></select></label>
+<label>پس‌زمینه<select id="wall"><option value="glow">نور ملایم</option><option value="plain">ساده</option></select></label></div>
+<label class="check-line"><input id="animate" type="checkbox" checked>حرکت موج</label></section>
+<div id="connection" class="status" role="status">در حال بررسی موتورهای پردازش…</div>
+<section class="panel account"><div class="row"><h2>دسترسی مدیریت</h2><button id="logout" type="button" class="secondary" hidden>خروج</button></div><p class="hint" id="authStatus">موتور اختصاصی برای حساب مالک سایت فعال می‌شود. ابزار صوتی محلی بدون ورود کار می‌کند.</p>
+<form id="loginForm" hidden><div class="fields"><div><label for="email">ایمیل مدیریت</label><input id="email" type="email" autocomplete="username" required></div><div><label for="password">رمز عبور</label><input id="password" type="password" autocomplete="current-password" required><button type="button" class="secondary" id="togglePassword" aria-pressed="false">نمایش رمز عبور</button></div></div><button class="secondary" type="submit">ورود</button></form>
+<form id="mfaForm" hidden><label for="factor">رمزساز</label><select id="factor"></select><label for="otp">رمز یکبار مصرف</label><input id="otp" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" autocomplete="one-time-code" required><button class="primary" type="submit">تأیید ورود</button></form>
+</section>
+<section class="panel memory-panel" id="memoryPanel" hidden aria-labelledby="memoryTitle">
+<div class="row"><h2 id="memoryTitle">حافظه اختصاصی</h2><button class="secondary" id="memoryRefresh" type="button">نمایش / تازه‌سازی</button></div>
+<p class="hint">یادداشت‌های شخصی و گفتگوهایی که با اجازه شما ذخیره شده‌اند. یادداشت‌ها هنگام گفتگو فقط در صورت فعال بودن گزینه حافظه بررسی می‌شوند.</p>
+<form id="memoryNoteForm"><label for="memoryNote">یادداشت برای گفتگوهای آینده</label><textarea id="memoryNote" rows="2" maxlength="2000" required placeholder="مثلاً نام پروژه یا ترجیح شما…"></textarea><button class="secondary" id="memorySave" type="submit">ذخیره یادداشت</button></form>
+<p id="memoryStatus" role="status" class="hint">برای مشاهده حافظه، «نمایش / تازه‌سازی» را بزنید.</p>
+<div id="memoryRecords" class="memory-records"></div>
+<div class="row" id="memoryPaging" hidden><button class="secondary" id="memoryPrev" type="button">قبلی</button><button class="secondary" id="memoryNext" type="button">بعدی</button></div>
+<div class="memory-clear"><label class="check-line"><input type="checkbox" id="memoryConfirm"> تأیید حذف همه یادداشت‌ها و گفتگوهای ذخیره‌شده</label><button class="secondary danger" id="memoryClear" type="button" disabled>پاک کردن همه حافظه</button></div>
+</section>
+</section>
+<section id="visual" hidden><iframe title="استودیو منظره" id="scene"></iframe></section>
+<section id="work" hidden><div class="workspace">
+<section class="panel" id="numberPane" hidden>
+<h2>تحلیل عددی با ارجاع به منابع</h2>
+<p class="hint">برای بررسی یک عنوان یا جمع، اختلاف، میانگین و مقایسهٔ دو عنوان، از اعداد صحیح با واحد یکسان استفاده کن. داده‌ها روی دستگاه می‌مانند.</p>
+<form id="numberForm" autocomplete="off">
+<label for="numberFacts">هر خط یک منبع | عنوان | عدد</label>
+<textarea id="numberFacts" rows="5" maxlength="12000" required placeholder="گزارش اول | فروش شنبه | ۱۲۰&#10;گزارش دوم | فروش یکشنبه | ۹۰"></textarea>
+<label for="numberQuestion">سؤال</label>
+<input id="numberQuestion" maxlength="300" required placeholder="جمع فروش شنبه و فروش یکشنبه چقدر است؟">
+<p class="hint">حداقل دو نام منبع لازم است. برنامه فقط داده‌های واردشده را بررسی می‌کند.</p>
+<button type="button" class="secondary" id="numberExample">درج نمونه</button>
+<button type="submit" class="primary" id="numberSubmit">تحلیل روی دستگاه</button>
+</form>
+</section>
+<section class="panel" id="remotePane">
+<h2 id="modeTitle">گفتگو و تحلیل</h2>
+<div id="readerPane" hidden>
+<button type="button" class="secondary" id="toTalk">گپ خودمونی بدون فایل</button>
+<p class="hint">متنت رو بذار اینجا و راحت بپرس «کنسرت کجاست؟». بعدش فقط بگو «چه روزیه؟». روی شمارهٔ جمله بزن تا ببینی جواب رو کجا پیدا کردم.</p>
+<label for="sourceBody" id="firstLabel">متن مرجع</label>
+<textarea id="sourceBody" rows="5" maxlength="60000" placeholder="متنت رو اینجا بذار…"></textarea>
+<div id="moreSources"></div>
+<div class="readerActions"><button type="button" class="secondary" id="moreText">＋ متن دیگر</button>
+<button type="button" class="secondary" id="pickSources">انتخاب فایل‌ها</button><small id="sourceCount"></small></div>
+<input type="file" id="sourceFile" multiple hidden accept=".txt,.md,.csv,text/plain">
+<button type="button" class="secondary" id="readExample">نمونه</button>
+<button type="button" class="secondary" id="compareExample">نمونهٔ مقایسه</button>
+<button type="button" class="secondary" id="readSummary">خلاصهٔ سه‌جمله‌ای</button>
+<div class="row" id="readerContext" hidden><span class="hint" id="topicLabel"></span><button type="button" class="secondary" id="forgetTopic">موضوع تازه</button></div>
+<form id="askLocal" autocomplete="off">
+<label for="sourceQuestion">سؤال از این متن</label>
+<input id="sourceQuestion" required maxlength="600" placeholder="مثلاً کنسرت کجاست؟">
+<button class="primary" type="submit">پیدا کردن پاسخ</button>
+<button class="secondary" type="button" id="eraseSource">پاک کردن متن و سؤال</button>
+</form>
+<details id="readerHistory" hidden><summary>پرسش‌های اخیر این متن</summary><div id="pastTurns" class="memory-records"></div></details>
+<details id="readerSave"><summary>ذخیره و ادامهٔ گفتگو</summary>
+<p class="hint">با انتخاب ذخیره، متن کامل منابع، نام فایل‌ها، سؤال فعلی و تا ۸ پرسش و پاسخ اخیر در نسخه‌ای جدا در گالری خصوصی حسابت ذخیره می‌شود. برای ادامه، در «گالری من» روی «ادامهٔ گفتگو» بزن.</p>
+<label>نام گفتگو<input id="threadName" maxlength="120" placeholder="نام دلخواه"></label>
+<div class="readerActions"><button class="secondary" id="storeThread">ذخیرهٔ نسخه در گالری</button><button class="secondary" id="exportThread">دانلود روی دستگاه</button></div></details>
+<label class="check-line"><input id="ownerChat" type="checkbox">نمایش گفتگوی سرور اختصاصی مدیر</label>
+</div>
+<form id="generateForm">
+<p><strong id="engineTitle">مدل اختصاصی آزاد اندیشان (آموزش از صفر)</strong></p>
+<p class="hint" id="engineHint"></p>
+<label id="promptLabel" for="prompt">درخواست شما</label><textarea id="prompt" rows="6" maxlength="8000" required placeholder="موضوع یا ایده‌ت رو بنویس…"></textarea>
+<div id="localSearchPane" hidden><label for="localFiles">جست‌وجو در فایل‌های متنی روی دستگاه</label><input id="localFiles" type="file" accept=".txt,.md,.csv" multiple><button type="button" class="secondary" id="lookupLocal">جست‌وجوی متن بالا در فایل‌ها</button><p class="hint">حداکثر ۲۰ فایل UTF-8 با مجموع ۵ مگابایت. فایل‌ها به سرور ارسال نمی‌شوند.</p></div>
+<div id="chatOptions"><label for="depth">عمق پاسخ</label><select id="depth"><option value="normal">عادی</option><option value="deep">تحلیل عمیق</option><option value="creative">خلاقانه</option></select></div>
+<div id="memoryChoice" hidden><label class="check-line"><input id="useMemory" type="checkbox"> استفاده از حافظه و ذخیره این گفتگو</label><p class="hint">فقط در صورت انتخاب شما، متن و پاسخ گفتگو در حافظه خصوصی سرور ذخیره می‌شود. اطلاعات حساس وارد نکنید.</p></div>
+<div id="imageOptions" hidden><label for="imageSize">ابعاد تصویر</label><select id="imageSize"><option value="square_hd">مربع</option><option value="landscape_16_9">افقی</option><option value="portrait_16_9">عمودی</option></select></div>
+<div id="videoOptions" hidden><div class="fields"><div><label for="duration">مدت ویدیو (ثانیه)</label><input id="duration" type="number" min="1" max="15" step="1" value="10"></div><div><label for="resolution">کیفیت</label><select id="resolution"><option value="480P">480p</option><option value="768P" selected>768p</option></select></div><div><label for="ratio">نسبت تصویر</label><select id="ratio"><option value="16:9">16:9</option><option value="9:16">9:16</option><option value="1:1">1:1</option></select></div></div><p class="hint" id="durationHint"></p></div>
+<div id="musicOptions" hidden><button type="button" class="secondary" id="localMusic">ساخت موسیقی روی دستگاه</button><select id="localVocal" aria-label="آوای مصنوعی"><option value="off">بدون آوا</option><option value="low">آوای بم</option><option value="high">آوای زیر</option></select><select aria-label="حال‌وهوای قطعه" id="localMood"><option value="dusk">آرام</option><option value="day">شاد</option></select><p class="hint">آوای مصنوعی فقط واکه می‌خواند. متن ترانه در ساخت محلی استفاده نمی‌شود. خروجی WAV است.</p><label for="lyrics">متن ترانه (اختیاری)</label><textarea id="lyrics" rows="4" maxlength="5000" placeholder="متن ترانه خودت…"></textarea><div class="fields"><div><label for="voice">نوع آواز</label><select id="voice"><option value="">انتخاب موتور</option><option value="male">مردانه</option><option value="female">زنانه</option></select></div><div><label for="songDuration">مدت آهنگ</label><select id="songDuration"><option value="">خودکار</option><option value="120">۲ دقیقه</option><option value="180">۳ دقیقه</option><option value="240">۴ دقیقه</option><option value="300">۵ دقیقه</option></select></div><div><label for="format">فرمت</label><select id="format"><option value="mp3">MP3</option><option value="wav">WAV</option><option value="flac">FLAC</option></select></div></div></div>
+<p class="hint" id="engineNote">پردازش پس از آموزش و تأیید مدل اختصاصی، فقط روی سرور خودمان و با مجوز مدیریت انجام می‌شود.</p>
+<button class="primary" id="generate" type="submit" disabled>ارسال درخواست</button>
+</form>
+</section>
+<section class="panel" id="audioPane" hidden>
+<h2>تنظیم فایل صوتی</h2><p class="hint">فایل آهنگ را در همین دستگاه پردازش و خروجی WAV دریافت کن. کنترل زیر و بمی روی کل فایل اثر می‌گذارد؛ این ابزار جایگزین مدل تبدیل هویت صدای خواننده نیست.</p>
+<form id="audioForm"><label for="audioFile">فایل موسیقی</label><input id="audioFile" type="file" accept="audio/*,.wav,.mp3,.m4a,.flac,.ogg" required>
+<details id="tunePanel"><summary>کوک خوانندگی و میکس با آهنگ</summary>
+<p>بالا صدای تنها و بدون ساز را انتخاب کن. ریتم، واژه‌ها و طول ضبط خودت حفظ می‌شود. از ابتدای ضرب اول بخوان.</p>
+<label for="tuneScore">نت هر ضرب · خالی برای کوک خودکار</label>
+<textarea id="tuneScore" maxlength="8000" rows="2" dir="ltr" placeholder="A3 C4 E4 - D4 C4 B3 A3"></textarea>
+<p>الگو تکرار می‌شود. «-» همان صدای اصلی را نگه می‌دارد. کوک خودکار هر بخش را به نزدیک‌ترین نیم‌پرده می‌برد.</p>
+<label for="tuneBpm">ضرب در دقیقه</label><input id="tuneBpm" type="number" min="40" max="200" value="90">
+<label for="tuneStrength">شدت کوک <output id="tuneValue">۷۵٪</output></label>
+<input id="tuneStrength" type="range" min="0" max="100" value="75">
+<label for="instrumental">آهنگ بی‌کلام اختیاری · هم‌زمان از آغاز ضبط</label>
+<input type="file" id="instrumental" accept="audio/*,.wav,.mp3,.m4a">
+<button type="button" class="secondary" id="dropBacking">حذف آهنگ همراه</button>
+<label for="backGain">بلندی آهنگ <output id="backValue">۴۰٪</output></label><input id="backGain" type="range" min="0" max="100" value="40">
+<p>خروجی تک‌کاناله و به طول صدای توست. نت‌های خیلی دور محدود می‌شوند. اگر ذخیرهٔ خودکار روشن باشد، خروجی در گالری حسابت هم ذخیره می‌شود.</p>
+<button type="button" class="primary" id="tuneNow">کوک و ساخت میکس</button>
+<progress id="tuneProgress" hidden max="100" value="0"></progress>
+<output id="tuneInfo" aria-live="polite"></output>
+</details>
+<details id="singPanel"><summary>ملودی با آوای خودم</summary>
+<p>در فایل بالا یک «آ» با نت ثابت و بدون ساز انتخاب کن. ۲ تا ۵ ثانیه کافی است. از ۲۰ ثانیهٔ اول برای یادگیری رنگ آوا روی دستگاه استفاده می‌شود. فقط آوای کشیده اجرا می‌شود.</p>
+<label for="score">نت‌ها · هر نت یک ضرب، خط تیره برای سکوت</label>
+<textarea id="score" dir="ltr" rows="2">A3 C4 E4 D4 C4 B3 A3 -</textarea>
+<label for="tempo">ضرب در دقیقه</label><input id="tempo" type="number" min="40" max="200" value="88">
+<label for="vibrato">لرزش آوا</label><select id="vibrato"><option value="1">ملایم</option><option value="0">ثابت</option><option value="2">پررنگ</option></select>
+<button type="button" class="primary" id="singNow">یادگیری آوا و اجرای ملودی</button>
+<output id="voiceInfo" aria-live="polite"></output></details>
+<label for="speed">سرعت / زیر و بمی <output id="speedValue">1.00×</output></label><input type="range" id="speed" min="0.5" max="1.5" step="0.05" value="1">
+<label for="pitch">تغییر زیر و بمی با حفظ زمان (نیم‌پرده)</label><input id="pitch" type="number" min="-12" max="12" step="1" value="0">
+<label for="gain">بلندی صدا <output id="gainValue">0 dB</output></label><input type="range" id="gain" min="-12" max="12" value="0">
+<label for="bass">صدای بم <output id="bassValue">0 dB</output></label><input type="range" id="bass" min="-12" max="12" value="0">
+<label for="treble">صدای زیر <output id="trebleValue">0 dB</output></label><input type="range" id="treble" min="-12" max="12" value="0">
+<button class="primary" id="audioRender" type="submit">تنظیم و ساخت خروجی</button></form>
+<p class="hint">فایل به سرور ارسال نمی‌شود. سقف پردازش به حافظه دستگاه بستگی دارد.</p>
+</section>
+<section class="panel result" aria-labelledby="resultTitle"><div class="row"><h2 id="resultTitle">نتیجه</h2><button id="clear" class="secondary" type="button">پاک کردن</button></div><p id="resultStatus" role="status">هنوز درخواستی ارسال نشده است.</p><div id="result"></div><button id="saveText" class="secondary">ذخیرهٔ متن در گالری</button><button id="resume" class="secondary" hidden type="button">بررسی دوباره وضعیت</button></section>
+</div>
+<section class="panel knowledge-panel" id="knowledgePanel" hidden aria-labelledby="knowledgeTitle">
+<div class="row"><h2 id="knowledgeTitle">مدیریت منابع دانش</h2><button class="secondary" id="knowledgeRefresh" type="button">نمایش منابع</button></div>
+<p class="hint">فقط متن‌هایی را وارد کنید که بررسی کرده‌اید و حق استفاده از آن‌ها را دارید. نشانی منبع برای ارجاع ثبت می‌شود؛ سایت از آن نشانی فایل دریافت نمی‌کند.</p>
+<details class="knowledge-add"><summary>افزودن منبع جدید</summary>
+<form id="knowledgeAddForm">
+<label for="sourceTitle">عنوان منبع</label><input id="sourceTitle" maxlength="200" required>
+<label for="sourceUrl">نشانی HTTPS منبع</label><input id="sourceUrl" type="url" maxlength="2000" dir="ltr" required placeholder="https://…">
+<label for="sourceRights">مجوز استفاده / نام نویسنده یا ناشر</label><input id="sourceRights" maxlength="400" required>
+<label for="sourceText">متن بررسی‌شده منبع</label><textarea id="sourceText" rows="5" maxlength="8000" required></textarea>
+<label class="check-line"><input id="sourceConfirm" type="checkbox" required> من این متن و مجوز استفاده از آن را بررسی کرده‌ام.</label>
+<button class="primary" id="sourceSave" type="submit" disabled>ثبت و نمایه‌سازی</button></form>
+</details>
+<details class="knowledge-add"><summary>منابع اولیه پروژه</summary><p class="hint">ده خلاصه فارسی و انگلیسی از گزارش‌های آزمایشی خود آزاد اندیشان؛ دانش عمومی نیستند.</p>
+<label class="check-line"><input id="seedConfirm" type="checkbox"> افزودن خلاصه‌های مستند پروژه را تأیید می‌کنم.</label><button class="secondary" id="seedAdd" type="button" disabled>افزودن منابع اولیه</button></details>
+<details class="knowledge-add"><summary>تحلیل عددی با چند منبع</summary>
+<p class="hint">برای تحلیل قطعی، در متن منابع بررسی‌شده هر داده را در خط جداگانه با قالب «واقعیت | بودجه | 100» ثبت کنید. نام و واحد داده‌ها باید یکسان و روشن باشد؛ متن آزاد به عدد تبدیل نمی‌شود.</p>
+<form id="evidenceForm">
+<label for="evidenceOperation">نوع بررسی</label><select id="evidenceOperation"><option value="verify">بررسی توافق یا تناقض منابع</option><option value="sum">جمع دو داده از منابع</option></select>
+<label for="evidenceKeyA">نام داده اول</label><input id="evidenceKeyA" maxlength="60" required placeholder="بودجه">
+<div id="evidenceSecond" hidden><label for="evidenceKeyB">نام داده دوم (با واحد یکسان)</label><input id="evidenceKeyB" maxlength="60" placeholder="هزینه"></div>
+<button class="secondary" id="evidenceRun" type="submit">تحلیل شواهد</button>
+</form></details>
+<p id="knowledgeStatus" class="hint" role="status">برای دیدن فهرست، «نمایش منابع» را بزنید.</p>
+<div id="knowledgeRecords" class="memory-records"></div>
+<div class="row" id="knowledgePaging" hidden><button class="secondary" id="knowledgePrev" type="button">قبلی</button><button class="secondary" id="knowledgeNext" type="button">بعدی</button></div>
+</section>
+</section>
+<div id="pendingFile" hidden class="panel"><span id="fileName"></span><button id="saveFile">ذخیره در گالری</button><button id="discard">بستن</button></div>
+<div role="status" id="toast" hidden></div></main>
+<nav id="dock" aria-label="استودیو"><button data-page="home" data-icon="home" aria-current="page">خانه</button><button data-page="projects" data-icon="folder">گالری من</button><button data-page="prefs" data-icon="gear">تنظیمات</button></nav>
+@RUNTIME@
+</body></html>
