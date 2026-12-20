@@ -338,12 +338,14 @@ try{
  await cdp('Page.navigate',{url:target+'#account'});
  let memberReady=false;for(let i=0;i<60;i++){try{memberReady=await evaluate("document.body.dataset.view==='account'&&!document.getElementById('loginBtn').disabled&&!document.getElementById('signupBtn').disabled");if(memberReady)break;}catch{}await delay(200);}
  assert(memberReady,'public account route and controls enabled');
+ assert(await evaluate("['email','password','loginBtn','signupBtn'].every(id=>document.getElementById(id).getClientRects().length>0)"),'member sign-in fields must actually be visible');
  await evaluate("document.getElementById('email').value='member@example.invalid';document.getElementById('password').value='mock-password-123';document.getElementById('loginForm').requestSubmit()");
  let memberSigned=false;for(let i=0;i<60;i++){memberSigned=await evaluate("document.getElementById('authPanel').hidden&&!document.getElementById('profilePanel').hidden&&!!localStorage.getItem('azad-member-auth-v2')");if(memberSigned)break;await delay(200);}
  assert(memberSigned,'verified member session persisted');
  await cdp('Page.reload',{ignoreCache:true});
  let memberRestored=false;for(let i=0;i<60;i++){try{memberRestored=await evaluate("document.getElementById('authPanel').hidden&&!document.getElementById('profilePanel').hidden&&document.getElementById('accountName').textContent==='عضو آزمون'");if(memberRestored)break;}catch{}await delay(200);}
  assert(memberRestored,'member session restored after full reload');
+ assert(await evaluate("document.getElementById('profilePanel').getClientRects().length>0"),'restored member profile visible');
  await evaluate("document.getElementById('signOut').click()");
  let memberOut=false;for(let i=0;i<60;i++){memberOut=await evaluate("!document.getElementById('authPanel').hidden&&!localStorage.getItem('azad-member-auth-v2')");if(memberOut)break;await delay(200);}
  assert(memberOut,'logout clears persistent member session');
