@@ -6,12 +6,27 @@ from urllib.parse import urlsplit
 
 def check_home(browser):
     origin = 'https://azadandishan.com/'
+    # A slow or unavailable application must still leave usable native links.
+    plain=browser.new_context(viewport={'width':360,'height':800},is_mobile=True,has_touch=True,java_script_enabled=False)
+    try:
+        fallback=plain.new_page()
+        fallback.set_default_timeout(7000)
+        fallback.goto(origin+'index.html?start=8',wait_until='domcontentloaded')
+        for button in ['#homeExplore','#menuBtn']:
+            fallback.click(button)
+            fallback.wait_for_selector('#quickNav a[href="./ai/"]:visible')
+            fallback.click('#quickNav a[href="#home"]')
+            fallback.wait_for_selector('#quickNav',state='hidden')
+        print('HOME native navigation works without JavaScript')
+    finally:
+        plain.close()
     for url in (origin, 'https://www.azadandishan.com/'):
         ctx = browser.new_context(viewport={'width':360,'height':800}, is_mobile=True,has_touch=True)
         try:
             page = ctx.new_page()
             page.set_default_timeout(9000)
             ctx.route('https://cdn.jsdelivr.net/**',lambda route:route.abort())
+            ctx.route('**/app.js*',lambda route:route.abort())
             page.on('response', lambda r: print('HOME browser client',urlsplit(r.url).path,r.status) if '/vendor/supabase-' in r.url else None)
             page.on('pageerror', lambda e: print('HOME error',str(e)[:120]))
             page.on('requestfailed', lambda r: print('HOME failed',urlsplit(r.url).hostname,r.failure))

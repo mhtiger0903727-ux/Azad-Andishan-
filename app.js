@@ -155,8 +155,18 @@
   tick(); setInterval(()=>{if(document.visibilityState==='visible')tick();},1000);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')tick();});
   $('drawer').inert=true;
   function menu(open){$('drawer').classList.toggle('open',open);$('overlay').classList.toggle('show',open);$('menuBtn').setAttribute('aria-expanded',String(open));$('drawer').setAttribute('aria-hidden',String(!open));$('drawer').inert=!open;if(open)$('closeBtn').focus();else $('menuBtn').focus();}
-  $('menuBtn').addEventListener('click',()=>menu(!$('drawer').classList.contains('open')));
-  $('homeExplore').addEventListener('click',()=>menu(true));
+  // Leave native navigation available until the entire application has initialized.
+  $('menuBtn').addEventListener('click',e=>{
+    if($('slowStartup'))return;
+    e.preventDefault();menu(!$('drawer').classList.contains('open'))
+  });
+  $('homeExplore').addEventListener('click',e=>{
+    if($('slowStartup'))return;
+    e.preventDefault();menu(true)
+  });
+  for(const id of ['menuBtn','homeExplore'])$(id).addEventListener('keydown',e=>{
+    if(e.key===' '){e.preventDefault();$(id).click()}
+  });
   $('closeBtn').addEventListener('click',()=>menu(false)); $('overlay').addEventListener('click',()=>menu(false));
   document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('drawer').classList.contains('open'))menu(false);});
   $('drawer').querySelectorAll('a').forEach(a=>a.addEventListener('click',e=>{menu(false);const href=a.getAttribute('href');if(!adminMode&&href?.startsWith('#')&&href===location.hash){e.preventDefault();updateView(true);}}));

@@ -84,7 +84,7 @@ new Script(sw).runInNewContext({
  addEventListener:(name,fn)=>events[name]=fn}
 });
 for(const phase of ['install','activate'])await new Promise((resolve,reject)=>events[phase]({waitUntil:p=>p.then(resolve,reject)}));
-assert.equal(copies.size,5);
+assert.equal(copies.size,4);
 function request(path,mode='navigate',method='GET',preloadResponse){
  let answer;
  events.fetch({request:{url:new URL(path,scope).href,method,mode},preloadResponse,respondWith:p=>answer=p});
@@ -106,10 +106,12 @@ assert.match(await (await request('/')).text(),/^static /);
 network=async()=>({status:200,clone:()=>({arrayBuffer:()=>new Promise(()=>{})})});
 assert.match(await (await request('/index.html?retry=1')).text(),/^static /);
 network=()=>new Promise(()=>{});
-assert.match(await (await request('/app.js?v=local-4','no-cors')).text(),/^static /);
+assert.match(await (await request('/index.html?start=8')).text(),/^static /);
 assert.match(await (await request('/')).text(),/^static /);
 assert.match(await (await request('/light.html')).text(),/light.html/);
-assert(h.indexOf('<script src="./app.js?')>0&&h.indexOf('<script src="./app.js?')<h.indexOf('<style>'));
+assert(!h.includes('<script src="./app.js'));
+assert(h.includes('<script id="homeRuntime">'+js+'</script>'),'Run node scripts/embed-home.mjs after updating app.js');
+assert(h.includes("script-src 'self' 'sha256-"+createHash('sha256').update(js).digest('base64')+"'"));
 console.log('Public loading fallback checks passed');
 
 assert(js.includes('profiles!posts_author_id_fkey(display_name,avatar_media_id)'),'identify the post author explicitly');

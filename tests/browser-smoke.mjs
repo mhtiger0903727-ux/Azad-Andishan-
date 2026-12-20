@@ -54,12 +54,12 @@ const server=createServer(async(req,res)=>{
   const id=params.get('id');const result=rows.filter(t=>t.published&&(!id||(id.startsWith('eq.')?t.id===id.slice(3):t.id!==id.slice(4))));
   res.writeHead(200,{'Content-Type':'application/json','Cache-Control':'no-store'});return res.end(JSON.stringify(result));
  }
- if(path==='/mock-sdk.js'||path==='/smoke-assert.js'){res.writeHead(200,{'Content-Type':'text/javascript; charset=utf-8','Cache-Control':'no-store'});return res.end(path==='/mock-sdk.js'?sdk:checks);}
+ if(path==='/vendor/supabase-2.120.0.js'||path==='/smoke-assert.js'){res.writeHead(200,{'Content-Type':'text/javascript; charset=utf-8','Cache-Control':'no-store'});return res.end(path==='/vendor/supabase-2.120.0.js'?sdk:checks);}
  const file=files.get(path==='/'?'/index.html':path);if(!file){res.writeHead(404);return res.end();}
  let body=await readFile(file,'utf8');
  if(file==='music/lyrics.js')body=body.replace("api='https://ouqojodxcipwfmdywmsb.supabase.co/rest/v1/music_tracks'","api=location.origin+'/mock-music-rest'");
  if(file==='music/index.html')body=body.replace('connect-src https://','connect-src \'self\' https://');
- if(file==='app.js'){const replaced=body.replace('./vendor/supabase-2.120.0.js','./mock-sdk.js');assert.notEqual(body,replaced,'SDK mock replacement missing');body=replaced;}
+ if(path==='/app.js'){res.writeHead(503);return res.end();}
  if(file==='index.html')body=body.replace(/<link rel="modulepreload"[^>]*>/,'').replace('</body>','<script src="./smoke-assert.js" defer></script></body>');
  res.writeHead(200,{'Content-Type':file.endsWith('.html')?'text/html; charset=utf-8':file.endsWith('.js')?'text/javascript; charset=utf-8':file.endsWith('.svg')?'image/svg+xml':file.endsWith('.css')?'text/css; charset=utf-8':'application/manifest+json','Cache-Control':'no-store'});res.end(body);
  }catch(e){res.writeHead(500);res.end(String(e.message));}

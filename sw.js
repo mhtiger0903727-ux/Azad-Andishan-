@@ -1,9 +1,9 @@
 'use strict';
 // Only public files fetched at install without cookies. Never cache runtime responses.
-const cacheName='azad-offline-v7';
+const cacheName='azad-offline-v8';
 const absolute=path=>new URL(path,self.registration.scope).href;
 const shell=absolute('./index.html'),light=absolute('./light.html');
-const assets=[absolute('./app.js?v=local-4'),absolute('./icon.svg?v=2')];
+const assets=[absolute('./icon.svg?v=2')];
 self.addEventListener('install',event=>event.waitUntil((async()=>{
  const cache=await caches.open(cacheName);
  await cache.add(new URL('./offline.html',self.registration.scope).href);
@@ -51,7 +51,7 @@ self.addEventListener('fetch',event=>{
  if(req.method!=='GET'||url.origin!==self.location.origin||!url.href.startsWith(self.registration.scope))return;
  url.hash='';
  if(req.mode==='navigate'){
-  const home=url.href===absolute('./')||url.href===shell||url.href===shell+'?retry=1';
+  const home=url.href===absolute('./')||url.href===shell||url.href===shell+'?retry=1'||url.href===shell+'?start=8';
   event.respondWith(load(event,home?shell:url.href===light?light:null))
  }else if(assets.includes(url.href))event.respondWith(load(event,url.href))
 });
