@@ -1,0 +1,21 @@
+name: Package pinned browser client for review
+on:
+  workflow_dispatch:
+  push:
+    paths: ['.github/workflows/package-browser-client.yml']
+permissions: {}
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Extract the published Supabase browser bundle without executing package scripts
+        run: |
+          npm pack --ignore-scripts @supabase/supabase-js@2.120.0 --silent
+          tar -xzf supabase-supabase-js-2.120.0.tgz package/dist/umd/supabase.js package/LICENSE
+          sha256sum package/dist/umd/supabase.js package/LICENSE
+      - uses: actions/upload-artifact@v4
+        with:
+          name: supabase-browser
+          path: package/
+          retention-days: 1
