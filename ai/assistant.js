@@ -157,9 +157,121 @@ const StudioAssistant=(()=>{
   summary:['chat','متنت رو بذار توی «پرسش از متن» و «خلاصهٔ سه‌جمله‌ای» رو بزن. برای هر متن تا سه جمله از خودش برات جدا می‌کنم.','اگه خواستی یه بخش رو دقیق‌تر ببینی، روی شمارهٔ جمله بزن.'],
   compare:['chat','توی «پرسش از متن» اولی رو بذار و با «متن دیگر» دومی رو اضافه کن. بعد یه سؤال مشترک از هر دو بپرس.','مثلاً بپرس «هزینهٔ بلیت چقدره؟». برای مقایسهٔ عددی، واحدها باید یکی باشن.']
  };
+ // Compare two options within one conversation, without inventing weights.
+ function decisionSession(){
+  const criteria=['هزینه','زمان','کیفیت']
+  const fmt=n=>n.toLocaleString('fa-IR',{maximumFractionDigits:2})
+  const reply=(text,choices=[])=>({text,choices,small:'decision'})
+  let pair,values,priority,pending,history,active
+  function reset(){
+   pair=null;values=new Map();priority=pending='';history=[];active=false
+  }
+  reset()
+  function remember(){
+   history.push({values:new Map(values),priority})
+   if(history.length>20)history.shift()
+  }
+  function winner(key){
+   const [a,b]=values.get(key)
+   if(a===b)return -1
+   return Number(key==='کیفیت'?a<b:a>b)
+  }
+  function numbers(key){
+   const [a,b]=values.get(key)
+   return key+(key==='کیفیت'?' از ۱۰':'')+' · '+pair[0]+' '+fmt(a)+'، '+pair[1]+' '+fmt(b)+(a===b?' (مساوی)':'')
+  }
+  function more(){
+   return [...criteria.filter(k=>!values.has(k)),...(values.size?['جمع‌بندی','اصلاح عددها']:[])]
+  }
+  function prompt(key){
+   pending=key;active=true
+   return reply('اول «'+pair[0]+'»، بعد «'+pair[1]+'». '+(key==='کیفیت'?'به کیفیت هر کدوم از ۱۰ نمره بده.':'برای '+key+' دو عدد با یه واحد بگو.')+' مثلاً «۳ و ۵».')
+  }
+  function summary(){
+   active=true;pending=''
+   if(!values.size)return reply('هنوز عددی ندارم. اول چی رو مقایسه کنیم؟',criteria)
+   const lines=[...values.keys()].map(numbers)
+   const keys=[...values.keys()].filter(k=>winner(k)!==-1)
+   const bySide=[0,1].map(i=>keys.filter(k=>winner(k)===i))
+   const conflict=bySide.every(a=>a.length)
+   const actions=['اصلاح عددها','تصمیم تازه']
+   if(priority&&!values.has(priority))return prompt(priority)
+   if(!keys.length)lines.push('با این عددها هر دو برابرن. معیار دیگه‌ای داری؟')
+   else if(conflict){
+    lines.push(...bySide.map((list,i)=>'«'+pair[i]+'» از نظر '+list.join(' و ')+' جلوتره.'))
+    if(!priority||winner(priority)===-1){
+     lines.push((priority?'از نظر '+priority+' مساوی‌ان. ':'')+'کدوم معیار برات مهم‌تره؟')
+     pending='priority'
+     return reply(lines.join('\n'),[...keys,'اصلاح عددها'])
+    }
+    lines.push('چون '+priority+' رو مهم‌تر دونستی، پیشنهاد من «'+pair[winner(priority)]+'»ه.')
+   }else{
+    const best=winner(keys[0])
+    lines.push('با معیارهایی که گفتی «'+pair[best]+'» جلوتره. توی '+keys.join(' و ')+' بهتره'+(keys.length<values.size?' و توی بقیه مساویه.':'.'))
+   }
+   return reply(lines.join('\n'),[...criteria.filter(k=>!values.has(k)),...(conflict?['تغییر اولویت']:[]),...actions])
+  }
+  function turn(raw,starting){
+   const s=clean(raw).replace(/[۰-۹٠-٩]/g,d=>String(d.charCodeAt(0)&15)).replace(/٫/g,'.')
+    .replace(/[؟?!]+$/,'').replace(/^(?:(?:خب|حالا|داداش|راستی|نه)[ ،]+)+/,'').trim()
+   const askPair=s.match(/^(?:بین |مقایسه کن بین )([آ-ی0-9 ]{1,32}?) (?:و|یا) ([آ-ی0-9 ]{1,32}?)(?: موندم| گیر کردم| مرددم| کدوم بهتره| کدومو انتخاب کنم)?$/)
+    ||(starting&&s.match(/^([آ-ی0-9 ]{1,32}?) (?:و|یا) ([آ-ی0-9 ]{1,32}?)(?: موندم| گیر کردم)?$/))
+   if(askPair&&!/^(?:دو گزینه|این دو|این دو تا|دو تا گزینه)$/.test(askPair[1])&&!/کدوم|کدام|چند|کجاست|بزرگتر|کمتر|بیشتر|فرق|تفاوت|مقایسه|بلندتر/.test(askPair[2])){
+    const names=askPair.slice(1).map(n=>n.trim())
+    if(names[0]===names[1])return {text:'این دو گزینه یکی‌ان. دو اسم متفاوت بگو.',small:'decide'}
+    reset();pair=names;active=true
+    return reply('بین «'+pair[0]+'» و «'+pair[1]+'»، چی برات مهم‌تره؟',criteria)
+   }
+   if(!pair)return null
+   if(/^(تصمیم تازه|تصمیم جدید|پاک کردن تصمیم)$/.test(s)){
+    reset();return {text:'باشه، تصمیم قبلی رو پاک کردم. حالا بین چه گزینه‌هایی موندی؟',small:'decide'}
+   }
+   if(/^(جمع ?بندی تصمیم|برگردیم به تصمیم|مرور تصمیم)$/.test(s))return summary()
+   if(!active&&!/^(?:هزینه|زمان|کیفیت) (?:رو |را )?اشتباه گفتم/.test(s))return null
+   active=true
+   if(/^(جمع ?بندی|نتیجه|نتیجه چی شد|آخرش چی شد|بالاخره کدوم|کدوم بهتره|کدومو انتخاب کنم|چرا|دلیلش چیه|خب کدوم|تو چی میگی|تو بگو|پس کدوم بهتره)$/.test(s))return summary()
+   if(s==='تغییر اولویت'||s==='اولویت'){
+    pending='priority';return reply('کدوم برات مهم‌تره؟',criteria)
+   }
+   if(s==='اصلاح عددها'||s==='اشتباه گفتم'){
+    pending='edit';return reply('کدوم عددها رو دوباره وارد می‌کنی؟',[...values.keys(),'برگرد یه مرحله'])
+   }
+   if(s==='برگرد یه مرحله'||s==='اصلاح رو لغو کن'){
+    const old=history.pop()
+    if(!old)return reply('تغییری برای برگشت ندارم.',more())
+    values=old.values;priority=old.priority;return summary()
+   }
+   const pref=s.match(/^(هزینه|زمان|کیفیت) (?:برام )?مهم ?تره$/)||s.match(/^اولویت(?:م)? (هزینه|زمان|کیفیت)$/)
+   if(pref||(pending==='priority'&&criteria.includes(s))){
+    remember();priority=pref?pref[1]:s;return summary()
+   }
+   if(criteria.includes(s))return prompt(s)
+   const input=s.replace(/^(?:اصلاح کن|اصلاح|اشتباه گفتم)[ ،:]+/,'').replace(/ (?:رو |را )?اشتباه گفتم/,'')
+   const named=input.match(/^(هزینه|زمان|کیفیت)[ ،:]+(.+)$/)
+   const key=named?named[1]:pending
+   if(!criteria.includes(key))return null
+   const numbersText=(named?named[2]:input).replace(/(\d)٬(?=\d{3}(?:٬| |$))/g,'$1')
+   const digits=numbersText.match(/^(\d{1,12}(?:\.\d{1,2})?)\s*(?:و|،|,)\s*(\d{1,12}(?:\.\d{1,2})?)$/)
+   if(!digits){
+    if(/\d/.test(numbersText)&&!/[+*/=]/.test(numbersText)){
+     pending=key;return reply('دو عدد نامنفی با حداکثر دو رقم اعشار و یه واحد بنویس، مثلاً «۳٫۵ و ۵».')
+    }
+    return null
+   }
+   const [a,b]=digits.slice(1).map(Number)
+   if(key==='کیفیت'&&Math.max(a,b)>10){pending=key;return reply('نمره‌ها رو بین صفر تا ده بگو.')}
+   const update=values.has(key)
+   remember();values.set(key,[a,b]);pending=''
+   if(update||priority){const r=summary();if(update)r.text='عددهای '+key+' رو اصلاح کردم.\n'+r.text;return r}
+   if(a===b)return reply('از نظر '+key+' مساوی‌ان. چی رو بررسی کنیم؟',more())
+   return reply('فقط از نظر '+key+'، «'+pair[winner(key)]+'» جلوتره. '+fmt(Math.abs(a-b))+(key==='کیفیت'?' امتیاز بیشتر گرفته.':' واحد کمتر می‌خواد.'),more())
+  }
+  return {turn,reset,pause(){active=false;pending=''}}
+ }
  // This context belongs to a single open tab. It never writes to storage.
  function dialogue(){
   let name='',topic='',song='',step=0,last=null,pendingGuide=null;
+  const decisions=decisionSession();
   const logic=(typeof module!=='undefined'?require('./relations.js'):AzadRelations).session();
   const counts=new Map();
   function pick(key,...lines){
@@ -174,7 +286,7 @@ const StudioAssistant=(()=>{
    image:['برای یه منظره از «شروع بدون فایل مدل» شروع کن. مثلاً بنویس «غروب بارانی با جنگل».','زمان روز و آب‌وهوا رو تنظیم کن. اگه ترکیبش رو دوست نداری، «منظرهٔ تازه» رو بزن.','وقتی از نتیجه راضی بودی، «ذخیرهٔ PNG» رو بزن.'],
    chat:['یه متن یا فایل متنی بذار توی «پرسش از متن». بعد مثلاً بپرس «کنسرت کجاست؟»','برای سؤال بعدی لازم نیست اسم کنسرت رو تکرار کنی. بپرس «چه روزیه؟»','روی شمارهٔ جمله بزن تا ببینی جواب رو کجای متن پیدا کردم.']
   };
-  function reset(){logic.reset();name=topic=song='';step=0;last=pendingGuide=null;counts.clear()}
+  function reset(){logic.reset();decisions.reset();name=topic=song='';step=0;last=pendingGuide=null;counts.clear()}
   function say(text,options=[],extra={}){
    if(!help[extra.skill]&&extra.skill!=='thanks'&&extra.small!=='thanks')pendingGuide=null;
    return last={text,options,...extra}
@@ -187,8 +299,11 @@ const StudioAssistant=(()=>{
   function answer(raw){
    if(raw.length>600)return null;
    const derived=logic.turn(raw);
-   if(derived){topic='';return say(derived.text,[],derived)}
+   if(derived){decisions.pause();topic='';return say(derived.text,[],derived)}
    logic.interrupt();
+   const decision=decisions.turn(raw,last?.small==='decide');
+   if(decision){topic='';return say(decision.text,[],decision)}
+   decisions.pause();
    const original=clean(raw).replace(/[\u064b-\u065fـ]/g,'').replace(/[؟?!.,،…؛\p{Extended_Pictographic}\uFE0F\u200d\p{Emoji_Modifier}]+/gu,' ').replace(/\s+/g,' ').trim();
    if(!original||!/[آ-ی]/.test(original))return null;
    // Collapse expressive spellings for matching.
@@ -217,28 +332,9 @@ const StudioAssistant=(()=>{
     return say('انگار بد فهمیدم. تکه‌ای که اشتباه گرفتم رو می‌گی؟',[],{small:'repair',skill:'repair'})
    }
    if(prev==='repair')s=s.replace(/^(نه |منظورم |می گم |میگم )+/,'');
-   if(style==='advice'&&/راه ?حل|راهکار|گزینه|انتخاب|تصمیم|سبک سنگین|دو راه|دودل|دو دل|راه بهتر/.test(s)&&!/نمی ?خوام|نده|نکن/.test(s)){
+   if(style==='advice'&&/راه ?حل|راهکار|گزینه|انتخاب|تصمیم|سبک سنگین|دو راه|دودل|دو دل|راه بهتر|بین دو کار|مرددم/.test(s)&&!/نمی ?خوام|نده|نکن/.test(s)){
     topic='';pendingGuide=null;
     return say('بیا با هم سبک‌سنگینش کنیم. بین چه گزینه‌هایی موندی؟ مثلاً «بین خرید و اجاره».',[],{small:'decide',skill:'advice'})
-   }
-   if(prev==='decide'){
-    const m=s.match(/^(?:بین )?([آ-ی ]{1,32}?) (?:و|یا) ([آ-ی ]{1,32}?)(?: موندم| گیر کردم)?$/);
-    if(m&&m[1]!==m[2])return say('بین «'+m[1]+'» و «'+m[2]+'»، چی برات مهم‌تره؟',[],{small:'criteria',pair:m.slice(1),choices:['هزینه','زمان','کیفیت']})
-   }
-   if(prev==='criteria'&&/^(هزینه|زمان|کیفیت)$/.test(s)){
-    const [a,b]=last.pair;
-    return say('برای «'+a+'» و «'+b+'» '+(s==='کیفیت'?'به کیفیت هر کدوم از ۱۰ نمره بده.':'مقدار '+s+' رو با یه واحد بنویس.')+' مثلاً «۳ و ۵» به همون ترتیب.',[],{small:'values',pair:last.pair,criterion:s})
-   }
-   if(prev==='values'){
-    const m=s.replace(/[۰-۹٠-٩]/g,d=>String(d.charCodeAt(0)&15)).match(/^(\d{1,12}) و (\d{1,12})$/);
-    if(m&&!/[.٫,،]/.test(raw)){
-     const a=+m[1],b=+m[2],quality=last.criterion==='کیفیت';
-     if(quality&&Math.max(a,b)>10)return say('نمره‌ها رو بین صفر تا ده بگو.',[],{small:'values',pair:last.pair,criterion:last.criterion});
-     if(a===b)return say('از نظر '+last.criterion+' مساوی‌ان. یه معیار دیگه رو بررسی کنیم؟',[],{small:'criteria',pair:last.pair,choices:['هزینه','زمان','کیفیت'].filter(c=>c!==last.criterion)});
-     const best=last.pair[Number(quality?b>a:b<a)],gap=Math.abs(a-b).toLocaleString('fa-IR');
-     return say('فقط از نظر '+last.criterion+'، «'+best+'» جلوتره. '+gap+(quality?' امتیاز بیشتر گرفته.':' واحد کمتر می‌خواد.')+' معیار دیگه‌ای هم مهمه؟',[],{small:'criteria',pair:last.pair,choices:['هزینه','زمان','کیفیت'].filter(c=>c!==last.criterion)})
-    }
-    if(/[۰-۹٠-٩0-9]/.test(s))return say('دو عدد صحیح با «و» بفرست، مثلاً «۳ و ۵».',[],{small:'values',pair:last.pair,criterion:last.criterion})
    }
    if(prev==='vent'&&/^(حرفم تموم شد|تموم شد|همین|همین بود|بسه|مرسی|تمومه)$/.test(s))return say('مرسی که برام گفتی'+who+'.',[],{choices:['با هم راه حل پیدا کنیم','موضوع رو عوض کن']});
    if(prev==='vent'&&!/[؟?]|خودکشی|خودمو بکشم|آسیب|بساز|بی ?خیال|موضوع رو عوض کن|راهنمایی|کمکم کن|می ?خوام بمیرم|بیشتر بگو/.test(raw)){
@@ -400,7 +496,7 @@ const StudioAssistant=(()=>{
   function missed(){
    return say(pick('miss','این تیکه رو نگرفتم. یه جور دیگه می‌گی؟','یه کم بیشتر برام بگو، منظورت چی بود؟','فکر کنم درست نفهمیدم. یه مثال می‌زنی؟'))
   }
-  return {answer,reset,missed,interrupt(){logic.interrupt();last=pendingGuide=null}}
+  return {answer,reset,missed,interrupt(){logic.interrupt();decisions.pause();last=pendingGuide=null}}
  }
  return {route,count,dialogue,understand}
 })();
