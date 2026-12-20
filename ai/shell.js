@@ -21,24 +21,32 @@ function tell(msg){
 function get(k){try{return localStorage.getItem('azad.studio.'+k)}catch{return null}}
 function put(k,v){try{localStorage.setItem('azad.studio.'+k,v)}catch{tell('تنظیمات فقط در این صفحه فعال است.')}}
 const wave=$('wave'),ctx=wave.getContext('2d');
-let raf;
+let raf,waveVisible=true,lastFrame=-Infinity;
 function draw(t=0){
  cancelAnimationFrame(raf);
- if($('home').hidden||document.hidden)return;
+ if(!ctx||!waveVisible||$('home').hidden||document.hidden)return;
+ if($('animate').checked)raf=requestAnimationFrame(draw);
+ const mobile=wave.clientWidth<600;
+ if(t&&t-lastFrame<(mobile?40:30))return;
+ lastFrame=t||-Infinity;
  ctx.clearRect(0,0,1160,256);
- const a=t/2600;
+ const a=t/2600,lines=mobile?26:52,step=mobile?10:5;
  ctx.strokeStyle=getComputedStyle(wave).getPropertyValue('--accent').trim();
- for(let j=0;j<52;j++){
-  const k=j/52;
+ for(let j=0;j<lines;j++){
+  const k=j/lines;
   ctx.globalAlpha=.08+.27*Math.pow(k,5);ctx.lineWidth=1+k;
   ctx.beginPath();
-  for(let x=0;x<=1160;x+=5){
+  for(let x=0;x<=1160;x+=step){
    const f=x/1160;
    ctx.lineTo(x,132+(40+31*k)*Math.sin(f*9+2*k+a)+26*Math.cos(f*16-4*k-a)+14*Math.sin(f*22+a))
   }
   ctx.stroke()
  }
- if($('animate').checked)raf=requestAnimationFrame(draw)
+}
+if('IntersectionObserver' in window){
+ new IntersectionObserver(([entry])=>{
+  waveVisible=entry.isIntersecting;draw()
+ }).observe(wave)
 }
 document.addEventListener('visibilitychange',()=>draw());
 for(const id of ['theme','accent','size','wall','animate']){

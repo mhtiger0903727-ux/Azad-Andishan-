@@ -65,3 +65,44 @@ assert(sw.includes("cache.add(new URL('./offline.html'"),'offline-only cache');
 assert(!sw.includes('cache.put('),'no runtime user-content caching');
 assert(sw.includes("showNotification('آزاد اندیشان'"));
 console.log('Preview source validation passed; not an end-to-end browser or authentication test.');
+
+// Exercise only the public static fallback. No credentials or runtime responses in storage.
+const scope='https://site.test/',events={},copies=new Map();
+const cache={
+ async add(url){copies.set(url,new Response('offline'))},
+ async addAll(requests){for(const req of requests){
+  assert.equal(req.credentials,'omit');
+  copies.set(req.url,new Response('static '+req.url))
+ }},
+ async match(url){return copies.get(url)?.clone()}
+};
+let network=()=>Promise.reject(Error('offline'));
+new Script(sw).runInNewContext({
+ URL,Request,Response,clearTimeout,setTimeout:fn=>setTimeout(fn,5),
+ caches:{open:async()=>cache,keys:async()=>[]},fetch:(...args)=>network(...args),
+ self:{location:new URL(scope),registration:{scope},clients:{claim:async()=>{}},skipWaiting:async()=>{},
+ addEventListener:(name,fn)=>events[name]=fn}
+});
+for(const phase of ['install','activate'])await new Promise((resolve,reject)=>events[phase]({waitUntil:p=>p.then(resolve,reject)}));
+assert.equal(copies.size,4);
+function request(path,mode='navigate',method='GET',preloadResponse){
+ let answer;
+ events.fetch({request:{url:new URL(path,scope).href,method,mode},preloadResponse,respondWith:p=>answer=p});
+ return answer
+}
+assert.equal(await (await request('/')).text(),'static '+scope+'index.html');
+assert.equal(await (await request('/?admin=1')).text(),'offline');
+assert.equal(await (await request('/?post=123')).text(),'offline');
+assert.equal(request('/api/private','cors'),undefined);
+assert.equal(request('/','navigate','POST'),undefined);
+assert.equal(request('https://other.test/'),undefined);
+assert.equal(await (await request('/', 'navigate','GET',Promise.resolve(new Response('preloaded')))).text(),'preloaded');
+network=async()=>new Response('fresh');
+assert.equal(await (await request('/')).text(),'fresh');
+network=async()=>new Response('busy',{status:503});
+assert.match(await (await request('/')).text(),/^static /);
+network=()=>new Promise(()=>{});
+assert.match(await (await request('/app.js?v=member-auth-2','no-cors')).text(),/^static /);
+assert.match(await (await request('/')).text(),/^static /);
+assert(h.indexOf('<script src="./app.js?')>0&&h.indexOf('<script src="./app.js?')<h.indexOf('<style>'));
+console.log('Public loading fallback checks passed');
