@@ -602,7 +602,7 @@ async function verify(){
 }
 async function connect(){
  try{
-  const mod=await import('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/+esm');
+  const mod=await import('../vendor/supabase-2.120.0.js');
   const storageKey='azad-member-auth-v2';
   temporary=true;
   try{temporary=!localStorage.getItem(storageKey)}catch{}

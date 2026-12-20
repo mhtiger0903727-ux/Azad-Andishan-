@@ -481,7 +481,7 @@ with sync_playwright() as pw:
               remove:([name])=>ok(delete files[name])
             })}}
           }""")
-    page.route('https://cdn.jsdelivr.net/**',sdk)
+    page.route('**/vendor/supabase-2.120.0.js',sdk)
     page.reload()
     page.click('#dock [data-page=projects]')
     page.fill('#memberEmail','studio@example.invalid')

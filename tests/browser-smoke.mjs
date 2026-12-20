@@ -59,7 +59,7 @@ const server=createServer(async(req,res)=>{
  let body=await readFile(file,'utf8');
  if(file==='music/lyrics.js')body=body.replace("api='https://ouqojodxcipwfmdywmsb.supabase.co/rest/v1/music_tracks'","api=location.origin+'/mock-music-rest'");
  if(file==='music/index.html')body=body.replace('connect-src https://','connect-src \'self\' https://');
- if(file==='app.js'){const replaced=body.replace(/https:\/\/cdn\.jsdelivr\.net\/npm\/@supabase\/supabase-js@[^'"]+\/\+esm/,'./mock-sdk.js');assert.notEqual(body,replaced,'SDK mock replacement missing');body=replaced;}
+ if(file==='app.js'){const replaced=body.replace('./vendor/supabase-2.120.0.js','./mock-sdk.js');assert.notEqual(body,replaced,'SDK mock replacement missing');body=replaced;}
  if(file==='index.html')body=body.replace(/<link rel="modulepreload"[^>]*>/,'').replace('</body>','<script src="./smoke-assert.js" defer></script></body>');
  res.writeHead(200,{'Content-Type':file.endsWith('.html')?'text/html; charset=utf-8':file.endsWith('.js')?'text/javascript; charset=utf-8':file.endsWith('.svg')?'image/svg+xml':file.endsWith('.css')?'text/css; charset=utf-8':'application/manifest+json','Cache-Control':'no-store'});res.end(body);
  }catch(e){res.writeHead(500);res.end(String(e.message));}

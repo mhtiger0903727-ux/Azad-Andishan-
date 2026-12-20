@@ -52,7 +52,7 @@
     $('storyForm').hidden=!ownStories||!storyMember;
     $('storyRefresh').hidden=ownStories&&!storyMember;
     if(navigate){
-      if(db)loadPublicRoute();
+      if(db&&!bootBusy){$('status').classList.add('status-quiet');loadPublicRoute();}
       else if(publicRouteNeedsDb())void boot();
       else showStaticPublicPage();
     }
@@ -63,15 +63,22 @@
     if(navigate&&hash==='notificationPanel'&&db&&profile)run(loadNotifications);
     if(navigate)requestAnimationFrame(()=>window.scrollTo({top:0,behavior:'instant'}));
   }
+  function publicReadError(view){
+    if(document.body.dataset.view!==view||adminMode)return;
+    notice('اطلاعات این بخش از سرور نرسید. اتصال رو بررسی کن و دوباره بزن.');
+    $('connectionRetry').hidden=false;
+  }
   function loadPublicRoute(){
     if(!db||adminMode)return;
     const view=document.body.dataset.view;
+    $('connectionRetry').hidden=true;
+    if(!['feed','news','weekly','stories','music'].includes(view))return;
     if(view==='feed'){
-      void refresh().catch(()=>{$('emptyFeed').hidden=false;$('emptyFeed').textContent='بارگذاری مطالب انجام نشد. از جستجو دوباره تلاش کنید.';});
+      void refresh().catch(()=>{publicReadError('feed');$('emptyFeed').hidden=false;$('emptyFeed').textContent='بارگذاری مطالب انجام نشد. از جستجو دوباره تلاش کنید.';});
     }else if(view==='music')void loadMusic();
-    else if(view==='news')void loadNews().catch(()=>{$('newsList').replaceChildren(el('p','بارگذاری اخبار انجام نشد. دوباره این صفحه را باز کنید.','muted'));});
-    else if(view==='stories')void loadStories().catch(()=>{$('storyList').replaceChildren(el('p','بارگذاری استوری انجام نشد. به‌روزرسانی را بزنید.','muted'));});
-    else if(view==='weekly')void loadWeekly().catch(()=>{$('weeklyList').replaceChildren(el('p','بارگذاری ایده‌های برتر انجام نشد. دوباره تلاش کنید.','muted'));});
+    else if(view==='news')void loadNews().catch(()=>{publicReadError('news');$('newsList').replaceChildren(el('p','بارگذاری اخبار انجام نشد. دوباره این صفحه را باز کنید.','muted'));});
+    else if(view==='stories')void loadStories().catch(()=>{publicReadError('stories');$('storyList').replaceChildren(el('p','بارگذاری استوری انجام نشد. به‌روزرسانی را بزنید.','muted'));});
+    else if(view==='weekly')void loadWeekly().catch(()=>{publicReadError('weekly');$('weeklyList').replaceChildren(el('p','بارگذاری ایده‌های برتر انجام نشد. دوباره تلاش کنید.','muted'));});
   }
   window.addEventListener('hashchange',()=>updateView(true));
   window.addEventListener('pageshow',e=>{if(e.persisted&&!adminMode)updateView(true);});
@@ -1100,7 +1107,7 @@ function lyricScore(t,query){
         if(!target){const found=result(await db.from('music_tracks').select(musicFields).eq('id',requestedSong).eq('published',true).maybeSingle());if(found?.published)target=found;}
         if(rev===musicReadRevision&&location.hash==='#musicSection'&&target){if(!musicQueue.some(t=>t.id===target.id))musicQueue.unshift(target);openMusicDetails(target);if(!guestLikes.has(target.id))void loadMusicLikes([target]);}
       }
-    }catch{if(!quiet&&rev===musicReadRevision&&location.hash==='#musicSection')$('musicList').replaceChildren(el('p','بارگذاری انجام نشد. دوباره جستجو را بزنید.','music-empty'));}
+    }catch{if(!quiet&&rev===musicReadRevision&&location.hash==='#musicSection'){publicReadError('music');$('musicList').replaceChildren(el('p','آهنگ‌ها بارگیری نشدن.','music-empty'));}}
   }
   $('musicSearchForm').addEventListener('submit',e=>{e.preventDefault();run(loadMusic,$('musicRefresh'));});
   $('musicSearch').addEventListener('input',renderMusicCatalog);$('musicAlbumFilter').addEventListener('change',renderMusicCatalog);$('musicSort').addEventListener('change',renderMusicCatalog);
@@ -1503,17 +1510,24 @@ function lyricScore(t,query){
   async function reliableReadFetch(input,init={}){
     const url=new URL(typeof input==='string'||input instanceof URL?String(input):input.url,config.url);
     const method=(init.method||input?.method||'GET').toUpperCase();
-    if(url.origin!==config.url||!url.pathname.startsWith('/rest/v1/')||!['GET','HEAD'].includes(method))return fetch(input,init);
-    const signal=init.signal||input?.signal;
-    for(let attempt=0;attempt<2;attempt++){
+    const read=['GET','HEAD'].includes(method);
+    const rest=url.pathname.startsWith('/rest/v1/');
+    const auth=url.pathname.startsWith('/auth/v1/');
+    if(url.origin!==config.url||(!rest&&!auth))return fetch(input,init);
+    const signal=init.signal||input?.signal, attempts=rest&&read?2:1;
+    for(let attempt=0;attempt<attempts;attempt++){
       if(signal?.aborted)throw signal.reason||new DOMException('Aborted','AbortError');
       const ctrl=new AbortController(),abort=()=>ctrl.abort(signal.reason);signal?.addEventListener('abort',abort,{once:true});
-      const timer=setTimeout(()=>ctrl.abort(),10000);
+      const timer=setTimeout(()=>ctrl.abort(),attempts===1?15000:6000);
       try{
         const response=await fetch(input,{...init,cache:'no-store',signal:ctrl.signal});
-        if(attempt===1||![408,502,503,504].includes(response.status))return response;
+        if(attempt+1===attempts||![408,502,503,504].includes(response.status)){
+          // Keep the deadline through the JSON body, including a stalled download.
+          if(response.body)await response.clone().arrayBuffer();
+          return response
+        }
         try{await response.body?.cancel();}catch{}
-      }catch(err){if(signal?.aborted||attempt===1)throw err;}
+      }catch(err){if(signal?.aborted||attempt+1===attempts)throw err;}
       finally{clearTimeout(timer);signal?.removeEventListener('abort',abort);}
       await new Promise(resolve=>setTimeout(resolve,350));
     }
@@ -1523,7 +1537,7 @@ function lyricScore(t,query){
   function showStaticPublicPage(){if(adminMode)return;notice('مطالب عمومی را مشاهده می‌کنید.');$('status').classList.add('status-quiet');$('connectionRetry').hidden=true;void loadStaticSiteSettings();}
   async function loadSdk(){
     const suffix=sdkAttempt++?'?retry='+sdkAttempt:'';
-    let timer;try{return await Promise.race([import('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/+esm'+suffix),new Promise((_,reject)=>{timer=setTimeout(()=>reject(Error('SDK timeout')),12000);})]);}finally{clearTimeout(timer);}
+    let timer;try{return await Promise.race([import('./vendor/supabase-2.120.0.js'+suffix),new Promise((_,reject)=>{timer=setTimeout(()=>reject(Error('SDK timeout')),5500);})]);}finally{clearTimeout(timer);}
   }
   async function boot(){
     if(bootBusy||db)return;bootBusy=true;$('connectionRetry').hidden=true;
@@ -1551,8 +1565,15 @@ function lyricScore(t,query){
     }catch{try{db?.auth.stopAutoRefresh?.();}catch{}db=null;user=null;profile=null;clearSecurity();accountView();authButtons();notice('اتصال به سرور برقرار نشد. بدون تازه‌سازی صفحه، دوباره تلاش کنید.');$('connectionRetry').hidden=false;}
     finally{bootBusy=false;}
   }
-  $('connectionRetry').addEventListener('click',()=>void boot());
-  window.addEventListener('online',()=>{if(!db&&publicRouteNeedsDb())void boot();});
+  function retryConnection(){
+    if(!db){void boot();return}
+    if(!adminMode&&!bootBusy){
+      $('status').classList.add('status-quiet');
+      loadPublicRoute()
+    }
+  }
+  $('connectionRetry').addEventListener('click',retryConnection);
+  window.addEventListener('online',()=>{if(publicRouteNeedsDb()&&(!db||!$('connectionRetry').hidden))retryConnection();});
   boot();
   document.getElementById('slowStartup')?.remove();
 })();

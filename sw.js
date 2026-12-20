@@ -1,13 +1,13 @@
 'use strict';
 // Only public files fetched at install without cookies. Never cache runtime responses.
-const cacheName='azad-offline-v6';
+const cacheName='azad-offline-v7';
 const absolute=path=>new URL(path,self.registration.scope).href;
-const shell=absolute('./index.html');
-const assets=[absolute('./app.js?v=feed-3'),absolute('./icon.svg?v=2')];
+const shell=absolute('./index.html'),light=absolute('./light.html');
+const assets=[absolute('./app.js?v=local-4'),absolute('./icon.svg?v=2')];
 self.addEventListener('install',event=>event.waitUntil((async()=>{
  const cache=await caches.open(cacheName);
  await cache.add(new URL('./offline.html',self.registration.scope).href);
- await cache.addAll([shell,...assets].map(url=>new Request(url,{credentials:'omit',cache:'reload',redirect:'error'})));
+ await cache.addAll([shell,light,...assets].map(url=>new Request(url,{credentials:'omit',cache:'reload',redirect:'error'})));
  await self.skipWaiting();
 })()));
 self.addEventListener('activate',event=>event.waitUntil((async()=>{
@@ -52,7 +52,7 @@ self.addEventListener('fetch',event=>{
  url.hash='';
  if(req.mode==='navigate'){
   const home=url.href===absolute('./')||url.href===shell||url.href===shell+'?retry=1';
-  event.respondWith(load(event,home?shell:null))
+  event.respondWith(load(event,home?shell:url.href===light?light:null))
  }else if(assets.includes(url.href))event.respondWith(load(event,url.href))
 });
 self.addEventListener('push',event=>{event.waitUntil(self.registration.showNotification('آزاد اندیشان',{body:'اعلان جدیدی در حساب شما وجود دارد.',tag:'azad-activity',icon:'./icon.svg',data:{kind:'activity'}}));});

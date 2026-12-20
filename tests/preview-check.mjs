@@ -9,7 +9,7 @@ assert(sw.includes("cache:'no-cache'")&&sw.includes('self.skipWaiting()'),'navig
 const retrySource=js.slice(js.indexOf('  async function reliableReadFetch('),js.indexOf('  let sdkAttempt='));
 assert(retrySource.includes('async function reliableReadFetch'),'read recovery function missing');
 let attempts=0,mode='read';
-const retryFn=new Script(retrySource+';reliableReadFetch').runInNewContext({URL,AbortController,DOMException,config:{url:'https://test.supabase.co'},setTimeout,clearTimeout,fetch:async()=>{attempts++;return {status:mode==='read'&&attempts===2?200:503,body:{cancel:async()=>{}}}}});
+const retryFn=new Script(retrySource+';reliableReadFetch').runInNewContext({URL,AbortController,DOMException,config:{url:'https://test.supabase.co'},setTimeout,clearTimeout,fetch:async()=>{attempts++;return new Response('[]',{status:mode==='read'&&attempts===2?200:503})}});
 assert.equal((await retryFn('https://test.supabase.co/rest/v1/posts')).status,200,'transient read retries');
 assert.equal(attempts,2);
 attempts=0;mode='write';await retryFn('https://test.supabase.co/rest/v1/posts',{method:'POST'});assert.equal(attempts,1,'never retry a mutation');
@@ -84,7 +84,7 @@ new Script(sw).runInNewContext({
  addEventListener:(name,fn)=>events[name]=fn}
 });
 for(const phase of ['install','activate'])await new Promise((resolve,reject)=>events[phase]({waitUntil:p=>p.then(resolve,reject)}));
-assert.equal(copies.size,4);
+assert.equal(copies.size,5);
 function request(path,mode='navigate',method='GET',preloadResponse){
  let answer;
  events.fetch({request:{url:new URL(path,scope).href,method,mode},preloadResponse,respondWith:p=>answer=p});
@@ -106,9 +106,30 @@ assert.match(await (await request('/')).text(),/^static /);
 network=async()=>({status:200,clone:()=>({arrayBuffer:()=>new Promise(()=>{})})});
 assert.match(await (await request('/index.html?retry=1')).text(),/^static /);
 network=()=>new Promise(()=>{});
-assert.match(await (await request('/app.js?v=feed-3','no-cors')).text(),/^static /);
+assert.match(await (await request('/app.js?v=local-4','no-cors')).text(),/^static /);
 assert.match(await (await request('/')).text(),/^static /);
+assert.match(await (await request('/light.html')).text(),/light.html/);
 assert(h.indexOf('<script src="./app.js?')>0&&h.indexOf('<script src="./app.js?')<h.indexOf('<style>'));
 console.log('Public loading fallback checks passed');
 
 assert(js.includes('profiles!posts_author_id_fkey(display_name,avatar_media_id)'),'identify the post author explicitly');
+
+const sdkBytes=readFileSync('vendor/supabase-2.120.0.js');
+assert.equal(createHash('sha256').update(sdkBytes.subarray(0,222811)).digest('hex'),'41d8bb734a812c41b876a55beb410fe817b5f3910effa2c0cae5199efdd1e474');
+assert.equal(sdkBytes.subarray(222811).toString().trim(),'const {createClient}=supabase; export {createClient};');
+let slowCalls=0;
+const slowRead=new Script(retrySource+';reliableReadFetch').runInNewContext({
+ URL,AbortController,DOMException,config:{url:'https://test.supabase.co'},
+ setTimeout:fn=>setTimeout(fn,10),clearTimeout,
+ fetch:async(_,init)=>{
+  slowCalls++;
+  if(slowCalls===2)return new Response('[]');
+  return {status:200,body:{},clone:()=>({arrayBuffer:()=>new Promise((_,reject)=>init.signal.addEventListener('abort',()=>reject(init.signal.reason)))})}
+ }
+});
+assert.equal(await (await slowRead('https://test.supabase.co/rest/v1/posts')).text(),'[]');
+assert.equal(slowCalls,2);
+slowCalls=0;
+await assert.rejects(slowRead('https://test.supabase.co/auth/v1/token',{method:'POST'}));
+assert.equal(slowCalls,1);
+console.log('Stalled bodies and pinned same-origin client checks passed');

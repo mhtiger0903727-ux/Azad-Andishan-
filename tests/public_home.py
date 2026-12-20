@@ -11,6 +11,8 @@ def check_home(browser):
         try:
             page = ctx.new_page()
             page.set_default_timeout(9000)
+            ctx.route('https://cdn.jsdelivr.net/**',lambda route:route.abort())
+            page.on('response', lambda r: print('HOME browser client',urlsplit(r.url).path,r.status) if '/vendor/supabase-' in r.url else None)
             page.on('pageerror', lambda e: print('HOME error',str(e)[:120]))
             page.on('requestfailed', lambda r: print('HOME failed',urlsplit(r.url).hostname,r.failure))
             start=monotonic()
@@ -48,6 +50,15 @@ def check_home(browser):
                     print('HOME route',route,'error' if 'انجام نشد' in page.locator(selector).first.inner_text() else 'ready')
                 except Exception as e:
                     print('HOME route',route,str(e)[:100])
+            ctx.set_offline(True)
+            page.click('#menuBtn')
+            page.click('#drawer a[href="#newsSection"]')
+            page.wait_for_selector('#connectionRetry:visible',timeout=15000)
+            print('HOME disconnected retry visible')
+            ctx.set_offline(False)
+            page.wait_for_selector('#connectionRetry:hidden')
+            page.wait_for_function("!document.querySelector('#newsList').innerText.includes('انجام نشد')",timeout=12000)
+            print('HOME automatic reconnection ready')
             for path in ('music/','ai/','?admin=1#account'):
                 res=page.goto(origin+path,wait_until='domcontentloaded',timeout=14000)
                 print('HOME direct',path,res.status)

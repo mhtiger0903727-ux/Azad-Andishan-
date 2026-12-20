@@ -79,7 +79,7 @@ async function status(){
 }
 async function sdk(){
   if(!client){
-    const mod=await import('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/+esm');
+    const mod=await import('../vendor/supabase-2.120.0.js');
     client=mod.createClient(base,key,{auth:{persistSession:false,autoRefreshToken:true,detectSessionInUrl:false}});
   }
   return client;
