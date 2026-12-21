@@ -35,12 +35,15 @@
 <div id="starters" aria-label="پیشنهاد برای شروع">
 <button data-start="خلاصه کن: ">خلاصه کن</button>
 <button data-start="رسمی کن: ">بازنویسی کن</button>
+<button data-start="یه ترانه غمگین درباره بارون بنویس">ترانه بنویس</button>
+<button data-start="جمع زمان: ۱۵ ثانیه، ۲ دقیقه و ۱۰ ثانیه">زمان‌بندی</button>
 <button data-start="ریتم چیه؟">یه چیز یادم بده</button>
 <button data-start="یه آهنگ پاپ شاد ۲۰ ثانیه‌ای با تمپو ۱۱۰ بساز">آهنگ بساز</button>
 <button data-start="یه فیلم عمودی ۱۵ ثانیه‌ای از غروب بارونی تا شب با جنگل بساز">فیلم بساز</button>
 </div><div class="shortcuts"><button data-go="chat" data-icon="chat">خواندن متن</button><button data-go="image" data-icon="image">تصویر</button><button data-go="video" data-icon="video">فیلم</button><button data-go="music" data-icon="music">موسیقی</button></div>
 <details id="earPanel">
 <summary>شنیدن و یادگیری صدای من و جواب دلخواه</summary>
+<p>برای آموزش توی چت بنویس «یادت بمونه: اسم آلبوم = کوه عشق». بعد از تأیید، جواب تا پایان گفت‌وگو می‌مونه. برای ذخیره در این مرورگر، بعد از ورود «نگه‌دار» رو بزن.</p>
 <p>دو عبارت متفاوت مثل «سلام» و «یه سؤال بپرس» رو جداگانه بنویس و هر کدوم رو دو بار بگو. بعد با «گوش کن» امتحانم کن. فقط عبارت‌های تمرین‌شده رو حدس می‌زنم.</p>
 <label for="earPhrase">عبارتی که می‌خوای یادم بدی</label>
 <input id="earPhrase" maxlength="60" placeholder="مثلاً سلام" autocomplete="off">
@@ -48,6 +51,7 @@
 <label for="earFile">یا یه فایل صوتی تا ۵ ثانیه انتخاب کن</label>
 <input type="file" id="earFile" accept="audio/*,.wav,.mp3,.m4a">
 <p id="earStatus" role="status">ضبط بعد از ۴ ثانیه خودکار تموم می‌شه. فایل انتخابی با دکمهٔ «ضبط نمونه» یا «گوش کن» فقط یک بار استفاده می‌شه.</p>
+<button type="button" class="secondary" id="earFix" hidden>یادگیری از این صدا با عبارت بالا</button>
 <button id="earUse" class="secondary" hidden>گذاشتن در کادر پیام</button>
 <ul id="earList"></ul>
 <section id="lessonBox">

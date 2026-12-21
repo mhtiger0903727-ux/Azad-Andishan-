@@ -58,7 +58,7 @@ for(const id of ['theme','accent','size','wall','animate']){
 }
 draw();
 const scene=$('scene');
-let nextSong=null,nextFilm=null;
+let nextSong=null,nextFilm=null,nextPicture=null;
 function prepareFilm(doc,plan){
  const field=id=>doc.getElementById(id);
  if(!field('stop').hidden||field('songFile').files.length||(field('story').disabled&&field('modelBox').hidden)){
@@ -118,6 +118,14 @@ $('tools').addEventListener('click',e=>{
    doc.getElementById('motionOptions').hidden=mode==='image';
    doc.querySelector('h1').textContent=mode==='image'?'تصویر منظره':'فیلم‌ساز منظره';
    const field=doc.getElementById('prompt');
+   if(mode==='image'&&nextPicture){
+    const value=nextPicture;nextPicture=null;
+    const get=id=>doc.getElementById(id);
+    if(!get('stop').hidden){tell('اول ضبط فعلی رو تموم کن.');return}
+    if(!get('modelBox').hidden)get('quickStart').click();
+    if(field.disabled){tell('منظره‌ساز هنوز آماده نیست.');return}
+    field.value=value;get('apply').click();return
+   }
    if(mode==='video'&&nextFilm){
     const plan=nextFilm;nextFilm=null;prepareFilm(doc,plan);return
    }
@@ -151,7 +159,7 @@ $('tools').addEventListener('click',e=>{
  show('work');
  if(idea)$(mode==='numbers'?'numberQuestion':'prompt').value=idea
 });
-const quick=$('quickReply'),talk=StudioAssistant.dialogue(),workshop=Workshop.session(),briefs=CreativeBrief.session();
+const quick=$('quickReply'),talk=StudioAssistant.dialogue(),workshop=Workshop.session(),briefs=CreativeBrief.session(),companion=Companion.session();
 for(const starter of document.querySelectorAll('[data-start]'))starter.onclick=()=>{
  const field=$('idea');
  if(!field.value.trim())field.value=starter.dataset.start;
@@ -162,7 +170,7 @@ $('newChat').onclick=()=>{show('home');$('freshTalk').click()};
 
 function clearTalk(keep=true){
  clearEar(keep);
- briefs.reset();workshop.reset();nextFilm=null;talk.reset();$('chatter').hidden=true;$('exchanges').replaceChildren();
+ companion.reset();briefs.reset();workshop.reset();nextPicture=nextFilm=null;talk.reset();$('chatter').hidden=true;$('exchanges').replaceChildren();
  $('idea').value='';quick.hidden=true;quick.replaceChildren()
 }
 $('freshTalk').onclick=()=>{clearTalk();$('idea').focus()};
@@ -172,6 +180,10 @@ function respond(q,response){
  if(response.clear){clearTalk();$('idea').focus();return}
  const row=node('div',''),user=node('p',q),bot=node('p',response.text);
  user.dir=bot.dir='auto';row.append(user,bot);
+ if(response.picture){
+  const button=node('button','ساخت تصویر منظره');button.dataset.plan='image';button.className='primary';
+  button.onclick=()=>{nextPicture=response.picture;go('image')};row.append(button)
+ }
  if(response.plan){
   const plan=response.plan,review=node('button',plan.type==='music'?'تنظیم و ساخت آهنگ':'بازبینی صحنه‌ها');
   review.className='primary';review.dataset.plan=plan.type;
@@ -189,6 +201,15 @@ function respond(q,response){
  if(response.lesson){
   row.lesson=response.lesson;
   row.append(node('small','جوابی که خودت یادم دادی'));
+  const correct=node('button','اصلاح جواب');correct.className='secondary';correct.dataset.correctLesson='';
+  correct.onclick=()=>{
+   const saved=lessons.lookup(response.lesson.question);
+   if(!saved||capture)return;
+   if(saved.url&&!confirm('ذخیرهٔ متن جدید، ضبط این جواب رو جایگزین می‌کنه. ادامه می‌دی؟'))return;
+   $('earPanel').open=true;$('earPhrase').value=saved.question;$('lessonText').value=saved.text;
+   $('lessonText').focus();$('lessonText').select();$('lessonText').scrollIntoView({block:'center'})
+  };
+  row.append(correct);
   if(response.lesson.url){
    const audio=document.createElement('audio');
    audio.controls=true;audio.src=response.lesson.url;
@@ -268,7 +289,9 @@ $('send').onclick=()=>{
   if(practice.saved)updateEar();
   return respond(q,practice)
  }
- const plan=briefs.turn(q);
+ const extra=companion.turn(q,workshop.source());
+ if(extra&&!extra.prompt){talk.interrupt();briefs.reset();return respond(q,extra)}
+ const plan=briefs.turn(extra?.prompt||q);
  if(plan){
   talk.interrupt();workshop.reset();
   return respond(q,plan.error?{text:plan.error,options:[]}:{text:plan.text,options:[],choices:plan.choices,plan})
@@ -333,7 +356,7 @@ $('mic').onclick=async()=>{
  finally{$('mic').disabled=false}
 };
 const ear=AzadEar.create(),earStatus=$('earStatus');
-let capture=null,guess='';
+let capture=null,guess='',lastSound=null;
 function discardRow(row){
  const audio=row.querySelector('audio');
  if(audio){audio.pause();audio.removeAttribute('src');audio.load()}
@@ -384,7 +407,16 @@ function updateEar(){
  for(const key of ['earPhrase','earFile','lessonText','lessonSave','lessonRecord'])$(key).disabled=!!capture;
  $('mic').disabled=!!capture
 }
-function hideGuess(){guess='';$('earUse').hidden=true}
+function hideGuess(){guess='';lastSound=null;$('earUse').hidden=$('earFix').hidden=true}
+$('earFix').onclick=()=>{
+ if(!lastSound||capture)return;
+ const label=$('earPhrase').value.trim();
+ if(!label){earStatus.textContent='عبارت درست رو بالا بنویس.';$('earPhrase').focus();return}
+ try{
+  ear.teach(label,lastSound);hideGuess();updateEar();
+  earStatus.textContent='نمونه رو برای «'+label+'» توی همین جلسه یاد گرفتم.'
+ }catch(e){earStatus.textContent=e.message}
+};
 function cancelEar(){
  const job=capture;
  if(!job)return;
@@ -467,7 +499,7 @@ async function learnAudio(teaching,recordReply=false){
    const n=ear.entries().find(x=>x.text===text).count;
    earStatus.textContent=n===1?'یه بار دیگه «'+text+'» رو بگو.':'«'+text+'» آماده‌ست. '+(ear.entries().filter(x=>x.count>=2).length<2?'حالا یه عبارت دیگه یادم بده.':'حالا «گوش کن» رو امتحان کن.')
   }else{
-   guess=ear.hear(samples)||'';
+   guess=ear.hear(samples)||'';lastSound=samples.slice();$('earFix').hidden=false;
    $('earUse').hidden=!guess;
    earStatus.textContent=guess?'فکر کنم گفتی «'+guess+'». درست شنیدم؟':'مطمئن نیستم چی شنیدم. یه بار دیگه می‌گی؟'
   }

@@ -322,6 +322,12 @@ with sync_playwright() as pw:
     page.click('#earHear')
     page.wait_for_selector('#earUse',timeout=5000)
     assert page.input_value('#idea')=='' and 'سلام' in page.inner_text('#earStatus')
+    page.fill('#earPhrase','سلام')
+    page.click('#earFix',timeout=5000)
+    assert 'یاد گرفتم' in page.inner_text('#earStatus') and page.is_hidden('#earFix')
+    utterance(254,984,.76)
+    page.click('#earHear')
+    page.wait_for_selector('#earUse',timeout=5000)
     page.click('#earUse')
     assert page.input_value('#idea')=='سلام' and page.is_hidden('#chatter')
     page.click('#send')
@@ -623,6 +629,33 @@ with sync_playwright() as pw:
     assert '2 صحنه · 25 ثانیه' in scene.locator('#storyHint').inner_text() and scene.locator('#frameShape').input_value()=='portrait'
     assert page.evaluate('document.documentElement.scrollWidth<=360')
     print('Workshop reading, tone, mobile WAV and film handoff passed')
+    page.click('#dock [data-page=home]')
+    page.click('#newChat')
+    assert '۱۴۵ ثانیه' in lesson_message('جمع زمان: ۱۵ ثانیه، ۲ دقیقه و ۱۰ ثانیه')
+    assert 'melody' in lesson_message('ملودی به انگلیسی')
+    assert 'I remember' in lesson_message('مثال انگلیسی')
+    assert 'ویرگول' in lesson_message('بررسی JSON: {"track":1,}')
+    lesson_message('متن: گروه در ساری تمرین کرد. کنسرت در رشت بود.')
+    assert 'بخش ۲' in lesson_message('جستجو در متن: رشت')
+    page.click('#newChat')
+    assert 'بند اول' in lesson_message('یه ترانه غمگین درباره بارون بنویس')
+    assert 'بند دوم' in lesson_message('بند دوم')
+    assert '۷۶ ضرب' in lesson_message('براش آهنگ بساز')
+    assert '۳۰ ثانیه' in lesson_message('براش کلیپ بساز')
+    lesson_message('طرح کاور منظره')
+    page.click('#exchanges [data-plan=image]',timeout=6000)
+    assert scene.locator('#weather').input_value()=='rain'
+    assert scene.locator('#forest').is_checked()
+    assert scene.locator('#save').is_visible()
+    page.click('#dock [data-page=home]')
+    page.click('#newChat')
+    assert 'آلبوم' in lesson_message('یادت بمونه: اسم آلبوم = کوه عشق')
+    lesson_message('آره')
+    assert lesson_message('اسم آلبوم')=='کوه عشق'
+    page.click('[data-correct-lesson]',timeout=5000)
+    assert page.input_value('#lessonText')=='کوه عشق'
+    assert page.evaluate('document.documentElement.scrollWidth<=360')
+    print('Companion mobile voice feedback, writing, recall, audio and landscape passed')
     import os
     if os.getenv('GITHUB_ACTIONS')=='true' and os.getenv('GITHUB_REF')=='refs/heads/main':
         from public_home import check_home

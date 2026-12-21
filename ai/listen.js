@@ -179,6 +179,8 @@ const AzadEar=(()=>{
    if(edit&&(pending||previous))return preview((pending||previous).question,edit[1].trim())
    const direct=bank.get(k)
    if(direct)return repeat(direct)
+   const fact=q.match(/^(?:یادت بمونه|به خاطر بسپار|یاد بگیر)[:، ]+([^=\n]{1,60})=([^=\n]{1,600})$/u)
+   if(fact)return preview(fact[1].trim(),fact[2].trim())
    const teach=q.match(/^(?:اگه|اگر|وقتی|هر وقت|هروقت) (?:بهت )?(?:گفتم|پرسیدم|میگم|می‌گم)\s+(«[^»]+»|[^«»\n]+?)[،,\s]+(?:تو )?بگو[\s:،]+(.+)$/u)
    if(teach)return preview(teach[1].trim().replace(/^«(.+)»$/,'$1'),teach[2].trim().replace(/^«(.+)»$/,'$1'))
    const choices=suggest(q)

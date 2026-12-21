@@ -227,7 +227,7 @@ const Workshop=(()=>{
    }
    return reply(last||'متن قابل خوندن پیدا نکردم.',task==='formal'?['خودمونی ترش کن']:['رسمی ترش کن','تیتر بزن'])
   }
-  return {answer,reset}
+  return {answer,reset,source:()=>raw}
  }
  return {session,predict,examples:docs.length,knowledge}
 })()
