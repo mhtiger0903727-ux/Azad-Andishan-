@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#031722">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-zfEhk7DxAz0MFSbSoeTXGoRMheHg6GeAJQXnPM8yRLY=' 'sha256-S5eQ6tRazlVvah7rdQBNppoz+i5vja4eAeOfiGU97a4='; style-src 'self' 'sha256-SrX+3cOtMn5KHi+8WFFVhoIlrBqMVZiRK/ecSRKjyLI='; connect-src 'self' https://ouqojodxcipwfmdywmsb.supabase.co; img-src 'self' https: blob:; media-src 'self' https: blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-9ngjjghMFKLcVW3fYt6GE/IYRWW8cZrWOauIYlCCVHk=' 'sha256-S5eQ6tRazlVvah7rdQBNppoz+i5vja4eAeOfiGU97a4='; style-src 'self' 'sha256-SrX+3cOtMn5KHi+8WFFVhoIlrBqMVZiRK/ecSRKjyLI='; connect-src 'self' https://ouqojodxcipwfmdywmsb.supabase.co; img-src 'self' https: blob:; media-src 'self' https: blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
 <title>استودیو هوش مصنوعی | آزاد اندیشان</title>
 <link rel="icon" href="../icon.svg">
 <style>:root{color-scheme:dark;--base:#101822;--panel:#172330;--line:#2c3b4b;--text:#eef3f8;--muted:#a9bacc;--accent:#77e1cb;--ink:#091d1a}*{box-sizing:border-box}[hidden]{display:none!important}body{margin:0;background:radial-gradient(ellipse at 87% 0,#223b48 0,transparent 37%),var(--base);font:16px/1.7 Tahoma,Arial,sans-serif;color:var(--text);min-height:100vh}header,main,footer{max-width:1120px;margin:auto;padding:20px 24px}header{display:flex;justify-content:space-between;align-items:center;gap:12px;border-bottom:1px solid var(--line);font-size:14px}.brand{display:flex;gap:10px;align-items:center;font-weight:bold}a{color:var(--accent);text-decoration:none}.back{color:var(--muted)}.hero{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:26px 0}.eyebrow{font-size:13px;font-weight:bold;color:var(--accent);margin:0}h1{font-size:clamp(26px,4.4vw,47px);line-height:1.35;letter-spacing:-.03em;margin:8px 0}.hero p:not(.eyebrow),.hint,footer{color:var(--muted)}.orb{border:1px solid #519f91;background:radial-gradient(circle,#315a60,#172630 75%);box-shadow:0 0 42px #388e8040;display:grid;place-items:center;border-radius:50%;width:92px;height:92px;flex-shrink:0;color:var(--accent);font-size:48px}.status{border:1px solid var(--line);padding:11px 15px;border-radius:9px;color:var(--muted);background:#15222e;margin-bottom:16px;font-size:14px}nav{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:17px}button,input,textarea,select{font:inherit}button{cursor:pointer;color:var(--text);border:1px solid var(--line);border-radius:8px;background:#1a2937;padding:10px 15px;transition:background .15s}button:hover:not(:disabled){background:#2b4253}button[aria-pressed=true]{color:var(--ink);background:var(--accent);border-color:var(--accent);font-weight:bold}button:disabled{opacity:.55;cursor:not-allowed}button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--accent);outline-offset:3px}.workspace{display:grid;grid-template-columns:1.03fr .97fr;gap:16px;align-items:start}.panel{background:var(--panel);border:1px solid var(--line);border-radius:15px;padding:22px;min-width:0}.panel h2{margin:0 0 14px;font-size:20px}.row{display:flex;align-items:center;gap:12px;justify-content:space-between}.row h2{margin:0}label{display:block;color:#e3edf7;font-size:14px;font-weight:bold;margin:13px 0 5px}input:not([type=range]),textarea,select{color:var(--text);background:#0d1721;border:1px solid #3b5062;padding:10px 12px;border-radius:8px;width:100%;min-width:0}textarea{resize:vertical;min-height:90px}input[type=range]{width:100%;accent-color:var(--accent)}output{float:left;direction:ltr;color:var(--accent)}.fields{display:flex;gap:10px;flex-wrap:wrap}.fields>div{flex:1;min-width:110px}.hint{font-size:13px;margin:9px 0 12px}.primary{background:var(--accent);border-color:var(--accent);color:var(--ink);font-weight:bold;width:100%;margin-top:14px}.primary:hover:not(:disabled){background:#a1f2de}.secondary{font-size:13px;padding:7px 12px}.result{min-height:310px}.result p{color:var(--muted)}#result{word-break:break-word;white-space:pre-wrap}#result video,#result img,#result audio{display:block;width:100%;max-width:100%;border-radius:8px;margin:12px 0}#result img{max-height:520px;object-fit:contain}#result a{display:block;margin:7px 0;white-space:normal}.account{margin-top:16px}.account form{margin-top:10px}footer{font-size:12px;text-align:center;border-top:1px solid var(--line)}@media(max-width:720px){header,main{padding:16px}.workspace{grid-template-columns:1fr}.panel{padding:16px}.orb{width:63px;height:63px;font-size:32px}.hero{padding:16px 0}nav button{flex:1 1 43%;font-size:13px}.result{min-height:210px}}@media(prefers-reduced-motion:reduce){*{transition:none!important}}
@@ -151,6 +151,7 @@ header{max-width:none;padding:10px 4%;border:0;gap:10px}
 <div class="line"><button id="attach" data-icon="clip" aria-label="افزودن فایل"></button><input id="upload" type="file" accept="audio/*,.txt,.csv,.md,image/png,image/jpeg,image/webp,video/webm,video/mp4" hidden><button id="mic" data-icon="mic" aria-label="ضبط یا توقف صدا"></button><button id="send" data-icon="send" aria-label="پاسخ یا انتخاب ابزار"></button></div></div>
 <div id="starters" aria-label="پیشنهاد برای شروع">
 <button data-start="یه داستان کوتاه با بارون، گیتار و دلتنگی بنویس">داستان بساز</button>
+<button data-start="استدلال: اگر ضبط تمام باشد و صدا شفاف باشد، آهنگ آماده است. اگر آهنگ آماده باشد، انتشار ممکن است. ضبط تمام است. صدا شفاف است. آیا انتشار ممکن است؟">مسئله حل کن</button>
 <button data-start="خلاصه کن: ">خلاصه کن</button>
 <button data-start="رسمی کن: ">بازنویسی کن</button>
 <button data-start="یه ترانه غمگین درباره بارون بنویس">ترانه بنویس</button>
@@ -372,6 +373,144 @@ header{max-width:none;padding:10px 4%;border:0;gap:10px}
  return hits.sort((a,b)=>b.score-a.score).slice(0,8)
 }
 if(typeof module!=='undefined')module.exports=localSearch
+
+;
+const DialogueAction=(()=>{function words(s){
+ return [...new Set(s.replace(/ي/g,'ی').replace(/ك/g,'ک').replace(/‌/g,' ').replace(/[\u064b-\u065f]/g,'').replace(/[؟?!،.]/g,' ').trim().split(/\s+/))]
+}
+return (function infer(labels,features){
+ const map=new Map(features)
+ return text=>{
+  const tokens=words(text),known=tokens.filter(t=>map.has(t))
+  if(!known.length||known.length<tokens.length*.7)return null
+  const scores=labels.map((label,k)=>({label,score:known.reduce((s,t)=>s+map.get(t)[k],0)})).sort((a,b)=>b.score-a.score)
+  return scores[0].label==='other'||scores[0].score-scores[1].score<12?null:scores[0].label
+ }
+})(["explain","recall","undo","missing","other"],[["چرا",[91,-32,-32,-32,5]],["لطفا",[0,0,0,-2,3]],["داداش",[1,-31,0,-1,31]],["خب",[27,-1,1,-31,5]],["میشه",[-1,-1,0,-31,32]],["حالا",[28,0,0,-31,3]],["دلیلش",[125,-32,0,-31,-62]],["چی",[-63,31,-32,32,31]],["بود",[63,32,-32,-61,-3]],["از",[31,0,-29,-32,30]],["کجا",[31,0,-29,-32,30]],["فهمیدی",[93,0,0,0,-93]],["بر",[95,-32,0,-32,-31]],["چه",[-31,32,-32,32,-2]],["اساسی",[95,-32,0,-32,-31]],["چطور",[32,-32,0,0,0]],["به",[32,-32,0,0,0]],["این",[94,-64,-32,0,2]],["نتیجه",[64,-32,0,0,-32]],["رسیدی",[32,-32,0,0,0]],["دلیل",[64,-32,-32,-29,29]],["بیار",[64,-32,0,0,-32]],["مدرک",[63,-32,0,0,-32]],["داری",[32,62,0,0,-94]],["اینطوریه",[95,0,0,0,-95]],["چطوری",[32,0,0,0,-32]],["گرفتی",[32,0,0,0,-32]],["استدلالت",[125,-32,-32,0,-62]],["رو",[-32,29,32,32,-62]],["بگو",[62,31,-64,-63,34]],["جواب",[93,0,0,0,-93]],["چیه",[-1,0,0,0,1]],["با",[63,0,-32,0,-31]],["اثبات",[123,-32,-32,0,-60]],["کن",[29,30,-31,-31,3]],["گفتم",[-32,125,0,0,-93]],["فرض",[-32,63,0,-31,0]],["ها",[-32,126,0,-31,-63]],["چیزهایی",[-32,95,0,-32,-32]],["میدونی",[-32,64,0,-32,0]],["داده",[-32,32,0,0,0]],["نشون",[-32,32,0,0,0]],["بده",[-32,32,0,0,0]],["یادت",[0,94,0,-63,-32]],["مونده",[-32,63,0,1,-32]],["فرضیات",[-32,93,-31,0,-30]],["فهرست",[-32,93,-31,0,-30]],["بهت",[0,62,0,-31,-32]],["دادم",[0,62,0,-31,-32]],["قانون",[0,32,0,0,-32]],["بودن",[0,32,0,0,-32]],["اطلاعات",[-32,63,0,0,-31]],["مسئله",[-32,63,0,0,-31]],["هام",[0,64,-32,0,-32]],["مرور",[0,0,0,0,0]],["اطلاعاتی",[-32,62,0,1,-31]],["برگرد",[-32,0,95,0,-64]],["قبل",[0,0,0,0,0]],["تغییر",[-32,0,93,0,-61]],["آخر",[-32,0,95,-32,-32]],["لغو",[-94,0,61,-29,62]],["اصلاح",[0,0,63,-32,-32]],["برگردون",[-31,-32,95,-32,0]],["عقب",[-32,0,32,0,0]],["قبلی",[-31,-32,32,0,31]],["آخرین",[0,0,32,0,-32]],["بردار",[0,0,32,0,-32]],["برش",[-32,0,64,0,-32]],["گردون",[-32,0,64,0,-32]],["یه",[-64,0,64,-32,32]],["قدم",[0,0,64,0,-64]],["چیزی",[-64,0,-32,63,33]],["کمه",[-32,0,0,63,-31]],["کم",[0,-32,0,64,-32]],["داریم",[0,-32,0,64,-32]],["لازمه",[0,-94,0,126,-32]],["بدونی",[0,0,-32,64,-32]],["باید",[0,-32,-32,93,-29]],["بگم",[0,-32,0,61,-29]],["فرضی",[0,0,0,32,-32]],["نمیدونی",[0,-63,0,63,0]],["نیاز",[0,-62,0,94,-31]],["کدوم",[-32,-32,0,64,0]],["شرط",[-32,-32,0,64,0]],["سلام",[-32,-31,0,0,63]],["بارون",[-93,0,0,0,93]],["فیلم",[-28,0,0,-32,60]],["بساز",[-28,-32,0,-32,92]],["آهنگ",[0,-32,-125,0,157]],["ممنون",[-62,-32,0,0,93]],["خوبی",[-30,0,-32,-31,93]],["درباره",[0,-32,0,0,32]],["شهر",[0,-32,0,0,32]],["بلدی",[-32,-31,0,-31,94]],["داستان",[-32,0,0,0,32]],["کوتاه",[-32,0,0,0,32]],["بریم",[-32,0,-30,0,62]],["بعدی",[-32,0,-30,0,62]],["باران",[-31,0,-32,0,63]],["میاد",[-31,0,-32,0,63]],["هوا",[-63,0,0,0,63]],["سرده",[-63,0,0,0,63]],["مثال",[-31,0,0,0,31]],["بزن",[-31,0,0,0,31]],["ناراحتی",[-89,0,0,-32,121]],["اینجا",[-118,0,0,0,118]],["کی",[-32,-31,-32,0,94]],["جشن",[-62,0,0,-29,91]],["ساعت",[-63,0,0,0,63]],["چند",[-63,0,0,0,63]],["معنی",[-32,-63,0,0,95]],["خلاصه",[-30,-31,0,-31,92]],["بیا",[-32,0,0,0,32]],["گپ",[-32,0,0,0,32]],["بزنیم",[-32,0,0,0,32]],["روزی",[-30,-63,0,-31,124]],["بیشتر",[-63,0,0,0,63]],["شد",[-31,-30,0,-31,92]],["کاری",[0,-31,0,0,31]],["آماده",[-32,-30,0,0,61]],["است",[-32,-30,0,0,61]],["متن",[-30,-32,-32,0,94]],["بخون",[-30,-32,-32,0,94]],["اومدی",[-62,0,-29,-32,123]],["نمیخونی",[-92,-32,0,0,124]],["گفتی",[-32,-63,0,-32,127]]])})()
+if(typeof module!=="undefined")module.exports=DialogueAction
+
+;
+// Grounded implications in the current chat only. No code evaluation or external calls.
+const Inference=(()=>{
+ const action=typeof module==='undefined'?DialogueAction:require('./dialogue-action')
+ const clean=s=>s.normalize('NFKC').replace(/ي/g,'ی').replace(/ك/g,'ک').replace(/[\u064b-\u065fـ]/g,'').replace(/[‌\s]+/g,' ').trim().replace(/[؟?!،.]+$/,'').trim()
+ const result=(text,choices=[])=>({text,choices,options:[]})
+ const literal=s=>{
+  let text=clean(s).replace(/^آیا /,'').replace(/ (باشد|باشه|هست|است)$/,'').replace(/ (نباشد|نباشه)$/,' نیست')
+  text=text.replace(/ (می شه|میشه|بشه|بشود)$/, ' می شود').replace(/ (نمی شه|نمیشه|نشه|نشود)$/,' نمی شود')
+  const negative=/ (نیست|نشد|نمی شود)$/.test(text)
+  const name=text.replace(/ نیست$/,'').replace(/ نشد$/,' شد').replace(/ نمی شود$/,' می شود')
+  if(!name||name.length>100||/^(اگر|اگه|هر |هیچ |شاید |احتمال|نه |همه )| یا | مگر | به شرط | و | نباید | باید |[؟?]/.test(name))throw Error('هر شرط رو ساده بنویس. مثلاً «اگر هوا صاف باشد، آسمان روشن است».')
+  return {name,negative}
+ }
+ const key=p=>(p.negative?'-':'+')+p.name
+ const flip=p=>({...p,negative:!p.negative})
+ function parse(text){
+  const match=text.match(/^(?:اگر|اگه) (.+?)(?:[،,]\s*(?:پس |آنگاه )?| (?:پس|آنگاه|اون وقت) )(.+)$/)
+  if(!match)return {needs:[],fact:literal(text),text}
+  const needs=match[1].split(/ و /).map(literal)
+  if(needs.length>4)throw Error('تا چهار شرط رو با «و» کنار هم بنویس.')
+  return {needs,fact:literal(match[2]),text}
+ }
+ function solve(rows,goal){
+  const known=new Map()
+  for(let pass=0;pass<=rows.length;pass++){
+   let added=false
+   rows.forEach(({needs,fact},i)=>{
+    if(known.has(key(fact))||!needs.every(p=>known.has(key(p))))return
+    const proof=new Set()
+    for(const p of needs)for(const j of known.get(key(p)))proof.add(j)
+    proof.add(i);known.set(key(fact),proof);added=true
+   })
+   if(!added)break
+  }
+  const cite=proof=>[...proof].map(i=>'['+(i+1).toLocaleString('fa-IR')+'] '+rows[i].text).join('\n')
+  for(const {fact} of rows){
+   if(known.has(key(fact))&&known.has(key(flip(fact)))){
+    const proof=new Set([...known.get(key(fact)),...known.get(key(flip(fact)))])
+    return {state:'conflict',answer:'فرض‌ها دربارهٔ «'+fact.name+'» با هم تناقض دارن. اول یکی رو اصلاح کن.',proof: cite(proof)}
+   }
+  }
+  if(!goal)return {state:'ready',answer:'فرض‌ها رو گرفتم. حالا سؤالت رو بپرس.',proof: cite(rows.keys())}
+  for(const [p,yes] of [[goal,true],[flip(goal),false]]){
+   const proof=known.get(key(p))
+   if(proof)return {state:yes?'yes':'no',answer:yes?'بله، از این فرض‌ها می‌شه نتیجه گرفت.':'نه، خلافش از این فرض‌ها نتیجه می‌شه.',proof: cite(proof)}
+  }
+  const visited=new Set(),reasons=[]
+  function missing(p){
+   const k=key(p)
+   if(known.has(k)||visited.has(k))return
+   visited.add(k)
+   const rules=rows.filter(r=>key(r.fact)===k)
+   for(const rule of rules){
+    const unmet=rule.needs.filter(t=>!known.has(key(t)))
+    const desc=unmet.map(t=>t.name+(t.negative?' (منفی)':'')).join(' و ')
+    reasons.push('برای «'+p.name+'» هنوز «'+desc+'» ثابت نشده.')
+    unmet.forEach(missing)
+   }
+  }
+  missing(goal)
+  return {state:'unknown',answer:'با این اطلاعات نمی‌شه قطعی جواب داد.',proof:reasons.join('\n')||'برای این سؤال، نه خودش و نه خلافش از فرض‌ها به دست نمیاد.'}
+ }
+ function session(){
+  let rows=[],goal=null,history=[],last=null
+  function reset(){rows=[];goal=last=null;history=[]}
+  function reply(r,lead=''){
+   last=r
+   const choices=r.state==='ready'?['مرور فرض‌ها']:['از کجا فهمیدی؟','مرور فرض‌ها']
+   if(history.length)choices.push('برگرد به قبل')
+   return result(lead+r.answer+(r.state==='ready'?'':'\n'+r.proof),choices)
+  }
+  function turn(input){
+   const q=clean(input)
+   if(/^(لغو|از اول|بی خیال|فرض ها رو پاک کن|همه چی رو فراموش کن)$/.test(q)){reset();return null}
+   const start=/^(?:استدلال|مسئله|فرض ها|فرض کن)\s*[:：]/.test(q)||/^(?:اگر|اگه) .+[.؛\n].+[؟?]$/.test(input)
+   if(!rows.length&&!start)return null
+   try{
+    if(!start){
+     if(/^(متن|خلاصه کن|داستان|یاد بگیر|جستجو در متن)[:：]/.test(q)){reset();return null}
+     const update=q.match(/^(اصلاح|اضافه کن|فرض تازه|اگر به جاش|فرض موقت|اگه به جاش)\s*[:：]\s*(.+)$/)
+     if(update){
+      const next=parse(update[2]),temp=/موقت|جاش/.test(update[1])
+      let draft=rows.slice()
+      if(temp||update[1]==='اصلاح')draft=draft.filter(r=>Boolean(r.needs.length)!==Boolean(next.needs.length)||r.fact.name!==next.fact.name)
+      if(draft.length>=32)return result('این مسئله ۳۲ فرض داره. برای شروع دوباره بگو «از اول».')
+      draft.push(next)
+      const r=solve(draft,goal)
+      if(temp)return result('فقط با فرض موقت\n'+r.answer+'\n'+r.proof,['نتیجه اصلی'])
+      history.push(rows);if(history.length>8)history.shift()
+      rows=draft;return reply(r)
+     }
+     if(q==='نتیجه اصلی')return reply(solve(rows,goal))
+     const command=/(?:^| )(?:نیست|است|باشد|هست)$/.test(q)?null:action(q)
+     if(command==='recall')return result(rows.map((r,i)=>(i+1).toLocaleString('fa-IR')+' · '+r.text).join('\n'),['نتیجه اصلی'])
+     if(command==='undo'){
+      if(!history.length)return result('تغییر قبلی نداریم.')
+      rows=history.pop();return reply(solve(rows,goal))
+     }
+     if(command==='explain'||command==='missing')return result(last.proof,['مرور فرض‌ها'])
+     if(!/^آیا |^سؤال[:：]|^سوال[:：]/.test(q)){
+      if(!/[؟?]$/.test(input)||/ و | یا |^اگر |^اگه /.test(q))return null
+      const name=literal(q).name
+      if(!rows.some(r=>r.fact.name===name||r.needs.some(t=>t.name===name)))return null
+     }
+     const next=literal(q.replace(/^س[ؤو]ال[:：]\s*/,''));goal=next
+     return reply(solve(rows,goal))
+    }
+    const parts=input.replace(/^[^:：\n]{1,15}[:：]/,'').split(/\n|[؛;]|[.](?:\s+|$)/).map(s=>s.trim()).filter(Boolean)
+    const ask=parts.length&&(/^[آا]یا /.test(parts.at(-1))||/[؟?]$/.test(parts.at(-1)))?literal(parts.pop()):null
+    if(parts.some(x=>/[؟?]/.test(x)))return result('سؤال رو بعد از فرض‌ها در آخرین جمله بنویس.')
+    if(!parts.length||parts.length>32)return result('بین یک و ۳۲ جملهٔ کوتاه رو با نقطه جدا کن.')
+    const prepared=parts.map(s=>parse(clean(s)))
+    reset();rows=prepared;goal=ask
+    return reply(solve(rows,goal))
+   }catch(e){return result(e.message)}
+  }
+  return {turn,reset}
+ }
+ return {session}
+})()
+if(typeof module!=='undefined')module.exports=Inference
 
 ;
 // Decoder inference with a per-generation attention cache and no remote inference service.
@@ -3215,10 +3354,10 @@ for(const starter of document.querySelectorAll('[data-start]'))starter.onclick=(
 };
 $('newChat').onclick=()=>{show('home');$('freshTalk').click()};
 
-const writer=PersianCore.session();
+const writer=PersianCore.session(),inference=Inference.session();
 let generation=0;
 function clearTalk(keep=true){
- generation++;writer.reset();
+ generation++;writer.reset();inference.reset();
  clearEar(keep);
  companion.reset();briefs.reset();workshop.reset();nextPicture=nextFilm=null;talk.reset();$('chatter').hidden=true;$('exchanges').replaceChildren();
  $('idea').value='';quick.hidden=true;quick.replaceChildren()
@@ -3339,6 +3478,11 @@ $('send').onclick=()=>{
   briefs.reset();talk.interrupt();
   if(practice.saved)updateEar();
   return respond(q,practice)
+ }
+ const proof=inference.turn(q);
+ if(proof){
+  writer.reset();briefs.reset();talk.interrupt();companion.reset();workshop.reset();
+  return respond(q,proof)
  }
  const draft=writer.turn(q);
  if(draft){
