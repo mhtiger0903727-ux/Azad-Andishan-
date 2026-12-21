@@ -230,3 +230,10 @@ console.log('Lesson persistence: opt-in, account separation, text only, edits, c
  check.equal(s.turn('متن: یه آهنگ بساز'),null)
  console.log('Persian follow-up and revision tests passed')
 }
+;{
+ const check=require('node:assert/strict'),w=require('../ai/workshop').session()
+ w.answer('متن: فردا مدرسه تعطیل است. کلاس ریاضی برگزار نمی‌شود.')
+ check.match(w.answer('این متن رو خلاصه کن').text,/مدرسه|ریاضی/)
+ check.match(w.answer('داداش ریتم چیه؟').text,/سکوت/)
+ check.equal(require('../ai/brief').parse('خلاصه کن یه آهنگ شاد بساز'),null)
+}

@@ -21,6 +21,7 @@ const CreativeBrief=(()=>{
   return out.join(' ').replace(/نیم دقیقه/g,'30 ثانیه').replace(/(\d+) دقیقه و نیم/g,(_,m)=>(60*m+30)+' ثانیه')
  }
  function parse(input,previous){
+  if(/^(?:خلاصه کن|رسمی کن|خودمونی کن|اینو بخون|این متن رو بخون|تیتر بزن|نکات کلیدی)[ ،:：\n]|[، ](?:خلاصه کن|رسمیش کن|خودمونیش کن)[.؟!]*$/.test(input))return null
   const q=normalize(input)
   if(/زیرنویس|هماهنگ|چگونه|آموزش|یادم بده|نساز|نمی ?خوام|چطور|چجوری|عکس|تصویر|ویرایش|تغییر صدا|دانلود/.test(q))return null
   const film=/فیلم|کلیپ|وید[یئ]و/.test(q), music=/موسیقی|موزیک|آهنگ/.test(q)

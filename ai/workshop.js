@@ -70,11 +70,13 @@ const Workshop=(()=>{
    const request=q.replace(/^(?:(?:داداش|رفیق|لطفا[ً]?|میشه|می‌شه)[ ،]+)+/,'')
    const inline=request.match(/^(خلاصه کن|رسمی کن|خودمونی کن|اینو بخون|این متن رو بخون|نکات کلیدی|تیتر بزن)[ ،]+(.+)$/s)
    const suffix=request.match(/^(.+?)[،.\s]+(?:اینو |این رو |رو )?(خلاصه کن|رسمیش کن|خودمونیش کن|رسمی کن|خودمونی کن)[.؟!]*$/s)
-   const parts=request.match(/^([^:\n：]{1,90})[:：\n]+([\s\S]*)$/)||inline||(suffix&&[null,suffix[2],suffix[1]])
+   const refersBack=suffix&&/^(این|اون|همین|همون|اینو|اونو)( (متن|پیام|مطلب|نوشته|جواب))?$/.test(clean(suffix[1]))
+   const parts=request.match(/^([^:\n：]{1,90})[:：\n]+([\s\S]*)$/)||inline||(suffix&&[null,suffix[2],refersBack?'':suffix[1]])
    const cmd=clean(parts?parts[1]:request)
    let task=predict(cmd),body=parts?.[2].trim()
    if(!parts&&/چیست|چیه|یعنی چی|توضیح بده/.test(text)){
-    const k=knowledge.find(([name])=>[name+' چیه',name+' یعنی چی',name+' چیست',name+' رو توضیح بده','درباره '+name+' توضیح بده'].includes(text))
+    const question=clean(request)
+    const k=knowledge.find(([name])=>[name+' چیه',name+' یعنی چی',name+' چیست',name+' رو توضیح بده','درباره '+name+' توضیح بده'].includes(question))
     if(k){reset();topic=k;return reply(k[1],['مثال بزن'])}
    }
    if(topic&&task==='example')return reply(topic[2])
