@@ -1,6 +1,6 @@
 'use strict';
 // Only public files fetched at install without cookies. Never cache runtime responses.
-const cacheName='azad-offline-v13';
+const cacheName='azad-offline-v14';
 const absolute=path=>new URL(path,self.registration.scope).href;
 const shell=absolute('./index.html'),light=absolute('./light.html');
 const studio=absolute('./ai/index.html');
@@ -59,7 +59,7 @@ self.addEventListener('fetch',event=>{
  url.hash='';
  if(req.mode==='navigate'){
   const home=url.href===absolute('./')||url.href===shell||url.href===shell+'?retry=1'||url.href===shell+'?start=8';
-  const isStudio=url.href===absolute('./ai/')||url.href===studio||url.href===studio+'?open=9'||url.href===studio+'?open=10'||url.href===studio+'?open=12';
+  const isStudio=url.href===absolute('./ai/')||url.href===studio||url.href===studio+'?open=9'||url.href===studio+'?open=10'||url.href===studio+'?open=12'||url.href===studio+'?open=14';
   event.respondWith(load(event,home?shell:isStudio?studio:url.href===light?light:null))
  }else if(assets.includes(url.href))event.respondWith(load(event,url.href))
 });

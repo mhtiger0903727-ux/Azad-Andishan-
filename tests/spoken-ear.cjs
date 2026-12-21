@@ -237,3 +237,19 @@ console.log('Lesson persistence: opt-in, account separation, text only, edits, c
  check.match(w.answer('داداش ریتم چیه؟').text,/سکوت/)
  check.equal(require('../ai/brief').parse('خلاصه کن یه آهنگ شاد بساز'),null)
 }
+;{
+ const check=require('node:assert/strict'),w=require('../ai/workshop').session()
+ check.match(w.answer('برام دعوت‌نامه اداری تهیه کن').text,/مراسم/)
+ const formal=w.answer('جشن افتتاحیه، ساعت ۱۷:۳۰ در رشت').text
+ check.match(formal,/از شما دعوت/)
+ check.match(formal,/۱۷:۳۰ در رشت/)
+ check.match(w.answer('خودمونی‌تر باشه').text,/رفیق/)
+ w.reset()
+ check.match(w.answer('برای من یه چکیده بنویس').text,/متن رو بفرست/)
+ check.equal(w.answer('لغو'),null)
+ check.equal(w.answer('سلام'),null)
+ check.equal(w.answer('اصلا خلاصه نکن'),null)
+ check.equal(w.answer('ترانه بخون'),null)
+ check.equal(w.answer('یه متن تشکر رسمی بنویس: حمایت از گروه موسیقی').operation,'thanks')
+ require('./spoken-intents.cjs')
+}

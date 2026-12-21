@@ -27,8 +27,39 @@ const Workshop=(()=>{
  const weight=w=>1+Math.log((docs.length+1)/(1+(df.get(w)||0)))
  const norm=set=>Math.sqrt([...set].reduce((a,w)=>a+weight(w),0))
  for(const d of docs)d.norm=norm(d.words)
- function predict(s){
-  if(!s||s.length>90||/نکن|نویسنده|ننویس|نگو|نمی ?خوام/.test(s))return ''
+ // Recognize a writing operation independently of its register or word order.
+ const exact=new Map(Object.entries(examples).flatMap(([task,forms])=>forms.map(form=>[clean(form),task])))
+ const compose=[
+  ['invite',/(?:^| )دعوت(?:نامه|ی|ش)?(?: |$)/],
+  ['thanks',/(?:^| )(?:تشکر|قدردانی|سپاس)(?:نامه|گزاری|گزارى|ی)?(?: |$)/],
+  ['announce',/اطلاعیه|اعلامیه|اطلاع ?رسانی/]
+ ]
+ const operations=[
+  ['summary',/خلاصه|چکیده|لب (?:کلام|مطلب)|اصل (?:مطلب|حرف)|کوتاه(?: ?تر)?(?:ش|شو)? (?:کن|بگو|بنویس)/],
+  ['points',/نکته|نکات|(?:موارد|موضوع|مورد|بخش) ?(?:ها[یی]?|های)? (?:مهم|کلیدی|اصلی)/],
+  ['title',/تیتر|عنوان|(?:^| )اسم .*(?:نوشته|مقاله|مطلب|گزارش|متن)/],
+  ['source',/(?:بخون|بخوان|مطالعه کن)/]
+ ]
+ const tones=[
+  ['casual',/خودمونی|خودمانی|صمیمی|صمیمانه|محاوره|عامیانه|دوستانه|راحت ?تر|غیر ?رسمی/],
+  ['formal',/(?:^| )(?:رسمی|اداری)/]
+ ]
+ function predict(input){
+  if(!input||input.length>120)return ''
+  const s=clean(input).replace(/[،,؛]+/g,' ').replace(/\s+/g,' ').trim()
+  if(!s||/نکن|نویسنده|ننویس|نگو|نمی ?خوا|نساز|نخون|نخوان|نباش|ندهید|لازم نیست|بی خیال|چطور|چجور|یعنی چی|چیست|^(?:فرق|تفاوت|چرا|تعریف|منظور از|آموزش) /.test(s))return ''
+  if(/چیه$/.test(s)&&!/(?:نکات|نکته|اصل (?:حرف|مطلب)).*چیه$/.test(s))return ''
+  if(exact.has(s))return exact.get(s)
+  if(/آهنگ|موزیک|موسیقی|صدا|ترانه|بخون و ضبط|ویدیو|فیلم|حساب کن/.test(s))return ''
+  const action=/بنویس|نوشتن|بگو|بده|بدی|می ?خو|آماده|تهیه|بساز|درست کن|کن(?:ی|ید|ش)?(?: |$)|می ?کنی|پیشنهاد|بذار|بزن|انتخاب|بخون|بخوان|بشه|باشه|بیار|دربیار|چی(?:ه| باشه)|بازنویسی/
+  if(action.test(s)){
+   for(const group of [compose,operations,tones]){
+    const matches=group.filter(([,test])=>test.test(s.replace(/غیر ?رسمی/g,'خودمانی')))
+    if(matches.length>1)return ''
+    if(matches.length)return matches[0][0]
+   }
+  }
+  if(/چیه|کجاست|کیه|[؟?]/.test(input))return ''
   const x=features(s),size=norm(x),scores={}
   for(const d of docs){
    let n=0
@@ -61,17 +92,17 @@ const Workshop=(()=>{
  }
  function session(){
   const chat=reader.dialogue()
-  let kind='',raw='',last='',topic=null,waiting=''
-  function reset(){kind=raw=last=waiting='';topic=null;chat.reset()}
+  let pendingTone='',kind='',raw='',last='',topic=null,waiting=''
+  function reset(){pendingTone=kind=raw=last=waiting='';topic=null;chat.reset()}
   function answer(q){
    const text=clean(q)
    if(/^(لغو|بی خیال|ولش کن|گفت وگوی تازه|همه چی رو فراموش کن|پاک کن|از اول)$/.test(text)){reset();return null}
-   const reply=(text,choices=[])=>({text,choices,options:[]})
+   const reply=(text,choices=[])=>({text,choices,options:[],operation:task})
    const request=q.replace(/^(?:(?:داداش|رفیق|لطفا[ً]?|میشه|می‌شه)[ ،]+)+/,'')
    const inline=request.match(/^(خلاصه کن|رسمی کن|خودمونی کن|اینو بخون|این متن رو بخون|نکات کلیدی|تیتر بزن)[ ،]+(.+)$/s)
    const suffix=request.match(/^(.+?)[،.\s]+(?:اینو |این رو |رو )?(خلاصه کن|رسمیش کن|خودمونیش کن|رسمی کن|خودمونی کن)[.؟!]*$/s)
    const refersBack=suffix&&/^(این|اون|همین|همون|اینو|اونو)( (متن|پیام|مطلب|نوشته|جواب))?$/.test(clean(suffix[1]))
-   const parts=request.match(/^([^:\n：]{1,90})[:：\n]+([\s\S]*)$/)||inline||(suffix&&[null,suffix[2],refersBack?'':suffix[1]])
+   const parts=request.match(/^([^:\n：]{1,90})[:：\n]+([\s\S]*)$/)||(inline&&!/^(لطفا|برام|برای من)$/.test(clean(inline[2]))&&inline)||(suffix&&[null,suffix[2],refersBack?'':suffix[1]])
    const cmd=clean(parts?parts[1]:request)
    let task=predict(cmd),body=parts?.[2].trim()
    if(!parts&&/چیست|چیه|یعنی چی|توضیح بده/.test(text)){
@@ -81,17 +112,22 @@ const Workshop=(()=>{
    }
    if(topic&&task==='example')return reply(topic[2])
    if(task==='example')return null
-   if(waiting&&!parts&&!task){
-    if(/^(لغو|بی خیال|ولش کن|گفت وگوی تازه|سلام)$/.test(text)){reset();return null}
-    task=waiting;body=q.trim()
+   let register=tones.find(([,pattern])=>pattern.test(cmd))?.[0]
+   if(waiting&&!task){
+    if(/^(لغو|بی خیال|ولش کن|گفت وگوی تازه|سلام|ممنون|خداحافظ)$/.test(text)){reset();return null}
+    task=waiting;register=pendingTone;body=q.trim()
    }
    if(!task&&raw&&!parts&&(/^(طبق متن|بر اساس متن|کجا|چه روزی|چرا|چه کسی|کی |چقدر|ساعت چند)/.test(text)||q.endsWith('؟')||q.endsWith('?'))){
     const hits=chat.turn(raw,q.replace(/^(طبق متن|بر اساس متن)[ ،]+/,'')).hits.slice(0,2)
     return reply(hits.length?hits.map(x=>'[جملهٔ '+x.index.toLocaleString('fa-IR')+'] '+x.sentence).join('\n'):'توی متن برای این سؤال مدرک کافی پیدا نکردم.',['نکات کلیدی'])
    }
-   if(!task||(!parts&&!raw&&!waiting&&!Object.values(examples).some(list=>list.includes(cmd))))return null
+   if(!task)return null
    if(body){reset();raw=body}
-   if(!raw){waiting=task;return reply('متن یا موضوع رو توی پیام بعدی بفرست. برای انصراف بگو «لغو».')}
+   if(!raw){
+    waiting=task;pendingTone=register
+    const prompt={source:'متن رو بفرست تا بخونم و به سؤال‌هات جواب بدم.',title:'متنی که براش تیتر می‌خوای رو بفرست.',summary:'متن رو بفرست تا خلاصه‌اش کنم.',points:'متن رو بفرست تا نکته‌های مهمش رو جدا کنم.',formal:'پیامت رو بفرست تا رسمی‌ترش کنم.',casual:'پیامت رو بفرست تا خودمونی‌ترش کنم.',invite:'برای چه مراسمی دعوت‌نامه بنویسم؟ زمان و مکان رو هم اگه داری بگو.',announce:'چه خبری رو می‌خوای اعلام کنی؟',thanks:'بابت چی می‌خوای تشکر کنی؟'}
+    return reply(prompt[task]+' برای انصراف بگو «لغو».')
+   }
    waiting='';topic=null
    if(task==='source')return reply('خوندمش. دربارهٔ همین متن سؤال بپرس یا یکی از این‌ها رو انتخاب کن.',['خلاصه کن','نکات کلیدی','تیتر بزن'])
    if(!['formal','casual'].includes(task))kind=task
@@ -115,6 +151,9 @@ const Workshop=(()=>{
    else if(task==='thanks')last='از شما بابت '+line+' صمیمانه سپاسگزارم. همراهی شما برای من ارزشمند است.'
    else if(task==='announce')last='اطلاعیه\n'+line+'‌.\nلطفاً این خبر را به افرادی که به آن نیاز دارند هم برسانید.'
    else return null
+   if(['thanks','announce','invite'].includes(task)){
+    if(register)return {...answer(register==='formal'?'رسمی کن':'خودمونی کن'),operation:task}
+   }
    return reply(last||'متن قابل خوندن پیدا نکردم.',task==='formal'?['خودمونی ترش کن']:['رسمی ترش کن','تیتر بزن'])
   }
   return {answer,reset}

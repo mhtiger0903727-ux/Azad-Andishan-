@@ -580,6 +580,11 @@ with sync_playwright() as pw:
     print('Lesson browser persistence, account isolation, edits, cancelled clear and deletion passed')
     page.click('#earPanel summary')
     page.click('#newChat')
+    assert 'مراسم' in lesson_message('برام دعوت‌نامه اداری تهیه کن')
+    invitation=lesson_message('جشن افتتاحیه، ساعت ۱۷:۳۰ در رشت')
+    assert 'از شما دعوت' in invitation and '۱۷:۳۰' in invitation
+    assert 'رفیق' in lesson_message('لطفاً خودمونی‌تر باشه')
+    page.click('#newChat')
     lesson_message('متن: کنسرت در رشت برگزار می‌شود. کنسرت روز جمعه شروع می‌شود.')
     assert 'رشت' in lesson_message('کنسرت کجاست؟')
     assert 'جمعه' in lesson_message('چه روزی؟')
