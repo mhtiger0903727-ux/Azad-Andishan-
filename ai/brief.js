@@ -58,7 +58,7 @@ const CreativeBrief=(()=>{
   const forest=/بدون درخت|بدون جنگل/.test(q)?' بدون درخت':/جنگل/.test(q)?' با جنگل':old?.forest??''
   const shots=modes.map((t,i)=>[Math.floor(seconds/modes.length)+(i<seconds%modes.length?1:0),t+weather+forest])
   const text='طرح فیلم منظره · '+fa(seconds)+' ثانیه · '+({portrait:'عمودی',wide:'افقی',square:'مربع'})[shape]+'\n'+shots.map(([n,s])=>fa(n)+' ثانیه · '+s).join('\n')+'\n'+(silent?'بی‌صدا':'صدای طبیعت'+(noMusic?'':' و موسیقی '+mood))+'\nبعد از بازبینی، «ضبط فیلم» رو بزن.'
-  return {type:'video',seconds,shape,shots,text,style,silent,noMusic,modes,weather,forest}
+  return {type:'video',seconds,shape,shots,text,style,silent,noMusic,modes,weather,forest,lines:old?.lines}
  }
  function session(){
   let history=[]

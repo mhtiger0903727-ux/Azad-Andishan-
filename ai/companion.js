@@ -38,6 +38,10 @@ const Companion=(()=>{
  function session(){
   let song='',second=false,feeling='',word=null,hook=''
   function reset(){song=feeling=hook='';second=false;word=null}
+  function lines(){
+   const [,a,b,c,d,e,f]=verses[song]
+   return [...(second?[c,d]:[a,b]),hook||e,f].join('\n').replaceAll(' / ','\n').split(/\r?\n/).map(x=>x.trim()).filter(Boolean)
+  }
   function verse(){
    const [title,a,b,c,d,e,f]=verses[song]
    return reply('«'+title+'»\n'+(second?'بند دوم':'بند اول')+'\n'+[...(second?[c,d]:[a,b]),'','ترجیع‌بند',hook||e,f].join('\n').replaceAll(' / ','\n'),[second?'بند اول':'بند دوم','براش آهنگ بساز','براش کلیپ بساز','طرح کاور منظره'])
@@ -48,14 +52,14 @@ const Companion=(()=>{
    if(/^(?:لغو|بی خیال|از اول|گفت وگوی تازه|همه چی رو فراموش کن)$/.test(q)){reset();return null}
    if(song){
     if(/^ترجیع بند من[:：]/.test(q)){
-     if(!body||body.length>200)return reply('بعد از «ترجیع‌بند من:» یک یا دو خط تا ۲۰۰ حرف بنویس.')
+     if(!body||body.length>200||body.split('\n').length>2||body.split('\n').some(x=>x.length>100))return reply('بعد از «ترجیع‌بند من:» یک یا دو خط تا ۲۰۰ حرف بنویس.')
      hook=body;return verse()
     }
     if(/^بند (اول|دوم)( رو بگو)?$/.test(q)){second=q.includes('دوم');return verse()}
     const happy=['bright','mother'].includes(song)
     const scene=happy?'از صبح تا غروب با جنگل':song==='rain'?'از غروب بارونی تا شب با جنگل':'از غروب تا شب'
     if(q==='براش آهنگ بساز')return {prompt:'یه آهنگ پاپ '+(happy?'شاد با تمپو ۱۱۲':'غمگین با تمپو ۷۶')+' بی‌کلام ۳۰ ثانیه‌ای بساز'}
-    if(q==='براش کلیپ بساز')return {prompt:'یه فیلم عمودی ۳۰ ثانیه‌ای '+scene+(happy?' شاد':'')+' بساز'}
+    if(q==='براش کلیپ بساز')return {lines:lines(),prompt:'یه فیلم عمودی ۳۰ ثانیه‌ای '+scene+(happy?' شاد':'')+' بساز'}
     if(q==='طرح کاور منظره')return picture(happy?'روز با جنگل':song==='rain'?'غروب بارانی با جنگل':'شب مهتابی')
    }
    if(word&&q==='مثال انگلیسی')return reply(word[3]+'\n'+word[4])
@@ -99,7 +103,7 @@ const Companion=(()=>{
    if((label==='lyrics'||/ترانه|شعر|متن آهنگ/.test(head))&&/شعر|ترانه|متن آهنگ|ترجیع بند/.test(head)&&/بنویس|بگو|بساز|میخوام|می خوام|بسرای/.test(head)){
     reset()
     song=/مادر|مامان/.test(q)?'mother':/شاد|امید|عشق تازه/.test(q)?'bright':/باران|بارون|بارونی/.test(q)?'rain':/شب|غم|دلتنگ|تنها|جدایی/.test(q)?'night':''
-    if(song&&input.includes(':')&&body.length<=200)hook=body
+    if(song&&input.includes(':')&&body.length<=100)hook=body
     return song?verse():reply('برای پیش‌نویس ترانه یکی از این چهار فضا رو انتخاب کن.',['ترانه بارونی بنویس','شعر برای مادر بگو','ترانه شاد بساز','شعر دلتنگی بگو'])
    }
    if(label==='picture'&&!/فیلم|کلیپ|ویدیو|آدم|چهره|شخص|ماشین/.test(q)&&/عکس|تصویر|منظره/.test(q)&&/جنگل|طبیعت|غروب|بارون|باران|برف|شب/.test(q)){
@@ -110,6 +114,15 @@ const Companion=(()=>{
   function picture(prompt){return reply('پیشنهاد برای تصویر منظره\n'+prompt,[],{picture:prompt})}
   return {turn,reset}
  }
- return {session}
+ // Spread captions evenly with a short lead-in. These are editable estimates.
+ function captions(lines,seconds){
+  if(!lines?.length||seconds>59999999||seconds<lines.length)return ''
+  return lines.map((line,i)=>{
+   const cs=Math.floor(seconds*100*(i+.35)/lines.length)
+   const pad=n=>String(n).padStart(2,'0')
+   return '['+pad(Math.floor(cs/6000))+':'+pad(Math.floor(cs/100)%60)+'.'+pad(cs%100)+'] '+line
+  }).join('\n')
+ }
+ return {session,captions}
 })()
 if(typeof module!=='undefined')module.exports=Companion

@@ -67,6 +67,12 @@ function prepareFilm(doc,plan){
  if(!field('modelBox').hidden)field('quickStart').click();
  if(!field('modelBox').hidden){tell('فیلم‌ساز آماده نشد.');return}
  if(field('story').checked&&!confirm('فهرست صحنه‌های قبلی جایگزین بشه؟'))return;
+ const captions=Companion.captions(plan.lines,plan.seconds);
+ if(captions&&field('lyricText').value.trim()&&field('lyricText').value!==captions&&!confirm('زیرنویس فعلی با ترانهٔ جدید جایگزین بشه؟'))return;
+ if(captions){
+  field('lyricText').value=captions;
+  field('lyricText').dispatchEvent(new Event('input'));
+ }
  field('prompt').value=plan.shots[0][1];field('apply').click();
  field('sceneList').value=plan.shots.map(([n,t])=>n+' | '+t).join('\n');
  field('untilStop').checked=false;field('duration').value=plan.seconds;
@@ -294,7 +300,9 @@ $('send').onclick=()=>{
  const plan=briefs.turn(extra?.prompt||q);
  if(plan){
   talk.interrupt();workshop.reset();
-  return respond(q,plan.error?{text:plan.error,options:[]}:{text:plan.text,options:[],choices:plan.choices,plan})
+  if(extra?.lines&&plan.type==='video')plan.lines=extra.lines;
+  const note=plan.lines?(Companion.captions(plan.lines,plan.seconds)?'\nزیرنویس این بند و ترجیع‌بند با زمان‌بندی تقریبی اضافه می‌شه. قبل از ضبط می‌تونی زمان‌ها رو عوض کنی.':'\nاین مدت برای زیرنویس خودکار مناسب نیست.'):'';
+  return respond(q,plan.error?{text:plan.error,options:[]}:{text:plan.text+note,options:[],choices:plan.choices,plan})
  }
  const writing=workshop.answer(q);
  if(writing){talk.interrupt();return respond(q,writing)}

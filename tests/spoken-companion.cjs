@@ -49,3 +49,17 @@ assert.ok(!lessons.lookup('اسم آلبوم'))
 lessons.turn('آره')
 assert.equal(lessons.turn('اسم آلبوم').text,'کوه عشق')
 console.log('Companion creative, clock, dialogue, search, lessons, JSON and bilingual tools passed')
+const companion=require('../ai/companion'),timeline=require('../training/landscape-clip')
+const song=companion.session()
+song.turn('ترانه بارونی بنویس')
+const clip=song.turn('براش کلیپ بساز')
+const first=briefs.turn(clip.prompt)
+first.lines=clip.lines
+const longer=briefs.turn('ده ثانیه بیشتر')
+assert.equal(longer.seconds,40)
+for(const plan of [first,longer]){
+ const cues=timeline.cues(companion.captions(plan.lines,plan.seconds),plan.seconds)
+ assert.deepEqual(cues.map(x=>x.text),clip.lines)
+ assert.equal(cues.length,8)
+}
+assert.equal(companion.captions(clip.lines,2),'')

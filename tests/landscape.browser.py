@@ -642,6 +642,13 @@ with sync_playwright() as pw:
     assert 'بند دوم' in lesson_message('بند دوم')
     assert '۷۶ ضرب' in lesson_message('براش آهنگ بساز')
     assert '۳۰ ثانیه' in lesson_message('براش کلیپ بساز')
+    page.once('dialog',lambda dialog:dialog.accept())
+    page.locator('#exchanges [data-plan=video]').last.click(timeout=5000)
+    assert 'هر بار بارون' in scene.locator('#lyricText').input_value()
+    assert not scene.locator('#cueError').inner_text()
+    with page.expect_download() as exported_text:scene.locator('#saveCues').click(timeout=5000)
+    assert len(exported_text.value.path().read_text().splitlines())==8
+    page.click('#dock [data-page=home]')
     lesson_message('طرح کاور منظره')
     page.click('#exchanges [data-plan=image]',timeout=6000)
     assert scene.locator('#weather').input_value()=='rain'
