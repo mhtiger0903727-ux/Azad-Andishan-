@@ -587,7 +587,10 @@ with sync_playwright() as pw:
     page.click('#newChat')
     page.click('#starters [data-start*="پاپ"]')
     page.click('#send')
-    page.click('#exchanges [data-plan=music]',timeout=5000)
+    page.click('#exchanges [data-quick-answer]:has-text("ده ضرب تندتر")',timeout=5000)
+    assert '۱۲۰ ضرب' in page.locator('#exchanges div:last-child p:last-of-type').inner_text()
+    assert '۱۱۰ ضرب' in lesson_message('برگرد به قبلی')
+    page.locator('#exchanges [data-plan=music]').last.click(timeout=5000)
     assert page.input_value('#localBpm')=='110' and page.input_value('#localSeconds')=='20' and page.is_checked('#localDrums')
     page.click('#localMusic')
     with page.expect_download() as exported:page.click('#result a')
@@ -596,10 +599,11 @@ with sync_playwright() as pw:
     page.click('#newChat')
     page.click('#starters [data-start*="عمودی"]')
     page.click('#send')
-    page.click('#exchanges [data-plan=video]',timeout=5000)
+    assert '۲۵ ثانیه' in lesson_message('ده ثانیه بیشتر')
+    page.locator('#exchanges [data-plan=video]').last.click(timeout=5000)
     scene=page.frame_locator('#scene')
     scene.locator('#story').wait_for(state='visible',timeout=8000)
-    assert '2 صحنه' in scene.locator('#storyHint').inner_text() and scene.locator('#frameShape').input_value()=='portrait'
+    assert '2 صحنه · 25 ثانیه' in scene.locator('#storyHint').inner_text() and scene.locator('#frameShape').input_value()=='portrait'
     assert page.evaluate('document.documentElement.scrollWidth<=360')
     print('Workshop reading, tone, mobile WAV and film handoff passed')
     import os

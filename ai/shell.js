@@ -151,7 +151,7 @@ $('tools').addEventListener('click',e=>{
  show('work');
  if(idea)$(mode==='numbers'?'numberQuestion':'prompt').value=idea
 });
-const quick=$('quickReply'),talk=StudioAssistant.dialogue(),workshop=Workshop.session();
+const quick=$('quickReply'),talk=StudioAssistant.dialogue(),workshop=Workshop.session(),briefs=CreativeBrief.session();
 for(const starter of document.querySelectorAll('[data-start]'))starter.onclick=()=>{
  const field=$('idea');
  if(!field.value.trim())field.value=starter.dataset.start;
@@ -162,7 +162,7 @@ $('newChat').onclick=()=>{show('home');$('freshTalk').click()};
 
 function clearTalk(keep=true){
  clearEar(keep);
- workshop.reset();nextFilm=null;talk.reset();$('chatter').hidden=true;$('exchanges').replaceChildren();
+ briefs.reset();workshop.reset();nextFilm=null;talk.reset();$('chatter').hidden=true;$('exchanges').replaceChildren();
  $('idea').value='';quick.hidden=true;quick.replaceChildren()
 }
 $('freshTalk').onclick=()=>{clearTalk();$('idea').focus()};
@@ -264,17 +264,17 @@ $('send').onclick=()=>{
  if(!q){$('idea').focus();return}
  const practice=lessons.turn(q);
  if(practice){
-  talk.interrupt();
+  briefs.reset();talk.interrupt();
   if(practice.saved)updateEar();
   return respond(q,practice)
  }
- const writing=workshop.answer(q);
- if(writing){talk.interrupt();return respond(q,writing)}
- const plan=CreativeBrief.parse(q);
+ const plan=briefs.turn(q);
  if(plan){
   talk.interrupt();workshop.reset();
-  return respond(q,plan.error?{text:plan.error,options:[]}:{text:plan.text,options:[],plan})
+  return respond(q,plan.error?{text:plan.error,options:[]}:{text:plan.text,options:[],choices:plan.choices,plan})
  }
+ const writing=workshop.answer(q);
+ if(writing){talk.interrupt();return respond(q,writing)}
  const {intent,answer,greet,candidates,suggestion}=StudioAssistant.route(q);
  const response=intent==='calculation'?null:talk.answer(q);
  if(response)return respond(q,response);
