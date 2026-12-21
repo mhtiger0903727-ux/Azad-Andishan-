@@ -174,7 +174,10 @@ for(const starter of document.querySelectorAll('[data-start]'))starter.onclick=(
 };
 $('newChat').onclick=()=>{show('home');$('freshTalk').click()};
 
+const writer=PersianCore.session();
+let generation=0;
 function clearTalk(keep=true){
+ generation++;writer.reset();
  clearEar(keep);
  companion.reset();briefs.reset();workshop.reset();nextPicture=nextFilm=null;talk.reset();$('chatter').hidden=true;$('exchanges').replaceChildren();
  $('idea').value='';quick.hidden=true;quick.replaceChildren()
@@ -289,11 +292,26 @@ $('idea').onkeydown=e=>{
 $('send').onclick=()=>{
  const q=$('idea').value.trim();
  if(!q){$('idea').focus();return}
+ const turnId=++generation;
  const practice=lessons.turn(q);
  if(practice){
   briefs.reset();talk.interrupt();
   if(practice.saved)updateEar();
   return respond(q,practice)
+ }
+ const draft=writer.turn(q);
+ if(draft){
+  talk.interrupt();briefs.reset();companion.reset();workshop.reset();
+  reply('در حال نوشتن روی دستگاه…',[]);
+  PersianCore.write(draft).then(answer=>{
+   if(turnId!==generation)return;
+   const pending=$('idea').value;
+   respond(q,answer);
+   if(pending.trim()!==q)$('idea').value=pending;
+  }).catch(()=>{
+   if(turnId===generation)reply('مدل نوشتن روی این دستگاه آماده نشد. اتصال رو بررسی کن و دوباره بفرست. ابزارهای دیگه فعّالن.',[])
+  });
+  return
  }
  const extra=companion.turn(q,workshop.source());
  if(extra&&!extra.prompt){talk.interrupt();briefs.reset();return respond(q,extra)}

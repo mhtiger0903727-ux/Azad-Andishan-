@@ -84,14 +84,15 @@ new Script(sw).runInNewContext({
  addEventListener:(name,fn)=>events[name]=fn}
 });
 for(const phase of ['install','activate'])await new Promise((resolve,reject)=>events[phase]({waitUntil:p=>p.then(resolve,reject)}));
-assert.equal(copies.size,5);
+assert.equal(copies.size,6);
 function request(path,mode='navigate',method='GET',preloadResponse){
  let answer;
  events.fetch({request:{url:new URL(path,scope).href,method,mode},preloadResponse,respondWith:p=>answer=p});
  return answer
 }
 assert.equal(await (await request('/')).text(),'static '+scope+'index.html');
-for(const path of ['/ai/','/ai/index.html','/ai/index.html?open=9']){
+assert.equal(await (await request('/ai/fa-core-v1.json','cors')).text(),'static '+scope+'ai/fa-core-v1.json');
+for(const path of ['/ai/index.html?open=20','/ai/','/ai/index.html','/ai/index.html?open=9']){
  assert.equal(await (await request(path)).text(),'static '+scope+'ai/index.html')
 }
 assert.equal(await (await request('/ai/?private=1')).text(),'offline');

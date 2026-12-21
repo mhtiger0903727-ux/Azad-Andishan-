@@ -262,3 +262,4 @@ console.log('Lesson persistence: opt-in, account separation, text only, edits, c
  check.equal(w.answer('رسمی نه، صمیمی بنویس').operation,'casual')
 }
 ;require('./spoken-companion.cjs')
+;require('./spoken-core.cjs')

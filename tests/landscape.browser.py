@@ -99,7 +99,7 @@ with sync_playwright() as pw:
     # Serve local Studio files under a test origin, with all remote services unavailable.
     def local(route):
         name=route.request.url.split('?')[0].split('/')[-1]
-        if name in ['film.html','index.html']:
+        if name in ['film.html','index.html','fa-core-v1.json']:
             route.fulfill(path=Path.cwd()/'ai'/name)
         else:route.abort()
     page.route('**/*',local)
@@ -662,6 +662,16 @@ with sync_playwright() as pw:
     page.click('[data-correct-lesson]',timeout=5000)
     assert page.input_value('#lessonText')=='کوه عشق'
     assert page.evaluate('document.documentElement.scrollWidth<=360')
+    page.click('#newChat')
+    page.click('#starters [data-start*="داستان"]')
+    page.click('#send')
+    page.wait_for_selector('#exchanges p:has-text("روی سیم‌های گیتار")',timeout=6500)
+    page.click('#exchanges [data-quick-answer]:has-text("شادترش کن")',timeout=4500)
+    page.wait_for_selector('#exchanges p:has-text("زدیم زیر خنده")',timeout=4500)
+    page.click('#exchanges [data-quick-answer]:has-text("تبدیلش به ترانه")',timeout=4500)
+    page.wait_for_selector('#exchanges p:has-text("گیتارمو بغل کردم")',timeout=4500)
+    assert page.evaluate('document.documentElement.scrollWidth<=360')
+    print('Persian transformer browser draft, emotional revision and format switch passed')
     print('Companion mobile voice feedback, writing, recall, audio and landscape passed')
     import os
     if os.getenv('GITHUB_ACTIONS')=='true' and os.getenv('GITHUB_REF')=='refs/heads/main':

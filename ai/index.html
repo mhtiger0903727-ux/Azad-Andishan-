@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#031722">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-GeDtZQNgNYyHMEPW1PhIPlQvKm2+aTmB8FKENgmoiVg=' 'sha256-S5eQ6tRazlVvah7rdQBNppoz+i5vja4eAeOfiGU97a4='; style-src 'self' 'sha256-SrX+3cOtMn5KHi+8WFFVhoIlrBqMVZiRK/ecSRKjyLI='; connect-src 'self' https://ouqojodxcipwfmdywmsb.supabase.co; img-src 'self' https: blob:; media-src 'self' https: blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-zfEhk7DxAz0MFSbSoeTXGoRMheHg6GeAJQXnPM8yRLY=' 'sha256-S5eQ6tRazlVvah7rdQBNppoz+i5vja4eAeOfiGU97a4='; style-src 'self' 'sha256-SrX+3cOtMn5KHi+8WFFVhoIlrBqMVZiRK/ecSRKjyLI='; connect-src 'self' https://ouqojodxcipwfmdywmsb.supabase.co; img-src 'self' https: blob:; media-src 'self' https: blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
 <title>استودیو هوش مصنوعی | آزاد اندیشان</title>
 <link rel="icon" href="../icon.svg">
 <style>:root{color-scheme:dark;--base:#101822;--panel:#172330;--line:#2c3b4b;--text:#eef3f8;--muted:#a9bacc;--accent:#77e1cb;--ink:#091d1a}*{box-sizing:border-box}[hidden]{display:none!important}body{margin:0;background:radial-gradient(ellipse at 87% 0,#223b48 0,transparent 37%),var(--base);font:16px/1.7 Tahoma,Arial,sans-serif;color:var(--text);min-height:100vh}header,main,footer{max-width:1120px;margin:auto;padding:20px 24px}header{display:flex;justify-content:space-between;align-items:center;gap:12px;border-bottom:1px solid var(--line);font-size:14px}.brand{display:flex;gap:10px;align-items:center;font-weight:bold}a{color:var(--accent);text-decoration:none}.back{color:var(--muted)}.hero{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:26px 0}.eyebrow{font-size:13px;font-weight:bold;color:var(--accent);margin:0}h1{font-size:clamp(26px,4.4vw,47px);line-height:1.35;letter-spacing:-.03em;margin:8px 0}.hero p:not(.eyebrow),.hint,footer{color:var(--muted)}.orb{border:1px solid #519f91;background:radial-gradient(circle,#315a60,#172630 75%);box-shadow:0 0 42px #388e8040;display:grid;place-items:center;border-radius:50%;width:92px;height:92px;flex-shrink:0;color:var(--accent);font-size:48px}.status{border:1px solid var(--line);padding:11px 15px;border-radius:9px;color:var(--muted);background:#15222e;margin-bottom:16px;font-size:14px}nav{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:17px}button,input,textarea,select{font:inherit}button{cursor:pointer;color:var(--text);border:1px solid var(--line);border-radius:8px;background:#1a2937;padding:10px 15px;transition:background .15s}button:hover:not(:disabled){background:#2b4253}button[aria-pressed=true]{color:var(--ink);background:var(--accent);border-color:var(--accent);font-weight:bold}button:disabled{opacity:.55;cursor:not-allowed}button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--accent);outline-offset:3px}.workspace{display:grid;grid-template-columns:1.03fr .97fr;gap:16px;align-items:start}.panel{background:var(--panel);border:1px solid var(--line);border-radius:15px;padding:22px;min-width:0}.panel h2{margin:0 0 14px;font-size:20px}.row{display:flex;align-items:center;gap:12px;justify-content:space-between}.row h2{margin:0}label{display:block;color:#e3edf7;font-size:14px;font-weight:bold;margin:13px 0 5px}input:not([type=range]),textarea,select{color:var(--text);background:#0d1721;border:1px solid #3b5062;padding:10px 12px;border-radius:8px;width:100%;min-width:0}textarea{resize:vertical;min-height:90px}input[type=range]{width:100%;accent-color:var(--accent)}output{float:left;direction:ltr;color:var(--accent)}.fields{display:flex;gap:10px;flex-wrap:wrap}.fields>div{flex:1;min-width:110px}.hint{font-size:13px;margin:9px 0 12px}.primary{background:var(--accent);border-color:var(--accent);color:var(--ink);font-weight:bold;width:100%;margin-top:14px}.primary:hover:not(:disabled){background:#a1f2de}.secondary{font-size:13px;padding:7px 12px}.result{min-height:310px}.result p{color:var(--muted)}#result{word-break:break-word;white-space:pre-wrap}#result video,#result img,#result audio{display:block;width:100%;max-width:100%;border-radius:8px;margin:12px 0}#result img{max-height:520px;object-fit:contain}#result a{display:block;margin:7px 0;white-space:normal}.account{margin-top:16px}.account form{margin-top:10px}footer{font-size:12px;text-align:center;border-top:1px solid var(--line)}@media(max-width:720px){header,main{padding:16px}.workspace{grid-template-columns:1fr}.panel{padding:16px}.orb{width:63px;height:63px;font-size:32px}.hero{padding:16px 0}nav button{flex:1 1 43%;font-size:13px}.result{min-height:210px}}@media(prefers-reduced-motion:reduce){*{transition:none!important}}
@@ -150,6 +150,7 @@ header{max-width:none;padding:10px 4%;border:0;gap:10px}
 <div id="composer"><textarea id="idea" maxlength="8000" rows="2" placeholder="پیامت رو بنویس…" aria-label="پیام یا ایده"></textarea>
 <div class="line"><button id="attach" data-icon="clip" aria-label="افزودن فایل"></button><input id="upload" type="file" accept="audio/*,.txt,.csv,.md,image/png,image/jpeg,image/webp,video/webm,video/mp4" hidden><button id="mic" data-icon="mic" aria-label="ضبط یا توقف صدا"></button><button id="send" data-icon="send" aria-label="پاسخ یا انتخاب ابزار"></button></div></div>
 <div id="starters" aria-label="پیشنهاد برای شروع">
+<button data-start="یه داستان کوتاه با بارون، گیتار و دلتنگی بنویس">داستان بساز</button>
 <button data-start="خلاصه کن: ">خلاصه کن</button>
 <button data-start="رسمی کن: ">بازنویسی کن</button>
 <button data-start="یه ترانه غمگین درباره بارون بنویس">ترانه بنویس</button>
@@ -371,6 +372,131 @@ header{max-width:none;padding:10px 4%;border:0;gap:10px}
  return hits.sort((a,b)=>b.score-a.score).slice(0,8)
 }
 if(typeof module!=='undefined')module.exports=localSearch
+
+;
+// Decoder inference with a per-generation attention cache and no remote inference service.
+const PersianCore=(()=>{
+ function decoder(model){
+  const {vocab,weights,context,width:d,heads:h,layers:L}=model
+  if(model.version!==1||d!==48||h!==4||L!==2||context!==29||vocab.length!==277)throw Error('version')
+  const ids=new Map(vocab.map((w,i)=>[w,i])),P={}
+  const size=d/h
+  function tensor(name,n){
+   const [scale,raw]=weights[name],bytes=atob(raw)
+   if(bytes.length!==n||!Number.isFinite(scale))throw Error('shape')
+   P[name]=Float32Array.from(bytes,c=>(c.charCodeAt(0)<<24>>24)*scale)
+  }
+  tensor('emb',vocab.length*d);tensor('pos',context*d);tensor('head',d*vocab.length)
+  for(let l=0;l<L;l++)for(const [key,factor] of [['qkv',3],['out',1],['up',2],['down',2]])tensor(l+key,d*d*factor)
+  function rms(x){
+   let s=0
+   for(const v of x)s+=v*v
+   const r=1/Math.sqrt(s/x.length+1e-5)
+   return x.map(v=>v*r)
+  }
+  function mul(x,w){
+   const n=w.length/x.length,out=new Float32Array(n)
+   for(let i=0;i<x.length;i++){
+    const a=x[i]
+    if(a!==0)for(let j=0;j<n;j++)out[j]+=a*w[i*n+j]
+   }
+   return out
+  }
+  return function generate(prompt){
+   if(prompt.length!==5||prompt.at(-1)!=='>'||prompt.some(w=>!ids.has(w)))throw Error('prompt')
+   const cache=Array.from({length:L},()=>[]),answer=[]
+   let token=0
+   for(let t=0;t<context;t++){
+    if(t<prompt.length)token=ids.get(prompt[t])
+    const x=P.emb.slice(token*d,(token+1)*d)
+    for(let i=0;i<d;i++)x[i]+=P.pos[t*d+i]
+    for(let l=0;l<L;l++){
+     const qkv=mul(rms(x),P[l+'qkv']),past=cache[l],z=new Float32Array(d)
+     past.push(qkv)
+     for(let head=0;head<h;head++){
+      const offset=head*size
+      const scores=past.map(vec=>{
+       let dot=0
+       for(let j=offset;j<offset+size;j++)dot+=qkv[j]*vec[d+j]
+       return dot/Math.sqrt(size)
+      })
+      const peak=Math.max(...scores),w=scores.map(v=>Math.exp(v-peak)),sum=w.reduce((a,b)=>a+b)
+      for(let i=0;i<past.length;i++)for(let j=offset;j<offset+size;j++)z[j]+=w[i]/sum*past[i][2*d+j]
+     }
+     const attention=mul(z,P[l+'out'])
+     for(let j=0;j<d;j++)x[j]+=attention[j]
+     const ff=mul(mul(rms(x),P[l+'up']).map(v=>Math.max(v,0)),P[l+'down'])
+     for(let j=0;j<d;j++)x[j]+=ff[j]
+    }
+    if(t<prompt.length-1)continue
+    const logits=mul(rms(x),P.head)
+    token=logits.indexOf(Math.max(...logits))
+    if(vocab[token]==='$')return answer
+    answer.push(vocab[token])
+   }
+   throw Error('length')
+  }
+ }
+ const groups=[
+  ['باران','دریا','قطار','جنگل','برف','کوچه','کافه','کوه','خانه','شب','شهر','بهار'],
+  ['نامه','عکس','گیتار','صدا','خاطره','ساعت','کتاب','آهنگ','چتر','قول'],
+  ['امید','دلتنگی','عشق','جدایی','شادی','آرامش']
+ ]
+ const aliases={بارون:'باران',بارونی:'باران',بارانی:'باران',خونه:'خانه',برفی:'برف',دریایی:'دریا',کوهستان:'کوه',صدات:'صدا',خاطرات:'خاطره',موسیقی:'آهنگ',موزیک:'آهنگ',امیدوار:'امید',امیدوارانه:'امید',عاشقانه:'عشق',عاشقونه:'عشق',شاد:'شادی',شادترش:'شادی',شادتر:'شادی',آروم:'آرامش',آرام:'آرامش',دلتنگ:'دلتنگی',غمگین:'دلتنگی',غمگینتر:'دلتنگی',غمگینانه:'دلتنگی',خداحافظی:'جدایی'}
+ function session(){
+  let current=null,history=[]
+  const reset=()=>{current=null;history=[]}
+  function turn(input){
+   const text=input.trim().replace(/ك/g,'ک').replace(/ي/g,'ی').replace(/‌/g,'').replace(/[،,.!؟:؛«»]/g,' ').replace(/\s+/g,' ').trim()
+   if(/^(لغو|بیخیال|از اول|گفتگوی تازه|همه چی رو فراموش کن)$/.test(text)){reset();return null}
+   if(current&&/^برگرد به متن قبلی$/.test(text))return {prompt:current=history.pop()||current}
+   if(input.length>230||/نویسنده|ننویس|نکن|نمی ?خوام|نساز|چطور|چگونه|بخون|خلاصه|^متن[: ]|ترجمه|یعنی چی|چیست|جستجو/.test(text))return null
+   const words=text.split(' '),m=words.find(w=>['داستان','داستانش','قصه','ترانه','شعر','تمرین'].includes(w))
+   const mode=({داستانش:'داستان',قصه:'داستان',شعر:'ترانه'})[m]||m
+   const start=mode&&(/بنویس|بگو|بساز|می ?خوام|بده|مولد|داستان کوتاه/.test(text)||/^(داستان|ترانه|تمرین)[:：]/.test(input))
+   const edit=current&&(/^(حالا |همونو |همین |به جای |بجای |نه |فضا |حس |موضوع |جاش |تبدیلش )/.test(text)||/بشه$|کن$|باشه$|ترش کن$/.test(text)||words.length<=2)
+   const tokens=words.map(w=>Object.hasOwn(aliases,w)?aliases[w]:w)
+   const selected=groups.map(group=>tokens.findLast(w=>group.includes(w)))
+   if(!start&&!edit)return null
+   if(!start&&(!selected.some(Boolean)&&!mode||/بساز|پخش|ثانیه|دقیقه|قیمت|چند|کجاست|بلیت|کلیپ|تصویر|فیلم|تندتر/.test(text)&&!mode))return null
+   if(start&&!edit&&mode!=='داستان'&&!/مولد|تمرین نوشتن/.test(text)&&selected.filter(Boolean).length<3)return null
+   if(mode==='تمرین'&&!/نوشتن|نویسندگی|مولد/.test(text)&&!current)return null
+   if(!start&&mode&&!/کن|بشه|حالا|باشه|تبدیل/.test(text)&&!selected.some(Boolean))return null
+   if(!start&&words.length>12)return null
+   if(!current&&!selected.some(Boolean)&&!/مولد/.test(text))return {help:true}
+   if(current){history.push(current);if(history.length>8)history.shift()}
+   const base=current||['داستان','باران','نامه','امید']
+   current=[mode||base[0],...selected.map((v,i)=>v||base[i+1]),'>']
+   return {prompt:current}
+  }
+  return {turn,reset}
+ }
+ let loading
+ function load(){
+  if(!loading)loading=(async()=>{
+   const ctrl=new AbortController(),timer=setTimeout(()=>ctrl.abort(),10000)
+   try{
+    const response=await fetch('./fa-core-v1.json',{credentials:'omit',signal:ctrl.signal,redirect:'error'})
+    if(!response.ok)throw Error('offline')
+    const bytes=await response.arrayBuffer()
+    const digest=await crypto.subtle.digest('SHA-256',bytes)
+    if(Array.from(new Uint8Array(digest),n=>n.toString(16).padStart(2,'0')).join('')!=='a2f7caed57306dbfdc74b38ec5dadd331a0dea6d67b214fd012689d81441428c')throw Error('model')
+    return decoder(JSON.parse(new TextDecoder().decode(bytes)))
+   }finally{clearTimeout(timer)}
+  })().catch(e=>{loading=null;throw e})
+  return loading
+ }
+ async function write(request){
+  const options=[]
+  if(request.help)return {options,text:'برای شروع، یه فضا، یه چیز و یه حس انتخاب کن. مثلاً «داستان کوتاه با بارون، نامه و امید بنویس».',choices:['داستان کوتاه با بارون، نامه و امید بنویس','تمرین نوشتن با کوه، گیتار و آرامش بده']}
+  const p=request.prompt
+  const generate=await load()
+  const draft=generate(p).join(' ').replaceAll(' / ','\n')
+  return {options,text:draft+'\n\n'+p.slice(0,4).join(' · '),choices:[p[0]==='ترانه'?'داستانش کن':'تبدیلش به ترانه کن',p[1]==='دریا'?'فضا کوه باشه':'فضا دریا باشه',p[3]==='شادی'?'حس دلتنگی باشه':'شادترش کن','برگرد به متن قبلی']}
+ }
+ return {decoder,session,write}
+})()
+if(typeof module!=='undefined')module.exports=PersianCore
 
 ;
 // Generated by training/train-spoken.cjs
@@ -3089,7 +3215,10 @@ for(const starter of document.querySelectorAll('[data-start]'))starter.onclick=(
 };
 $('newChat').onclick=()=>{show('home');$('freshTalk').click()};
 
+const writer=PersianCore.session();
+let generation=0;
 function clearTalk(keep=true){
+ generation++;writer.reset();
  clearEar(keep);
  companion.reset();briefs.reset();workshop.reset();nextPicture=nextFilm=null;talk.reset();$('chatter').hidden=true;$('exchanges').replaceChildren();
  $('idea').value='';quick.hidden=true;quick.replaceChildren()
@@ -3204,11 +3333,26 @@ $('idea').onkeydown=e=>{
 $('send').onclick=()=>{
  const q=$('idea').value.trim();
  if(!q){$('idea').focus();return}
+ const turnId=++generation;
  const practice=lessons.turn(q);
  if(practice){
   briefs.reset();talk.interrupt();
   if(practice.saved)updateEar();
   return respond(q,practice)
+ }
+ const draft=writer.turn(q);
+ if(draft){
+  talk.interrupt();briefs.reset();companion.reset();workshop.reset();
+  reply('در حال نوشتن روی دستگاه…',[]);
+  PersianCore.write(draft).then(answer=>{
+   if(turnId!==generation)return;
+   const pending=$('idea').value;
+   respond(q,answer);
+   if(pending.trim()!==q)$('idea').value=pending;
+  }).catch(()=>{
+   if(turnId===generation)reply('مدل نوشتن روی این دستگاه آماده نشد. اتصال رو بررسی کن و دوباره بفرست. ابزارهای دیگه فعّالن.',[])
+  });
+  return
  }
  const extra=companion.turn(q,workshop.source());
  if(extra&&!extra.prompt){talk.interrupt();briefs.reset();return respond(q,extra)}

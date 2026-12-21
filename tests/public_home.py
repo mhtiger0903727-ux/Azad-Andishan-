@@ -58,6 +58,10 @@ def check_home(browser):
             page.click('#send')
             assert page.inner_text('#quickReply output')=='15'
             print('STUDIO public offline launch and calculation passed')
+            page.fill('#idea','یه داستان کوتاه با بارون، گیتار و دلتنگی بنویس')
+            page.click('#send')
+            page.wait_for_selector('#exchanges p:has-text("روی سیم‌های گیتار")',timeout=6000)
+            print('STUDIO public transformer offline generation passed')
             ctx.set_offline(False)
             recovery=page.goto(origin+'light.html',wait_until='domcontentloaded')
             print('HOME light',recovery.status,recovery.body()==Path('light.html').read_bytes())
