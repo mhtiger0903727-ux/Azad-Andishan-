@@ -92,6 +92,36 @@ const Workshop=(()=>{
   }
   return s
  }
+ // Only lift a short answer when a single, unqualified span is present.
+ const spans={
+  day:/(?:پس[ ‌]?فردا|پریروز|امروز|فردا|دیروز|(?:یک|دو|سه|چهار|پنج)?[ ‌]?شنبه|جمعه)/gu,
+  clock:/(?:ساعت\s*)?[۰-۹٠-٩0-9]{1,2}:[۰-۹٠-٩0-9]{2}(?:\s*(?:صبح|عصر|شب))?|ساعت\s+[۰-۹٠-٩0-9]{1,2}(?:\s*(?:صبح|عصر|شب))?/gu,
+  price:/(?:[۰-۹٠-٩0-9]+(?:[٬،,.٫][۰-۹٠-٩0-9]+)*\s*(?:(?:هزار|میلیون|میلیارد)\s*)?(?:تومان|تومن|ریال|دلار)|رایگان|مجانی)/gu,
+  place:/(?:^|\s)در\s+((?:شهر\s+)?[\p{L}‌]+(?:\s+[\p{L}‌]+){0,3}?)(?=[،.؛!؟]|$|\s+(?:برگزار|آغاز|شروع|است|بود|انجام|تشکیل|قرار|ساعت|روز)(?:\s|$|[.،]))/gu
+ }
+ function concise(sentence,detail){
+  if(!spans[detail]||/نیست|نبود|نشد|نمی|لغو|تغییر|منتقل|تعویق|احتمال|شاید|حدود|تقریب|کمتر|بیشتر|حداقل|حداکثر|بیش از|کمتر از|بین | تا | یا |به جای|[؟?]/.test(sentence))return ''
+  const found=[...sentence.matchAll(spans[detail])]
+  if(found.length!==1)return ''
+  const value=(found[0][1]||found[0][0]).trim()
+  if(detail==='place'&&/ساعت|شنبه|جمعه|روز|فردا|صبح|عصر|شب| و |ماه|سال/.test(value))return ''
+  if(detail==='clock'&&/و نیم|و ربع|دقیقه|الی|[۰-۹٠-٩0-9] و [۰-۹٠-٩0-9]/.test(sentence))return ''
+  if(detail==='price'&&/[۰-۹٠-٩0-9]\s*[-–—]\s*[۰-۹٠-٩0-9]/.test(sentence))return ''
+  return value
+ }
+ function cite(result){
+  if(result.needsTopic)return 'دربارهٔ چی می‌پرسی؟ اسمش رو هم بگو تا توی متن پیداش کنم.'
+  if(!result.hits.length)return 'توی متن برای این سؤال مدرک کافی پیدا نکردم.'
+  const hits=result.hits.slice(0,3)
+  const quotes=hits.map(x=>'[جملهٔ '+x.index.toLocaleString('fa-IR')+'] '+x.sentence).join('\n')
+  const values=hits.map(h=>concise(h.sentence,result.detail))
+  if(values.every(Boolean)){
+   const unique=new Set(values)
+   if(unique.size===1)return values[0]+'\n'+quotes
+   return 'توی متن چند جواب متفاوت هست. کدوم مورد مدنظرته؟\n'+quotes
+  }
+  return quotes
+ }
  function session(){
   const chat=reader.dialogue()
   let pendingTone='',kind='',raw='',last='',topic=null,waiting=''
@@ -120,9 +150,12 @@ const Workshop=(()=>{
     if(/^(لغو|بی خیال|ولش کن|گفت وگوی تازه|سلام|ممنون|خداحافظ)$/.test(text)){reset();return null}
     task=waiting;register=pendingTone;body=q.trim()
    }
-   if(!task&&raw&&!parts&&(/^(طبق متن|بر اساس متن|کجا|چه روزی|چرا|چه کسی|کی |چقدر|ساعت چند)/.test(text)||q.endsWith('؟')||q.endsWith('?'))){
-    const hits=chat.turn(raw,q.replace(/^(طبق متن|بر اساس متن)[ ،]+/,'')).hits.slice(0,2)
-    return reply(hits.length?hits.map(x=>'[جملهٔ '+x.index.toLocaleString('fa-IR')+'] '+x.sentence).join('\n'):'توی متن برای این سؤال مدرک کافی پیدا نکردم.',['نکات کلیدی'])
+   if(!task&&raw&&!parts&&(/^(طبق متن|بر اساس متن|کجا|چه روزی|چرا|چه کسی|کی |چقدر|ساعت چند)/.test(text)||/(?:کجاست|کجاس|کجا بود|چه روزیه|چنده|چه روزی|ساعت چند|چی)$/.test(text)||/[؟?]$/.test(q))){
+    const result=chat.turn(raw,q.replace(/^(طبق متن|بر اساس متن)[ ،]+/,''))
+    const choices=result.hits.length&&['place','day','clock','price'].includes(result.detail)
+     ?Object.entries({place:'کجا؟',day:'چه روزی؟',clock:'ساعت چند؟',price:'قیمتش چنده؟'}).filter(([key])=>key!==result.detail).map(([,label])=>label)
+     :['نکات کلیدی']
+    return reply(cite(result),choices)
    }
    if(!task)return null
    if(body){reset();raw=body}

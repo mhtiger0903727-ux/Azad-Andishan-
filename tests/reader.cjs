@@ -83,3 +83,33 @@ console.log('Multiple documents, numeric units, saved discussions and invalid da
 const informal=r.dialogue(),notice='کنسرت در رشت برگزار شد. کنسرت جمعه برگزار شد. کنسرت ساعت ۱۰ شروع شد.';
 for(const [q,idx] of [['داداش کنسرت کجاست؟',1],['خب چه روزیه؟',2],['ساعت چنده؟',3]])
  assert.deepEqual(informal.turn(notice,q).hits.map(x=>x.index),[idx]);
+;{
+ const chat=require('../ai/workshop').session()
+ const send=q=>chat.answer(q).text
+ const answer=(q,short,n)=>{
+  const reply=send(q)
+  assert.equal(reply.split('\n')[0],short,q)
+  assert.ok(reply.includes('[جملهٔ '+n.toLocaleString('fa-IR')+']'),q)
+ }
+ send('متن: کنسرت روز جمعه در رشت برگزار می‌شود. کنسرت ساعت ۱۹:۳۰ شروع می‌شود. قیمت بلیت کنسرت ۲۵۰ هزار تومان است. تمرین شنبه در ساری برگزار می‌شود. تمرین رایگان است.')
+ answer('کنسرت کجاست','رشت',1)
+ answer('چه روزی؟','جمعه',1)
+ answer('ساعتش چنده؟','ساعت ۱۹:۳۰',2)
+ answer('قیمت بلیتش چنده؟','۲۵۰ هزار تومان',3)
+ answer('تمرین چی؟','رایگان',5)
+ assert.match(send('ساعت چند؟'),/مدرک کافی/)
+ answer('کجاست؟','ساری',4)
+ answer('چه روزی؟','شنبه',4)
+ send('متن: نمایش ساعت ۱۸ شروع شد.')
+ assert.match(send('نمایش چه روزی بود؟'),/مدرک کافی/)
+ assert.match(send('نمایش کجا بود؟'),/مدرک کافی/)
+ send('متن: جشن جمعه برگزار شد. جشن دوشنبه برگزار شد.')
+ assert.match(send('جشن چه روزی بود؟'),/چند جواب متفاوت/)
+ send('متن: نمایش جمعه برگزار نشد.')
+ assert.ok(send('نمایش چه روزی بود؟').startsWith('[جمله'))
+ send('متن: هزینه ثبت نام حدود ۱۰۰ هزار تومان بود.')
+ assert.ok(send('قیمت ثبت نام چقدر بود؟').startsWith('[جمله'))
+ send('متن: سفر در اصفهان برگزار شد.')
+ assert.match(send('ساعت چند؟'),/اسمش/)
+ console.log('Grounded Persian short answers, citations, ambiguity and abstention passed')
+}

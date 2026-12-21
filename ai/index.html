@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#031722">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-dnasaB25VTZb2axxoH6CegOOLgT2QEjEh80DReGvHV4=' 'sha256-S5eQ6tRazlVvah7rdQBNppoz+i5vja4eAeOfiGU97a4='; style-src 'self' 'sha256-SrX+3cOtMn5KHi+8WFFVhoIlrBqMVZiRK/ecSRKjyLI='; connect-src 'self' https://ouqojodxcipwfmdywmsb.supabase.co; img-src 'self' https: blob:; media-src 'self' https: blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-ahx5lWe9kRPuYpP/yzB1d9HU7/Po4scV4iESj+1OQzA=' 'sha256-S5eQ6tRazlVvah7rdQBNppoz+i5vja4eAeOfiGU97a4='; style-src 'self' 'sha256-SrX+3cOtMn5KHi+8WFFVhoIlrBqMVZiRK/ecSRKjyLI='; connect-src 'self' https://ouqojodxcipwfmdywmsb.supabase.co; img-src 'self' https: blob:; media-src 'self' https: blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
 <title>استودیو هوش مصنوعی | آزاد اندیشان</title>
 <link rel="icon" href="../icon.svg">
 <style>:root{color-scheme:dark;--base:#101822;--panel:#172330;--line:#2c3b4b;--text:#eef3f8;--muted:#a9bacc;--accent:#77e1cb;--ink:#091d1a}*{box-sizing:border-box}[hidden]{display:none!important}body{margin:0;background:radial-gradient(ellipse at 87% 0,#223b48 0,transparent 37%),var(--base);font:16px/1.7 Tahoma,Arial,sans-serif;color:var(--text);min-height:100vh}header,main,footer{max-width:1120px;margin:auto;padding:20px 24px}header{display:flex;justify-content:space-between;align-items:center;gap:12px;border-bottom:1px solid var(--line);font-size:14px}.brand{display:flex;gap:10px;align-items:center;font-weight:bold}a{color:var(--accent);text-decoration:none}.back{color:var(--muted)}.hero{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:26px 0}.eyebrow{font-size:13px;font-weight:bold;color:var(--accent);margin:0}h1{font-size:clamp(26px,4.4vw,47px);line-height:1.35;letter-spacing:-.03em;margin:8px 0}.hero p:not(.eyebrow),.hint,footer{color:var(--muted)}.orb{border:1px solid #519f91;background:radial-gradient(circle,#315a60,#172630 75%);box-shadow:0 0 42px #388e8040;display:grid;place-items:center;border-radius:50%;width:92px;height:92px;flex-shrink:0;color:var(--accent);font-size:48px}.status{border:1px solid var(--line);padding:11px 15px;border-radius:9px;color:var(--muted);background:#15222e;margin-bottom:16px;font-size:14px}nav{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:17px}button,input,textarea,select{font:inherit}button{cursor:pointer;color:var(--text);border:1px solid var(--line);border-radius:8px;background:#1a2937;padding:10px 15px;transition:background .15s}button:hover:not(:disabled){background:#2b4253}button[aria-pressed=true]{color:var(--ink);background:var(--accent);border-color:var(--accent);font-weight:bold}button:disabled{opacity:.55;cursor:not-allowed}button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--accent);outline-offset:3px}.workspace{display:grid;grid-template-columns:1.03fr .97fr;gap:16px;align-items:start}.panel{background:var(--panel);border:1px solid var(--line);border-radius:15px;padding:22px;min-width:0}.panel h2{margin:0 0 14px;font-size:20px}.row{display:flex;align-items:center;gap:12px;justify-content:space-between}.row h2{margin:0}label{display:block;color:#e3edf7;font-size:14px;font-weight:bold;margin:13px 0 5px}input:not([type=range]),textarea,select{color:var(--text);background:#0d1721;border:1px solid #3b5062;padding:10px 12px;border-radius:8px;width:100%;min-width:0}textarea{resize:vertical;min-height:90px}input[type=range]{width:100%;accent-color:var(--accent)}output{float:left;direction:ltr;color:var(--accent)}.fields{display:flex;gap:10px;flex-wrap:wrap}.fields>div{flex:1;min-width:110px}.hint{font-size:13px;margin:9px 0 12px}.primary{background:var(--accent);border-color:var(--accent);color:var(--ink);font-weight:bold;width:100%;margin-top:14px}.primary:hover:not(:disabled){background:#a1f2de}.secondary{font-size:13px;padding:7px 12px}.result{min-height:310px}.result p{color:var(--muted)}#result{word-break:break-word;white-space:pre-wrap}#result video,#result img,#result audio{display:block;width:100%;max-width:100%;border-radius:8px;margin:12px 0}#result img{max-height:520px;object-fit:contain}#result a{display:block;margin:7px 0;white-space:normal}.account{margin-top:16px}.account form{margin-top:10px}footer{font-size:12px;text-align:center;border-top:1px solid var(--line)}@media(max-width:720px){header,main{padding:16px}.workspace{grid-template-columns:1fr}.panel{padding:16px}.orb{width:63px;height:63px;font-size:32px}.hero{padding:16px 0}nav button{flex:1 1 43%;font-size:13px}.result{min-height:210px}}@media(prefers-reduced-motion:reduce){*{transition:none!important}}
@@ -1267,29 +1267,39 @@ const AzadReader=(()=>{
   .replace(/[\u064b-\u065fـ\u200c]/g,'').replace(/[۰-۹٠-٩]/g,d=>String(d.charCodeAt(0)&15))
  const stop=new Set(('رنگ color colour چیست کیست چه کی چهوقت چهزمانی زمانی روزی ساعتی موقع کجا چند چقدر چندتا چقدره کدام کدوم چرا کسی تاریخی تاریخ تعداد مبلغ ساعت روز سال است هست بود شد شده میشود میشه دارد داشت در با از به را رو برای این آن و یا یک متن طبق بر اساس بگو لطفا کن شدهاند '+
   'a an the day what which is was were are when where who how many much why in of on at did does do will be for by to please tell me about and this it its date time').split(' '))
- const aliases=new Map(Object.entries({قیمت:'هزینه',بها:'هزینه',برگزاری:'برگزار',برگزارشد:'برگزار',انتشار:'منتشر',آغاز:'شروع',محل:'مکان',price:'cost',costs:'cost',released:'release',starts:'start',started:'start',opened:'open',held:'hold',published:'publish',recorded:'record'}))
+ const aliases=new Map(Object.entries({بلیط:'بلیت',قیمت:'هزینه',بها:'هزینه',برگزاری:'برگزار',برگزارشد:'برگزار',انتشار:'منتشر',آغاز:'شروع',محل:'مکان',price:'cost',costs:'cost',released:'release',starts:'start',started:'start',opened:'open',held:'hold',published:'publish',recorded:'record'}))
  const terms=s=>new Set((s.match(/[\p{L}\p{N}]+/gu)||[]).filter(w=>!stop.has(w)).map(w=>aliases.get(w)||w))
+ // Keep precise question types in the saved dialogue, even when the subject changes.
+ const day=/شنبه|جمعه|امروز|فردا|دیروز|فروردین|اردیبهشت|خرداد|تیر(?: |$)|مرداد|شهریور|(?:^| )مهر(?: |$)|آبان|آذر|(?:^| )دی(?: |$)|بهمن|اسفند|\b(mon|tues|wednes|thurs|fri|satur|sun)day\b/
+ const clock=/(?:ساعت\s*(?:\d|یک|دو|سه|چهار|پنج|شش|هفت|هشت|نه|ده|یازده|دوازده)|\d{1,2}:\d{2})/
+ const price=/(?:\d|هزار|میلیون|میلیارد)\s*(?:تومان|تومن|ریال|دلار|dollars?|euros?)|رایگان|مجانی|\bfree\b|(?:قیمت|هزینه|بها|\b(?:price|costs?)\b|[$€])\s*[^،؛.\d]{0,40}\d+(?![\d:])/
  const slots=[
   [/رنگ|\bcolou?r\b/,/قرمز|آبی|زرد|سبز|بنفش|نارنجی|مشکی|سیاه|سفید|صورتی|قهوهای|خاکستری|\b(red|blue|yellow|green|purple|orange|black|white|pink|brown|gr[ae]y)\b/],
   [/چه (زمان|موقع|روز|تاریخ|ساعت|سال)|چهوقت|چهزمان|تاریخ|کدوم روز|کدام روز|(?:^| )کی (?!بود)|ساعت چند|\b(when|date|time|what day|which day)\b/,/شنبه|جمعه|ساعت|امروز|فردا|دیروز|صبح|عصر|شب|فروردین|اردیبهشت|خرداد|تیر |مرداد|شهریور|مهر |آبان|آذر|دی |بهمن|اسفند|\d{4}|\d+:\d+|\b(mon|tues|wednes|thurs|fri|satur|sun)day\b|\b(today|tomorrow|yesterday|am|pm|noon)\b/],
   [/کجا|چه (شهر|مکان|محل)|کدام شهر|\bwhere\b/,/(^| )(در|داخل|نزدیک|شهر|کنار|at|in|near|inside) /],
   [/چند|چقدر|تعداد|how (many|much)/,/\d|(^| )(دو|سه|چهار|پنج|شش|هفت|هشت|نه|ده|one|two|three|four|five|six|seven|eight|nine|ten)( |$)/],
   [/چرا|چه دلیل|\bwhy\b/,/زیرا|چون|به (دلیل|علت|خاطر)|because|due to/],
-  [/چه کسی|کی بود|\bwho\b/,/توسط|مسئول|بر عهده|نویسنده|خواننده|\bby\b/]
+  [/چه کسی|کی بود|\bwho\b/,/توسط|مسئول|بر عهده|نویسنده|خواننده|\bby\b/],
+  [/(?:چه روزی|کدوم روز|کدام روز|\bwhat day\b)/,day],
+  [/ساعت چند|چه ساعتی/,clock],
+  [/(?:^| )(?:قیمتش|هزینهاش|قیمت|هزینه|بها)(?: |$)|\b(?:cost|price)\b/,price]
  ]
  function casual(q){
   return clean(q).replace(/[،؟?!]+/g,' ').replace(/\s+/g,' ').trim()
    .replace(/^(?:(?:خب|حالا|پس|داداش|راستی|میشه|بهم|بگو|بگی|لطفا) )+/,'')
    .replace(/کجاست|کجاس|کجا بودش|کجایه/g,'کجا').replace(/چه روزیه|چه روزی بودش|کدوم روزه|چه روزی میشه/g,'چه روزی')
    .replace(/ساعت چنده|ساعت چند بودش|ساعتش چنده/g,'ساعت چند').replace(/چند تومنه|چند تومن|چند پول|چنده/g,'چقدر')
+   .replace(/بلیط/g,'بلیت').replace(/(?:قیمت |هزینه )?بلیتش (?=چقدر|چند|چیه)/g,'قیمتش ').replace(/قیمتش چیه/g,'قیمتش چقدر')
    .replace(/کیه$/,'چه کسی').replace(/چه موقعه/g,'چه موقع').replace(/کی برگزار میشه/g,'کی برگزار')
  }
  function parse(q){
   const text=casual(q).replace(/[^\p{L}\p{N}]+/gu,' ').trim()+' ';
-  return {keys:terms(text),slot:slots.find(([re])=>re.test(text))?.[1]}
+  const precise=slots.slice(6).find(([re])=>re.test(text))
+  return {keys:terms(text),slot:precise?.[1]||slots.find(([re])=>re.test(text))?.[1]}
  }
  // A time after "at" or "در" is not evidence of a venue.
  function supports(slot,text){
+  if(slot===price&&/ساعت|\d+:\d+/.test(text)&&!/تومان|تومن|ریال|دلار|رایگان|مجانی|[$€]/.test(text))return false
   if(slot===slots[2][1]){
    const stripped=text.replace(/(?:^|\s)(?:در|at|in)\s+(?:روز |سال |ماه )?(?:ساعت|صبح|عصر|شب|امروز|دیروز|فردا|\S*شنبه|جمعه|فروردین|اردیبهشت|خرداد|تیر|مرداد|شهریور|مهر|آبان|آذر|دی|بهمن|اسفند|noon|midnight|the morning|the evening|\d[\d:./-]*)(?=$|[\s،,.!?؛؟])/gu,' ');
    return slot.test(stripped)
@@ -1390,26 +1400,21 @@ const AzadReader=(()=>{
    const text=casual(question.slice(0,600));
    const q=parse(text);
    if(/(?:^| )(قیمتش|هزینهاش|قیمت|هزینه)(?: |$|[؟?])|\bcost\b/.test(text)&&!q.slot)q.slot=slots[3][1];
-   const named=[...q.keys].filter(w=>!generic.has(w));
+   let named=[...q.keys].filter(w=>!generic.has(w));
+   if(q.slot===price&&named.includes('بلیت')&&named.length>1)named=named.filter(w=>w!=='بلیت');
    const previous=!named.length&&!!q.slot&&topic.length>0;
    const shift=named.length&&!q.slot&&lastSlot&&(/(?:چی|چطور)\s*[؟?]?$/.test(text)||/^(and |what about |how about )/.test(text));
    if(shift)q.slot=lastSlot;
    const anchors=previous?topic:named;
    if(previous||shift)q.keys=new Set(anchors);
-   const asksCost=/(?:^| )(?:قیمتش|هزینهاش|قیمت|هزینه)(?: |$|[؟?])|\b(?:cost|price)\b/.test(text);
-   const detail=/چه روزی|کدوم روز|کدام روز/.test(text)?/شنبه|جمعه|امروز|فردا|دیروز|فروردین|اردیبهشت|خرداد|تیر |مرداد|شهریور|مهر |آبان|آذر|دی |بهمن|اسفند/:/ساعت چند|چه ساعتی/.test(text)?/ساعت|\d+:\d+/:null;
    const hits=[];
    if(anchors.length)docs.forEach((doc,docIndex)=>{
-    const matches=rank(doc,q,anchors).filter(hit=>!asksCost||/قیمت|هزینه|بها|تومان|ریال|دلار|\b(?:price|costs?|dollars?|euros?)\b|[$€]/.test(clean(hit.sentence)));
-    for(const match of matches)hits.push({...match,docIndex})
+    for(const match of rank(doc,q,anchors))hits.push({...match,docIndex})
    });
-   if(detail&&hits.some(h=>detail.test(clean(h.sentence)))){
-    for(let i=hits.length-1;i>=0;i--)if(!detail.test(clean(hits[i].sentence)))hits.splice(i,1)
-   }
-   if(named.length)topic=hits.length?named:[];
-   if(hits.length)lastSlot=q.slot;
+   if(named.length)topic=(hits.length||named.every(w=>topic.includes(w)))?named:[];
+   if(hits.length||previous)lastSlot=q.slot;
    if(!topic.length)lastSlot=undefined;
-   return {hits,topic:topic.join(' '),inherited:!!(previous||shift),needsTopic:!anchors.length&&!!q.slot}
+   return {hits,detail:q.slot===day?'day':q.slot===clock?'clock':q.slot===price?'price':q.slot===slots[2][1]?'place':'',topic:topic.join(' '),inherited:!!(previous||shift),needsTopic:!anchors.length&&!!q.slot}
   }
   return {turn,reset,context,restore}
  }
@@ -1583,6 +1588,36 @@ const Workshop=(()=>{
   }
   return s
  }
+ // Only lift a short answer when a single, unqualified span is present.
+ const spans={
+  day:/(?:پس[ ‌]?فردا|پریروز|امروز|فردا|دیروز|(?:یک|دو|سه|چهار|پنج)?[ ‌]?شنبه|جمعه)/gu,
+  clock:/(?:ساعت\s*)?[۰-۹٠-٩0-9]{1,2}:[۰-۹٠-٩0-9]{2}(?:\s*(?:صبح|عصر|شب))?|ساعت\s+[۰-۹٠-٩0-9]{1,2}(?:\s*(?:صبح|عصر|شب))?/gu,
+  price:/(?:[۰-۹٠-٩0-9]+(?:[٬،,.٫][۰-۹٠-٩0-9]+)*\s*(?:(?:هزار|میلیون|میلیارد)\s*)?(?:تومان|تومن|ریال|دلار)|رایگان|مجانی)/gu,
+  place:/(?:^|\s)در\s+((?:شهر\s+)?[\p{L}‌]+(?:\s+[\p{L}‌]+){0,3}?)(?=[،.؛!؟]|$|\s+(?:برگزار|آغاز|شروع|است|بود|انجام|تشکیل|قرار|ساعت|روز)(?:\s|$|[.،]))/gu
+ }
+ function concise(sentence,detail){
+  if(!spans[detail]||/نیست|نبود|نشد|نمی|لغو|تغییر|منتقل|تعویق|احتمال|شاید|حدود|تقریب|کمتر|بیشتر|حداقل|حداکثر|بیش از|کمتر از|بین | تا | یا |به جای|[؟?]/.test(sentence))return ''
+  const found=[...sentence.matchAll(spans[detail])]
+  if(found.length!==1)return ''
+  const value=(found[0][1]||found[0][0]).trim()
+  if(detail==='place'&&/ساعت|شنبه|جمعه|روز|فردا|صبح|عصر|شب| و |ماه|سال/.test(value))return ''
+  if(detail==='clock'&&/و نیم|و ربع|دقیقه|الی|[۰-۹٠-٩0-9] و [۰-۹٠-٩0-9]/.test(sentence))return ''
+  if(detail==='price'&&/[۰-۹٠-٩0-9]\s*[-–—]\s*[۰-۹٠-٩0-9]/.test(sentence))return ''
+  return value
+ }
+ function cite(result){
+  if(result.needsTopic)return 'دربارهٔ چی می‌پرسی؟ اسمش رو هم بگو تا توی متن پیداش کنم.'
+  if(!result.hits.length)return 'توی متن برای این سؤال مدرک کافی پیدا نکردم.'
+  const hits=result.hits.slice(0,3)
+  const quotes=hits.map(x=>'[جملهٔ '+x.index.toLocaleString('fa-IR')+'] '+x.sentence).join('\n')
+  const values=hits.map(h=>concise(h.sentence,result.detail))
+  if(values.every(Boolean)){
+   const unique=new Set(values)
+   if(unique.size===1)return values[0]+'\n'+quotes
+   return 'توی متن چند جواب متفاوت هست. کدوم مورد مدنظرته؟\n'+quotes
+  }
+  return quotes
+ }
  function session(){
   const chat=reader.dialogue()
   let pendingTone='',kind='',raw='',last='',topic=null,waiting=''
@@ -1611,9 +1646,12 @@ const Workshop=(()=>{
     if(/^(لغو|بی خیال|ولش کن|گفت وگوی تازه|سلام|ممنون|خداحافظ)$/.test(text)){reset();return null}
     task=waiting;register=pendingTone;body=q.trim()
    }
-   if(!task&&raw&&!parts&&(/^(طبق متن|بر اساس متن|کجا|چه روزی|چرا|چه کسی|کی |چقدر|ساعت چند)/.test(text)||q.endsWith('؟')||q.endsWith('?'))){
-    const hits=chat.turn(raw,q.replace(/^(طبق متن|بر اساس متن)[ ،]+/,'')).hits.slice(0,2)
-    return reply(hits.length?hits.map(x=>'[جملهٔ '+x.index.toLocaleString('fa-IR')+'] '+x.sentence).join('\n'):'توی متن برای این سؤال مدرک کافی پیدا نکردم.',['نکات کلیدی'])
+   if(!task&&raw&&!parts&&(/^(طبق متن|بر اساس متن|کجا|چه روزی|چرا|چه کسی|کی |چقدر|ساعت چند)/.test(text)||/(?:کجاست|کجاس|کجا بود|چه روزیه|چنده|چه روزی|ساعت چند|چی)$/.test(text)||/[؟?]$/.test(q))){
+    const result=chat.turn(raw,q.replace(/^(طبق متن|بر اساس متن)[ ،]+/,''))
+    const choices=result.hits.length&&['place','day','clock','price'].includes(result.detail)
+     ?Object.entries({place:'کجا؟',day:'چه روزی؟',clock:'ساعت چند؟',price:'قیمتش چنده؟'}).filter(([key])=>key!==result.detail).map(([,label])=>label)
+     :['نکات کلیدی']
+    return reply(cite(result),choices)
    }
    if(!task)return null
    if(body){reset();raw=body}

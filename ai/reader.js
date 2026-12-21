@@ -4,29 +4,39 @@ const AzadReader=(()=>{
   .replace(/[\u064b-\u065fـ\u200c]/g,'').replace(/[۰-۹٠-٩]/g,d=>String(d.charCodeAt(0)&15))
  const stop=new Set(('رنگ color colour چیست کیست چه کی چهوقت چهزمانی زمانی روزی ساعتی موقع کجا چند چقدر چندتا چقدره کدام کدوم چرا کسی تاریخی تاریخ تعداد مبلغ ساعت روز سال است هست بود شد شده میشود میشه دارد داشت در با از به را رو برای این آن و یا یک متن طبق بر اساس بگو لطفا کن شدهاند '+
   'a an the day what which is was were are when where who how many much why in of on at did does do will be for by to please tell me about and this it its date time').split(' '))
- const aliases=new Map(Object.entries({قیمت:'هزینه',بها:'هزینه',برگزاری:'برگزار',برگزارشد:'برگزار',انتشار:'منتشر',آغاز:'شروع',محل:'مکان',price:'cost',costs:'cost',released:'release',starts:'start',started:'start',opened:'open',held:'hold',published:'publish',recorded:'record'}))
+ const aliases=new Map(Object.entries({بلیط:'بلیت',قیمت:'هزینه',بها:'هزینه',برگزاری:'برگزار',برگزارشد:'برگزار',انتشار:'منتشر',آغاز:'شروع',محل:'مکان',price:'cost',costs:'cost',released:'release',starts:'start',started:'start',opened:'open',held:'hold',published:'publish',recorded:'record'}))
  const terms=s=>new Set((s.match(/[\p{L}\p{N}]+/gu)||[]).filter(w=>!stop.has(w)).map(w=>aliases.get(w)||w))
+ // Keep precise question types in the saved dialogue, even when the subject changes.
+ const day=/شنبه|جمعه|امروز|فردا|دیروز|فروردین|اردیبهشت|خرداد|تیر(?: |$)|مرداد|شهریور|(?:^| )مهر(?: |$)|آبان|آذر|(?:^| )دی(?: |$)|بهمن|اسفند|\b(mon|tues|wednes|thurs|fri|satur|sun)day\b/
+ const clock=/(?:ساعت\s*(?:\d|یک|دو|سه|چهار|پنج|شش|هفت|هشت|نه|ده|یازده|دوازده)|\d{1,2}:\d{2})/
+ const price=/(?:\d|هزار|میلیون|میلیارد)\s*(?:تومان|تومن|ریال|دلار|dollars?|euros?)|رایگان|مجانی|\bfree\b|(?:قیمت|هزینه|بها|\b(?:price|costs?)\b|[$€])\s*[^،؛.\d]{0,40}\d+(?![\d:])/
  const slots=[
   [/رنگ|\bcolou?r\b/,/قرمز|آبی|زرد|سبز|بنفش|نارنجی|مشکی|سیاه|سفید|صورتی|قهوهای|خاکستری|\b(red|blue|yellow|green|purple|orange|black|white|pink|brown|gr[ae]y)\b/],
   [/چه (زمان|موقع|روز|تاریخ|ساعت|سال)|چهوقت|چهزمان|تاریخ|کدوم روز|کدام روز|(?:^| )کی (?!بود)|ساعت چند|\b(when|date|time|what day|which day)\b/,/شنبه|جمعه|ساعت|امروز|فردا|دیروز|صبح|عصر|شب|فروردین|اردیبهشت|خرداد|تیر |مرداد|شهریور|مهر |آبان|آذر|دی |بهمن|اسفند|\d{4}|\d+:\d+|\b(mon|tues|wednes|thurs|fri|satur|sun)day\b|\b(today|tomorrow|yesterday|am|pm|noon)\b/],
   [/کجا|چه (شهر|مکان|محل)|کدام شهر|\bwhere\b/,/(^| )(در|داخل|نزدیک|شهر|کنار|at|in|near|inside) /],
   [/چند|چقدر|تعداد|how (many|much)/,/\d|(^| )(دو|سه|چهار|پنج|شش|هفت|هشت|نه|ده|one|two|three|four|five|six|seven|eight|nine|ten)( |$)/],
   [/چرا|چه دلیل|\bwhy\b/,/زیرا|چون|به (دلیل|علت|خاطر)|because|due to/],
-  [/چه کسی|کی بود|\bwho\b/,/توسط|مسئول|بر عهده|نویسنده|خواننده|\bby\b/]
+  [/چه کسی|کی بود|\bwho\b/,/توسط|مسئول|بر عهده|نویسنده|خواننده|\bby\b/],
+  [/(?:چه روزی|کدوم روز|کدام روز|\bwhat day\b)/,day],
+  [/ساعت چند|چه ساعتی/,clock],
+  [/(?:^| )(?:قیمتش|هزینهاش|قیمت|هزینه|بها)(?: |$)|\b(?:cost|price)\b/,price]
  ]
  function casual(q){
   return clean(q).replace(/[،؟?!]+/g,' ').replace(/\s+/g,' ').trim()
    .replace(/^(?:(?:خب|حالا|پس|داداش|راستی|میشه|بهم|بگو|بگی|لطفا) )+/,'')
    .replace(/کجاست|کجاس|کجا بودش|کجایه/g,'کجا').replace(/چه روزیه|چه روزی بودش|کدوم روزه|چه روزی میشه/g,'چه روزی')
    .replace(/ساعت چنده|ساعت چند بودش|ساعتش چنده/g,'ساعت چند').replace(/چند تومنه|چند تومن|چند پول|چنده/g,'چقدر')
+   .replace(/بلیط/g,'بلیت').replace(/(?:قیمت |هزینه )?بلیتش (?=چقدر|چند|چیه)/g,'قیمتش ').replace(/قیمتش چیه/g,'قیمتش چقدر')
    .replace(/کیه$/,'چه کسی').replace(/چه موقعه/g,'چه موقع').replace(/کی برگزار میشه/g,'کی برگزار')
  }
  function parse(q){
   const text=casual(q).replace(/[^\p{L}\p{N}]+/gu,' ').trim()+' ';
-  return {keys:terms(text),slot:slots.find(([re])=>re.test(text))?.[1]}
+  const precise=slots.slice(6).find(([re])=>re.test(text))
+  return {keys:terms(text),slot:precise?.[1]||slots.find(([re])=>re.test(text))?.[1]}
  }
  // A time after "at" or "در" is not evidence of a venue.
  function supports(slot,text){
+  if(slot===price&&/ساعت|\d+:\d+/.test(text)&&!/تومان|تومن|ریال|دلار|رایگان|مجانی|[$€]/.test(text))return false
   if(slot===slots[2][1]){
    const stripped=text.replace(/(?:^|\s)(?:در|at|in)\s+(?:روز |سال |ماه )?(?:ساعت|صبح|عصر|شب|امروز|دیروز|فردا|\S*شنبه|جمعه|فروردین|اردیبهشت|خرداد|تیر|مرداد|شهریور|مهر|آبان|آذر|دی|بهمن|اسفند|noon|midnight|the morning|the evening|\d[\d:./-]*)(?=$|[\s،,.!?؛؟])/gu,' ');
    return slot.test(stripped)
@@ -127,26 +137,21 @@ const AzadReader=(()=>{
    const text=casual(question.slice(0,600));
    const q=parse(text);
    if(/(?:^| )(قیمتش|هزینهاش|قیمت|هزینه)(?: |$|[؟?])|\bcost\b/.test(text)&&!q.slot)q.slot=slots[3][1];
-   const named=[...q.keys].filter(w=>!generic.has(w));
+   let named=[...q.keys].filter(w=>!generic.has(w));
+   if(q.slot===price&&named.includes('بلیت')&&named.length>1)named=named.filter(w=>w!=='بلیت');
    const previous=!named.length&&!!q.slot&&topic.length>0;
    const shift=named.length&&!q.slot&&lastSlot&&(/(?:چی|چطور)\s*[؟?]?$/.test(text)||/^(and |what about |how about )/.test(text));
    if(shift)q.slot=lastSlot;
    const anchors=previous?topic:named;
    if(previous||shift)q.keys=new Set(anchors);
-   const asksCost=/(?:^| )(?:قیمتش|هزینهاش|قیمت|هزینه)(?: |$|[؟?])|\b(?:cost|price)\b/.test(text);
-   const detail=/چه روزی|کدوم روز|کدام روز/.test(text)?/شنبه|جمعه|امروز|فردا|دیروز|فروردین|اردیبهشت|خرداد|تیر |مرداد|شهریور|مهر |آبان|آذر|دی |بهمن|اسفند/:/ساعت چند|چه ساعتی/.test(text)?/ساعت|\d+:\d+/:null;
    const hits=[];
    if(anchors.length)docs.forEach((doc,docIndex)=>{
-    const matches=rank(doc,q,anchors).filter(hit=>!asksCost||/قیمت|هزینه|بها|تومان|ریال|دلار|\b(?:price|costs?|dollars?|euros?)\b|[$€]/.test(clean(hit.sentence)));
-    for(const match of matches)hits.push({...match,docIndex})
+    for(const match of rank(doc,q,anchors))hits.push({...match,docIndex})
    });
-   if(detail&&hits.some(h=>detail.test(clean(h.sentence)))){
-    for(let i=hits.length-1;i>=0;i--)if(!detail.test(clean(hits[i].sentence)))hits.splice(i,1)
-   }
-   if(named.length)topic=hits.length?named:[];
-   if(hits.length)lastSlot=q.slot;
+   if(named.length)topic=(hits.length||named.every(w=>topic.includes(w)))?named:[];
+   if(hits.length||previous)lastSlot=q.slot;
    if(!topic.length)lastSlot=undefined;
-   return {hits,topic:topic.join(' '),inherited:!!(previous||shift),needsTopic:!anchors.length&&!!q.slot}
+   return {hits,detail:q.slot===day?'day':q.slot===clock?'clock':q.slot===price?'price':q.slot===slots[2][1]?'place':'',topic:topic.join(' '),inherited:!!(previous||shift),needsTopic:!anchors.length&&!!q.slot}
   }
   return {turn,reset,context,restore}
  }
