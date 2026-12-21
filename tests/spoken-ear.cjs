@@ -253,3 +253,11 @@ console.log('Lesson persistence: opt-in, account separation, text only, edits, c
  check.equal(w.answer('یه متن تشکر رسمی بنویس: حمایت از گروه موسیقی').operation,'thanks')
  require('./spoken-intents.cjs')
 }
+;{
+ const check=require('node:assert/strict'),w=require('../ai/workshop').session()
+ check.equal(w.answer('ببین میتونی این متن رو برام جمع و جور کنی؟').operation,'summary')
+ check.match(w.answer('منصرف شدم').text,/لغو/)
+ check.equal(w.answer('خلاصه نه، فقط نکات اصلی رو بهم بگو').operation,'points')
+ w.reset()
+ check.equal(w.answer('رسمی نه، صمیمی بنویس').operation,'casual')
+}

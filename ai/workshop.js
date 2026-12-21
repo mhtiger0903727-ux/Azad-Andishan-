@@ -35,7 +35,7 @@ const Workshop=(()=>{
   ['announce',/اطلاعیه|اعلامیه|اطلاع ?رسانی/]
  ]
  const operations=[
-  ['summary',/خلاصه|چکیده|لب (?:کلام|مطلب)|اصل (?:مطلب|حرف)|کوتاه(?: ?تر)?(?:ش|شو)? (?:کن|بگو|بنویس)/],
+  ['summary',/جمع ?و ?جور|خلاصه|چکیده|لب (?:کلام|مطلب)|اصل (?:مطلب|حرف)|کوتاه(?: ?تر)?(?:ش|شو)? (?:کن|بگو|بنویس)/],
   ['points',/نکته|نکات|(?:موارد|موضوع|مورد|بخش) ?(?:ها[یی]?|های)? (?:مهم|کلیدی|اصلی)/],
   ['title',/تیتر|عنوان|(?:^| )اسم .*(?:نوشته|مقاله|مطلب|گزارش|متن)/],
   ['source',/(?:بخون|بخوان|مطالعه کن)/]
@@ -46,7 +46,9 @@ const Workshop=(()=>{
  ]
  function predict(input){
   if(!input||input.length>120)return ''
-  const s=clean(input).replace(/[،,؛]+/g,' ').replace(/\s+/g,' ').trim()
+  // A correction like «رسمی نه، صمیمی بنویس» replaces only the rejected clause.
+  const correction=clean(input).match(/(?:^| )(?:نه|نکن|نباشه|نمی خوام|نمیخوام)[،,؛ ]+(?:فقط |بلکه )?(.+)$/)
+  const s=(correction?correction[1]:clean(input)).replace(/[،,؛]+/g,' ').replace(/\s+/g,' ').trim()
   if(!s||/نکن|نویسنده|ننویس|نگو|نمی ?خوا|نساز|نخون|نخوان|نباش|ندهید|لازم نیست|بی خیال|چطور|چجور|یعنی چی|چیست|^(?:فرق|تفاوت|چرا|تعریف|منظور از|آموزش) /.test(s))return ''
   if(/چیه$/.test(s)&&!/(?:نکات|نکته|اصل (?:حرف|مطلب)).*چیه$/.test(s))return ''
   if(exact.has(s))return exact.get(s)
@@ -114,6 +116,7 @@ const Workshop=(()=>{
    if(task==='example')return null
    let register=tones.find(([,pattern])=>pattern.test(cmd))?.[0]
    if(waiting&&!task){
+    if(/^(?:نه|منصرف شدم|لغوش کن|بیخیال|نمی خوام|نمیخوام)$/.test(text)){reset();return reply('باشه، لغوش کردم.')}
     if(/^(لغو|بی خیال|ولش کن|گفت وگوی تازه|سلام|ممنون|خداحافظ)$/.test(text)){reset();return null}
     task=waiting;register=pendingTone;body=q.trim()
    }
