@@ -12,6 +12,10 @@ const Workshop=(()=>{
   invite:['دعوت نامه بنویس','دعوتنامه','دعوت به مراسم','یه متن دعوت بنویس','دعوت دوستانه','متن دعوت','دعوت نامه'],
   announce:['اطلاعیه بنویس','اعلامیه','اطلاع رسانی','یه اطلاعیه بنویس','متن اطلاعیه','اطلاعیه','اعلام برنامه'],
   thanks:['پیام تشکر','متن تشکر','قدردانی','یه متن تشکر بنویس','تشکر کن','پیام قدردانی بنویس'],
+  cheaper:['کدوم ارزون تره','کدوم ارزان تر است','کدومش ارزون تره و چقدر','کدوم کمتره','کدوم قیمتش پایین تره','کدوم به صرفه تره','کدام ارزان تر است','ارزون ترین کدومه'],
+  dearer:['کدوم گرون تره','کدام گران تر است','کدومش بیشتره','کدوم قیمتش بالاتره','گرون ترین کدومه','کدوم گرون تره و چقدر'],
+  gap:['اختلاف قیمت چقدره','فرقشون چنده','چقدر فرق دارن','اختلافشون چقدره','تفاوت قیمت رو بگو','قیمت ها رو مقایسه کن','اختلاف رو حساب کن','چقدر اختلاف دارن','چقدر اختلاف قیمت دارن'],
+  total:['جمعشون چنده','جمعشون چقدر میشه','روی هم چند میشه','جمع قیمت ها رو بگو','جفتش چقدر میشه','هر دو با هم چقدر میشن','جمع رو حساب کن','جمع دو مبلغ چقدره','در مجموع چقدر میشه','روی هم چند تومن میشه'],
   example:['یه مثال بزن','مثال بزن','با مثال توضیح بده','یه نمونه بگو','مثلا چی','با مثال بگو']
  }
  const features=s=>{
@@ -44,14 +48,34 @@ const Workshop=(()=>{
   ['casual',/خودمونی|خودمانی|صمیمی|صمیمانه|محاوره|عامیانه|دوستانه|راحت ?تر|غیر ?رسمی/],
   ['formal',/(?:^| )(?:رسمی|اداری)/]
  ]
+ const mathTasks=new Set(['cheaper','dearer','gap','total'])
+ function moneyText(plan,task){
+  const fa=str=>{
+   const [whole,fraction]=str.split('.')
+   return BigInt(whole).toLocaleString('fa-IR')+(fraction?'٫'+fraction.replace(/\d/g,d=>'۰۱۲۳۴۵۶۷۸۹'[d]):'')
+  }
+  const {rows,low,unit,amounts,gap,sum}=plan
+  const total=task==='total'
+  const result=fa(total?sum:gap)+' '+unit
+  const who=low===null?'قیمت هر دو یکیه.':task==='dearer'?rows[1-low].label+'، '+result+' گرون‌تره.':rows[low].label+'، '+result+' ارزون‌تره.'
+  const ordered=total||low!==0?amounts:[amounts[1],amounts[0]]
+  const formula=ordered.map(fa).join(total?' + ':' − ')+' = '+result
+  return (total?'جمع هر دو مبلغ '+result+' می‌شه.':who)+'\n\u2066'+formula+'\u2069\n'+rows.map(x=>'[جملهٔ '+x.index.toLocaleString('fa-IR')+'] '+x.sentence).join('\n')
+ }
  function predict(input){
   if(!input||input.length>120)return ''
   // A correction like «رسمی نه، صمیمی بنویس» replaces only the rejected clause.
   const correction=clean(input).match(/(?:^| )(?:نه|نکن|نباشه|نمی خوام|نمیخوام)[،,؛ ]+(?:فقط |بلکه )?(.+)$/)
   const s=(correction?correction[1]:clean(input)).replace(/[،,؛]+/g,' ').replace(/\s+/g,' ').trim()
-  if(!s||/نکن|نویسنده|ننویس|نگو|نمی ?خوا|نساز|نخون|نخوان|نباش|ندهید|لازم نیست|بی خیال|چطور|چجور|یعنی چی|چیست|^(?:فرق|تفاوت|چرا|تعریف|منظور از|آموزش) /.test(s))return ''
+  if(!s||/نکن|نویسنده|ننویس|نگو|نمی ?خوا|نساز|نخون|نخوان|نباش|ندهید|لازم نیست|بی خیال|چطور|چجور|یعنی چی|چیست|^(?:فرق(?! قیمت)|تفاوت(?! قیمت)|چرا|تعریف|منظور از|آموزش) /.test(s))return ''
+  if(!/درصد|تخفیف|میانگین|چند برابر|\d/.test(s)){
+   if(/^(?:مجموع|جمعش|جمع قیمت|جمع دو مبلغ|روی هم|جفتش|هر دو با هم)/.test(s)&&/چقدر|چند|حساب کن|بگو/.test(s))return 'total'
+   if(/^(?:تفاوتشون|اختلافشون|فرقشون|اختلاف قیمت|تفاوت قیمت|فرق قیمت)/.test(s)&&/چیه|چند|چقدر|بگو/.test(s))return 'gap'
+  }
   if(/چیه$/.test(s)&&!/(?:نکات|نکته|اصل (?:حرف|مطلب)).*چیه$/.test(s))return ''
   if(exact.has(s))return exact.get(s)
+  if(/درصد|چند برابر|چند تا|چندتا|میانگین|تخفیف/.test(s))return ''
+  if(/^(?:کدوم|کدام|کدومش|کدومشون) (?:یکی |بلیت |بلیط |قیمتش )?(?:ارزون|ارزان|گرون|گران) ?تر/.test(s))return /گرون|گران/.test(s)?'dearer':'cheaper'
   if(/آهنگ|موزیک|موسیقی|صدا|ترانه|بخون و ضبط|ویدیو|فیلم|حساب کن/.test(s))return ''
   const action=/بنویس|نوشتن|بگو|بده|بدی|می ?خو|آماده|تهیه|بساز|درست کن|کن(?:ی|ید|ش)?(?: |$)|می ?کنی|پیشنهاد|بذار|بزن|انتخاب|بخون|بخوان|بشه|باشه|بیار|دربیار|چی(?:ه| باشه)|بازنویسی/
   if(action.test(s)){
@@ -64,6 +88,7 @@ const Workshop=(()=>{
   if(/چیه|کجاست|کیه|[؟?]/.test(input))return ''
   const x=features(s),size=norm(x),scores={}
   for(const d of docs){
+   if(mathTasks.has(d.label)&&!/مجموع|جمع|جفت|روی هم|هر دو|مقایسه|تفاوت|اختلاف|فرق|ارزون|ارزان|گرون|گران|به صرفه|کمتر|بیشتر/.test(s))continue
    let n=0
    for(const w of d.words)if(x.has(w))n+=weight(w)
    scores[d.label]=Math.max(scores[d.label]||0,n/(size*d.norm))
@@ -137,6 +162,16 @@ const Workshop=(()=>{
    const parts=request.match(/^([^:\n：]{1,90})[:：\n]+([\s\S]*)$/)||(inline&&!/^(لطفا|برام|برای من)$/.test(clean(inline[2]))&&inline)||(suffix&&[null,suffix[2],refersBack?'':suffix[1]])
    const cmd=clean(parts?parts[1]:request)
    let task=predict(cmd),body=parts?.[2].trim()
+   if(!task&&!waiting&&/تومان|تومن|ریال|دلار/.test(q)&&reader.pair(q)){
+    task='source';body=q
+   }
+   if(mathTasks.has(task)){
+    if(!raw&&!body&&!/قیمت|تومن|تومان|مبلغ|ارزون|ارزان|گرون|گران/.test(cmd))return null
+    if(body){reset();raw=body}
+    const plan=reader.pair(raw)
+    if(!plan)return reply('برای مقایسه، دو مبلغ دقیق با واحد یکسان لازم دارم. هر مورد رو با اسمش توی یک جمله بنویس. مثلاً «متن: بلیت رشت ۱۲۰ هزار تومان است. بلیت ساری ۱۵۰ هزار تومان است.»')
+    return reply(moneyText(plan,task),task==='total'?['کدوم ارزون‌تره؟']:['جمعشون چنده؟'])
+   }
    if(!parts&&/چیست|چیه|یعنی چی|توضیح بده/.test(text)){
     const question=clean(request)
     const k=knowledge.find(([name])=>[name+' چیه',name+' یعنی چی',name+' چیست',name+' رو توضیح بده','درباره '+name+' توضیح بده'].includes(question))
@@ -165,7 +200,7 @@ const Workshop=(()=>{
     return reply(prompt[task]+' برای انصراف بگو «لغو».')
    }
    waiting='';topic=null
-   if(task==='source')return reply('خوندمش. دربارهٔ همین متن سؤال بپرس یا یکی از این‌ها رو انتخاب کن.',['خلاصه کن','نکات کلیدی','تیتر بزن'])
+   if(task==='source')return reply('خوندمش. دربارهٔ همین متن سؤال بپرس یا یکی از این‌ها رو انتخاب کن.',reader.pair(raw)?['کدوم ارزون‌تره؟','جمعشون چنده؟','خلاصه کن']:['خلاصه کن','نکات کلیدی','تیتر بزن'])
    if(!['formal','casual'].includes(task))kind=task
    const rows=reader.summarize(raw)
    const line=raw.replace(/[.،!؟]+$/,'')

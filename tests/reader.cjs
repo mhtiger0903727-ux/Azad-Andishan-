@@ -113,3 +113,30 @@ for(const [q,idx] of [['داداش کنسرت کجاست؟',1],['خب چه رو�
  assert.match(send('ساعت چند؟'),/اسمش/)
  console.log('Grounded Persian short answers, citations, ambiguity and abstention passed')
 }
+;{
+ const chat=require('../ai/workshop').session()
+ const send=q=>chat.answer(q).text
+ send('متن: قیمت‌ها به‌روز هستند. بلیت رشت ۱۲۰ هزار تومان است. بلیت ساری ۱۵۰ هزار تومان است.')
+ const cheap=send('کدوم ارزون‌تره و چقدر؟')
+ assert.match(cheap,/بلیت رشت، ۳۰٬۰۰۰ تومان/)
+ assert.match(cheap,/جملهٔ ۲.*رشت/)
+ assert.match(cheap,/جملهٔ ۳.*ساری/)
+ assert.match(send('جمعشون چنده؟'),/۲۷۰٬۰۰۰/)
+ assert.match(send('کدومش گرونتره؟'),/ساری، ۳۰٬۰۰۰/)
+ assert.match(send('مجموعشون چقدر میشه؟'),/۲۷۰٬۰۰۰/)
+ send('کاور:۲٫۵ میلیون تومن\nپوستر: ۷۵۰٬۰۰۰ تومان')
+ assert.match(send('فرقشون چنده؟'),/پوستر، ۱٬۷۵۰٬۰۰۰/)
+ assert.match(send('جمعشون چنده؟'),/۳٬۲۵۰٬۰۰۰/)
+ send('متن: الف ۰٫۱ دلار. ب ۰٫۲ دلار.')
+ assert.match(send('جمعشون چنده؟'),/۰٫۳ دلار/)
+ send('متن: صندلی جلو ۱۰۰۰ تومان. صندلی عقب ۱ هزار تومان.')
+ assert.match(send('کدوم ارزون تره؟'),/یکی/)
+ for(const text of ['الف ۲ دلار. ب ۳ تومان.','الف ۳ ریال. ب حدود ۵ ریال.','الف ۴ تا ۵ تومان. ب ۶ تومان.','الف ۲ تومان. الف ۳ تومان.','الف ۲ تومان. ب ۳ تومان. ج ۴ تومان.','الف ۵ تومان نیست. ب ۶ تومان.','الف ۲ تومان. ب ۳ تومان گرون‌تره.']){
+  assert.equal(r.pair(text),null,text)
+  send('متن: '+text)
+  assert.match(send('جمعشون چنده؟'),/دو مبلغ دقیق/)
+ }
+ chat.reset()
+ assert.equal(chat.answer('جمعشون چنده؟'),null)
+ console.log('Exact decimal prices, source offsets, totals, ties and unsafe comparisons passed')
+}

@@ -184,11 +184,10 @@ const AzadReader=(()=>{
   return out.sort((a,b)=>a.index-b.index)
  }
  // Compare only explicit, single quantities in matching units. Keep the original citations.
- function compare(hits){
-  if(hits.length<2||new Set(hits.map(h=>h.docIndex)).size!==hits.length)return null;
+ function quantities(hits){
   const values=[];
   for(const {sentence} of hits){
-   const text=clean(sentence);
+   const text=clean(sentence).replace(/تومن/g,'تومان').replace(/([:：])(?=\d)/g,'$1 ');
    if(/حدود|تقریبا|بیش از|کمتر از|نیست|نبود|نشد|تا |[+−–-]|\b(about|not|under|over|around)\b/.test(text))return null;
    const nums=text.match(/\d+(?:[.,٫٬]\d+)*/g);
    if(nums?.length!==1)return null;
@@ -202,10 +201,37 @@ const AzadReader=(()=>{
    values.push({value,unit})
   }
   if(values.some(v=>v.unit!==values[0].unit))return null;
-  const numbers=values.map(v=>v.value);
-  const gap=numbers.reduce((a,b)=>a>b?a:b)-numbers.reduce((a,b)=>a<b?a:b);
-  const decimal=String(gap%1000000n).padStart(6,'0').replace(/0+$/,'');
-  return {equal:gap===0n,gap:String(gap/1000000n)+(decimal?'.'+decimal:''),unit:values[0].unit}
+  return values
+ }
+ function decimal(value){
+  const fraction=String(value%1000000n).padStart(6,'0').replace(/0+$/,'')
+  return String(value/1000000n)+(fraction?'.'+fraction:'')
+ }
+ function compare(hits){
+  if(hits.length<2||new Set(hits.map(h=>h.docIndex)).size!==hits.length)return null
+  const values=quantities(hits)
+  if(!values)return null
+  const numbers=values.map(v=>v.value)
+  const gap=numbers.reduce((a,b)=>a>b?a:b)-numbers.reduce((a,b)=>a<b?a:b)
+  return {equal:gap===0n,gap:decimal(gap),unit:values[0].unit}
+ }
+ // Arithmetic is restricted to two unambiguous amounts in the supplied text.
+ function pair(raw){
+  const hits=split(raw).map((sentence,i)=>({sentence,index:i+1}))
+    .filter(h=>/تومان|تومن|ریال|دلار|رایگان|مجانی/.test(h.sentence))
+  if(hits.length!==2)return null
+  const values=quantities(hits)
+  if(!values||!['تومان','ریال','دلار'].includes(values[0].unit))return null
+  const rows=[]
+  for(const [i,{sentence,index}] of hits.entries()){
+   if(/حداقل|حداکثر|تخفیف|درصد|قسط|تقریب|نزدیک به|بازه|الی |ازای|قبلا|قبلاً|سابق|لغو|بالاتر|پایین تر|بیشتر|ارزان|گران|گرون|ارزون|اضافه|نمی|رایگان|مجانی|[؟?٪%—]| و | یا /.test(sentence))return null
+   const label=sentence.split(/[۰-۹٠-٩0-9]/)[0].replace(/^\s*(?:قیمت|هزینه|بهای)\s+/,'').replace(/[،:：\s]+$/,'').trim()
+   if(!label||label.length>65||!/[\p{L}]/u.test(label))return null
+   rows.push({label,sentence,index,value:values[i].value})
+  }
+  if(clean(rows[0].label)===clean(rows[1].label))return null
+  const [a,b]=rows.map(x=>x.value)
+  return {rows,unit:values[0].unit,low:a===b?null:a<b?0:1,gap:decimal(a>b?a-b:b-a),sum:decimal(a+b),amounts:[decimal(a),decimal(b)]}
  }
  function unpack(snapshot){
   const valid=(s,n)=>typeof s==='string'&&s.length<=n&&!s.includes('\0');
@@ -226,6 +252,6 @@ const AzadReader=(()=>{
   });
   return {turns,session}
  }
- return {ask,dialogue,locate,summarize,compare,unpack,examples:train.length}
+ return {ask,dialogue,locate,summarize,compare,pair,unpack,examples:train.length}
 })();
 if(typeof module!=='undefined')module.exports=AzadReader;
