@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#031722">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-PK1tEm1LWgV9Aav3XiJhydJs+RSictcjpxbEcao/UAM=' 'sha256-W289nDsOfDc4fFNnwl8W61MXf7ilF72tBrwfi0Ypvss='; style-src 'self' 'sha256-SrX+3cOtMn5KHi+8WFFVhoIlrBqMVZiRK/ecSRKjyLI='; connect-src 'self' https://ouqojodxcipwfmdywmsb.supabase.co; img-src 'self' https: blob:; media-src 'self' https: blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-eMouf7CHLZySY5JEPoGfWSBxRD+T4FmxpnE8sMTimhM=' 'sha256-W289nDsOfDc4fFNnwl8W61MXf7ilF72tBrwfi0Ypvss='; style-src 'self' 'sha256-SrX+3cOtMn5KHi+8WFFVhoIlrBqMVZiRK/ecSRKjyLI='; connect-src 'self' https://ouqojodxcipwfmdywmsb.supabase.co; img-src 'self' https: blob:; media-src 'self' https: blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
 <title>استودیو هوش مصنوعی | آزاد اندیشان</title>
 <link rel="icon" href="../icon.svg">
 <style>:root{color-scheme:dark;--base:#101822;--panel:#172330;--line:#2c3b4b;--text:#eef3f8;--muted:#a9bacc;--accent:#77e1cb;--ink:#091d1a}*{box-sizing:border-box}[hidden]{display:none!important}body{margin:0;background:radial-gradient(ellipse at 87% 0,#223b48 0,transparent 37%),var(--base);font:16px/1.7 Tahoma,Arial,sans-serif;color:var(--text);min-height:100vh}header,main,footer{max-width:1120px;margin:auto;padding:20px 24px}header{display:flex;justify-content:space-between;align-items:center;gap:12px;border-bottom:1px solid var(--line);font-size:14px}.brand{display:flex;gap:10px;align-items:center;font-weight:bold}a{color:var(--accent);text-decoration:none}.back{color:var(--muted)}.hero{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:26px 0}.eyebrow{font-size:13px;font-weight:bold;color:var(--accent);margin:0}h1{font-size:clamp(26px,4.4vw,47px);line-height:1.35;letter-spacing:-.03em;margin:8px 0}.hero p:not(.eyebrow),.hint,footer{color:var(--muted)}.orb{border:1px solid #519f91;background:radial-gradient(circle,#315a60,#172630 75%);box-shadow:0 0 42px #388e8040;display:grid;place-items:center;border-radius:50%;width:92px;height:92px;flex-shrink:0;color:var(--accent);font-size:48px}.status{border:1px solid var(--line);padding:11px 15px;border-radius:9px;color:var(--muted);background:#15222e;margin-bottom:16px;font-size:14px}nav{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:17px}button,input,textarea,select{font:inherit}button{cursor:pointer;color:var(--text);border:1px solid var(--line);border-radius:8px;background:#1a2937;padding:10px 15px;transition:background .15s}button:hover:not(:disabled){background:#2b4253}button[aria-pressed=true]{color:var(--ink);background:var(--accent);border-color:var(--accent);font-weight:bold}button:disabled{opacity:.55;cursor:not-allowed}button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--accent);outline-offset:3px}.workspace{display:grid;grid-template-columns:1.03fr .97fr;gap:16px;align-items:start}.panel{background:var(--panel);border:1px solid var(--line);border-radius:15px;padding:22px;min-width:0}.panel h2{margin:0 0 14px;font-size:20px}.row{display:flex;align-items:center;gap:12px;justify-content:space-between}.row h2{margin:0}label{display:block;color:#e3edf7;font-size:14px;font-weight:bold;margin:13px 0 5px}input:not([type=range]),textarea,select{color:var(--text);background:#0d1721;border:1px solid #3b5062;padding:10px 12px;border-radius:8px;width:100%;min-width:0}textarea{resize:vertical;min-height:90px}input[type=range]{width:100%;accent-color:var(--accent)}output{float:left;direction:ltr;color:var(--accent)}.fields{display:flex;gap:10px;flex-wrap:wrap}.fields>div{flex:1;min-width:110px}.hint{font-size:13px;margin:9px 0 12px}.primary{background:var(--accent);border-color:var(--accent);color:var(--ink);font-weight:bold;width:100%;margin-top:14px}.primary:hover:not(:disabled){background:#a1f2de}.secondary{font-size:13px;padding:7px 12px}.result{min-height:310px}.result p{color:var(--muted)}#result{word-break:break-word;white-space:pre-wrap}#result video,#result img,#result audio{display:block;width:100%;max-width:100%;border-radius:8px;margin:12px 0}#result img{max-height:520px;object-fit:contain}#result a{display:block;margin:7px 0;white-space:normal}.account{margin-top:16px}.account form{margin-top:10px}footer{font-size:12px;text-align:center;border-top:1px solid var(--line)}@media(max-width:720px){header,main{padding:16px}.workspace{grid-template-columns:1fr}.panel{padding:16px}.orb{width:63px;height:63px;font-size:32px}.hero{padding:16px 0}nav button{flex:1 1 43%;font-size:13px}.result{min-height:210px}}@media(prefers-reduced-motion:reduce){*{transition:none!important}}
@@ -155,6 +155,7 @@ header{max-width:none;padding:10px 4%;border:0;gap:10px}
 <button data-start="خلاصه کن: ">خلاصه کن</button>
 <button data-start="رسمی کن: ">بازنویسی کن</button>
 <button data-start="یه ترانه غمگین درباره بارون بنویس">ترانه بنویس</button>
+<button data-start="بودجه: ۲ میلیون تومان. ضبط ۸۰۰ هزار تومان. کاور ۳۵۰ هزار تومان. چقدر می‌مونه؟">حساب هزینه‌ها</button>
 <button data-start="جمع زمان: ۱۵ ثانیه، ۲ دقیقه و ۱۰ ثانیه">زمان‌بندی</button>
 <button data-start="ریتم چیه؟">یه چیز یادم بده</button>
 <button data-start="یه آهنگ پاپ شاد ۲۰ ثانیه‌ای با تمپو ۱۱۰ بساز">آهنگ بساز</button>
@@ -2025,7 +2026,7 @@ if(answer)hits.push({answer,index:i+1,sentence})
 })
 return hits.slice(0,3)
 }
-return {focus,ask,dialogue,locate,summarize,compare,pair,unpack,examples:train.length}
+return {quantities,focus,ask,dialogue,locate,summarize,compare,pair,unpack,examples:train.length}
 })();
 if(typeof module!=='undefined')module.exports=AzadReader;
 
@@ -2360,6 +2361,109 @@ return {turn,reset}
 return {parse,session,normalize}
 })()
 if(typeof module!=='undefined')module.exports=CreativeBrief
+
+;
+// Arithmetic over explicit amounts, kept only for the current conversation.
+const Budget=(()=>{
+const local=typeof module!=='undefined'
+const reader=local?require('./reader'):AzadReader
+const brief=local?require('./brief'):CreativeBrief
+const fa=v=>v.toLocaleString('fa-IR')
+const answer=(text,choices=[])=>({text,choices,options:[]})
+const sample='بودجه: ۲ میلیون تومان. ضبط ۸۰۰ هزار تومان. کاور ۳۵۰ هزار تومان. چقدر می‌مونه؟'
+function fail(reason){throw Error(reason)}
+function parse(line){
+const text=brief.normalize(line.replace(/رفت و آمد/g,'رفتوآمد').replace(/(\d),(?=\d{3}(?:,|\D|$))/g,'$1٬'))
+if(/پس گرفتم|قرض|ندادم|نگرفتم|درآمد|واریز|برگشت|نخریدم|نداشتم|حدود|تقریب|نمی|نشد|ندادم|نکردم|نبود|نیست|ندارم|نخریدم|تخفیف|منهای|درصد|شاید|کمتر|بیشتر|[٪%+−-]| یا | و /.test(text))fail('مبلغ دقیق هر مورد رو جدا بنویس.')
+const pair=text.match(/^(.+?)\s+(?:هر کدام|هر کدوم|هر عدد|دونه ای|دانه ای)\s+(.+)$/)
+let count=1n,label,price=text
+if(pair){
+const qty=pair[1].match(/^(\d+) (?:تا |عدد )?([^\d]+)$/)
+if(!qty||qty[1].length>6||BigInt(qty[1])===0n)fail('تعداد رو قبل از اسم مورد بنویس.')
+count=BigInt(qty[1]);label=qty[2];price=pair[2]
+}
+const amount=reader.quantities([{sentence:price}])?.[0]
+if(!amount||!['تومان','ریال','دلار'].includes(amount.unit)||amount.value%1000000n)fail('هر مبلغ رو با واحد کامل بنویس. مثلاً «ضبط ۱٫۵ میلیون تومان».')
+if((price.match(/تومان|تومن|دلار|ریال/g)||[]).length!==1)fail('واحد پول رو فقط یک بار بنویس.')
+const rest=price.replace(/\d[\d.,٫٬]*\s*(?:هزار|میلیون|میلیارد)?\s*(?:تومان|تومن|ریال|دلار)/,' ').replace(/\s+/g,' ').trim()
+const name=rest.replace(/^(?:خرج کردم|هزینه کردم|پرداخت کردم)$/,'').replace(/^(?:برای |واسه |بابت |خرج |هزینه |پول |قیمت )/,'').replace(/(?: رو)?(?: هزینه کردم| خرج کردم| پرداخت کردم| دادم| خریدم| شد| بود| است| بودش)$/,'').replace(/^(?:خرج کردم|دادم|خریدم|پرداخت کردم)$/,'').trim()
+if(pair&&name)fail('قیمت هر واحد رو بعد از تعداد و اسم بنویس.')
+label=(label||name).replace(/[:：]$/,'').trim()
+label=label.replace('رفتوآمد','رفت و آمد')
+if(label.length>45||/\d|تومان|تومن|ریال|دلار/.test(label))fail('اسم هر هزینه رو کوتاه و جدا بنویس.')
+const unitPrice=amount.value/1000000n
+return {label,count,unitPrice,value:count*unitPrice,unit:amount.unit}
+}
+function session(){
+let state=null,history=[]
+function reset(){state=null;history=[]}
+function show(s,preview=false){
+const sum=s.rows.reduce((a,b)=>a+b.value,0n),left=s.limit-sum
+const rows=s.rows.map(r=>r.label+' · '+(r.count>1n?fa(r.count)+' × '+fa(r.unitPrice)+' = ':'')+fa(r.value))
+const line=left<0n?fa(-left)+' '+s.unit+' کم میاری.':left===0n?'بودجه دقیقاً تموم می‌شه.':fa(left)+' '+s.unit+' می‌مونه.'
+const choices=['ریز هزینه‌ها','راهنمای بودجه']
+if(history.length)choices.push('برگرد به بودجه قبلی')
+return answer((preview?'با این فرض موقت، ':'')+line+'\nبودجه '+fa(s.limit)+' · جمع هزینه‌ها '+fa(sum)+' '+s.unit+'\n'+rows.join('\n'),choices)
+}
+function turn(raw){
+const q=raw.replace(/[۰-۹٠-٩]/g,d=>String(d.charCodeAt(0)&15)).replace(/‌/g,' ').replace(/[؟?!،. ]+$/,'').trim().replace(/^(?:اگه|اگر) (.+(?:تومان|تومن|دلار|ریال)) (?:بشه|باشه|شود)(?: چی)?$/,'فرض موقت: $1')
+if(/^(از اول|بودجه رو پاک کن|همه چی رو فراموش کن)$/.test(q)){reset();return q.startsWith('بودجه')?answer('بودجهٔ این گفت‌وگو پاک شد.'):null}
+if(q==='راهنمای بودجه')return answer('مثلاً بنویس «'+sample+'»\nبعدش می‌تونی بگی «اضافه کن: رفت‌وآمد ۱۰۰ هزار تومان»، «اصلاح: ضبط ۷۰۰ هزار تومان»، «فرض موقت: کاور ۴۰۰ هزار تومان» یا «حذف: ضبط».')
+const start=/^(?:بودجه(?: ام| م)?(?:[:： ]|$)|[^.،\n]{1,50}(?:تومن|تومان|ریال|دلار) (?:دارم|داشتم|بودجه دارم|بودجه داشتم))/.test(q)
+if(!start&&!state)return null
+if(!start&&/^(?:مسئله|استدلال|متن|فرض ها)[:：]/.test(q)){reset();return null}
+if(q.length>1800)return start?answer('بودجه رو کوتاه‌تر بنویس.'):null
+try{
+const parts=q.replace(/(دارم|داشتم|دادم|خریدم|خرج کردم|تومان|تومن|ریال|دلار) و (?=[^،.]{0,45}(?:تومان|تومن|ریال|دلار))/g,'$1، ').split(/\n+|[؛،]|[.]\s+|(?<=\D),\s+/).map(x=>x.trim()).filter(Boolean)
+if(/^(?:چقدر|چقد|چند|جمع|روی هم|پولم کافیه|کافیه|کم میارم)/.test(parts.at(-1))&&!/\d/.test(parts.at(-1)))parts.pop()
+let draft,preview=false
+if(start){
+const first=parts.shift().replace(/^بودجه(?: ام| م)?[:： ]+/, '').replace(/ (?:بودجه )?(?:دارم|داشتم|هست|است)$/,'')
+const cash=parse(first)
+if(cash.label||cash.count!==1n)fail('مبلغ بودجه رو از هزینه‌ها جدا کن.')
+draft={limit:cash.value,unit:cash.unit,rows:[]}
+}else{
+if(/^(ریز هزینه ها|جمع هزینه ها|چقدر مونده|چقدر می مونه|چقدر میمونه|چقدر خرج کردم|نتیجه بودجه)$/.test(q))return show(state)
+if(q==='برگرد به بودجه قبلی'){if(history.length)state=history.pop();return show(state)}
+if(!/^(اصلاح|اضافه کن|فرض موقت|حذف)[:：]/.test(q))return null
+draft={...state,rows:state.rows.slice()}
+preview=q.startsWith('فرض موقت')
+}
+if(!start&&parts.length!==1)fail('هر تغییر رو در یک پیام بفرست.')
+if(parts.length>20)fail('تا ۲۰ هزینه رو در یک بودجه بنویس.')
+for(const part of parts){
+const [,op,body]=part.match(/^(?:(اصلاح|اضافه کن|فرض موقت|حذف)[:：]\s*)?(.+)$/)
+if(start&&op)fail('برای بودجهٔ جدید، هزینه‌ها رو بدون فرمان تغییر بنویس.')
+if(op==='حذف'){
+const i=draft.rows.findIndex(r=>r.label===body)
+if(i<0)fail('این اسم توی هزینه‌ها نیست.')
+draft.rows.splice(i,1);continue
+}
+const r=parse(body)
+if(r.unit!==draft.unit)fail('واحد بودجه و همهٔ هزینه‌ها باید یکی باشه.')
+if(!r.label)r.label='هزینه '+fa(draft.rows.length+1)
+if(r.label==='بودجه'){if(!op||op==='اضافه کن')fail('مبلغ بودجه تکرار شده.');draft.limit=r.value;continue}
+const index=draft.rows.findIndex(x=>x.label===r.label)
+if((op==='اصلاح'||op==='فرض موقت')&&index<0)fail('این اسم رو توی هزینه‌ها پیدا نکردم.')
+if(index>=0){
+if(op!=='اصلاح'&&op!=='فرض موقت')fail('این هزینه تکراریه. برای تغییرش از «اصلاح:» استفاده کن.')
+draft.rows[index]=r
+}else draft.rows.push(r)
+}
+if(draft.rows.length>20)fail('ظرفیت این بودجه ۲۰ مورده.')
+if(!preview){
+if(start)history=[]
+else{history.push(state);if(history.length>8)history.shift()}
+state=draft
+}
+return show(draft,preview)
+}catch(e){return answer((/[آ-ی]/.test(e.message)?e.message:'مبلغ‌ها رو جداگانه وارد کن.')+(state?' بودجهٔ قبلی تغییر نکرد.':''),['راهنمای بودجه'])}
+}
+return {turn,reset}
+}
+return {session}
+})()
+if(typeof module!=='undefined')module.exports=Budget
 
 ;
 // Train a small local intent classifier from original phrases. Arithmetic and evidence rules are explicit.
@@ -3425,10 +3529,10 @@ field.setSelectionRange(field.value.length,field.value.length)
 };
 $('newChat').onclick=()=>{show('home');$('freshTalk').click()};
 
-const writer=PersianCore.session(),inference=Inference.session();
+const writer=PersianCore.session(),inference=Inference.session(),budget=Budget.session();
 let generation=0;
 function clearTalk(keep=true){
-generation++;writer.reset();inference.reset();
+generation++;writer.reset();inference.reset();budget.reset();
 clearEar(keep);
 companion.reset();briefs.reset();workshop.reset();nextPicture=nextFilm=null;talk.reset();$('chatter').hidden=true;$('exchanges').replaceChildren();
 $('idea').value='';quick.hidden=true;quick.replaceChildren()
@@ -3549,6 +3653,11 @@ if(practice){
 briefs.reset();talk.interrupt();
 if(practice.saved)updateEar();
 return respond(q,practice)
+}
+const expense=budget.turn(q);
+if(expense){
+inference.reset();writer.reset();briefs.reset();talk.interrupt();companion.reset();workshop.reset();
+return respond(q,expense)
 }
 const proof=inference.turn(q);
 if(proof){

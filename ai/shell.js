@@ -174,10 +174,10 @@ for(const starter of document.querySelectorAll('[data-start]'))starter.onclick=(
 };
 $('newChat').onclick=()=>{show('home');$('freshTalk').click()};
 
-const writer=PersianCore.session(),inference=Inference.session();
+const writer=PersianCore.session(),inference=Inference.session(),budget=Budget.session();
 let generation=0;
 function clearTalk(keep=true){
- generation++;writer.reset();inference.reset();
+ generation++;writer.reset();inference.reset();budget.reset();
  clearEar(keep);
  companion.reset();briefs.reset();workshop.reset();nextPicture=nextFilm=null;talk.reset();$('chatter').hidden=true;$('exchanges').replaceChildren();
  $('idea').value='';quick.hidden=true;quick.replaceChildren()
@@ -298,6 +298,11 @@ $('send').onclick=()=>{
   briefs.reset();talk.interrupt();
   if(practice.saved)updateEar();
   return respond(q,practice)
+ }
+ const expense=budget.turn(q);
+ if(expense){
+  inference.reset();writer.reset();briefs.reset();talk.interrupt();companion.reset();workshop.reset();
+  return respond(q,expense)
  }
  const proof=inference.turn(q);
  if(proof){

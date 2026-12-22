@@ -275,6 +275,6 @@ const AzadReader=(()=>{
   })
   return hits.slice(0,3)
  }
- return {focus,ask,dialogue,locate,summarize,compare,pair,unpack,examples:train.length}
+ return {quantities,focus,ask,dialogue,locate,summarize,compare,pair,unpack,examples:train.length}
 })();
 if(typeof module!=='undefined')module.exports=AzadReader;

@@ -265,3 +265,4 @@ console.log('Lesson persistence: opt-in, account separation, text only, edits, c
 ;require('./spoken-core.cjs')
 ;require('./spoken-inference.cjs')
 ;require('./spoken-transfer.cjs')
+;require('./spoken-budget.cjs')
