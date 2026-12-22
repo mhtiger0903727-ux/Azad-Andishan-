@@ -4,7 +4,7 @@ import {createHash} from 'node:crypto';
 const read=f=>{
  const src=readFileSync('ai/'+f,'utf8').replace(/\r\n?/g,'\n');
  // Preserve indentation in template literals, HTML and escaped multiline strings.
- return f.endsWith('.js')&&!src.includes(String.fromCharCode(96))&&!src.includes('\\\n')?src.replace(/^[ \t]+/gm,''):src
+ return f.endsWith('.js')&&!src.includes(String.fromCharCode(96))&&!src.includes('\\\n')?src.replace(/^[ \t]+/gm,'').replace(/^\/\/[^\n]*$/gm,''):src
 };
 const digest=text=>"'sha256-"+createHash('sha256').update(text).digest('base64')+"'";
 const css=read('studio.css')+'\n'+read('shell.css')+

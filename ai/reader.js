@@ -134,7 +134,29 @@ const AzadReader=(()=>{
   }
   function turn(raw,question){
    const docs=setSources(raw);
-   const text=casual(question.slice(0,600));
+   let text=casual(question.slice(0,600));
+   const correction=text.match(/^(?:نه )?منظورم (.+?)(?: بود| هست| است)?[.]?$/)
+   const other=/^(?:اون|آن) یکی(?: چی| چطور)?$/.test(text)
+   if(other||correction){
+    const unclear={hits:[],needsTopic:true,topic:topic.join(' ')}
+    if(!lastSlot||!topic.length)return unclear
+    if(other){
+     const subjects=new Set()
+     for(const doc of docs)for(const line of split(doc)){
+      const row=clean(line)
+      if(!supports(lastSlot,row))continue
+      const label=row.match(/^([آ-ی]+(?: [آ-ی]+){0,2}?) (?:در|روز|ساعت|[آ-ی]*شنبه|جمعه|امروز|فردا|دیروز|توسط|به دلیل|رایگان|\d+)(?: |[.،]|$)/)?.[1]
+      if(!label)return unclear
+      subjects.add(label)
+     }
+     const current=[...subjects].filter(s=>topic.every(w=>terms(s).has(w)))
+     if(current.length!==1)return unclear
+     subjects.delete(current[0])
+     if(subjects.size!==1)return {...unclear,alternatives:[...subjects].slice(0,4)}
+     text=[...subjects][0]
+    }else text=correction[1]
+    text+=' چی'
+   }
    const q=parse(text);
    if(/(?:^| )(قیمتش|هزینهاش|قیمت|هزینه)(?: |$|[؟?])|\bcost\b/.test(text)&&!q.slot)q.slot=slots[3][1];
    let named=[...q.keys].filter(w=>!generic.has(w));

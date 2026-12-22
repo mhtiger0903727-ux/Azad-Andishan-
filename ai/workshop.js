@@ -190,10 +190,11 @@ const Workshop=(()=>{
     if(/^(لغو|بی خیال|ولش کن|گفت وگوی تازه|سلام|ممنون|خداحافظ)$/.test(text)){reset();return null}
     task=waiting;register=pendingTone;body=q.trim()
    }
-   if(!task&&raw&&!parts&&(/^(طبق متن|بر اساس متن|کجا|چه روزی|چرا|چه کسی|کی |چقدر|ساعت چند)/.test(text)||/(?:کجاست|کجاس|کجا بود|چه روزیه|چنده|چه روزی|ساعت چند|چی)$/.test(text)||/[؟?]$/.test(q))){
+   if(!task&&raw&&!parts&&(/^(?:نه[ ،]+)?منظورم |^(اون|آن) یکی( چطور)?$/.test(text)||/^(طبق متن|بر اساس متن|کجا|چه روزی|چرا|چه کسی|کی |چقدر|ساعت چند)/.test(text)||/(?:کجاست|کجاس|کجا بود|چه روزیه|چنده|چه روزی|ساعت چند|چی)$/.test(text)||/[؟?]$/.test(q))){
     const focus=reader.focus(raw,text.replace(/^(طبق متن|بر اساس متن)[ ،]+/,''))
     if(focus.length)return reply(focus.map(h=>h.answer+'\n[جملهٔ '+h.index.toLocaleString('fa-IR')+'] '+h.sentence).join('\n'),['نکات کلیدی'])
     const result=chat.turn(raw,q.replace(/^(طبق متن|بر اساس متن)[ ،]+/,''))
+    if(result.alternatives?.length)return reply('منظورت کدومه؟',result.alternatives.map(s=>'منظورم '+s+' بود'))
     const choices=result.hits.length&&['place','day','clock','price'].includes(result.detail)
      ?Object.entries({place:'کجا؟',day:'چه روزی؟',clock:'ساعت چند؟',price:'قیمتش چنده؟'}).filter(([key])=>key!==result.detail).map(([,label])=>label)
      :['نکات کلیدی']

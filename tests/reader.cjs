@@ -140,3 +140,23 @@ for(const [q,idx] of [['داداش کنسرت کجاست؟',1],['خب چه رو�
  assert.equal(chat.answer('جمعشون چنده؟'),null)
  console.log('Exact decimal prices, source offsets, totals, ties and unsafe comparisons passed')
 }
+{
+ const dialog=r.dialogue()
+ const pair='کنسرت در رشت برگزار شد. جشن در ساری برگزار شد.'
+ dialog.turn(pair,'کنسرت کجا بود؟')
+ assert.equal(dialog.turn(pair,'اون یکی چی؟').hits[0].index,2)
+ assert.equal(dialog.turn(pair,'آن یکی چطور؟').hits[0].index,1)
+ assert.equal(dialog.turn(pair,'نه، منظورم جشن بود').hits[0].index,2)
+ assert.equal(dialog.turn('اردو در قم بود.','اون یکی چی؟').hits.length,0)
+ const trio=pair+' اردو در کرمان برگزار شد.'
+ dialog.turn(trio,'کنسرت کجا بود؟')
+ assert.deepEqual(dialog.turn(trio,'اون یکی چی؟').alternatives,['جشن','اردو'])
+ assert.equal(dialog.turn(trio,'منظورم اردو بود').hits[0].index,3)
+ assert.equal(dialog.turn(trio,'منظورم قطار بود').hits.length,0)
+ const session=require('../ai/workshop').session()
+ session.answer('متن: '+trio)
+ session.answer('کنسرت کجا بود؟')
+ const choices=session.answer('اون یکی چی؟').choices
+ assert.equal(choices.length,2)
+ assert.match(session.answer(choices[1]).text,/^کرمان/)
+}
