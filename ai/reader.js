@@ -216,10 +216,10 @@ const AzadReader=(()=>{
   return {equal:gap===0n,gap:decimal(gap),unit:values[0].unit}
  }
  // Arithmetic is restricted to two unambiguous amounts in the supplied text.
- function pair(raw){
+ function pair(raw,allowMany=false){
   const hits=split(raw).map((sentence,i)=>({sentence,index:i+1}))
     .filter(h=>/تومان|تومن|ریال|دلار|رایگان|مجانی/.test(h.sentence))
-  if(hits.length!==2)return null
+  if(hits.length<2||hits.length>(allowMany?10:2))return null
   const values=quantities(hits)
   if(!values||!['تومان','ریال','دلار'].includes(values[0].unit))return null
   const rows=[]
@@ -229,7 +229,8 @@ const AzadReader=(()=>{
    if(!label||label.length>65||!/[\p{L}]/u.test(label))return null
    rows.push({label,sentence,index,value:values[i].value})
   }
-  if(clean(rows[0].label)===clean(rows[1].label))return null
+  if(new Set(rows.map(r=>clean(r.label))).size!==rows.length)return null
+  if(rows.length>2)return {rows,sum:decimal(rows.reduce((s,r)=>s+r.value,0n)),unit:values[0].unit}
   const [a,b]=rows.map(x=>x.value)
   return {rows,unit:values[0].unit,low:a===b?null:a<b?0:1,gap:decimal(a>b?a-b:b-a),sum:decimal(a+b),amounts:[decimal(a),decimal(b)]}
  }
@@ -252,6 +253,28 @@ const AzadReader=(()=>{
   });
   return {turns,session}
  }
- return {ask,dialogue,locate,summarize,compare,pair,unpack,examples:train.length}
+ function focus(raw,q){
+  const who=q.match(/^(?:چه کسی|کی|چه شخصی) (.+)$/)
+  const what=q.match(/^([آ-ی]+) (?:چی|چه چیزی|چه چیز|چی رو|چه چیزی را) ([آ-ی]+)$/)
+  if(!who&&!what)return []
+  const hits=[]
+  split(raw).forEach((sentence,i)=>{
+   for(const clause of sentence.split(/ و |[،؛]/)){
+    const words=clause.trim().replace(/[.؟!]+$/,'').split(/\s+/)
+    if(words.length<2||words.length>10)continue
+    const subject=words.shift(),verb=words.pop()
+    if(!/^[آ-ی]+$/.test(subject)||/^(در|با|از|به|امروز|فردا|دیروز|برای|اگر|شاید|نه)$/.test(subject))continue
+    let answer=''
+    if(what&&what[1]===subject&&verb===what[2])answer=words.join(' ').replace(/ (را|رو)$/,'')
+    if(who&&!/^(?:است|شد|بود|هست|شود|می‌شود|میشه)$/.test(verb)){
+     const target=who[1].split(' ')
+     if(target.pop()===verb&&(!target.length||(' '+words.join(' ')).endsWith(' '+target.join(' '))))answer=subject
+    }
+    if(answer)hits.push({answer,index:i+1,sentence})
+   }
+  })
+  return hits.slice(0,3)
+ }
+ return {focus,ask,dialogue,locate,summarize,compare,pair,unpack,examples:train.length}
 })();
 if(typeof module!=='undefined')module.exports=AzadReader;

@@ -18,7 +18,7 @@ const CreativeBrief=(()=>{
    }
    out.push(n)
   }
-  return out.join(' ').replace(/نیم دقیقه/g,'30 ثانیه').replace(/(\d+) دقیقه و نیم/g,(_,m)=>(60*m+30)+' ثانیه')
+  return out.join(' ').replace(/(\d+) ساعت و نیم/g,(_,n)=>n+' ساعت و 30 دقیقه').replace(/(\d+) ساعت و (?:1 )?ربع/g,(_,n)=>n+' ساعت و 15 دقیقه').replace(/نیم ساعت/g,'30 دقیقه').replace(/(\d+) ربع(?: ساعت)?/g,(_,n)=>15*n+' دقیقه').replace(/ربع ساعت/g,'15 دقیقه').replace(/نیم دقیقه/g,'30 ثانیه').replace(/(\d+) دقیقه و نیم/g,(_,m)=>(60*m+30)+' ثانیه')
  }
  function parse(input,previous){
   if(/^(?:خلاصه کن|رسمی کن|خودمونی کن|اینو بخون|این متن رو بخون|تیتر بزن|نکات کلیدی)[ ،:：\n]|[، ](?:خلاصه کن|رسمیش کن|خودمونیش کن)[.؟!]*$/.test(input))return null
@@ -30,10 +30,12 @@ const CreativeBrief=(()=>{
   const video=old?old.type==='video':film
   const change=video?/عمودی|افقی|مربع|برفی|بارونی|بارانی|ابری|بدون (برف|بار|جنگل|درخت|موسیقی|صدا)|با (جنگل|صدا|موسیقی)|بی ?صدا|از (صبح|روز|غروب|شب) تا/:/تمپو|ضرب|تندتر|آروم ?تر|کندتر|درام|بی ?کلام|آوای? (بم|زیر)|بدون آوا/
   if(/^(?:لطفا )?(?:متن|رسمی کن|خلاصه کن|خودمونی کن)[:：\n]/.test(input))return null
-  if(!fresh&&(!old||q.length>140||/چرا|چیه|چیست|نکن|[؟?]|بخون|خلاصه|رسمی|بنویس|^متن[:：]/.test(q)||film&&!video||!(change.test(q)||/\d+ *(ثانیه|دقیقه)|شادتر|غمگین ?تر/.test(q))))return null
-  if(/[-−٫.]\d+ *(ثانیه|دقیقه|ضرب)|(?:تمپو|سرعت) *[-−]/.test(q))return {error:'زمان و تمپو رو با عدد صحیح مثبت بگو.'}
-  const time=q.match(/(\d+) *دقیقه(?: و (\d+) *ثانیه)?|(\d+) *ثانیه/)
-  let seconds=time?(time[3]?+time[3]:60*time[1]+Number(time[2]||0)):old?.seconds??(video?15:30)
+  if(!fresh&&(!old||q.length>140||/چرا|چیه|چیست|نکن|[؟?]|بخون|خلاصه|رسمی|بنویس|^متن[:：]/.test(q)||film&&!video||!(change.test(q)||/\d+ *(ثانیه|دقیقه|ساعت)|شادتر|غمگین ?تر/.test(q))))return null
+  if(/[-−٫.]\d+ *(ثانیه|دقیقه|ساعت|ضرب)|(?:تمپو|سرعت) *[-−]/.test(q))return {error:'زمان و تمپو رو با عدد صحیح مثبت بگو.'}
+  const spans=[...q.matchAll(/(\d+) *(ساعت|دقیقه|ثانیه)/g)]
+  const time=spans.length>0
+  if(spans.length!==new Set(spans.map(x=>x[2])).size||(!time&&/ساعت|دقیقه|ثانیه|(?:^| )ربع/.test(q)))return {error:'مدت رو یک بار با عدد و واحد بگو.'}
+  let seconds=time?spans.reduce((n,[,v,u])=>n+Number(v)*({ساعت:3600,دقیقه:60,ثانیه:1})[u],0):old?.seconds??(video?15:30)
   if(old&&time&&/بیشتر|اضافه کن|طولانی ?تر|کمتر|کوتاه ?تر|کم کن/.test(q))seconds=old.seconds+(/کمتر|کوتاه ?تر|کم کن/.test(q)?-seconds:seconds)
   if(!Number.isSafeInteger(seconds)||seconds<1||(!video&&seconds>300))return {error:video?'مدت فیلم رو با عدد مثبت بگو.':'برای آهنگ محلی بین ۱ تا ۳۰۰ ثانیه انتخاب کن.'}
   const style=/شاد|پر ?انرژی|رقص/.test(q)?'day':/آرام|غمگین|ملایم/.test(q)?'dusk':old?.style??'dusk'
@@ -80,6 +82,6 @@ const CreativeBrief=(()=>{
   }
   return {turn,reset}
  }
- return {parse,session}
+ return {parse,session,normalize}
 })()
 if(typeof module!=='undefined')module.exports=CreativeBrief

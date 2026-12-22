@@ -1,7 +1,11 @@
 // Rebuild after editing the studio UI, local tools or conversational model.
 import {readFileSync,writeFileSync} from 'node:fs';
 import {createHash} from 'node:crypto';
-const read=f=>readFileSync('ai/'+f,'utf8').replace(/\r\n?/g,'\n');
+const read=f=>{
+ const src=readFileSync('ai/'+f,'utf8').replace(/\r\n?/g,'\n');
+ // Preserve indentation in template literals, HTML and escaped multiline strings.
+ return f.endsWith('.js')&&!src.includes(String.fromCharCode(96))&&!src.includes('\\\n')?src.replace(/^[ \t]+/gm,''):src
+};
 const digest=text=>"'sha256-"+createHash('sha256').update(text).digest('base64')+"'";
 const css=read('studio.css')+'\n'+read('shell.css')+
  '\n#startup{font-size:.92rem;color:var(--muted);padding:8px;text-align:center}#startup a{color:var(--accent);padding:6px}#startup .recovery{visibility:hidden;animation:reveal 0s 6s forwards}@keyframes reveal{to{visibility:visible}}';

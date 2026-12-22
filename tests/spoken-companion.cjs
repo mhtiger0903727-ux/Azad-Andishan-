@@ -33,7 +33,7 @@ assert.equal(c.turn('طرح کاور منظره').picture,'غروب بارانی
 c.reset()
 assert.equal(c.turn('بند دوم'),null)
 assert.match(ask('جمع زمان: ۱۵ ثانیه + ۲ دقیقه و ۱۰ ثانیه'),/۱۴۵/)
-assert.match(ask('مدت کل: ۲ ساعت و نیم'),/عدد و واحد/)
+assert.match(ask('مدت کل: ۲ ساعت و نیم'),/۹٬۰۰۰ ثانیه/)
 assert.match(ask('ملودی به انگلیسی'),/melody/)
 assert.match(ask('مثال انگلیسی'),/I remember/)
 assert.match(ask('بررسی JSON: {"track":true}'),/درسته/)

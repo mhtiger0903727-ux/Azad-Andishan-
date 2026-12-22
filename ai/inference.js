@@ -4,7 +4,7 @@ const Inference=(()=>{
  const clean=s=>s.normalize('NFKC').replace(/ي/g,'ی').replace(/ك/g,'ک').replace(/[\u064b-\u065fـ]/g,'').replace(/[‌\s]+/g,' ').trim().replace(/[؟?!،.]+$/,'').trim()
  const result=(text,choices=[])=>({text,choices,options:[]})
  const literal=s=>{
-  let text=clean(s).replace(/^آیا /,'').replace(/ (باشد|باشه|هست|است)$/,'').replace(/ (نباشد|نباشه)$/,' نیست')
+  let text=clean(s).replace(/^آیا /,'').replace(/ (باشد|باشه|هست|است)$/,'').replace(/ (نباشد|نباشه)$/,' نیست').replace(/ ندارد$/,' دارد نیست')
   text=text.replace(/ (می شه|میشه|بشه|بشود)$/, ' می شود').replace(/ (نمی شه|نمیشه|نشه|نشود)$/,' نمی شود')
   const negative=/ (نیست|نشد|نمی شود)$/.test(text)
   const name=text.replace(/ نیست$/,'').replace(/ نشد$/,' شد').replace(/ نمی شود$/,' می شود')
@@ -14,13 +14,32 @@ const Inference=(()=>{
  const key=p=>(p.negative?'-':'+')+p.name
  const flip=p=>({...p,negative:!p.negative})
  function parse(text){
+  // Keep the source index of every universal rule when grounding a named subject.
+  const all=text.match(/^(همه|تمام|هر) ([آ-ی]+)(?: ها)? (.+) (هستند|اند|است|دارد|دارند|ندارند|ندارد|نیستند|نیست)$/)
+  if(all){
+   const [,quant,noun,attribute,verb]=all
+   const category=quant==='هر'||text.startsWith(quant+' '+noun+' ها ')?noun:noun.replace(/گان$|ها$|ان$/,suffix=>suffix==='گان'?'ه':'')
+   const prop=attribute+(/دار/.test(verb)?' دارد':'')
+   const rule={category,prop,negative:/^ن/.test(verb)}
+   literal(category);literal(prop)
+   return {text,rule,needs:[],fact:{name:text,negative:false}}
+  }
+
   const match=text.match(/^(?:اگر|اگه) (.+?)(?:[،,]\s*(?:پس |آنگاه )?| (?:پس|آنگاه|اون وقت) )(.+)$/)
   if(!match)return {needs:[],fact:literal(text),text}
   const needs=match[1].split(/ و /).map(literal)
   if(needs.length>4)throw Error('تا چهار شرط رو با «و» کنار هم بنویس.')
   return {needs,fact:literal(match[2]),text}
  }
- function solve(rows,goal){
+ function solve(input,goal){
+  const rows=[]
+  const subjects=new Set(input.filter(r=>!r.rule).map(r=>r.fact.name.split(' ')[0]))
+  input.forEach((row,index)=>{
+   if(!row.rule){rows.push({...row,index});return}
+   const {category,prop,negative}=row.rule
+   for(const who of subjects)rows.push({index,needs:[{name:who+' '+category,negative:false}],fact:{name:who+' '+prop,negative}})
+  })
+
   const known=new Map()
   for(let pass=0;pass<=rows.length;pass++){
    let added=false
@@ -28,18 +47,18 @@ const Inference=(()=>{
     if(known.has(key(fact))||!needs.every(p=>known.has(key(p))))return
     const proof=new Set()
     for(const p of needs)for(const j of known.get(key(p)))proof.add(j)
-    proof.add(i);known.set(key(fact),proof);added=true
+    proof.add(rows[i].index);known.set(key(fact),proof);added=true
    })
    if(!added)break
   }
-  const cite=proof=>[...proof].map(i=>'['+(i+1).toLocaleString('fa-IR')+'] '+rows[i].text).join('\n')
+  const cite=proof=>[...proof].map(i=>'['+(i+1).toLocaleString('fa-IR')+'] '+input[i].text).join('\n')
   for(const {fact} of rows){
    if(known.has(key(fact))&&known.has(key(flip(fact)))){
     const proof=new Set([...known.get(key(fact)),...known.get(key(flip(fact)))])
     return {state:'conflict',answer:'فرض‌ها دربارهٔ «'+fact.name+'» با هم تناقض دارن. اول یکی رو اصلاح کن.',proof: cite(proof)}
    }
   }
-  if(!goal)return {state:'ready',answer:'فرض‌ها رو گرفتم. حالا سؤالت رو بپرس.',proof: cite(rows.keys())}
+  if(!goal)return {state:'ready',answer:'فرض‌ها رو گرفتم. حالا سؤالت رو بپرس.',proof: cite(input.keys())}
   for(const [p,yes] of [[goal,true],[flip(goal),false]]){
    const proof=known.get(key(p))
    if(proof)return {state:yes?'yes':'no',answer:yes?'بله، از این فرض‌ها می‌شه نتیجه گرفت.':'نه، خلافش از این فرض‌ها نتیجه می‌شه.',proof: cite(proof)}
