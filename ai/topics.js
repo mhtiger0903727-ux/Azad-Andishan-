@@ -1,3 +1,48 @@
+// A small three-class linear model trained once per page on original examples.
+// Only structural features are learned. No chat messages are retained for training.
+const naturalQuestion=(()=>{
+ const samples=[
+  ['سلام رفیق. چه خبر؟','آهنگ بساز. میتونی؟','دیروز بیرون بودم. یک داستان میگی؟','علی از حسن کوچکتر است. کی بزرگتره؟','عدد اول چهار است. جمعش چنده؟','من پول دارم. چطور خرج کنم؟','هوا سرد است. میشه کمک کنی؟','کلاس تمام شد. چه کار کنم؟','سلام. کجا میتونم ضبط کنم؟','روز خوبی است. چه روزی ضبط کنم؟','سلام. آیا میشه صدامو عوض کنم؟','یه عکس میخوام. ساعت چند میسازی؟','فیلم میخوام. چه کسی برام میسازه؟','اگر میشه کمک کن. یه داستان مینویسی؟'],
+  ['بلیط سفر ۱۰ تومن بود. سفر چند تومن بود؟','تئاتر یکشنبه بود. چه روزی بود؟','پروژه در شیراز شروع شد. پروژه کجا شروع شد؟','ناهید چای خورد. ناهید چی خورد؟','قطار دیر رسید. چرا قطار دیر رسید؟','تمرین در مشهد برگزار شد. تمرین چه ساعتی بود؟','همایش ساعت ۸ شروع شد. همایش چقدر طول کشید؟','اجرای اول در سمنان است. اجرای دوم در تهران است. اجرای دوم کدام شهر است؟','سیب قرمز است. سیب چه رنگی است؟','این داستان توسط علی نوشته شد. چه کسی داستان را نوشت؟','جلسه تمام شد. جلسه چند دقیقه بود؟','سفر لغو شد. سفر کجا بود؟','دوره جمعه شروع شد. دوره کجاست؟'],
+  ['هر انسان فانی است. علی انسان است. آیا علی فانی است؟','هیچ درختی پرنده نیست. کاج درخت است. کاج پرنده است؟','همه ماهی ها شناگر هستند. آیا ماهی شناگر است؟','یا جعبه باز است یا در بسته است. جعبه باز نیست. در بسته است؟','اگر آب سرد باشد، یخ آماده است. آب سرد است. یخ آماده است؟','ساعت خراب است. اگر ساعت خراب باشد، زنگ خاموش است. آیا زنگ خاموش است؟','دریا آبی است. دریا آبی نیست. آیا دریا آبی است؟','باران شدید نیست. آیا باران شدید است؟','خانه خالی است. خانه خالی است؟','یا کوه بلند است یا راه کوتاه است. آیا راه کوتاه است؟']
+ ]
+ function extract(raw){
+  if(raw.length>6000||!/[؟?]\s*$/.test(raw))return null
+  const lines=raw.trim().split(/\n+|[؛;]\s*|(?<=\.)\s+/).map(s=>s.trim()).filter(Boolean)
+  const ask=lines.pop()
+  if(!lines.length||!ask||ask.length>600||lines.some(s=>/[؟?]/.test(s))||/^[آ-ی ‌]{1,60}[:：]/.test(lines[0]))return null
+  const source=lines.join('\n')
+  const norm=s=>s.replace(/ي/g,'ی').replace(/ك/g,'ک').replace(/‌/g,' ').replace(/[؟?.!،]/g,'').trim()
+  const q=norm(ask),facts=lines.map(norm)
+  const context=new Set(norm(source).split(/\s+/))
+  const overlap=q.split(/\s+/).some(w=>w.length>1&&context.has(w)&&!['است','نیست','شد','بود','در','چه','از','رو','را','که','به','با','برای','دارد','آیا','می','کن','یک'].includes(w))
+  const question=/کجا|چقدر|چند|کدام|کدوم|چه (?:روز|زمان|موقع|کسی|شهر|رنگ|ساعت|تاریخ|محل|مدت)|چرا| چی |چه چیزی|قیمت|هزینه/.test(q)
+  const predicate=/(?:^| )(?:است|نیست|هست|شد|نشد|دارد|ندارد|می شود|نمیشه|میشه)$/
+  const rule=facts.some(s=>/^(?:هر|همه|هیچ|تمام|اگر|اگه|یا) /.test(s))
+  const statement=facts.some(s=>predicate.test(s)||/ (?:بود|شدند|کرد|خرید|خورد|رسید|بودند|رفت|آمد|داد|گرفت|نوشت|خواند)$/.test(s))
+  const request=/میشه کمک|میتونی|برام|بساز|بنویس|میخوام|می تونم|میتونم| چطور| کنم|میگی|کمکم/.test(q)
+  const polar=predicate.test(q)||/^[آا]یا /.test(q)
+  return {source,ask,lines,features:[1,question,polar,rule,statement,overlap,request,question&&statement,polar&&rule,polar&&overlap,question&&overlap].map(Number)}
+ }
+ const train=samples.flatMap((rows,label)=>rows.map(s=>({x:extract(s).features,label})))
+ const weights=samples.map(()=>train[0].x.map(()=>0))
+ const score=x=>weights.map(row=>row.reduce((sum,w,i)=>sum+w*x[i],0))
+ for(let pass=0;pass<70;pass++)for(const {x,label} of train){
+  const logits=score(x),max=Math.max(...logits),exp=logits.map(v=>Math.exp(v-max)),sum=exp.reduce((a,b)=>a+b)
+  weights.forEach((row,k)=>{
+   const error=Number(k===label)-exp[k]/sum
+   for(let j=0;j<x.length;j++)row[j]+=.08*(error*x[j]-.001*row[j])
+  })
+ }
+ return raw=>{
+  const item=extract(raw)
+  if(!item)return null
+  const scores=score(item.features),best=Math.max(...scores),label=scores.indexOf(best)
+  if(!label||scores.some((v,i)=>i!==label&&best-v<1))return null
+  if(label===2&&item.lines.length>32)return null
+  return {...item,kind:label===1?'reader':'logic'}
+ }
+})()
 // Only the foreground session receives ambiguous edits. Nothing persists across chats.
 function createTopics(budget,logic,reader,predict){
  const sessions={budget,logic,reader}
@@ -60,6 +105,12 @@ function createTopics(budget,logic,reader,predict){
   if(/^(?:استدلال|مسئله|فرض ها|فرض کن)\s*[:：]/.test(q)||/^(?:اگر|اگه) .+[.؛\n].+[؟?]$/.test(raw))return run('logic',raw)
   if(/^(?:متن|متن مرجع|این متن رو بخون|اینو بخون)\s*[:：]/.test(q))return run('reader',raw)
   if(/^(?:بودجه(?: ام| م)?(?:[:： ]|$)|راهنمای بودجه|[^.،\n]{1,50}(?:تومن|تومان|ریال|دلار) (?:دارم|داشتم|بودجه دارم|بودجه داشتم))/.test(q))return run('budget',raw)
+  const natural=naturalQuestion(raw)
+  if(natural){
+   if(natural.kind==='logic')return run('logic','مسئله: '+natural.lines.join('\n')+'\n'+natural.ask)
+   const loaded=run('reader','متن: '+natural.source)
+   return run('reader',natural.ask)||loaded
+  }
   if(available('budget')&&/^(ریز هزینه ها|جمع هزینه ها|نتیجه بودجه|برگرد به بودجه قبلی)$/.test(q))return run('budget',raw)
   if(available('logic')&&/^(مرور فرض ها|نتیجه اصلی)$/.test(q))return run('logic',raw)
   if(available('reader')&&/^(طبق متن|بر اساس متن) /.test(q))return run('reader',raw)

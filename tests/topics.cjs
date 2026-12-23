@@ -69,3 +69,12 @@ for(const order of [[0,1,2],[0,2,1],[1,0,2],[1,2,0],[2,0,1],[2,1,0]]){
  for(const i of order)assert.match(send(resumes[i]),/هنوز/)
 }
 console.log('All six entry orders and new-chat isolation passed')
+send('گفت‌وگوی تازه')
+assert.match(send('گردش پنجشنبه در گرگان برگزار شد. گردش کجا بود؟'),/^گرگان/)
+assert.match(send('چه روزی بود؟'),/^پنجشنبه/)
+assert.match(send('هر پرنده جانور است. کبوتر پرنده است. آیا کبوتر جانور است؟'),/^بله/)
+assert.match(send('برگرد به متن، کجا بود؟'),/^گرگان/)
+assert.match(send('برگرد به مسئله'),/^بله/)
+assert.match(send('هیچ ماهی فلز نیست. قزل ماهی است. آیا قزل فلز است؟'),/^نه،/)
+assert.match(send('هیچ ماهی فلز نیست. خرداد ماه است. آیا خرداد فلز است؟'),/^با این اطلاعات/)
+console.log('Natural questions and follow-ups passed')

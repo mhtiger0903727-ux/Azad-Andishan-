@@ -45,9 +45,13 @@ const Inference=(()=>{
  }
  function solve(input,goal){
   const rows=[]
-  const subjects=new Set()
+  const subjects=new Set(),categories=new Set()
   for(const row of input)if(!row.rule){
-   for(const p of row.options||[row.fact,...row.needs])subjects.add(p.name.split(' ')[0])
+   for(const p of row.options||[row.fact,...row.needs]){
+    const [who,...description]=p.name.split(' ')
+    subjects.add(who)
+    if(description.length===1)categories.add(description[0])
+   }
   }
   // For A and B => C, inferring not A requires both not C and B.
   function implication(index,needs,fact){
@@ -63,7 +67,12 @@ const Inference=(()=>{
     return
    }
    if(!row.rule){implication(index,row.needs,row.fact);return}
-   const {category,prop,negative}=row.rule
+   let {category,prop,negative}=row.rule
+   // Only resolve the indefinite suffix against an explicitly stated category.
+   if(/^(?:هیچ|هر) /.test(row.text)&&category.endsWith('ی')&&!categories.has(category)){
+    const stem=category.slice(0,-1)
+    if(categories.has(stem)&&!['ماهی','صندلی','بازی','شادی','کاشی','قاضی','کشتی'].includes(category))category=stem
+   }
    for(const who of subjects)implication(index,[{name:who+' '+category,negative:false}],{name:who+' '+prop,negative})
   })
 
