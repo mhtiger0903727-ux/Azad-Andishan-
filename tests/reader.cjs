@@ -199,3 +199,34 @@ for(const [q,idx] of [['داداش کنسرت کجاست؟',1],['خب چه رو�
   assert.throws(()=>fresh.restore(src,{...saved,group}))
  console.log('Multi-field follow-ups, partial evidence and saved context passed')
 }
+{
+ const src='کنسرت جمعه در رشت برگزار شد. جشن شنبه در ساری برگزار شد. کنسرت ساعت ۱۸ شروع شد.'
+ const q='کنسرت و جشن چه روزی و کجا برگزار شدن؟'
+ const chat=require('../ai/workshop').session()
+ const send=q=>chat.answer(q).text
+ send('متن: '+src)
+ const rows=send(q).split('\n\n')
+ assert.equal(rows.length,2)
+ assert.match(rows[0],/^کنسرت\nروز — جمعه\nمحل — رشت\n\[جملهٔ ۱\]/)
+ assert.match(rows[1],/^جشن\nروز — شنبه\nمحل — ساری\n\[جملهٔ ۲\]/)
+ assert.doesNotMatch(rows[1],/رشت/)
+ assert.match(send('ساعت چند؟'),/ساعت — ۱۸[^]*جشن\nساعت — توی متن پیدا نکردم/)
+ assert.match(send('جشن و کنسرت کجا بودن؟'),/^جشن\nمحل — ساری/)
+ assert.match(send('جشن چه روزی بود؟'),/^شنبه/)
+ assert.match(send('کجا؟'),/^ساری/)
+ send('متن: کنسرت جمعه در رشت برگزار شد و جشن شنبه برگزار شد.')
+ assert.doesNotMatch(send(q),/محل — رشت/)
+ const d=r.dialogue(),docs=[src,'اردو شنبه در قم برگزار شد.']
+ const result=d.turn(docs,'اردو و کنسرت و جشن چه روزی و کجا بود؟')
+ assert.deepEqual(result.hits.map(h=>[h.docIndex,h.index]),[[1,1],[0,1],[0,2]])
+ const restored=r.dialogue()
+ restored.restore(docs,JSON.parse(JSON.stringify(d.context())))
+ assert.deepEqual(restored.turn(docs,'ساعت چند؟').rows.map(row=>row.parts[0].hits.length),[0,1,0])
+ assert.equal(restored.turn('جشن شنبه بود.','کجا؟').needsTopic,true)
+ console.log('Multiple topics, citations, shared sentences and saved follow-ups passed')
+}
+{
+ const s=require('../ai/workshop').session()
+ s.answer('متن: کنسرت ۱۰۰ تومان است. جشن ۲۰۰ تومان است.')
+ assert.match(s.answer('کنسرت و جشن قیمتشون چنده؟').text,/کنسرت\nقیمت — ۱۰۰ تومان[^]*جشن\nقیمت — ۲۰۰ تومان/)
+}

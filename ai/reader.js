@@ -27,6 +27,7 @@ const AzadReader=(()=>{
    .replace(/کجاست|کجاس|کجا بودش|کجایه/g,'کجا').replace(/چه روزیه|چه روزی بودش|کدوم روزه|چه روزی میشه/g,'چه روزی')
    .replace(/ساعت چنده|ساعت چند بودش|ساعتش چنده/g,'ساعت چند').replace(/چند تومنه|چند تومن|چند پول|چنده/g,'چقدر')
    .replace(/بلیط/g,'بلیت').replace(/(?:قیمت |هزینه )?بلیتش (?=چقدر|چند|چیه)/g,'قیمتش ').replace(/قیمتش چیه/g,'قیمتش چقدر')
+   .replace(/(?:قیمت|هزینه)(?:شون|هاشون) (?:چقدران|چقدره|چقدر)/g,'قیمتش چقدر')
    .replace(/کیه$/,'چه کسی').replace(/چه موقعه/g,'چه موقع').replace(/کی برگزار میشه/g,'کی برگزار')
  }
  function parse(q){
@@ -110,7 +111,7 @@ const AzadReader=(()=>{
   return hits.sort((a,b)=>b.score-a.score).slice(0,3)
  }
  // Only keep the last grounded topic. A new named topic never inherits the old one.
- const generic=new Set('کرد کردند برگزار شروع منتشر مکان شهر محل زمانی کجا بودش هم پس حالا اون آنجا اونجا اونم چی چطور هزینه چقدره قیمتش هزینهاش هزینهش دلیل اولش open start hold publish release happen happened there then that cost'.split(' '));
+ const generic=new Set('کرد کردند شدن بودن بودند هستن برگزار شروع منتشر مکان شهر محل زمانی کجا بودش هم پس حالا اون آنجا اونجا اونم چی چطور هزینه چقدره قیمتش هزینهاش هزینهش دلیل اولش open start hold publish release happen happened there then that cost'.split(' '));
  const prompts={day:'چه روزی',clock:'ساعت چند',place:'کجا',price:'قیمتش چقدر'}
  function dialogue(){
   let source='',topic=[],lastSlot,group=[];
@@ -166,9 +167,11 @@ const AzadReader=(()=>{
     }else text=correction[1]
     text+=' چی'
    }
-   // Use one subject for all requested details. Keep individual evidence separate.
+   // The conjunction between topics comes before the first requested field.
+   let prefix=text
    const fields=[]
-   const subject=text.replace(/(?:^| )(چه روزی|کدوم روز|کدام روز|ساعت چند|چه ساعتی|کجا|کدوم شهر|چه شهری|قیمتش چقدر|هزینهاش چقدر)(?= |$)/g,(_,part)=>{
+   const subject=text.replace(/(?:^| )(چه روزی|کدوم روز|کدام روز|ساعت چند|چه ساعتی|کجا|کدوم شهر|چه شهری|قیمتش چقدر|هزینهاش چقدر)(?= |$)/g,(_,part,offset)=>{
+    if(!fields.length)prefix=text.slice(0,offset).trim()
     const key=/روز/.test(part)?'day':/ساعت/.test(part)?'clock':/کجا|شهر/.test(part)?'place':'price'
     if(!fields.includes(key))fields.push(key)
     return ' '
@@ -176,14 +179,45 @@ const AzadReader=(()=>{
    const follow=group.length&&!fields.length&&!parse(text).slot&&/(?:^| )(چی|چطور)$/.test(text)
    if((other||correction||follow)&&!fields.length)fields.push(...group)
    group=[]
-   if(fields.length>1){
-    const named=[...terms(subject)].filter(w=>!generic.has(w))
-    const anchors=named.length?named:topic
-    const parts=fields.map(detail=>{
+   const names=s=>[...terms(s)].filter(w=>!generic.has(w))
+   const namedFields=names(subject)
+   const inheritedTopics=!namedFields.length&&topic.includes('و')
+   const labels=(inheritedTopics?topic.join(' '):prefix).split(' و ')
+   const prefixWords=new Set(names(prefix))
+   function details(anchors){
+    return fields.map(detail=>{
      const query={keys:new Set(anchors),slot:parse(prompts[detail]).slot}
      const hits=docs.flatMap((doc,docIndex)=>rank(doc,query,anchors).map(h=>({...h,docIndex})))
      return {detail,hits}
     })
+   }
+   if(fields.length&&labels.length>=2&&labels.length<=4&&labels.every(label=>names(label).length)&&
+      (inheritedTopics||namedFields.every(w=>prefixWords.has(w)))){
+    const topics=labels.map(names)
+    const rows=topics.map(words=>({topic:words.join(' '),parts:details(words)}))
+    const evidence=new Map()
+    for(const row of rows)for(const part of row.parts)for(const hit of part.hits){
+     const key=hit.docIndex+':'+hit.index
+     // A shared sentence may describe different events in separate clauses.
+     if(!evidence.has(key))evidence.set(key,{rows:new Set(),matches:[]})
+     const entry=evidence.get(key)
+     entry.rows.add(row)
+     entry.matches.push(hit)
+    }
+    const hits=[]
+    for(const entry of evidence.values()){
+     if(entry.rows.size>1)for(const hit of entry.matches)hit.shared=true
+     hits.push(entry.matches[0])
+    }
+    topic=hits.length?rows.map(r=>r.topic).join(' و ').split(' '):[]
+    lastSlot=hits.length?parse(prompts[fields[0]]).slot:undefined
+    if(hits.length&&fields.length>1)group=[...fields]
+    return {rows,hits,topic:topic.join(' '),inherited:inheritedTopics}
+   }
+   if(fields.length>1){
+    const named=namedFields
+    const anchors=named.length?named:topic
+    const parts=details(anchors)
     const best=parts.find(x=>x.hits.length)
     if(best){
      group=[...fields];topic=anchors;lastSlot=parse(prompts[best.detail]).slot
@@ -194,7 +228,7 @@ const AzadReader=(()=>{
    if(/(?:^| )(قیمتش|هزینهاش|قیمت|هزینه)(?: |$|[؟?])|\bcost\b/.test(text)&&!q.slot)q.slot=slots[3][1];
    let named=[...q.keys].filter(w=>!generic.has(w));
    if(q.slot===price&&named.includes('بلیت')&&named.length>1)named=named.filter(w=>w!=='بلیت');
-   const previous=!named.length&&!!q.slot&&topic.length>0;
+   const previous=!named.length&&!!q.slot&&topic.length>0&&!topic.includes('و');
    const shift=named.length&&!q.slot&&lastSlot&&(/(?:چی|چطور)\s*[؟?]?$/.test(text)||/^(and |what about |how about )/.test(text));
    if(shift)q.slot=lastSlot;
    const anchors=previous?topic:named;
@@ -297,7 +331,8 @@ const AzadReader=(()=>{
   const session=dialogue();session.restore(docs,snapshot.context);
   const rows=docs.map(split);
   const turns=snapshot.turns.map(t=>{
-   if(!valid(t?.q,600)||!Array.isArray(t.refs)||!t.refs.length||t.refs.length>15)throw TypeError('Invalid turn');
+   // Up to four topics × four fields × five documents × three hits.
+   if(!valid(t?.q,600)||!Array.isArray(t.refs)||!t.refs.length||t.refs.length>240)throw TypeError('Invalid turn');
    const hits=t.refs.map(ref=>{
     if(!Array.isArray(ref)||ref.length!==2||!ref.every(Number.isInteger))throw TypeError('Invalid citation');
     const [docIndex,index]=ref,sentence=rows[docIndex]?.[index-1];
