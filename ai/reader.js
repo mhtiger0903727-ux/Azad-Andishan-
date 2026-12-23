@@ -697,6 +697,56 @@ const AzadReader=(()=>{
   }
   return ''
  }
+ // Resolve a quantity only when both the requested unit and the subject
+ // are grounded. Count repeated occurrences of the same value just once.
+ function measure(rows,question){
+  const q=clean(question).replace(/[؟?!.،]/g,' ').replace(/\s+/g,' ').trim()
+  const years=/(?:چه سالی|کدام سال|چه سال |چه زمانی|چه تاریخی)/.test(q)
+  const unit=q.match(/(?:چند|چه تعداد) ([\p{L}]+)/u)?.[1]
+  if(!years&&!unit||/چند نمونه|چند نوع|چند مورد|نام ببرید|از چه سالی تا| و (?:در |از |به )?(?:چه |کجا|کدام |چند |چگونه|چرا)|نشد|نیست|نداشت|نمی/.test(q))return
+  const root=w=>w.replace(/(?:هایی|های|ها)$/,'').replace(/^(?:تأسیس|تاسیس|بنیانگذاری|پایهگذاری)$/,'تاسیس').replace(/^(?:شروع|آغاز)$/,'آغاز').replace(/^(?:تولد|متولد|زاده)$/,'تولد')
+  const skip=/^(?:چه|چند|کدام|زمانی|تاریخی|در|از|با|سالی|سال|به|تعداد|را|یک|برای|و|این|آن|هر|بر|که|است|هست|بود|شد|شده|بوده|میشود|کرد|می|دارد|دارند|داشت|دارای|توسط|تا|خود|وجود|شدند|گرفت|باشد|هستند|کرده|میکند|میلادی|شمسی|قمری)$/
+  const keys=[...new Set(q.split(' ').filter(w=>w!==unit&&!skip.test(w)).map(root))]
+  if(!keys.length)return
+  const found=new Map()
+  const number=/^(?:\d+|یک|دو|سه|چهار|پنج|شش|هفت|هشت|نه|ده|یازده|دوازده|سیزده|چهارده|پانزده|شانزده|هفده|هجده|نوزده|بیست|سی|چهل|پنجاه|شصت|هفتاد|هشتاد|نود|صد|دویست|سیصد|هزار)$/
+  for(const row of rows){
+   const {tokens,text,seq,index}=row
+   if(!seq.length||seq.length>150||/نمی|نیست|نشد|نبود|نداشت|شاید|احتمال/.test(text))continue
+   const words=seq.map(root)
+   if(!keys.every(w=>words.includes(w)))continue
+   const boundaries=[0]
+   for(let j=1;j<seq.length-1;j++){
+    if(seq[j]==='و'&&!number.test(seq[j-1])&&
+       seq.slice(0,j).some(number.test.bind(number))&&seq.slice(j+1).some(number.test.bind(number)))boundaries.push(j+1)
+   }
+   boundaries.push(seq.length)
+   for(let i=0;i<seq.length;i++){
+    if(!number.test(seq[i])||q.split(' ').includes(seq[i]))continue
+    if(years){
+     if(!/^\d{3,4}$/.test(seq[i])||!(/^(سال|در)$/.test(seq[i-1])||/^(میلادی|شمسی|قمری)$/.test(seq[i+1])))continue
+     if(['شمسی','میلادی','قمری'].some(w=>q.includes(w)&&seq[i+1]!==w))continue
+    }else if(words[i+1]!==root(unit)&&!(unit==='نفر'&&seq[i+1]==='تن'))continue
+    let from=i
+    if(!years)while(from>0&&/^\d+$/.test(seq[from-1])&&/^[٬٫.,]$/.test(text.slice(tokens[from-1].end,tokens[from].start)))from--
+    const before=text.slice(0,tokens[from].start),after=text.slice(tokens[i].end)
+    if(/[۰-۹٠-٩0-9][٬٫.,/–-]$/.test(before)||/^[٬٫.,/–-][۰-۹٠-٩0-9]/.test(after)||/ (?:تا|الی|حدود|تقریبا|تقریباً|کمتر از|بیش از) (?:سال )?$/.test(before)||/^ (?:تا|الی|یا) /.test(after)||number.test(seq[from-1])||seq[from-1]==='و'&&number.test(seq[from-2]))continue
+    const part=boundaries.findIndex(n=>n>i)
+    const begin=boundaries[part-1],stop=boundaries[part]
+    const nearby=words.slice(Math.max(begin,i-12),Math.min(stop,i+13))
+    // The subject may be shared by two events in adjacent clauses.
+    if(begin&&years&&seq[begin]==='در'&&keys.some(w=>nearby.includes(w)))
+     nearby.push(...words.slice(0,Math.min(3,seq.findIndex(number.test.bind(number)))))
+    if(!keys.every(w=>nearby.includes(w)))continue
+    const when=/چه زمانی|چه تاریخی/.test(q)&&seq[i-1]==='سال'
+    const start=when?(seq[i-2]==='در'?i-2:i-1):from
+    const end=when&&/^(میلادی|شمسی|قمری)$/.test(seq[i+1])?i+1:i
+    found.set(clean(text.slice(tokens[from].start,tokens[i].end)),{answer:text.slice(tokens[start].start,tokens[end].end),sentence:text,index:index+1})
+   }
+  }
+  if(found.size>1)return {unknown:true}
+  return found.values().next().value
+ }
  // Accept a single literal completion only when the rest of the sentence
  // agrees with the question. Preserve the source spelling and offsets.
  function completeQuestion(rows,question){
@@ -722,11 +772,14 @@ const AzadReader=(()=>{
   return matches.values().next().value
  }
  function passage(raw,question){
-  if(raw.length<300||raw.length>60000||question.length>600||(question.split(/\s+/).length<4&&!/ (چیست|چیه|کیست|کیه|یعنی چه|یعنی چی)[؟?]?$/.test(question)))return null
+  if(raw.length>60000||question.length>600||(question.split(/\s+/).length<4&&!/ (چیست|چیه|کیست|کیه|یعنی چه|یعنی چی)[؟?]?$/.test(question)))return null
   const rows=passageFeatures(raw,question)
-  if(rows.length<2)return null
+  const short=raw.length<300||rows.length<2
+  const measured=measure(rows,question)
+  if(measured?.unknown)return measured
   const completion=completeQuestion(rows,question)
-  if(completion)return completion
+  if(completion&&(!measured||completion.unknown))return completion
+  if(measured&&completion&&measured.answer===completion.answer)return measured
   const assess=questionClues(rows,question)
   const topic=clean(question).replace(/[؟?!.]/g,'').trim().match(/^(?:منظور از |معنی واژه |معنی |تعریف )?(.+?) (?:چیست|چیه|کیست|کیه|یعنی چه|یعنی چی|را تعریف کنید|را معرفی کنید|را شرح دهید|را توضیح دهید)$/)?.[1]
   if(topic){
@@ -735,6 +788,7 @@ const AzadReader=(()=>{
    if(definitions.length===1)return definitions[0]
    if(definitions.length>1)return {unknown:true}
   }
+  if(short)return measured||null
   let best,score=0,bestRank=-1,aligned
   for(const row of rows){
    if(!row.tokens.length||row.tokens.length>300||!row.x[11])continue
@@ -760,6 +814,7 @@ const AzadReader=(()=>{
    }
   }
   if(!best||score<.20||bestRank<.32)return {unknown:true}
+  if(measured&&measured.index===best.index+1&&score>=.4)return measured
   const {tokens,text,index}=best
   // A single, unmentioned numeric value with explicit unit support is safer
   // than guessing an arbitrary phrase from the highest-scoring sentence.
@@ -793,19 +848,34 @@ const AzadReader=(()=>{
    const x=best.boundary(i)
    return [inferScore(forests[1],x),inferScore(forests[2],x)]
   })
-  let confidence=0,answer=''
+  let confidence=0,answer='',runner=0,first=-1,last=-1
   const starts=bounds.map((b,i)=>i).sort((a,b)=>bounds[b][0]-bounds[a][0]).slice(0,7)
   const ends=bounds.map((b,i)=>i).sort((a,b)=>bounds[b][1]-bounds[a][1]).slice(0,7)
   for(const i of starts)for(const j of ends){
    if(j<i||j-i>=24)continue
    const weight=inferScore(forests[3],best.span(i,j))*Math.sqrt(bounds[i][0]*bounds[j][1])/Math.pow(j-i+1,.45)
    if(weight>confidence){
+    runner=confidence;first=i;last=j
     confidence=weight
     answer=text.slice(tokens[i].start,tokens[j].end)
-   }
+   }else runner=Math.max(runner,weight)
   }
-  const direct=supported&&!multi&&score>=.85&&confidence>=.25&&answer.length<=60
-  return {answer:direct?answer:'',suggestion:confidence>.035&&score>.45&&answer.length<Math.min(90,text.length*.7)&&inferScore(coverageModel,coverage(rows))>=.7?answer:'',sentence:text,index:index+1,score}
+  // Distinct boundary and span models must agree, with a clear margin
+  // over the runner-up. Keep uncertain fragments labelled as suggestions.
+  const proposal=confidence>.035&&score>.45&&answer.length<Math.min(90,text.length*.7)&&inferScore(coverageModel,coverage(rows))>=.7
+  const qWords=clean(question).replace(/[؟?!.]/g,'').split(/\s+/)
+  const event=qWords.filter(w=>/^(?:ساخته|منتشر|تاسیس|تأسیس|کشته|متولد|تولد|زاده|درگذشت|فوت|کشف|اختراع|آغاز|افتتاح|برگزار|شروع|پایان|تولید|نوشته|انتخاب|تخریب|فتح|تشکیل|دریافت|درگذشته|ترجمه)$/.test(w))
+  const strong=event.every(w=>best.set.has(w))&&proposal&&!multi&&best.signals[5]>=.6&&best.signals[11]<=1&&
+   !/نمی|نیست|نشد|نداشت|شاید|احتمال| یا /.test(text)&&
+   !/چرا|چگونه|چطور|چه اتفاق|هایی|چند|چه زمان|چه سال|چه تاریخ|چه تعداد|کدام سال/.test(clean(question))&&
+   starts.indexOf(first)+ends.indexOf(last)<=1&&confidence>=.055&&confidence>runner*1.6&&
+   last-first<5&&!/^(?:به|از|در|با|را|وی|او|آن|این|که|و)(?: |$)| (?:به|از|در|با|را|که|و)$/.test(answer)&&
+   !clean(question).includes(clean(answer))
+  if(strong&&last>first&&/^(?:رشته|مدرسه|کشور|استان|شهر|دانشگاه|زبان|کتاب|فیلم|روزنامه|شرکت)$/.test(tokens[first].v)&&
+     qWords.some((w,i)=>/^(چه|کدام)$/.test(w)&&qWords[i+1]===tokens[first].v))
+   answer=text.slice(tokens[first+1].start,tokens[last].end)
+  const direct=strong||supported&&!multi&&score>=.85&&confidence>=.25&&answer.length<=60
+  return {answer:direct?answer:'',suggestion:proposal&&!direct?answer:'',sentence:text,index:index+1,score}
  }
  function focus(raw,q){
   const move=q.match(/^(.+?) (از|به) کجا (?:رفت|آمد|اومد|حرکت کرد|سفر کرد|رسید)$/)

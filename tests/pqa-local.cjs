@@ -30,3 +30,15 @@ assert.equal(p(def+' '+intro+intro,'آهنربا چیست؟').answer,def.slice(7
 assert.equal(p(intro+intro+'سارا سه کتاب به کتابخانه داد.','سارا چند کتاب به کتابخانه داد؟').answer,'سه')
 const alias='سفالگری یا کوزه‌گری هنری است که با گل انجام می‌شود.'
 assert.equal(p(alias+' '+intro+intro,'سفالگری یعنی چی؟').answer,'هنری است که با گل انجام می‌شود')
+const pair='سارا ۱۲ کتاب خرید و مریم ۷ کتاب خرید.'
+for(const source of [pair,intro+intro+pair]){
+ assert.equal(p(source,'سارا چند کتاب خرید؟').answer,'۱۲')
+ assert.equal(p(source,'مریم چند کتاب خرید؟').answer,'۷')
+}
+assert.equal(p('سارا ۱۲٫۵ متر پارچه خرید.','سارا چند متر پارچه خرید؟').answer,'۱۲٫۵')
+assert.equal(p('باغ ۱٬۳۵۰ درخت دارد.','باغ چند درخت دارد؟').answer,'۱٬۳۵۰')
+assert.equal(p('مدرسه در سال ۱۳۵۰ ساخته و در سال ۱۳۶۰ افتتاح شد.','مدرسه در چه سالی افتتاح شد؟').answer,'۱۳۶۰')
+assert.ok(p('باغ ۱۵ درخت دارد. باغ ۱۲ درخت دارد.','باغ چند درخت دارد؟').unknown)
+assert.ok(!p('مینا ۷ کتاب خرید.','سارا چند کتاب خرید؟')?.answer)
+ask('متن: '+pair)
+assert.equal(ask('مریم چند کتاب خرید؟'),'۷\n[جملهٔ ۱] '+pair)
