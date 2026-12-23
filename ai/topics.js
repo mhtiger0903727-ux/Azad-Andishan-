@@ -45,8 +45,10 @@ const naturalQuestion=(()=>{
 })()
 // Only the foreground session receives ambiguous edits. Nothing persists across chats.
 function createTopics(budget,logic,reader,predict){
- const sessions={budget,logic,reader}
- const names={budget:'بودجه',logic:'استدلال',reader:'متن'}
+ const local=typeof module!=='undefined'
+ const timing=(local?require('./timing'):timingSession)((local?require('./brief'):CreativeBrief).normalize)
+ const sessions={budget,logic,reader,timing}
+ const names={budget:'بودجه',logic:'استدلال',reader:'متن',timing:'زمان‌بندی'}
  const available=k=>k==='reader'?!!reader.source():sessions[k].hasData()
  let active=''
  function reset(){
@@ -80,14 +82,15 @@ function createTopics(budget,logic,reader,predict){
   }
   if(/^(موضوعات|موضوع ها|موضوعات قبلی|چی داشتیم)$/.test(q)){
    const list=Object.keys(names).filter(available).map(k=>'برگرد به '+names[k])
-   return reply(list.length?'کدوم موضوع رو ادامه بدیم؟':'هنوز متن، بودجه یا مسئله‌ای توی این گفت‌وگو نداریم.',list)
+   return reply(list.length?'کدوم موضوع رو ادامه بدیم؟':'هنوز موضوعی توی این گفت‌وگو نداریم.',list)
   }
-  const jump=raw.trim().match(/^(?:برگرد به|برگردیم به|بریم سراغ|ادامه(?:ٔ|‌ی| ی)?)\s+(متن|بودجه|استدلال|مسئله|فرض‌ها|فرض ها)(?:\s*[:：،]\s*(.+)|[؟?!.]*)$/s)
+  const jump=raw.trim().match(/^(?:برگرد به|برگردیم به|بریم سراغ|ادامه(?:ٔ|‌ی| ی)?)\s+(متن|بودجه|استدلال|مسئله|زمان[ ‌]?بندی|فرض‌ها|فرض ها)(?:\s*[:：،]\s*(.+)|[؟?!.]*)$/s)
   if(jump){
-   const k=jump[1]==='متن'?'reader':jump[1]==='بودجه'?'budget':'logic'
+   const k=jump[1]==='متن'?'reader':jump[1]==='بودجه'?'budget':jump[1].startsWith('زمان')?'timing':'logic'
    if(!available(k))return reply('برای «'+names[k]+'» هنوز چیزی توی این گفت‌وگو ندارم.',choices())
    active=k
    if(jump[2])return run(k,jump[2])||remember(k,reply('برگشتیم به '+names[k]+'، سؤالت رو دقیق‌تر بپرس.'))
+   if(k==='timing')return run(k,'زمان کل قبلی')||reply('زمان هر فاصله چقدره؟')
    if(k==='reader')return remember(k,reply('برگشتیم به متن. سؤالت رو بپرس.',['نکات کلیدی']))
    return run(k,k==='budget'?'ریز هزینه‌ها':'نتیجه اصلی')
   }
@@ -105,6 +108,8 @@ function createTopics(budget,logic,reader,predict){
   if(/^(?:استدلال|مسئله|فرض ها|فرض کن)\s*[:：]/.test(q)||/^(?:اگر|اگه) .+[.؛\n].+[؟?]$/.test(raw))return run('logic',raw)
   if(/^(?:متن|متن مرجع|این متن رو بخون|اینو بخون)\s*[:：]/.test(q))return run('reader',raw)
   if(/^(?:بودجه(?: ام| م)?(?:[:： ]|$)|راهنمای بودجه|[^.،\n]{1,50}(?:تومن|تومان|ریال|دلار) (?:دارم|داشتم|بودجه دارم|بودجه داشتم))/.test(q))return run('budget',raw)
+  const schedule=timing.turn(raw,active==='timing')
+  if(schedule)return remember('timing',schedule)
   const natural=naturalQuestion(raw)
   if(natural){
    if(natural.kind==='logic')return run('logic','مسئله: '+natural.lines.join('\n')+'\n'+natural.ask)
