@@ -177,10 +177,71 @@ const Workshop=(()=>{
   }
   return quotes
  }
+ // Local, finite reference tables. Match complete entity names, never a substring.
+ const factKey=s=>clean(s).replace(/[\s‌ـ\u064b-\u065f]/g,'').replace(/آ/g,'ا')
+ function table(label,pairs){
+  const entries=pairs.split('|').map(p=>p.split('='))
+  return {label,entries,find:(s,i=0)=>entries.filter(row=>factKey(row[i])===factKey(s))}
+ }
+ const capitals=table('پایتخت','ایران=تهران|افغانستان=کابل|پاکستان=اسلام‌آباد|هند=دهلی نو|ژاپن=توکیو|کره جنوبی=سئول|کره شمالی=پیونگ‌یانگ|چین=پکن|مغولستان=اولان‌باتور|تایلند=بانکوک|ویتنام=هانوی|بنگلادش=داکا|نپال=کاتماندو|عراق=بغداد|ترکیه=آنکارا|ارمنستان=ایروان|آذربایجان=باکو|گرجستان=تفلیس|روسیه=مسکو|تاجیکستان=دوشنبه|ترکمنستان=عشق‌آباد|ازبکستان=تاشکند|قزاقستان=آستانه|لبنان=بیروت|اردن=امان|عربستان=ریاض|امارات=ابوظبی|قطر=دوحه|بحرین=منامه|عمان=مسقط|مصر=قاهره|مراکش=رباط|کنیا=نایروبی|نیجریه=آبوجا|اتیوپی=آدیس آبابا|غنا=آکرا|فرانسه=پاریس|آلمان=برلین|ایتالیا=رم|اسپانیا=مادرید|پرتغال=لیسبون|بریتانیا=لندن|ایرلند=دوبلین|اتریش=وین|سوئد=استکهلم|نروژ=اسلو|دانمارک=کپنهاگ|فنلاند=هلسینکی|ایسلند=ریکیاویک|بلژیک=بروکسل|هلند=آمستردام|لهستان=ورشو|یونان=آتن|مجارستان=بوداپست|رومانی=بخارست|چک=پراگ|کانادا=اتاوا|آمریکا=واشینگتن دی‌سی|مکزیک=مکزیکوسیتی|برزیل=برازیلیا|آرژانتین=بوئنوس آیرس|پرو=لیما|کلمبیا=بوگوتا|شیلی=سانتیاگو|استرالیا=کانبرا|نیوزیلند=ولینگتون')
+ const provinces=table('مرکز استان','آذربایجان شرقی=تبریز|آذربایجان غربی=ارومیه|اردبیل=اردبیل|اصفهان=اصفهان|البرز=کرج|ایلام=ایلام|بوشهر=بوشهر|تهران=تهران|چهارمحال و بختیاری=شهرکرد|خراسان جنوبی=بیرجند|خراسان رضوی=مشهد|خراسان شمالی=بجنورد|خوزستان=اهواز|زنجان=زنجان|سمنان=سمنان|سیستان و بلوچستان=زاهدان|فارس=شیراز|قزوین=قزوین|قم=قم|کردستان=سنندج|کرمان=کرمان|کرمانشاه=کرمانشاه|کهگیلویه و بویراحمد=یاسوج|گلستان=گرگان|گیلان=رشت|لرستان=خرم‌آباد|مازندران=ساری|مرکزی=اراک|هرمزگان=بندرعباس|همدان=همدان|یزد=یزد')
+ const authors=table('پدیدآورندهٔ','شاهنامه=فردوسی|بوستان=سعدی|گلستان=سعدی|مثنوی معنوی=مولوی|دیوان شمس=مولوی|منطق الطیر=عطار نیشابوری|لیلی و مجنون=نظامی گنجوی|هفت پیکر=نظامی گنجوی|خسرو و شیرین=نظامی گنجوی|بوف کور=صادق هدایت|سووشون=سیمین دانشور|هشت کتاب=سهراب سپهری|تولدی دیگر=فروغ فرخزاد|شازده کوچولو=آنتوان دو سنت اگزوپری')
+ const substances=table('فرمول','آب=H2O|دی اکسید کربن=CO2|کربن دی اکسید=CO2|متان=CH4|گلوکز=C6H12O6|نمک طعام=NaCl|اکسیژن=O2|نیتروژن=N2|هیدروژن=H2|اوزون=O3|کربنات کلسیم=CaCO3|جوش شیرین=NaHCO3')
+ const elements={H:'هیدروژن',O:'اکسیژن',C:'کربن',Na:'سدیم',Cl:'کلر',Ca:'کلسیم',N:'نیتروژن'}
+ function composition(name){
+  const row=substances.find(name)[0]||substances.find(name,1)[0]
+  if(!row)return null
+  const parts=[...row[1].matchAll(/([A-Z][a-z]?)(\d*)/g)].map(([,symbol,n])=>Number(n||1).toLocaleString('fa-IR')+' اتم '+elements[symbol])
+  return row[0]+' ('+row[1]+') از '+parts.join(' و ')+' تشکیل شده.'
+ }
+ const science=[
+  [/فصل ها|فصلها|فصل های سال|تابست[او]ن و زمست[او]ن|زمست[او]ن و تابست[او]ن/,'محور چرخش زمین کجه. وقتی زمین دور خورشید می‌گرده، زاویهٔ تابش و طول روز در هر نیمکره تغییر می‌کنه. روزهای بلندتر و نور مستقیم‌تر باعث گرم‌تر شدن اون نیمکره در تابستون می‌شن.'],
+  [/شب و روز|روز و شب/,'چرخش زمین به دور محور خودش باعث شب و روز می‌شه. هر بخش رو به خورشید روز داره و وقتی از نور مستقیم دور می‌شه، شب می‌رسه.'],
+  [/شکل ماه|ماه شکلش|هلال ماه|فازهای ماه/,'خورشید همیشه تقریباً نیمی از ماه رو روشن می‌کنه. با گردش ماه دور زمین، سهمی از نیمهٔ روشن که می‌بینیم تغییر می‌کنه.'],
+  [/خورشید گرفتگی|کسوف/,'وقتی ماه بین زمین و خورشید قرار می‌گیره و سایه‌اش روی بخشی از زمین می‌افته، اونجا خورشیدگرفتگی رخ می‌ده.'],
+  [/ماه گرفتگی|خسوف/,'وقتی زمین بین خورشید و ماه قرار می‌گیره و ماه از سایهٔ زمین عبور می‌کنه، ماه‌گرفتگی رخ می‌ده.']
+ ]
+ function lookup(text,lastTable){
+  if(text.length>160||/[.:：\n]|طبق متن|بر اساس متن|قبلا|قدیم|تاریخی/.test(text))return null
+  const q=text.replace(/^(?:میشه |لطفا |بهم |بگو )+/,'').replace(/(?: رو| را)? (?:بگو|نام ببر|کجاست|کجاس|کجا است|چیست|چیه|کیست|کیه|چه کسی است|کدام است|کدومه|کدام شهر است)$/,'')
+  const reverse=q.match(/^(.+?) (پایتخت|مرکز) (?:کدوم|کدام|چه) (?:کشور|استان)(?:ه| است| هست)?$/)
+  if(reverse){
+   const t=reverse[2]==='پایتخت'?capitals:provinces
+   const row=t.find(reverse[1],1)[0]
+   if(row)return [row[1]+' '+t.label+' '+row[0]+' است.',t]
+  }
+  const ask=q.match(/^(پایتخت|مرکز استان|نویسنده|سراینده|شاعر|پدیدآورنده) (?:کشور |کتاب )?(.+)$/)
+  const follow=lastTable&&q.match(/^(.+?) (?:چی|چطور)$/)
+  if(ask||follow){
+   const t=ask?(ask[1]==='پایتخت'?capitals:ask[1]==='مرکز استان'?provinces:authors):lastTable
+   const value=ask?ask[2]:follow[1]
+   const keys=t.find(value).length?[value]:value.replace(/،/g,' و ').split(/\s+و\s+/)
+   const rows=keys.map(k=>t.find(k)[0])
+   if(rows.length<=5&&rows.every(Boolean))return [rows.map(([a,b])=>t.label+' '+a+'، '+b+' است.').join('\n'),t]
+  }
+  const planet=q.match(/^(بزرگ|کوچک|نزدیک|دور) ?ترین سیاره(?: (?:در )?منظومه شمسی)?(?: (?:به|از) خورشید)?$/)
+  if(planet){
+   const planets=[['عطارد',4879],['زهره',12104],['زمین',12756],['مریخ',6792],['مشتری',142984],['زحل',120536],['اورانوس',51118],['نپتون',49528]]
+   const order={بزرگ:planets.reduce((a,b)=>a[1]>b[1]?a:b),کوچک:planets.reduce((a,b)=>a[1]<b[1]?a:b),نزدیک:planets[0],دور:planets.at(-1)}
+   return [order[planet[1]][0]+' '+planet[1]+'‌ترین سیارهٔ منظومهٔ شمسی'+(/نزدیک|دور/.test(planet[1])?' نسبت به خورشید':'')+' است.']
+  }
+  if(/پایتون|python/i.test(q)&&/رشته|متن|string/i.test(q)&&!/بدون|نکن|نمی خوام/.test(q)){
+   const fn=[[/حروف بزرگ/,'upper'],[/حروف کوچک/,'lower'],[/تکه تکه|جدا کردن کلمات/,'split'],[/حذف فاصله های ابتدا و انتها/,'strip']].filter(([re])=>re.test(q))
+   if(fn.length===1)return ['در پایتون از این متد استفاده کن.\ntext = "Hello World"\nprint(text.'+fn[0][1]+'())']
+  }
+  const chemical=q.match(/^(?:فرمول(?: شیمیایی)? |عناصر تشکیل دهنده )(.+)$/)||q.match(/^(.+?) از چه (?:عناصر|مواد|اتم ها)ی تشکیل شده(?: است)?$/)
+  if(chemical&&composition(chemical[1]))return [composition(chemical[1])]
+  if(/^(?:چرا|علت|دلیل|چگونه)|چطور|چگونه/.test(q)&&/تغییر|وجود|ایجاد|تشکیل|رخ|عوض|دلیل|علت/.test(q)){
+   const found=science.filter(([re])=>re.test(q))
+   if(found.length===1)return [found[0][1]]
+  }
+  return null
+ }
  function session(){
   const chat=reader.dialogue()
+  let lastTable=null
   let pendingTone='',kind='',raw='',last='',topic=null,waiting=''
-  function reset(){pendingTone=kind=raw=last=waiting='';topic=null;chat.reset()}
+  function reset(){lastTable=null;pendingTone=kind=raw=last=waiting='';topic=null;chat.reset()}
   function answer(q){
    const text=clean(q)
    if(/^(لغو|بی خیال|ولش کن|گفت وگوی تازه|همه چی رو فراموش کن|پاک کن|از اول)$/.test(text)){reset();return null}
@@ -192,6 +253,12 @@ const Workshop=(()=>{
    const parts=request.match(/^([^:\n：]{1,90})[:：\n]+([\s\S]*)$/)||(inline&&!/^(لطفا|برام|برای من)$/.test(clean(inline[2]))&&inline)||(suffix&&[null,suffix[2],refersBack?'':suffix[1]])
    const cmd=clean(parts?parts[1]:request)
    let task=predict(cmd),body=parts?.[2].trim()
+   const fact=!waiting&&!parts&&!raw&&lookup(clean(request),lastTable)
+   lastTable=null
+   if(fact){
+    lastTable=fact[1]
+    return reply(fact[0])
+   }
    if(!task&&!waiting&&/تومان|تومن|ریال|دلار/.test(q)&&reader.pair(q)){
     task='source';body=q
    }

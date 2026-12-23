@@ -51,6 +51,8 @@ const groups={
  ['در پایتون چطور طول یک لیست را پیدا کنم؟',/len\(/],
  ['آب از چه عناصری تشکیل شده؟',/هیدروژن.*اکسیژن|اکسیژن.*هیدروژن/]]
 }
+module.exports={create}
+if(require.main===module){
 let score=0,total=0
 for(const [name,rows] of Object.entries(groups)){
  let passed=0
@@ -65,3 +67,4 @@ for(const [name,rows] of Object.entries(groups)){
  score+=passed;total+=rows.length
 }
 console.log('Mixed Persian',score,total)
+}
