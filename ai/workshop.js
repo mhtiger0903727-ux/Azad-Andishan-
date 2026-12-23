@@ -137,6 +137,18 @@ const Workshop=(()=>{
  }
  function cite(result){
   if(result.needsTopic)return 'دربارهٔ چی می‌پرسی؟ اسمش رو هم بگو تا توی متن پیداش کنم.'
+  if(result.parts){
+   const labels={day:'روز',clock:'ساعت',place:'محل',price:'قیمت'}
+   const evidence=new Map()
+   const lines=result.parts.map(part=>{
+    const values=new Set(part.hits.map(h=>concise(h.sentence,part.detail)))
+    for(const h of part.hits)evidence.set(h.index,h.sentence)
+    const value=!values.size?'توی متن پیدا نکردم':values.has('')?'متن دقیق رو ببین':values.size>1?'چند جواب متفاوت هست':[...values][0]
+    return labels[part.detail]+' — '+value.replace(/^ساعت /,'')
+   })
+   for(const [i,s] of evidence)lines.push('[جملهٔ '+i.toLocaleString('fa-IR')+'] '+s)
+   return lines.join('\n')
+  }
   if(!result.hits.length)return 'توی متن برای این سؤال مدرک کافی پیدا نکردم.'
   const hits=result.hits.slice(0,3)
   const quotes=hits.map(x=>'[جملهٔ '+x.index.toLocaleString('fa-IR')+'] '+x.sentence).join('\n')
@@ -190,11 +202,12 @@ const Workshop=(()=>{
     if(/^(لغو|بی خیال|ولش کن|گفت وگوی تازه|سلام|ممنون|خداحافظ)$/.test(text)){reset();return null}
     task=waiting;register=pendingTone;body=q.trim()
    }
-   if(!task&&raw&&!parts&&(/^(?:نه[ ،]+)?منظورم |^(اون|آن) یکی( چطور)?$/.test(text)||/^(طبق متن|بر اساس متن|کجا|چه روزی|چرا|چه کسی|کی |چقدر|ساعت چند)/.test(text)||/(?:کجاست|کجاس|کجا بود|چه روزیه|چنده|چه روزی|ساعت چند|چی)$/.test(text)||/[؟?]$/.test(q))){
+   if(!task&&raw&&!parts&&(/^(?:نه[ ،]+)?منظورم |^(اون|آن) یکی( چطور)?$/.test(text)||/^(طبق متن|بر اساس متن|کجا|چه روزی|چرا|چه کسی|کی |چقدر|ساعت چند)/.test(text)||/(?:کجاست|کجاس|کجا بود|چه روزیه|چنده|چه روزی|ساعت چند|چی)$/.test(text)||/چه روزی|ساعت چند/.test(text)||/[؟?]$/.test(q))){
     const focus=reader.focus(raw,text.replace(/^(طبق متن|بر اساس متن)[ ،]+/,''))
     if(focus.length)return reply(focus.map(h=>h.answer+'\n[جملهٔ '+h.index.toLocaleString('fa-IR')+'] '+h.sentence).join('\n'),['نکات کلیدی'])
     const result=chat.turn(raw,q.replace(/^(طبق متن|بر اساس متن)[ ،]+/,''))
     if(result.alternatives?.length)return reply('منظورت کدومه؟',result.alternatives.map(s=>'منظورم '+s+' بود'))
+    if(result.parts)return reply(cite(result),['نکات کلیدی'])
     const choices=result.hits.length&&['place','day','clock','price'].includes(result.detail)
      ?Object.entries({place:'کجا؟',day:'چه روزی؟',clock:'ساعت چند؟',price:'قیمتش چنده؟'}).filter(([key])=>key!==result.detail).map(([,label])=>label)
      :['نکات کلیدی']

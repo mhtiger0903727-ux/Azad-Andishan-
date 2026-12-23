@@ -703,6 +703,13 @@ with sync_playwright() as pw:
     assert lesson_message('اجرای رشت چه روزی بود؟').startswith('جمعه')
     assert lesson_message('اون یکی چی؟').startswith('شنبه')
     assert lesson_message('نه، منظورم رشت بود').startswith('جمعه')
+    page.click('#newChat')
+    lesson_message('متن: کنسرت جمعه برگزار شد. کنسرت ساعت ۱۸ شروع شد. کنسرت در رشت برگزار شد. جشن شنبه در ساری برگزار شد.')
+    schedule=lesson_message('کنسرت چه روزی، ساعت چند و کجا برگزار شد؟')
+    assert all(v in schedule for v in ['روز — جمعه','ساعت — ۱۸','محل — رشت']),schedule
+    alt=lesson_message('اون یکی چی؟')
+    assert 'ساری' in alt and '۱۸' not in alt and 'پیدا نکردم' in alt,alt
+    print('Multi-part reader transfer passed')
     print('Reader topic transfer and correction passed')
     print('Five-skill transfer mobile checks passed')
     print('Conditional inference mobile chain, hypothetical and undo passed')

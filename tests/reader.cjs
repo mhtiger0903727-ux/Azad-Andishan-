@@ -160,3 +160,18 @@ for(const [q,idx] of [['داداش کنسرت کجاست؟',1],['خب چه رو�
  assert.equal(choices.length,2)
  assert.match(session.answer(choices[1]).text,/^کرمان/)
 }
+{
+ const s=require('../ai/workshop').session()
+ const send=q=>s.answer(q).text
+ send('متن: کنسرت جمعه برگزار شد. کنسرت ساعت ۱۸ شروع شد. کنسرت در رشت برگزار شد. جشن شنبه در ساری برگزار شد.')
+ const a=send('کنسرت چه روزی، ساعت چند و کجا برگزار شد؟')
+ assert.match(a,/روز — جمعه\nساعت — ۱۸\nمحل — رشت/)
+ const b=send('اون یکی چی؟')
+ assert.match(b,/روز — شنبه\nساعت — توی متن پیدا نکردم\nمحل — ساری/)
+ assert.equal(b.split('جملهٔ').length,2)
+ assert.doesNotMatch(b,/۱۸|رشت/)
+ assert.equal(send('نه، منظورم کنسرت بود'),a)
+ assert.match(send('ساعت چند و کجا؟'),/^ساعت — ۱۸\nمحل — رشت/)
+ send('متن: جلسه شنبه برگزار شد. جلسه جمعه برگزار شد. جلسه در شیراز برگزار شد.')
+ assert.match(send('جلسه چه روزی و کجا بود؟'),/چند جواب متفاوت هست\nمحل — شیراز/)
+}

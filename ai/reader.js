@@ -112,8 +112,8 @@ const AzadReader=(()=>{
  // Only keep the last grounded topic. A new named topic never inherits the old one.
  const generic=new Set('کرد کردند برگزار شروع منتشر مکان شهر محل زمانی کجا بودش هم پس حالا اون آنجا اونجا اونم چی چطور هزینه چقدره قیمتش هزینهاش هزینهش دلیل اولش open start hold publish release happen happened there then that cost'.split(' '));
  function dialogue(){
-  let source='',topic=[],lastSlot;
-  function reset(){source='';topic=[];lastSlot=undefined}
+  let source='',topic=[],lastSlot,group=[];
+  function reset(){source='';topic=[];lastSlot=undefined;group=[]}
   function setSources(raw){
    const docs=Array.isArray(raw)?raw:[raw];
    if(!docs.length||docs.length>5||docs.some(t=>typeof t!=='string')||docs.reduce((n,t)=>n+t.length,0)>60000)
@@ -156,6 +156,30 @@ const AzadReader=(()=>{
      text=[...subjects][0]
     }else text=correction[1]
     text+=' چی'
+   }
+   // Use one subject for all requested details. Keep individual evidence separate.
+   const prompts={day:'چه روزی',clock:'ساعت چند',place:'کجا',price:'قیمتش چقدر'}
+   const fields=[]
+   const subject=text.replace(/(?:^| )(چه روزی|کدوم روز|کدام روز|ساعت چند|چه ساعتی|کجا|کدوم شهر|چه شهری|قیمتش چقدر|هزینهاش چقدر)(?= |$)/g,(_,part)=>{
+    const key=/روز/.test(part)?'day':/ساعت/.test(part)?'clock':/کجا|شهر/.test(part)?'place':'price'
+    if(!fields.includes(key))fields.push(key)
+    return ' '
+   }).trim()
+   if((other||correction)&&!fields.length)fields.push(...group)
+   group=[]
+   if(fields.length>1){
+    const named=[...terms(subject)].filter(w=>!generic.has(w))
+    const anchors=named.length?named:topic
+    const parts=fields.map(detail=>{
+     const query={keys:new Set(anchors),slot:parse(prompts[detail]).slot}
+     const hits=docs.flatMap((doc,docIndex)=>rank(doc,query,anchors).map(h=>({...h,docIndex})))
+     return {detail,hits}
+    })
+    const best=parts.find(x=>x.hits.length)
+    if(best){
+     group=fields;topic=anchors;lastSlot=parse(prompts[best.detail]).slot
+    }else if(named.length){topic=[];lastSlot=undefined}
+    return {...(best||parts[0]),topic:topic.join(' '),inherited:!named.length||!!correction||other,needsTopic:!anchors.length,parts}
    }
    const q=parse(text);
    if(/(?:^| )(قیمتش|هزینهاش|قیمت|هزینه)(?: |$|[؟?])|\bcost\b/.test(text)&&!q.slot)q.slot=slots[3][1];
