@@ -4,7 +4,7 @@ const Inference=(()=>{
  const clean=s=>s.normalize('NFKC').replace(/ي/g,'ی').replace(/ك/g,'ک').replace(/[\u064b-\u065fـ]/g,'').replace(/[‌\s]+/g,' ').trim().replace(/[؟?!،.]+$/,'').trim()
  const result=(text,choices=[])=>({text,choices,options:[]})
  const literal=s=>{
-  let text=clean(s).replace(/^آیا /,'').replace(/ (باشد|باشه|هست|است)$/,'').replace(/ (نباشد|نباشه)$/,' نیست').replace(/ ندارد$/,' دارد نیست')
+  let text=clean(s).replace(/^[آا]یا /,'').replace(/ (باشد|باشه|هست|است)$/,'').replace(/ (نباشد|نباشه)$/,' نیست').replace(/ ندارد$/,' دارد نیست')
   text=text.replace(/ (می شه|میشه|بشه|بشود)$/, ' می شود').replace(/ (نمی شه|نمیشه|نشه|نشود)$/,' نمی شود')
   const negative=/ (نیست|نشد|نمی شود)$/.test(text)
   const name=text.replace(/ نیست$/,'').replace(/ نشد$/,' شد').replace(/ نمی شود$/,' می شود')
@@ -15,6 +15,18 @@ const Inference=(()=>{
  const flip=p=>({...p,negative:!p.negative})
  function parse(text){
   // Keep the source index of every universal rule when grounding a named subject.
+  const none=text.match(/^هیچ ([آ-ی]+)(?: ای)? (.+) (نیست|ندارد)$/)
+  if(none){
+   const category=none[1],prop=none[2]+(none[3]==='ندارد'?' دارد':'')
+   literal(category);literal(prop)
+   return {text,rule:{category,prop,negative:true},needs:[],fact:{name:text,negative:false}}
+  }
+  if(/^یا /.test(text)){
+   const options=text.slice(3).split(/\s*،? یا /)
+   if(options.length<2||options.length>4||options.some(x=>!/(?: است| هست| نیست| دارد| ندارد| شد| نشد| می شود| نمی شود)$/.test(x)))
+    throw Error('بعد از هر «یا» یک جملهٔ کامل بنویس. مثلاً «یا هوا سرد است یا باران شدید است».')
+   return {text,options:options.map(literal),needs:[],fact:{name:text,negative:false}}
+  }
   const all=text.match(/^(همه|تمام|هر) ([آ-ی]+)(?: ها)? (.+) (هستند|اند|است|دارد|دارند|ندارند|ندارد|نیستند|نیست)$/)
   if(all){
    const [,quant,noun,attribute,verb]=all
@@ -33,25 +45,56 @@ const Inference=(()=>{
  }
  function solve(input,goal){
   const rows=[]
-  const subjects=new Set(input.filter(r=>!r.rule).map(r=>r.fact.name.split(' ')[0]))
+  const subjects=new Set()
+  for(const row of input)if(!row.rule){
+   for(const p of row.options||[row.fact,...row.needs])subjects.add(p.name.split(' ')[0])
+  }
+  // For A and B => C, inferring not A requires both not C and B.
+  function implication(index,needs,fact){
+   rows.push({index,needs,fact})
+   needs.forEach((condition,i)=>{
+    rows.push({index,needs:[flip(fact),...needs.filter((_,j)=>j!==i)],fact:flip(condition),reverse:true})
+   })
+  }
   input.forEach((row,index)=>{
-   if(!row.rule){rows.push({...row,index});return}
+   if(row.options){
+    // Inclusive OR. One true option says nothing about the others.
+    row.options.forEach((fact,i)=>rows.push({index,fact,needs:row.options.filter((_,j)=>j!==i).map(flip)}))
+    return
+   }
+   if(!row.rule){implication(index,row.needs,row.fact);return}
    const {category,prop,negative}=row.rule
-   for(const who of subjects)rows.push({index,needs:[{name:who+' '+category,negative:false}],fact:{name:who+' '+prop,negative}})
+   for(const who of subjects)implication(index,[{name:who+' '+category,negative:false}],{name:who+' '+prop,negative})
   })
 
-  const known=new Map()
+  const known=new Map(),derived=new Map()
   for(let pass=0;pass<=rows.length;pass++){
    let added=false
    rows.forEach(({needs,fact},i)=>{
     if(known.has(key(fact))||!needs.every(p=>known.has(key(p))))return
     const proof=new Set()
     for(const p of needs)for(const j of known.get(key(p)))proof.add(j)
-    proof.add(rows[i].index);known.set(key(fact),proof);added=true
+    proof.add(rows[i].index);known.set(key(fact),proof);derived.set(key(fact),rows[i]);added=true
    })
    if(!added)break
   }
   const cite=proof=>[...proof].map(i=>'['+(i+1).toLocaleString('fa-IR')+'] '+input[i].text).join('\n')
+  function explain(p,proof){
+   const lines=[],seen=new Set()
+   function walk(t){
+    if(seen.has(key(t)))return
+    seen.add(key(t))
+    const row=derived.get(key(t))
+    if(!row?.needs.length)return
+    row.needs.forEach(walk)
+    const reason=row.reverse?'نتیجهٔ شرط رد شده'+(row.needs.length>1?' و بقیهٔ شرط‌ها برقرارن':''):
+     input[row.index].options?'بقیهٔ گزینه‌ها رد شدن':'شرط‌ها برقرارن'
+    const verdict=t.negative?'رد می‌شه':'ثابت می‌شه'
+    lines.push('طبق فرض '+(row.index+1).toLocaleString('fa-IR')+'، '+reason+'، پس «'+t.name+'» '+verdict+'.')
+   }
+   walk(p)
+   return [...lines,cite(proof)].join('\n')
+  }
   for(const {fact} of rows){
    if(known.has(key(fact))&&known.has(key(flip(fact)))){
     const proof=new Set([...known.get(key(fact)),...known.get(key(flip(fact)))])
@@ -61,14 +104,14 @@ const Inference=(()=>{
   if(!goal)return {state:'ready',answer:'فرض‌ها رو گرفتم. حالا سؤالت رو بپرس.',proof: cite(input.keys())}
   for(const [p,yes] of [[goal,true],[flip(goal),false]]){
    const proof=known.get(key(p))
-   if(proof)return {state:yes?'yes':'no',answer:yes?'بله، از این فرض‌ها می‌شه نتیجه گرفت.':'نه، خلافش از این فرض‌ها نتیجه می‌شه.',proof: cite(proof)}
+   if(proof)return {state:yes?'yes':'no',answer:yes?'بله، از این فرض‌ها می‌شه نتیجه گرفت.':'نه، خلافش از این فرض‌ها نتیجه می‌شه.',proof: explain(p,proof)}
   }
   const visited=new Set(),reasons=[]
   function missing(p){
    const k=key(p)
    if(known.has(k)||visited.has(k))return
    visited.add(k)
-   const rules=rows.filter(r=>key(r.fact)===k)
+   const rules=rows.filter(r=>!r.reverse&&key(r.fact)===k)
    for(const rule of rules){
     const unmet=rule.needs.filter(t=>!known.has(key(t)))
     const desc=unmet.map(t=>t.name+(t.negative?' (منفی)':'')).join(' و ')
@@ -119,7 +162,7 @@ const Inference=(()=>{
      if(!/^آیا |^سؤال[:：]|^سوال[:：]/.test(q)){
       if(!/[؟?]$/.test(input)||/ و | یا |^اگر |^اگه /.test(q))return null
       const name=literal(q).name
-      if(!rows.some(r=>r.fact.name===name||r.needs.some(t=>t.name===name)))return null
+      if(!rows.some(r=>r.fact.name===name||r.options?.some(t=>t.name===name)||r.needs.some(t=>t.name===name)))return null
      }
      const next=literal(q.replace(/^س[ؤو]ال[:：]\s*/,''));goal=next
      return reply(solve(rows,goal))
