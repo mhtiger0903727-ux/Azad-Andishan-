@@ -20,3 +20,13 @@ const p=require('../ai/reader').passage
 const timed='مهتاب در سال ۱۳۷۸ به تهران رفت. '+intro+intro
 assert.equal(p(timed,'مهتاب چه زمانی به تهران رفت؟').answer,'در سال ۱۳۷۸')
 assert.ok(!p(timed,'مهتاب در چه سالی و به کجا رفت؟').answer)
+const complete='مریم تندیس برنزی را به نمایشگاه فرستاد.'
+const request='مریم چه چیزی را به نمایشگاه فرستاد؟'
+assert.equal(p(intro+intro+complete,request).answer,'تندیس برنزی')
+assert.ok(p(intro+intro+complete+' مریم کتاب را به نمایشگاه فرستاد.',request).unknown)
+assert.ok(!p(intro+intro+'مریم شاید کتاب را به نمایشگاه فرستاد.',request).answer)
+const def='آهنربا جسمی است که میدان مغناطیسی ایجاد می‌کند.'
+assert.equal(p(def+' '+intro+intro,'آهنربا چیست؟').answer,def.slice(7,-1))
+assert.equal(p(intro+intro+'سارا سه کتاب به کتابخانه داد.','سارا چند کتاب به کتابخانه داد؟').answer,'سه')
+const alias='سفالگری یا کوزه‌گری هنری است که با گل انجام می‌شود.'
+assert.equal(p(alias+' '+intro+intro,'سفالگری یعنی چی؟').answer,'هنری است که با گل انجام می‌شود')
