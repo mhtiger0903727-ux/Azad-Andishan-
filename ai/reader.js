@@ -10,6 +10,7 @@ const AzadReader=(()=>{
  const day=/شنبه|جمعه|امروز|فردا|دیروز|فروردین|اردیبهشت|خرداد|تیر(?: |$)|مرداد|شهریور|(?:^| )مهر(?: |$)|آبان|آذر|(?:^| )دی(?: |$)|بهمن|اسفند|\b(mon|tues|wednes|thurs|fri|satur|sun)day\b/
  const clock=/(?:ساعت\s*(?:\d|یک|دو|سه|چهار|پنج|شش|هفت|هشت|نه|ده|یازده|دوازده)|\d{1,2}:\d{2})/
  const price=/(?:\d|هزار|میلیون|میلیارد)\s*(?:تومان|تومن|ریال|دلار|dollars?|euros?)|رایگان|مجانی|\bfree\b|(?:قیمت|هزینه|بها|\b(?:price|costs?)\b|[$€])\s*[^،؛.\d]{0,40}\d+(?![\d:])/
+ const duration=/(?:^|\s)(?:\d+|یک|دو|سه|چهار|پنج|شش|هفت|هشت|نه|ده)\s+(?:دقیقه|ساعت|روز|هفته)(?=$|[\s،؛.!؟])/
  const slots=[
   [/رنگ|\bcolou?r\b/,/قرمز|آبی|زرد|سبز|بنفش|نارنجی|مشکی|سیاه|سفید|صورتی|قهوهای|خاکستری|\b(red|blue|yellow|green|purple|orange|black|white|pink|brown|gr[ae]y)\b/],
   [/چه (زمان|موقع|روز|تاریخ|ساعت|سال)|چهوقت|چهزمان|تاریخ|کدوم روز|کدام روز|(?:^| )کی (?!بود)|ساعت چند|\b(when|date|time|what day|which day)\b/,/شنبه|جمعه|ساعت|امروز|فردا|دیروز|صبح|عصر|شب|فروردین|اردیبهشت|خرداد|تیر |مرداد|شهریور|مهر |آبان|آذر|دی |بهمن|اسفند|\d{4}|\d+:\d+|\b(mon|tues|wednes|thurs|fri|satur|sun)day\b|\b(today|tomorrow|yesterday|am|pm|noon)\b/],
@@ -19,7 +20,8 @@ const AzadReader=(()=>{
   [/چه کسی|کی بود|\bwho\b/,/توسط|مسئول|بر عهده|نویسنده|خواننده|\bby\b/],
   [/(?:چه روزی|کدوم روز|کدام روز|\bwhat day\b)/,day],
   [/ساعت چند|چه ساعتی/,clock],
-  [/(?:^| )(?:قیمتش|هزینهاش|قیمت|هزینه|بها)(?: |$)|\b(?:cost|price)\b/,price]
+  [/(?:^| )(?:قیمتش|هزینهاش|قیمت|هزینه|بها)(?: |$)|\b(?:cost|price)\b/,price],
+  [/چند (?:دقیقه|ساعت|روز|هفته)(?: |$)|چقدر طول|چه مدت/,duration]
  ]
  function casual(q){
   return clean(q).replace(/[،؟?!]+/g,' ').replace(/\s+/g,' ').trim()
@@ -113,6 +115,37 @@ const AzadReader=(()=>{
  // Only keep the last grounded topic. A new named topic never inherits the old one.
  const generic=new Set('کرد کردند شدن بودن بودند هستن برگزار شروع منتشر مکان شهر محل زمانی کجا بودش هم پس حالا اون آنجا اونجا اونم چی چطور هزینه چقدره قیمتش هزینهاش هزینهش دلیل اولش open start hold publish release happen happened there then that cost'.split(' '));
  const prompts={day:'چه روزی',clock:'ساعت چند',place:'کجا',price:'قیمتش چقدر'}
+ // Train a small nearest-neighbour classifier on question words only.
+ // Subject names stay out of the training set and must still match the source.
+ const intentExamples={
+  day:['کدام روز است','روز رو بگو','روز برگزاری رو بگو','چه روزی هست','روز شروع رو میگی'],
+  place:['محل برگزاری رو بگو','تو کدوم شهر برگزار میشه','در چه شهری','کدام شهر است','کدوم شهره','مکان رو بگو'],
+  clock:['ساعت رو بگو','ساعت آغاز رو بگو','ساعت چند بود','ساعت شروع چنده','چه ساعتیه','ساعتش رو بگو'],
+  price:['قیمت چقدره','هزینه چنده','چقدر هزینه داشت','چقدر هزینه داره','چند تومن درمیاد','بلیت چنده','چقدر باید پرداخت کنم','چقدر باید بدم','چقدر پول میخواد'],
+  other:['چند ساعت طول کشید','چند روز بود','چند روز طول کشید','چند بلیت بود','چه تعداد بلیت','چقدر زمان میبره','چقدر طول میکشه','چند شهر','چه کسی برگزار کرد','چند تا بود']
+ }
+ const intentWords=q=>casual(q).replace(/قیمتش/g,'قیمت').replace(/هزینهاش/g,'هزینه').replace(/چقدره/g,'چقدر').split(' ').filter(w=>!['را','رو','لطفا','بهم','برای','تو','در','شد','بگو','بگی','میشه','میگی','است','بود','برگزار'].includes(w))
+ const vocabulary=new Set()
+ const examples=Object.entries(intentExamples).flatMap(([label,rows])=>rows.map(row=>{
+  const words=new Set(intentWords(row))
+  for(const w of words)vocabulary.add(w)
+  return {label,words}
+ }))
+ function inferField(text){
+  const words=new Set(intentWords(text).filter(w=>vocabulary.has(w)))
+  let best=0,next=0,label=''
+  for(const sample of examples){
+   let overlap=0
+   for(const w of sample.words)if(words.has(w))overlap++
+   const score=2*overlap/(words.size+sample.words.size)
+   if(score>best){
+    if(sample.label!==label)next=best
+    best=score;label=sample.label
+   }else if(sample.label!==label)next=Math.max(next,score)
+  }
+  return best>=.75&&best-next>=.12&&label!=='other'?label:''
+ }
+ const fillers=new Set('تو شهری شهره ساعتیه ساعتش میگی بهم بگی داره درمیاد میخواد باید بدم پرداخت کنم پول'.split(' '))
  function dialogue(){
   let source='',topic=[],lastSlot,group=[];
   function reset(){source='';topic=[];lastSlot=undefined;group=[]}
@@ -228,6 +261,16 @@ const AzadReader=(()=>{
    if(/(?:^| )(قیمتش|هزینهاش|قیمت|هزینه)(?: |$|[؟?])|\bcost\b/.test(text)&&!q.slot)q.slot=slots[3][1];
    let named=[...q.keys].filter(w=>!generic.has(w));
    if(q.slot===price&&named.includes('بلیت')&&named.length>1)named=named.filter(w=>w!=='بلیت');
+   if(q.slot===duration){
+    named=named.filter(w=>!['مدت','دقیقه','هفته','طول','کشید','میکشه'].includes(w))
+    q.keys=new Set(named)
+   }
+   const inferred=inferField(text)
+   if(inferred&&(!q.slot||q.slot===slots[3][1]||q.slot===slots[1][1]||q.slot===parse(prompts[inferred]).slot)){
+    q.slot=parse(prompts[inferred]).slot
+    named=named.filter(w=>!fillers.has(w))
+    q.keys=new Set(named)
+   }
    const previous=!named.length&&!!q.slot&&topic.length>0&&!topic.includes('و');
    const shift=named.length&&!q.slot&&lastSlot&&(/(?:چی|چطور)\s*[؟?]?$/.test(text)||/^(and |what about |how about )/.test(text));
    if(shift)q.slot=lastSlot;
@@ -240,7 +283,7 @@ const AzadReader=(()=>{
    if(named.length)topic=(hits.length||named.every(w=>topic.includes(w)))?named:[];
    if(hits.length||previous)lastSlot=q.slot;
    if(!topic.length)lastSlot=undefined;
-   return {hits,detail:q.slot===day?'day':q.slot===clock?'clock':q.slot===price?'price':q.slot===slots[2][1]?'place':'',topic:topic.join(' '),inherited:!!(previous||shift),needsTopic:!anchors.length&&!!q.slot}
+   return {hits,detail:q.slot===duration?'duration':q.slot===day?'day':q.slot===clock?'clock':q.slot===price?'price':q.slot===slots[2][1]?'place':'',topic:topic.join(' '),inherited:!!(previous||shift),needsTopic:!anchors.length&&!!q.slot}
   }
   return {turn,reset,context,restore}
  }

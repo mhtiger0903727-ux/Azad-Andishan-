@@ -120,6 +120,7 @@ const Workshop=(()=>{
  }
  // Only lift a short answer when a single, unqualified span is present.
  const spans={
+  duration:/(?:^|\s)(?:[۰-۹٠-٩0-9]+|یک|دو|سه|چهار|پنج|شش|هفت|هشت|نه|ده)\s+(?:دقیقه|ساعت|روز|هفته)(?=$|[\s،؛.!؟])/gu,
   day:/(?<![\p{L}\u200c])(?:پس[ ‌]?فردا|پریروز|امروز|فردا|دیروز|(?:(?:یک|دو|سه|چهار|پنج)[ ‌]?)?شنبه|جمعه)(?![\p{L}\u200c])/gu,
   clock:/(?:ساعت\s*)?[۰-۹٠-٩0-9]{1,2}:[۰-۹٠-٩0-9]{2}(?:\s*(?:صبح|عصر|شب))?|ساعت\s+[۰-۹٠-٩0-9]{1,2}(?:\s*(?:صبح|عصر|شب))?/gu,
   price:/(?:[۰-۹٠-٩0-9]+(?:[٬،,.٫][۰-۹٠-٩0-9]+)*\s*(?:(?:هزار|میلیون|میلیارد)\s*)?(?:تومان|تومن|ریال|دلار)|رایگان|مجانی)/gu,
@@ -131,6 +132,7 @@ const Workshop=(()=>{
   if(found.length!==1)return ''
   const value=(found[0][1]||found[0][0]).trim()
   if(detail==='place'&&/ساعت|شنبه|جمعه|روز|فردا|صبح|عصر|شب| و |ماه|سال/.test(value))return ''
+  if(detail==='duration'&&/و نیم|و ربع|قبل|بعد|زودتر|دیرتر|تأخیر|تاخیر|الی/.test(sentence))return ''
   if(detail==='clock'&&/و نیم|و ربع|دقیقه|الی|[۰-۹٠-٩0-9] و [۰-۹٠-٩0-9]/.test(sentence))return ''
   if(detail==='price'&&/[۰-۹٠-٩0-9]\s*[-–—]\s*[۰-۹٠-٩0-9]/.test(sentence))return ''
   return value
@@ -203,7 +205,7 @@ const Workshop=(()=>{
     if(/^(لغو|بی خیال|ولش کن|گفت وگوی تازه|سلام|ممنون|خداحافظ)$/.test(text)){reset();return null}
     task=waiting;register=pendingTone;body=q.trim()
    }
-   if(!task&&raw&&!parts&&(/^(?:نه[ ،]+)?منظورم |^(اون|آن) یکی( چطور)?$/.test(text)||/^(طبق متن|بر اساس متن|کجا|چه روزی|چرا|چه کسی|کی |چقدر|ساعت چند)/.test(text)||/(?:کجاست|کجاس|کجا بود|چه روزیه|چنده|چه روزی|ساعت چند|چی|چطور)$/.test(text)||/چه روزی|ساعت چند/.test(text)||/[؟?]$/.test(q))){
+   if(!task&&raw&&!parts&&(/^(?:نه[ ،]+)?منظورم |^(اون|آن) یکی( چطور)?$/.test(text)||/^(طبق متن|بر اساس متن|کجا|چه روزی|چرا|چه کسی|کی |چقدر|ساعت چند)/.test(text)||/(?:کجاست|کجاس|کجا بود|چه روزیه|چنده|چه روزی|ساعت چند|چی|چطور)$/.test(text)||/چه روزی|ساعت چند/.test(text)||/[؟?]$/.test(q)||/^(?:ساعت|روز|محل|مکان|هزینه|قیمت) .+ (?:بگو|میگی|بگی)$/.test(cmd))){
     const focus=reader.focus(raw,text.replace(/^(طبق متن|بر اساس متن)[ ،]+/,''))
     if(focus.length)return reply(focus.map(h=>h.answer+'\n[جملهٔ '+h.index.toLocaleString('fa-IR')+'] '+h.sentence).join('\n'),['نکات کلیدی'])
     const result=chat.turn(raw,q.replace(/^(طبق متن|بر اساس متن)[ ،]+/,''))
