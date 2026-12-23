@@ -2,7 +2,11 @@ const fs=require('node:fs')
 const {passageFeatures}=require('../ai/reader')
 const input=JSON.parse(fs.readFileSync(process.argv[2]))
 const file=fs.openSync(process.argv[3],'w')
-for(const article of input.data)for(const p of article.paragraphs)for(const q of p.qas){
+// Optional article-level split. Keep all questions for one passage together.
+const split=process.argv[4]||'all'
+if(!['fit','dev','all'].includes(split))throw Error('Use fit, dev or all')
+const articles=split==='fit'?input.data.slice(0,780):split==='dev'?input.data.slice(780):input.data
+for(const article of articles)for(const p of article.paragraphs)for(const q of p.qas){
  const rows=passageFeatures(p.context,q.question)
  for(const r of rows){
   const a=q.answers.find(a=>a.answer_start>=r.offset&&a.answer_start+a.text.length<=r.offset+r.text.length)

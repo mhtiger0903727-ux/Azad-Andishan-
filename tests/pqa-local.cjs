@@ -11,3 +11,12 @@ ask('متن: '+intro+'کلاس روز جمعه در قزوین برگزار شد
 assert.match(ask('کلاس چه روزی و کجا برگزار شد؟'),/جمعه[^]*قزوین/)
 assert.match(ask('ساعت چند؟'),/۱۵/)
 console.log('Passage evidence, missing information and schedule handoff passed')
+const article='گیتار یک ساز زهی است. '+intro+intro
+ask('متن: '+article)
+assert.equal(ask('گیتار چیست؟'),'ساز زهی\n[جملهٔ ۱] گیتار یک ساز زهی است.')
+ask('متن: '+article+' گیتار یک ساز بادی است.')
+assert.match(ask('گیتار چیست؟'),/مدرک کافی/)
+const p=require('../ai/reader').passage
+const timed='مهتاب در سال ۱۳۷۸ به تهران رفت. '+intro+intro
+assert.equal(p(timed,'مهتاب چه زمانی به تهران رفت؟').answer,'در سال ۱۳۷۸')
+assert.ok(!p(timed,'مهتاب در چه سالی و به کجا رفت؟').answer)

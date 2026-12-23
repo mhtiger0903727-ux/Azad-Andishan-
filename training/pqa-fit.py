@@ -1,6 +1,9 @@
-"""node training/pqa-features.cjs pqa_train.json rows.txt
+"""node training/pqa-features.cjs pqa_train.json rows.txt fit
 python training/pqa-fit.py rows.txt > model.json
 PersianQA (sajjjadayobi/PersianQA, ba4806eb7894b1e78e214e16e7e717840c129450).
+Use the first 780 articles for this version and reserve the rest for diagnostics.
+The JSON output replaces the forests literal in reader.js. The previousSentenceModel
+literal is retained from the earlier model for numeric questions.
 Only numeric features and labels from the training split are used.
 """
 import os,sys,json
@@ -12,7 +15,7 @@ print('scikit-learn',__version__,file=sys.stderr)
 with open(sys.argv[1]) as f:
     lines=f.readlines()
 def fit(data,col,skip):
-    model=HistGradientBoostingClassifier(max_iter=85,max_leaf_nodes=12,learning_rate=.13,min_samples_leaf=24,random_state=42,early_stopping=False)
+    model=HistGradientBoostingClassifier(max_iter=100,max_leaf_nodes=15,learning_rate=.13,min_samples_leaf=24,random_state=42,early_stopping=False)
     model.fit(data[:,skip:],data[:,col])
     def tree(nodes,i=0):
         v=nodes[i]
