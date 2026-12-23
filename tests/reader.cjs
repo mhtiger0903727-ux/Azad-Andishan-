@@ -175,3 +175,27 @@ for(const [q,idx] of [['داداش کنسرت کجاست؟',1],['خب چه رو�
  send('متن: جلسه شنبه برگزار شد. جلسه جمعه برگزار شد. جلسه در شیراز برگزار شد.')
  assert.match(send('جلسه چه روزی و کجا بود؟'),/چند جواب متفاوت هست\nمحل — شیراز/)
 }
+{
+ const src='کنسرت جمعه برگزار شد. کنسرت در رشت برگزار شد. جشن در ساری برگزار شد. اردو شنبه در کرمان برگزار شد.'
+ const q='کنسرت چه روزی و کجا بود؟'
+ const chat=require('../ai/workshop').session()
+ chat.answer('متن: '+src)
+ chat.answer(q)
+ const partial=chat.answer('جشن چی؟').text
+ assert.match(partial,/^روز — توی متن پیدا نکردم\nمحل — ساری/)
+ assert.doesNotMatch(partial,/جمعه|رشت/)
+ assert.match(chat.answer('اردو چطور').text,/^روز — شنبه\nمحل — کرمان/)
+ assert.match(chat.answer('جشن کجا بود؟').text,/^ساری/)
+ assert.match(chat.answer('اردو چی؟').text,/^کرمان/)
+ const d=r.dialogue()
+ d.turn(src,q)
+ assert.deepEqual(d.turn(src,'اون یکی چی؟').alternatives,['جشن','اردو'])
+ const saved=JSON.parse(JSON.stringify(d.context()))
+ const fresh=r.dialogue()
+ fresh.restore(src,saved)
+ assert.deepEqual(fresh.turn(src,'جشن چی؟').parts.map(p=>p.hits.map(h=>h.index)),[[],[3]])
+ assert.equal(fresh.turn('اردو جمعه در قم بود.','اردو چی؟').parts,undefined)
+ for(const group of [null,['day'],['day','day'],['day','constructor'],['price','clock']])
+  assert.throws(()=>fresh.restore(src,{...saved,group}))
+ console.log('Multi-field follow-ups, partial evidence and saved context passed')
+}

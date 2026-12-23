@@ -111,6 +111,7 @@ const AzadReader=(()=>{
  }
  // Only keep the last grounded topic. A new named topic never inherits the old one.
  const generic=new Set('کرد کردند برگزار شروع منتشر مکان شهر محل زمانی کجا بودش هم پس حالا اون آنجا اونجا اونم چی چطور هزینه چقدره قیمتش هزینهاش هزینهش دلیل اولش open start hold publish release happen happened there then that cost'.split(' '));
+ const prompts={day:'چه روزی',clock:'ساعت چند',place:'کجا',price:'قیمتش چقدر'}
  function dialogue(){
   let source='',topic=[],lastSlot,group=[];
   function reset(){source='';topic=[];lastSlot=undefined;group=[]}
@@ -123,13 +124,20 @@ const AzadReader=(()=>{
    return docs
   }
   function context(){
-   return {words:[...topic],slot:slots.findIndex(pair=>pair[1]===lastSlot)}
+   return {...(group.length?{group:[...group]}:{}),words:[...topic],slot:slots.findIndex(pair=>pair[1]===lastSlot)}
   }
   function restore(raw,state){
    reset();setSources(raw);
    if(!state||!Array.isArray(state.words)||state.words.some(w=>typeof w!=='string')||
       state.words.join(' ').length>1200||!Number.isInteger(state.slot)||state.slot< -1||state.slot>=slots.length)
      throw TypeError('Invalid context');
+   if(state.group!==undefined){
+    const fields=state.group
+    if(!Array.isArray(fields)||fields.length<2||fields.length>4||new Set(fields).size!==fields.length||
+       fields.some(k=>typeof k!=='string'||!Object.hasOwn(prompts,k))||!state.words.length||
+       !fields.some(k=>parse(prompts[k]).slot===slots[state.slot]?.[1]))throw TypeError('Invalid question fields')
+    group=[...fields]
+   }
    topic=[...state.words];lastSlot=slots[state.slot]?.[1]
   }
   function turn(raw,question){
@@ -142,9 +150,10 @@ const AzadReader=(()=>{
     if(!lastSlot||!topic.length)return unclear
     if(other){
      const subjects=new Set()
+     const requested=group.length?group.map(k=>parse(prompts[k]).slot):[lastSlot]
      for(const doc of docs)for(const line of split(doc)){
       const row=clean(line)
-      if(!supports(lastSlot,row))continue
+      if(!requested.some(slot=>supports(slot,row)))continue
       const label=row.match(/^([آ-ی]+(?: [آ-ی]+){0,2}?) (?:در|روز|ساعت|[آ-ی]*شنبه|جمعه|امروز|فردا|دیروز|توسط|به دلیل|رایگان|\d+)(?: |[.،]|$)/)?.[1]
       if(!label)return unclear
       subjects.add(label)
@@ -158,14 +167,14 @@ const AzadReader=(()=>{
     text+=' چی'
    }
    // Use one subject for all requested details. Keep individual evidence separate.
-   const prompts={day:'چه روزی',clock:'ساعت چند',place:'کجا',price:'قیمتش چقدر'}
    const fields=[]
    const subject=text.replace(/(?:^| )(چه روزی|کدوم روز|کدام روز|ساعت چند|چه ساعتی|کجا|کدوم شهر|چه شهری|قیمتش چقدر|هزینهاش چقدر)(?= |$)/g,(_,part)=>{
     const key=/روز/.test(part)?'day':/ساعت/.test(part)?'clock':/کجا|شهر/.test(part)?'place':'price'
     if(!fields.includes(key))fields.push(key)
     return ' '
    }).trim()
-   if((other||correction)&&!fields.length)fields.push(...group)
+   const follow=group.length&&!fields.length&&!parse(text).slot&&/(?:^| )(چی|چطور)$/.test(text)
+   if((other||correction||follow)&&!fields.length)fields.push(...group)
    group=[]
    if(fields.length>1){
     const named=[...terms(subject)].filter(w=>!generic.has(w))
@@ -177,9 +186,9 @@ const AzadReader=(()=>{
     })
     const best=parts.find(x=>x.hits.length)
     if(best){
-     group=fields;topic=anchors;lastSlot=parse(prompts[best.detail]).slot
+     group=[...fields];topic=anchors;lastSlot=parse(prompts[best.detail]).slot
     }else if(named.length){topic=[];lastSlot=undefined}
-    return {...(best||parts[0]),topic:topic.join(' '),inherited:!named.length||!!correction||other,needsTopic:!anchors.length,parts}
+    return {...(best||parts[0]),topic:topic.join(' '),inherited:!named.length||!!follow,needsTopic:!anchors.length,parts}
    }
    const q=parse(text);
    if(/(?:^| )(قیمتش|هزینهاش|قیمت|هزینه)(?: |$|[؟?])|\bcost\b/.test(text)&&!q.slot)q.slot=slots[3][1];
