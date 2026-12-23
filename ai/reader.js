@@ -465,6 +465,22 @@ const AzadReader=(()=>{
   return hits
  }
  function focus(raw,q){
+  const move=q.match(/^(.+?) (از|به) کجا (?:رفت|آمد|اومد|حرکت کرد|سفر کرد|رسید)$/)
+  if(move){
+   const matches=[]
+   split(raw).forEach((sentence,i)=>{
+    const line=sentence.replace(/[.؛!]+$/,'')
+    if(line.length>240||/(?:^| )(شاید|اگر|احتمالا|باید|قرار|یا|و)( |$)/.test(clean(line)))return
+    const trip=line.match(/^(.+?) از (.+?) به (.+?) (رفت|آمد|اومد|حرکت کرد|سفر کرد|رسید)$/)
+    if(!trip||clean(trip[1])!==clean(move[1]))return
+    if(q.endsWith('رسید')&&trip[4]==='حرکت کرد')return
+    const place=trip[move[2]==='از'?2:3]
+    if(place.split(/\s+/).length<=4&&!/[،؟?]|(?:^| )(ساعت|برای|با|تا|در)( |$)/.test(place))
+     matches.push({answer:place,index:i+1,sentence})
+   })
+   return matches.slice(0,3)
+  }
+
   const who=q.match(/^(?:چه کسی|کی|چه شخصی) (.+)$/)
   const what=q.match(/^([آ-ی]+) (?:چی|چه چیزی|چه چیز|چی رو|چه چیزی را) ([آ-ی]+)$/)
   if(!who&&!what)return []

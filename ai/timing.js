@@ -9,6 +9,61 @@ function timingSession(normalize){
   const m=value.match(/^(\d{1,2}):(\d\d)$/)
   return m&&+m[1]<24&&+m[2]<60?+m[1]*3600+ +m[2]*60:null
  }
+ // Integer scales relative to the smallest unit in each dimension.
+ const dimensions=[
+  {میلیمتر:1,سانتیمتر:10,متر:1000,کیلومتر:1000000},
+  {میلیگرم:1,گرم:1000,کیلوگرم:1000000,تن:1000000000},
+  {میلیلیتر:1,لیتر:1000},
+  {میلیثانیه:1,ثانیه:1000,دقیقه:60000,ساعت:3600000,روز:86400000,هفته:604800000},
+  {هرتز:1,کیلوهرتز:1000,مگاهرتز:1000000},
+  {بیت:1,بایت:8,کیلوبایت:8000,مگابایت:8000000,گیگابایت:8000000000}
+ ]
+ const unitName=u=>u.replace(/^میلی/,'میلی‌').replace(/^سانتی/,'سانتی‌')
+ function formatRatio(a,b){
+  const scale=1000000000n
+  const rounded=(a*scale+b/2n)/b
+  const digits=String(rounded%scale).padStart(9,'0').replace(/0+$/,'').replace(/\d/g,d=>'۰۱۲۳۴۵۶۷۸۹'[d])
+  return (a*scale%b?'تقریباً ':'')+fa(rounded/scale)+(digits?'٫'+digits:'')
+ }
+ function measure(raw){
+  if(raw.length>220||/[،,]|\d[.٫]\d+[.٫]/.test(raw))return null
+  const q=normalize(raw.replace(/نیم/g,'کسرنصف').replace(/[؟?!.]+$/,'').replace(/٫/g,'.').replace(/[‌ ]+/g,' '))
+   .replace(/^(?:لطفا |بگو )+/,'').replace(/(سانتی|کیلو|میلی|مگا|گیگا) (متر|گرم|لیتر|ثانیه|هرتز|بایت)/g,'$1$2')
+   .replace(/(یک|دو|سه|چهار|پنج) شنبه/g,'$1شنبه').replace(/([1-5]) شنبه/g,(_,d)=>['','یک','دو','سه','چهار','پنج'][d]+'شنبه')
+   .replace(/کسرنصف/g,'نیم').replace(/(ساعت|دقیقه|ثانیه|روز|هفته) و نیم /g,(_,u)=>u+' و 0.5 '+u+' ').replace(/می شه/g,'میشه').replace(/(\d+) و نیم /g,'$1.5 ').replace(/^نیم /,'0.5 ')
+  const week=['شنبه','یکشنبه','دوشنبه','سهشنبه','چهارشنبه','پنجشنبه','جمعه']
+  const day=q.match(/^(\d{1,9}) روز (قبل|بعد|پس|پیش) (?:از )?(\S+) (?:چه روزی|کدوم روز|کدام روز)(?:ه| است| میشه| هست| بود)?$/)
+  if(day&&week.includes(day[3])){
+   const delta=Number(day[1])*(/قبل|پیش/.test(day[2])?-1:1)
+   return reply(week[(week.indexOf(day[3])+delta%7+7)%7].replace('سهشنبه','سه‌شنبه'))
+  }
+  const span=q.match(/^(?:از )?(?:ساعت )?(\d{1,2}:\d\d) تا (?:ساعت )?(\d{1,2}:\d\d)(?: (روز بعد|فردا))? (?:چقدر(?: طول میکشه| طول می کشه| زمان میبره)?|چند (ثانیه|دقیقه|ساعت)(?: است| میشه|ه)?)$/)
+  if(span){
+   const start=clock(span[1]),end=clock(span[2])
+   if(start===null||end===null)return reply('ساعت رو از ۰۰:۰۰ تا ۲۳:۵۹ وارد کن.')
+   const next=span[3]||end<start
+   const secs=end-start+(next?86400:0)
+   const h=Math.floor(secs/3600),m=secs/60%60
+   const result=span[4]?formatRatio(BigInt(secs),BigInt(({ثانیه:1,دقیقه:60,ساعت:3600})[span[4]]))+' '+span[4]:
+    [h&&fa(h)+' ساعت',(m||!h)&&fa(m)+' دقیقه'].filter(Boolean).join(' و ')
+   return reply(result+(next?' (پایان در روز بعد)':''))
+  }
+  const ask=q.match(/^(.+?) (?:چند|چقدر|به) ([آ-ی]+)(?: است| میشه| هست| می شود| تبدیل کن)?$/)
+  if(!ask)return null
+  const target=dimensions.some(d=>Object.hasOwn(d,ask[2]))?ask[2]:ask[2].replace(/ه$/,'')
+  const dimension=dimensions.find(d=>Object.hasOwn(d,target))
+  if(!dimension)return null
+  let sum=0n
+  const parts=ask[1].replace(/ رو$| را$/,'').split(' و ')
+  for(const part of parts){
+   const m=part.match(/^(\d{1,12})(?:\.(\d{1,6}))?\s*([آ-ی]+)$/)
+   if(!m||!dimensions.some(d=>Object.hasOwn(d,m[3])))return null
+   if(!Object.hasOwn(dimension,m[3]))return reply('این واحدها از یک نوع نیستن و مستقیم به هم تبدیل نمی‌شن.')
+   sum+=BigInt(m[1]+(m[2]||'').padEnd(6,'0'))*BigInt(dimension[m[3]])
+  }
+  const note=dimension===dimensions[5]?' (مبنای ده‌دهی)':''
+  return reply(formatRatio(sum,BigInt(dimension[target])*1000000n)+' '+unitName(target)+note)
+ }
  function duration(text){
   let total=0,last=Infinity
   const rest=text.replace(/(\d+)\s*(ساعت|دقیقه|ثانیه)/g,(_,n,u)=>{
@@ -87,6 +142,6 @@ function timingSession(normalize){
   }
   return commit({count,each,start,gap})
  }
- return {turn,reset,hasData:()=>!!(saved||pending)}
+ return {measure,turn,reset,hasData:()=>!!(saved||pending)}
 }
 if(typeof module!=='undefined')module.exports=timingSession

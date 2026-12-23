@@ -108,6 +108,8 @@ function createTopics(budget,logic,reader,predict){
   if(/^(?:استدلال|مسئله|فرض ها|فرض کن)\s*[:：]/.test(q)||/^(?:اگر|اگه) .+[.؛\n].+[؟?]$/.test(raw))return run('logic',raw)
   if(/^(?:متن|متن مرجع|این متن رو بخون|اینو بخون)\s*[:：]/.test(q))return run('reader',raw)
   if(/^(?:بودجه(?: ام| م)?(?:[:： ]|$)|راهنمای بودجه|[^.،\n]{1,50}(?:تومن|تومان|ریال|دلار) (?:دارم|داشتم|بودجه دارم|بودجه داشتم))/.test(q))return run('budget',raw)
+  const measured=timing.measure(raw)
+  if(measured)return measured
   const schedule=timing.turn(raw,active==='timing')
   if(schedule)return remember('timing',schedule)
   const natural=naturalQuestion(raw)
