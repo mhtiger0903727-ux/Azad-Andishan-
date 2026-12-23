@@ -1,0 +1,13 @@
+const assert=require('node:assert/strict')
+const {create}=require('./mixed-fa.cjs')
+const ask=create()
+const intro='باغ قدیمی در حاشیه شهر قرار دارد و مردم عصرها برای قدم زدن به آنجا می‌روند. '.repeat(3)
+const fact='نادر مرادی کتابخانه عمومی روستا را در سال ۱۳۵۴ ساخت.'
+ask('متن: '+intro+fact+' کتابخانه عمومی روستا امروز هزاران جلد کتاب دارد و کودکان از آن استفاده می‌کنند.')
+assert.equal(ask('نادر مرادی کتابخانه عمومی روستا را در چه سالی ساخت؟'),'۱۳۵۴\n[جملهٔ ۴] '+fact)
+assert.equal(ask('چه کسی کتابخانه عمومی روستا را ساخت؟'),'نادر مرادی\n[جملهٔ ۴] '+fact)
+assert.match(ask('تعداد قله های کوه البرز چند تا است؟'),/مدرک کافی/)
+ask('متن: '+intro+'کلاس روز جمعه در قزوین برگزار شد. کلاس ساعت ۱۵ شروع شد.')
+assert.match(ask('کلاس چه روزی و کجا برگزار شد؟'),/جمعه[^]*قزوین/)
+assert.match(ask('ساعت چند؟'),/۱۵/)
+console.log('Passage evidence, missing information and schedule handoff passed')

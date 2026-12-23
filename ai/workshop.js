@@ -319,6 +319,13 @@ const Workshop=(()=>{
      const answers=[...new Set(transfer.map(h=>h.answer).filter(Boolean))]
      return reply(answers.join('، ')+'\n'+transfer.slice(0,32).map(h=>'[جملهٔ '+h.index.toLocaleString('fa-IR')+'] '+h.sentence).join('\n'))
     }
+    const longAnswer=!/چه روزی|ساعت چند|چه ساعتی|هزینه|قیمت|چند ساعت|چند دقیقه|به کجا رفت|از کجا رفت/.test(text)&&reader.passage(raw,request.replace(/^(طبق متن|بر اساس متن)[ ،]+/,''))
+    if(longAnswer){
+     if(longAnswer.unknown)return reply('توی متن برای این سؤال مدرک کافی پیدا نکردم.')
+     const {answer,index,sentence,suggestion}=longAnswer
+     if(!answer)return reply('برای جواب قطعی مدرک کافی ندارم. این بخش ممکنه مرتبط باشه.'+(suggestion?'\nعبارت پیشنهادی برای بررسی «'+suggestion+'»':'')+'\n[جملهٔ '+index.toLocaleString('fa-IR')+'] '+sentence)
+     return reply((answer?answer+'\n':'')+'[جملهٔ '+index.toLocaleString('fa-IR')+'] '+sentence)
+    }
     const focus=reader.focus(raw,text.replace(/^(طبق متن|بر اساس متن)[ ،]+/,''))
     if(focus.length)return reply(focus.map(h=>h.answer+'\n[جملهٔ '+h.index.toLocaleString('fa-IR')+'] '+h.sentence).join('\n'),['نکات کلیدی'])
     const result=chat.turn(raw,q.replace(/^(طبق متن|بر اساس متن)[ ،]+/,''))

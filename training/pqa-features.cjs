@@ -1,0 +1,31 @@
+const fs=require('node:fs')
+const {passageFeatures}=require('../ai/reader')
+const input=JSON.parse(fs.readFileSync(process.argv[2]))
+const file=fs.openSync(process.argv[3],'w')
+for(const article of input.data)for(const p of article.paragraphs)for(const q of p.qas){
+ const rows=passageFeatures(p.context,q.question)
+ for(const r of rows){
+  const a=q.answers.find(a=>a.answer_start>=r.offset&&a.answer_start+a.text.length<=r.offset+r.text.length)
+  fs.writeSync(file,[0,+!!a,...r.x].join(' ')+'\n')
+  if(a){
+   const lo=a.answer_start-r.offset,hi=lo+a.text.length
+   const span=r.tokens.filter(t=>t.end>lo&&t.start<hi)
+   if(!span.length)continue
+   const start=span[0].start,end=span.at(-1).end
+   const first=r.tokens.indexOf(span[0]),last=first+span.length-1
+   const examples=new Set()
+   const add=(i,j)=>{
+    if(i<0||j<i||j>=r.tokens.length||j-i>=24||examples.has(i+':'+j))return
+    examples.add(i+':'+j)
+    fs.writeSync(file,[2,+(i===first&&j===last),...r.span(i,j)].join(' ')+'\n')
+   }
+   if(span.length<=24){
+    add(first,last)
+    for(let d=-3;d<=3;d++){add(first+d,last);add(first,last+d);add(first+d,last+d)}
+    for(let i=0;i<r.tokens.length;i+=2){add(i,i);add(i,i+(i*7+first)%9)}
+   }
+   r.tokens.forEach((t,i)=>fs.writeSync(file,[1,+(t.start<=start&&t.end>start),+(t.start<end&&t.end>=end),...r.boundary(i)].join(' ')+'\n'))
+  }
+ }
+}
+fs.closeSync(file)
