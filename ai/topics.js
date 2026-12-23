@@ -16,7 +16,7 @@ const naturalQuestion=(()=>{
   const q=norm(ask),facts=lines.map(norm)
   const context=new Set(norm(source).split(/\s+/))
   const overlap=q.split(/\s+/).some(w=>w.length>1&&context.has(w)&&!['است','نیست','شد','بود','در','چه','از','رو','را','که','به','با','برای','دارد','آیا','می','کن','یک'].includes(w))
-  const question=/کجا|چقدر|چند|کدام|کدوم|چه (?:روز|زمان|موقع|کسی|شهر|رنگ|ساعت|تاریخ|محل|مدت)|چرا| چی |چه چیزی|قیمت|هزینه/.test(q)
+  const question=/(?:به|از|دست|پیش) کی|کجا|چقدر|چند|کدام|کدوم|چه (?:روز|زمان|موقع|کسی|شهر|رنگ|ساعت|تاریخ|محل|مدت)|چرا| چی |چه چیزی|قیمت|هزینه/.test(q)
   const predicate=/(?:^| )(?:است|نیست|هست|شد|نشد|دارد|ندارد|می شود|نمیشه|میشه)$/
   const rule=facts.some(s=>/^(?:هر|همه|هیچ|تمام|اگر|اگه|یا) /.test(s))
   const statement=facts.some(s=>predicate.test(s)||/ (?:بود|شدند|کرد|خرید|خورد|رسید|بودند|رفت|آمد|داد|گرفت|نوشت|خواند)$/.test(s))

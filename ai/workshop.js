@@ -206,6 +206,12 @@ const Workshop=(()=>{
     task=waiting;register=pendingTone;body=q.trim()
    }
    if(!task&&raw&&!parts&&(/^(?:نه[ ،]+)?منظورم |^(اون|آن) یکی( چطور)?$/.test(text)||/^(طبق متن|بر اساس متن|کجا|چه روزی|چرا|چه کسی|کی |چقدر|ساعت چند)/.test(text)||/(?:کجاست|کجاس|کجا بود|چه روزیه|چنده|چه روزی|ساعت چند|چی|چطور)$/.test(text)||/چه روزی|ساعت چند/.test(text)||/[؟?]$/.test(q)||/^(?:ساعت|روز|محل|مکان|هزینه|قیمت) .+ (?:بگو|میگی|بگی)$/.test(cmd))){
+    const transfer=reader.handover(raw,request.replace(/^(طبق متن|بر اساس متن)[ ،]+/,''))
+    if(transfer!==null){
+     if(!transfer.length)return reply('توی متن برای این سؤال مدرک کافی پیدا نکردم.')
+     const answers=[...new Set(transfer.map(h=>h.answer).filter(Boolean))]
+     return reply(answers.join('، ')+'\n'+transfer.slice(0,32).map(h=>'[جملهٔ '+h.index.toLocaleString('fa-IR')+'] '+h.sentence).join('\n'))
+    }
     const focus=reader.focus(raw,text.replace(/^(طبق متن|بر اساس متن)[ ،]+/,''))
     if(focus.length)return reply(focus.map(h=>h.answer+'\n[جملهٔ '+h.index.toLocaleString('fa-IR')+'] '+h.sentence).join('\n'),['نکات کلیدی'])
     const result=chat.turn(raw,q.replace(/^(طبق متن|بر اساس متن)[ ،]+/,''))

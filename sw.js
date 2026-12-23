@@ -1,6 +1,6 @@
 'use strict';
 // Only public files fetched at install without cookies. Never cache runtime responses.
-const cacheName='azad-offline-v34';
+const cacheName='azad-offline-v35';
 const absolute=path=>new URL(path,self.registration.scope).href;
 const shell=absolute('./index.html'),light=absolute('./light.html');
 const studio=absolute('./ai/index.html');

@@ -386,6 +386,84 @@ const AzadReader=(()=>{
   });
   return {turns,session}
  }
+ // Extract handovers in narrative order. Only infer custody from an unbroken chain.
+ function handover(raw,question){
+  const norm=s=>clean(s).replace(/(?:^| )رو(?= |$)/g,' را').replace(/[؟?.!]+$/,'').replace(/\s+/g,' ').trim()
+  const item=s=>norm(s).replace(/^(?:یک|یه) /,'')
+  const q=norm(question).replace(/^آیا /,'').replace(/چه کسی|چه شخصی|کدام شخص/g,'کی').replace(/چه چیزی|چه چیز/g,'چی')
+  const held=q.match(/^(.+?) (?:الان |حالا |اول |آخر |در نهایت )?(?:دست|پیش) (?:کیه|کی بود|کی است|کی هست|کی)$/)
+  const ask=q.match(/^(.+?) (به|از) (.+?) (داد|گرفت)$/)
+  const what=q.match(/^(.+?) چی(?: را)? (داد|گرفت)$/)
+  const polar=ask&&!/(?:^| )(کی|چی)( |$)/.test(q)
+  if(!held&&!what&&!ask)return null
+  if(polar&&!ask[1].endsWith(' را'))return null
+  const lines=split(raw)
+  const events=[],people=new Set()
+  for(let i=0;i<lines.length;i++){
+   const sentence=lines[i],s=sentence.replace(/[.؛!]+$/,'').trim()
+   if(s.length>350||/(?:^| )(شاید|اگر|اگه|احتمالا|قرار|نه|او|آنها|من|تو|دیروز|امروز|فردا)( |$)|[؟?،]| و | یا /.test(norm(s)))continue
+   const m=s.match(/^(.+?) (?:را|رو) (به|از) (.+?) (داد|گرفت)$/)
+   if(!m||(m[2]==='به')!==(m[4]==='داد'))continue
+   const tokens=m[1].split(/\s+/)
+   if(tokens.length<2||tokens.length>12||m[3].split(/\s+/).length>3)continue
+   people.add(norm(m[3]))
+   events.push({tokens,person:m[3],give:m[2]==='به',index:i+1,sentence})
+  }
+  if(!events.length&&!held)return null
+  const knownItems=new Set()
+  if(held)knownItems.add(item(held[1]))
+  if(ask&&ask[1].startsWith('کی '))knownItems.add(item(ask[1].slice(3).replace(/ را$/,'')))
+  if(what)people.add(what[1])
+  if(ask&&/ چی(?: را)?$/.test(ask[1]))people.add(ask[1].replace(/ چی(?: را)?$/,''))
+  for(const e of events){
+   const cut=e.tokens.findIndex(t=>t==='یک'||t==='یه')
+   if(cut>0&&cut<=3){e.cut=cut;knownItems.add(item(e.tokens.slice(cut).join(' ')))}
+  }
+  for(const e of events){
+   if(!e.cut){
+    const cuts=[]
+    for(let i=1;i<=3&&i<e.tokens.length;i++){
+     if(people.has(norm(e.tokens.slice(0,i).join(' ')))||knownItems.has(item(e.tokens.slice(i).join(' '))))cuts.push(i)
+    }
+    if(cuts.length>1){e.ambiguous=true;continue}
+    e.cut=cuts[0]||1
+   }
+   const subject=e.tokens.slice(0,e.cut).join(' ')
+   e.object=e.tokens.slice(e.cut).join(' ')
+   e.from=e.give?subject:e.person
+   e.to=e.give?e.person:subject
+  }
+  if(held){
+   const target=item(held[1])
+   const chain=events.filter(e=>!e.ambiguous&&item(e.object)===target)
+   if(!chain.length)return []
+   const inconsistent=chain.some((e,i)=>i&&norm(chain[i-1].to)!==norm(e.from))
+   const incomplete=lines.some((s,i)=>norm(s).includes(target)&&!chain.some(e=>e.index===i+1)&&/گم |دزدید|شکست|جا گذاشت|دزدیده|سوخت|پس داد|فروخت|بخشید|برداشت|تحویل| داد| گرفت|دست |پیش /.test(norm(s)))
+   if(inconsistent||incomplete)return lines.map((sentence,i)=>({sentence,index:i+1})).filter(h=>norm(h.sentence).includes(target)).map((h,i)=>({...h,answer:i?'':'مسیر جابه‌جایی در متن روشن نیست.'}))
+   const answer=/ اول (دست|پیش) /.test(q)?chain[0].from:chain.at(-1).to
+   return chain.map((e,i)=>({...e,answer:i?'':answer}))
+  }
+  const hits=[]
+  for(const e of events){
+   if(e.ambiguous)continue
+   const giving=(what?what[2]:ask[4])==='داد'
+   const subject=giving?e.from:e.to,other=giving?e.to:e.from
+   let answer
+   if(what){
+    if(norm(subject)===what[1])answer=e.object
+   }else{
+    if(giving!==(ask[2]==='به'))continue
+    const left=ask[1].replace(/ را$/,'')
+    if(ask[3]!=='کی'&&ask[3]!==norm(other))continue
+    if(polar&&left.startsWith(norm(subject)+' ')&&item(left.slice(norm(subject).length+1))===item(e.object))answer='بله'
+    else if(left.startsWith('کی ')&&item(left.slice(3))===item(e.object))answer=subject
+    else if(left===norm(subject)+' چی')answer=e.object
+    else if(ask[3]==='کی'&&left.startsWith(norm(subject)+' ')&&item(left.slice(norm(subject).length+1))===item(e.object))answer=other
+   }
+   if(answer)hits.push({...e,answer})
+  }
+  return hits
+ }
  function focus(raw,q){
   const who=q.match(/^(?:چه کسی|کی|چه شخصی) (.+)$/)
   const what=q.match(/^([آ-ی]+) (?:چی|چه چیزی|چه چیز|چی رو|چه چیزی را) ([آ-ی]+)$/)
@@ -408,6 +486,6 @@ const AzadReader=(()=>{
   })
   return hits.slice(0,3)
  }
- return {quantities,focus,ask,dialogue,locate,summarize,compare,pair,unpack,examples:train.length}
+ return {quantities,handover,focus,ask,dialogue,locate,summarize,compare,pair,unpack,examples:train.length}
 })();
 if(typeof module!=='undefined')module.exports=AzadReader;
