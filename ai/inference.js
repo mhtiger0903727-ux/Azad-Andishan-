@@ -176,7 +176,7 @@ const Inference=(()=>{
     return reply(solve(rows,goal))
    }catch(e){return result(e.message)}
   }
-  return {turn,reset}
+  return {turn,reset,hasData:()=>rows.length>0}
  }
  return {session}
 })()

@@ -94,7 +94,7 @@ const Budget=(()=>{
     return show(draft,preview)
    }catch(e){return answer((/[آ-ی]/.test(e.message)?e.message:'مبلغ‌ها رو جداگانه وارد کن.')+(state?' بودجهٔ قبلی تغییر نکرد.':''),['راهنمای بودجه'])}
   }
-  return {turn,reset}
+  return {turn,reset,hasData:()=>!!state}
  }
  return {session}
 })()
