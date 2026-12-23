@@ -67,6 +67,37 @@ const PersianCore=(()=>{
   ['امید','دلتنگی','عشق','جدایی','شادی','آرامش']
  ]
  const aliases={بارون:'باران',بارونی:'باران',بارانی:'باران',خونه:'خانه',برفی:'برف',دریایی:'دریا',کوهستان:'کوه',صدات:'صدا',خاطرات:'خاطره',موسیقی:'آهنگ',موزیک:'آهنگ',امیدوار:'امید',امیدوارانه:'امید',عاشقانه:'عشق',عاشقونه:'عشق',شاد:'شادی',شادترش:'شادی',شادتر:'شادی',آروم:'آرامش',آرام:'آرامش',دلتنگ:'دلتنگی',غمگین:'دلتنگی',غمگینتر:'دلتنگی',غمگینانه:'دلتنگی',خداحافظی:'جدایی'}
+ // Learn sparse word profiles for the decoder's existing control tokens.
+ const descriptions={
+  باران:'قطره باریدن رگبار رعد چکیدن نم نم خیس بارش',دریا:'ساحل موج اسکله صخره اقیانوس مرجان شنزار قایق',
+  قطار:'واگن ایستگاه ریل لوکوموتیو سکو راهآهن',جنگل:'درخت درختان انبوه بیشه چنار کاج شاخه بلوط',
+  برف:'سفید یخ دونه زمستان زمستون آدمبرفی کولاک یخبندان',کوچه:'بن‌بست باریک سنگفرش دیوار همسایه',
+  کافه:'قهوه چای فنجان فنجون اسپرسو پیشخدمت',کوه:'قله صعود ارتفاع دامنه کوهنوردی صخره تپه',
+  خانه:'حیاط اتاق ایوان سقف آشپزخانه پله',شب:'ستاره مهتاب ماه تاریکی نیمهشب',
+  شهر:'خیابان خیابون ترافیک شلوغ برج چهارراه ماشین میدان',بهار:'شکوفه عید نوروز فروردین سبزه بهاری',
+  نامه:'پاکت پست پستی تمبر دستخط کاغذ پیام',عکس:'تصویر تصاویر آلبوم عکسی عکاس قاب دوربین لنز',
+  گیتار:'سیم ساز مضراب آکورد ششسیم نوازنده',صدا:'نجوا آوا حنجره زمزمه فریاد گوش',
+  خاطره:'روزایگذشته روزهایگذشته یاد یادگاری کودکی قدیم دیروز خاطرات',ساعت:'عقربه زمان دقیقه ثانیه تیکتاک',
+  کتاب:'صفحه ورق رمان جلد مطالعه خواندن کتابخانه',آهنگ:'ملودی نغمه ریتم ترنم نت موسیقی',
+  چتر:'سایبان دسته سرپناه پناه',قول:'عهد پیمان وعده قسم تعهد',
+  امید:'فردا بهتر روشنایی آینده شروع دوباره نوید فردای',دلتنگی:'دوری نبودن نبودنت خالی خالیت انتظار تنهایی غم حسرت',
+  عشق:'عاشق دوستت محبوب معشوق دلداده دوستداشتن',جدایی:'پایان وداع ترک خداحافظ رفتن رفتنت جدا',
+  شادی:'خنده لبخند خوشحالی خوشحال رقص سرخوشی جشن',آرامش:'آسودگی آسوده سکوت آرامش سکون بیخیالی راحت'
+ }
+ const stem=w=>w.replace(/[‌\u064b-\u065f]/g,'').replace(/های(?:ی|م|ت|ش)?$|ها$/,'')
+ const profiles=groups.map(group=>{
+  const docs=group.map(label=>new Set(descriptions[label].split(' ').map(stem)))
+  const weights=new Map()
+  for(const doc of docs)for(const w of doc)weights.set(w,(weights.get(w)||0)+1)
+  return words=>{
+   const scores=docs.map((doc,i)=>{
+    let score=0
+    for(const word of words)if(doc.has(word))score+=1/weights.get(word)
+    return {label:group[i],score}
+   }).sort((a,b)=>b.score-a.score)
+   return scores[0].score>=1&&scores[0].score>scores[1].score?scores[0].label:undefined
+  }
+ })
  function session(){
   let current=null,history=[]
   const reset=()=>{current=null;history=[]}
@@ -75,12 +106,15 @@ const PersianCore=(()=>{
    if(/^(لغو|بیخیال|از اول|گفتگوی تازه|همه چی رو فراموش کن)$/.test(text)){reset();return null}
    if(current&&/^برگرد به متن قبلی$/.test(text))return {prompt:current=history.pop()||current}
    if(input.length>230||/نویسنده|ننویس|نکن|نمی ?خوام|نساز|چطور|چگونه|بخون|خلاصه|^متن[: ]|ترجمه|یعنی چی|چیست|جستجو/.test(text))return null
-   const words=text.split(' '),m=words.find(w=>['داستان','داستانش','قصه','ترانه','شعر','تمرین'].includes(w))
+   const words=text.split(' ').map(w=>({داستانی:'داستان',قصهای:'قصه',ترانهای:'ترانه',شعری:'شعر'})[w]||w),m=words.find(w=>['داستان','داستانش','قصه','ترانه','شعر','تمرین'].includes(w))
    const mode=({داستانش:'داستان',قصه:'داستان',شعر:'ترانه'})[m]||m
    const start=mode&&(/بنویس|بگو|بساز|می ?خوام|بده|مولد|داستان کوتاه/.test(text)||/^(داستان|ترانه|تمرین)[:：]/.test(input))
    const edit=current&&(/^(حالا |همونو |همین |به جای |بجای |نه |فضا |حس |موضوع |جاش |تبدیلش )/.test(text)||/بشه$|کن$|باشه$|ترش کن$/.test(text)||words.length<=2)
    const tokens=words.map(w=>Object.hasOwn(aliases,w)?aliases[w]:w)
-   const selected=groups.map(group=>tokens.findLast(w=>group.includes(w)))
+   const hints=new Set(words.map(stem))
+   for(let i=1;i<words.length;i++)hints.add(stem(words[i-1]+words[i]))
+   const selected=groups.map((group,i)=>tokens.findLast(w=>group.includes(w))||
+    (start||edit&&/^(فضا|حس|موضوع|به جای|بجای) /.test(text)?profiles[i](hints):undefined))
    if(!start&&!edit)return null
    if(!start&&(!selected.some(Boolean)&&!mode||/بساز|پخش|ثانیه|دقیقه|قیمت|چند|کجاست|بلیت|کلیپ|تصویر|فیلم|تندتر/.test(text)&&!mode))return null
    if(start&&!edit&&mode!=='داستان'&&!/مولد|تمرین نوشتن/.test(text)&&selected.filter(Boolean).length<3)return null
