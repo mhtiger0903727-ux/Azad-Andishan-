@@ -42,3 +42,15 @@ assert.ok(p('باغ ۱۵ درخت دارد. باغ ۱۲ درخت دارد.','ب�
 assert.ok(!p('مینا ۷ کتاب خرید.','سارا چند کتاب خرید؟')?.answer)
 ask('متن: '+pair)
 assert.equal(ask('مریم چند کتاب خرید؟'),'۷\n[جملهٔ ۱] '+pair)
+// The frozen boundary models used by the contrast trainer must yield
+// finite features even for spans touching the beginning/end of a sentence.
+const reader=require('../ai/reader')
+for(const [source,question] of [[pair,'مریم چند کتاب خرید؟'],[def,'آهنربا چیست؟'],[intro+fact,'چه کسی کتابخانه عمومی روستا را ساخت؟']]){
+ for(const row of reader.passageFeatures(source,question)){
+  const {starts,ends}=reader.shortlist(row)
+  const features=reader.spanContext(row,question)
+  for(const i of starts)for(const j of ends)if(i<=j){
+   assert.ok(features(i,j).every(Number.isFinite))
+  }
+ }
+}
