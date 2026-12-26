@@ -820,10 +820,117 @@ const AzadReader=(()=>{
   const order=k=>bounds.map((_,i)=>i).sort((a,b)=>bounds[b][k]-bounds[a][k]).slice(0,9)
   return {bounds,starts:order(0),ends:order(1)}
  }
+ // Passive constructions often separate the subject from its agent by a date.
+ function namedAgent(rows,question){
+  const q=clean(question).replace(/[؟?!.،]/g,' ').replace(/\s+/g,' ').trim()
+  if(!/چه کسی|توسط چه شخصی|توسط کی|چه فردی/.test(q)||/نکرد|نشد|نمی| یا | و چه /.test(q))return
+  const actions=[
+   ['نوشت','نوشته'],['ساخت','ساخته'],['ابداع','اختراع','درست کرد'],
+   ['ترجمه'],['کشف'],['طراحی'],['تأسیس','تاسیس','بنیانگذاری'],['منتشر','انتشار','چاپ'],
+   ['اجرا'],['تهیه'],['سرود','سروده'],['تدوین'],['کارگردانی'],['معرفی'],['تولید']
+  ]
+  const action=actions.find(words=>words.some(w=>q.includes(w)))
+  if(!action)return
+  const normal=w=>w.replace(/^(واژه|کلمه)$/,'واژه')
+  const core=q.replace(/چه کسی|چه شخصی|توسط کی|چه فردی/,'').replace(action.slice().sort((a,b)=>b.length-a.length).find(w=>q.includes(w)),'')
+  const terms=core.split(/\s+/).filter(w=>w&&!/^(در|به|را|توسط|با|برای|است|شد|شده|بود|کرد|کرده|از|یک|می|کند|کردهاست|شدهاست)$/.test(w)).map(normal)
+  if(!terms.length)return
+  const matches=new Map()
+  for(const {text,seq,index,tokens} of rows){
+   const start=seq.indexOf('توسط')+1
+   if(!start||start!==seq.lastIndexOf('توسط')+1||/شاید|احتمال|نشد|نمی|نبود|نیست/.test(text))continue
+   const prefix=seq.slice(0,start-1).map(normal)
+   if(!terms.every(w=>prefix.includes(w)))continue
+   const end=seq.findIndex((w,i)=>i>=start&&action.includes(w))
+   if(end<=start||end-start>4||seq.slice(start,end).some(w=>/^(وی|او|آن|این|در|با|از|که|و|نیز|هم|یا|به|\d+)$/.test(w)))continue
+   const answer=text.slice(tokens[start].start,tokens[end-1].end)
+   if(/[،؛:.()]/.test(answer)||q.includes(clean(answer)))continue
+   matches.set(clean(answer),{answer,sentence:text,index:index+1})
+  }
+  if(matches.size>1)return {unknown:true}
+  return matches.values().next().value
+ }
+ // Map paraphrases to the same event, but always return a literal source span.
+ function eventFact(rows,question){
+  const q=clean(question).replace(/[؟?!.،]/g,' ').replace(/\s+/g,' ').trim()
+  const year=/چه سالی|کدام سال|چه سال |سال تولد|سال وفات/
+  const when=/چه زمانی|چه تاریخی|چه موقع|تاریخ تولد|تاریخ وفات/
+  const where=/کجا|کدام شهر|چه شهری|کدام کشور|چه کشوری|محل تولد|محل وفات/
+  const who=/چه کسی|چه شخصی|توسط کی|چه فردی/
+  const asked=[year,when,where,who].filter(re=>re.test(q))
+  if(asked.length!==1||/نشد|نکرد|نبود|نمی|نیست|چند| یا | تا چه|از چه سالی| و (?:در |به )?چه /.test(q))return
+  const events=[
+   /(?:به دنیا آمد|بدنیا آمد|چشم به جهان گشود|زاده شد|متولد|تولد|زاده )/,
+   /(?:از دنیا رفت|درگذشت|فوت|وفات|در گذشت|چشم از جهان فروبست)/,
+   /(?:تأسیس|تاسیس|بنیانگذاری|پایهگذاری|بنیان نهاد)/,
+   /(?:ابداع|اختراع|مخترع|ابداعکننده)/,
+   /(?:کشف|کاشف)/,
+   /(?:تالیف|تألیف|نگارش|نوشته|نوشت|نویسنده)/,
+   /(?:افتتاح|گشایش)/,
+   /(?:انتشار|منتشر|چاپ)/,
+   /(?:ترجمه|مترجم)/,
+   /(?:ساخته شد|ساخت|بنا شد|ساخته است)/
+  ]
+  const matched=events.filter(re=>re.test(q))
+  if(matched.length!==1)return
+  const event=matched[0],kind=asked[0]
+  const omit=/^(?:تاریخ|سال|محل|در|از|به|را|توسط|با|اولین|بار|اول|برای|کی|است|هست|شد|شده|بوده|بود|کرد|می|کند|کرده|شدهاست|کردهاست|میشود|چه|کدام|یک|کسی|فردی|شخصی|کشور|شهر|نام|چیست|چیه|میلادی|شمسی|قمری)$/
+  const terms=q.replace(event,' ').replace(kind,' ').split(/\s+/).filter(w=>w&&!omit.test(w))
+  if(!terms.length||terms.length>9||terms.includes('و')||/اولین|آخرین|نخستین|دومین/.test(q))return
+  const hits=new Map()
+  for(const row of rows){
+   const {tokens,seq,text,index}=row
+   if(!terms.every(w=>row.set.has(w))||seq.length>110||!event.test(clean(text))||/احتمال|شاید|نشده|نشد|نمی|نبود|نیست|نکرد/.test(text))continue
+   const line=clean(text)
+   const marker=line.match(event)
+   if(line.slice(marker.index+marker[0].length).match(event))continue
+   const offset=line.slice(0,marker.index).match(/[\p{L}\p{N}]+/gu)?.length||0
+   if(!terms.every(w=>seq.slice(0,offset).includes(w)))continue
+   if(!terms.every(w=>seq.some((v,i)=>w===v&&Math.abs(i-offset)<=22)))continue
+   const add=(i,j)=>{
+    if(i<0||j<i||!tokens[j])return
+    const answer=text.slice(tokens[i].start,tokens[j].end)
+    if(!answer||q.includes(clean(answer)))return
+    hits.set(clean(answer),{answer,sentence:text,index:index+1})
+   }
+   if(kind===year||kind===when){
+    for(let i=0;i<seq.length;i++){
+     if(!/^\d{3,4}$/.test(seq[i])||Math.abs(i-offset)>10)continue
+     const month=/^(فروردین|اردیبهشت|خرداد|تیر|مرداد|شهریور|مهر|آبان|آذر|دی|بهمن|اسفند|ژانویه|فوریه|مارس|آوریل|مه|ژوئن|ژوئیه|اوت|سپتامبر|اکتبر|نوامبر|دسامبر)$/
+     if(!month.test(seq[i-1])&&!/^(سال|در|زاده|متولد|درگذشت)$/.test(seq[i-1])&&!/^(میلادی|شمسی|قمری)$/.test(seq[i+1]))continue
+     if(['شمسی','میلادی','قمری'].some(w=>q.includes(w)&&seq[i+1]!==w))continue
+     if(/(?:پیش از|بعد از|قبل از|پس از|حدود|تا|از) (?:سال )?$/.test(text.slice(0,tokens[i].start))||/^ (?:تا|یا) /.test(text.slice(tokens[i].end)))continue
+     if(i>offset&&seq.slice(offset,i).includes('و'))continue
+     if(i<offset&&seq.slice(i,offset).some(w=>/^(?:شد|کرد|آمد|رفت|درگذشت|بود)$/.test(w)))continue
+     const nearby=seq.slice(Math.min(i,offset),Math.max(i,offset)+1).join(' ')
+     if(events.some(re=>re!==event&&re.test(nearby)))continue
+     let start=i
+     if(kind===when&&month.test(seq[i-1]))start=i-(/^\d{1,2}$/.test(seq[i-2])?2:1)
+     else if(kind===when&&seq[i-1]==='سال')start=i-(seq[i-2]==='در'?2:1)
+     add(start,kind===when&&/^(میلادی|شمسی|قمری)$/.test(seq[i+1])?i+1:i)
+    }
+   }else if(kind===where||kind===who){
+    const prep=kind===who?'توسط':'در'
+    for(let i=0;i<seq.length;i++){
+     if(kind===where&&seq.slice(i+1,offset).some(w=>/^(زمان|سالگی|جریان|حالی|دوران|محل|خانه|دوره|مدت|میان|اواخر|اوایل|پایان|روزگار)$/.test(w)))continue
+     if(seq[i]!==prep||i>=offset||offset-i>6||/^(سال|تاریخ|روز|ماه|زمان|دوره|قرن|سن|طول|یک|این|آن|وی|او|خود|\d+)$/.test(seq[i+1]))continue
+     if(kind===where&&(/کشور/.test(q)&&seq[i+1]!=='کشور'||/شهر/.test(q)&&seq[i+1]==='کشور'))continue
+     const start=i+1+Number(kind===where&&/^(شهر|کشور)$/.test(seq[i+1]))
+     if(start>=offset||offset-start>4||seq.slice(start,offset).some(w=>/^(از|در|به|با|سال|تا|که|توسط|و|یا|را|\d+)$/.test(w)))continue
+     if(/[,،؛:]/.test(text.slice(tokens[i].end,tokens[offset-1].end)))continue
+     add(start,offset-1)
+    }
+   }
+  }
+  if(hits.size>1)return {unknown:true}
+  return hits.values().next().value
+ }
  function passage(raw,question){
   if(raw.length>60000||question.length>600||(question.split(/\s+/).length<4&&!/ (چیست|چیه|کیست|کیه|یعنی چه|یعنی چی)[؟?]?$/.test(question)))return null
   const rows=passageFeatures(raw,question)
   const short=raw.length<300||rows.length<2
+  const eventHit=namedAgent(rows,question)||eventFact(rows,question)
+  if(eventHit)return eventHit
   const measured=measure(rows,question)
   if(measured?.unknown)return measured
   const completion=completeQuestion(rows,question)

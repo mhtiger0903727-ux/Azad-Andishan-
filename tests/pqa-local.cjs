@@ -54,3 +54,17 @@ for(const [source,question] of [[pair,'مریم چند کتاب خرید؟'],[de
   }
  }
 }
+const life='سارا بهرامی در ۲۲ تیر ۱۳۰۰ در رشت به دنیا آمد و در سال ۱۳۷۰ درگذشت.'
+for(const source of [life,intro+intro+life]){
+ assert.equal(p(source,'سارا بهرامی چه سالی متولد شد؟').answer,'۱۳۰۰')
+ assert.equal(p(source,'سارا بهرامی در چه سالی فوت کرد؟').answer,'۱۳۷۰')
+ assert.equal(p(source,'سارا بهرامی کجا متولد شد؟').answer,'رشت')
+ assert.equal(p(source,'تاریخ تولد سارا بهرامی چیست؟').answer,'۲۲ تیر ۱۳۰۰')
+}
+assert.equal(p('خانه توسط رضا عباسی ساخته شد.','خانه را چه کسی ساخت؟').answer,'رضا عباسی')
+assert.ok(!p('مینا در سال ۱۳۶۰ به دنیا آمد.','مریم چه سالی متولد شد؟')?.answer)
+assert.ok(!p('سارا در سال ۱۳۷۰ درگذشت.','سارا چه سالی متولد شد؟')?.answer)
+const agentText='نقشهٔ میدان در سال ۱۳۴۵ توسط «پری میرزایی» طراحی شد.'
+assert.equal(p(agentText,'چه کسی نقشه میدان را طراحی کرد؟').answer,'پری میرزایی')
+assert.ok(!p(agentText,'چه کسی نقشه بیمارستان را طراحی کرد؟')?.answer)
+assert.ok(!p(agentText+' نقشه میدان توسط حسن آذری طراحی شد.','چه کسی نقشه میدان را طراحی کرد؟')?.answer)
