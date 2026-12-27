@@ -1412,7 +1412,81 @@ const AzadReader=(()=>{
    return Math.max(-2,Math.min(2,sum))
   })
  }
+ // Distinguish the direction of a rename, abbreviation or alias.
+ function nameFact(rows,question){
+  const fold=s=>clean(s).replace(/[«»"“”؟?!،؛.:()]/g,' ').replace(/\s+/g,' ').trim()
+  const q=fold(question)
+  if(!/نام|اسم|معروف|شناخته|لقب|مخفف|چه کسی|گفته/.test(q)||/نشد|نیست|نمی| یا |چند|کدام سال|زمانی/.test(q))return
+  const key=s=>fold(s).replace(/^(?:گروه|سازمان|شرکت) (?=\S+ )/,'').replace(/\s/g,'')
+  const ask=q.match(/^(?:در اصل )?(?:نام|اسم|لقب|مخفف)(?: (اصلی|کامل|واقعی|هنری|اختصاری|قبلی|سابق|جدید|اولیه|قدیمی))? (.+?) (?:چیست|چیه|چی بود|چه بود|چه بوده است|کدام است|چی هست)$/)
+  const known=q.match(/^(.+?) (?:با چه (?:اسمی|نامی)|به چه (?:اسمی|نامی)|به چی) (?:شناخته می ?شود|معروف است|مشهور است|معروف بود)$/)
+  const quote=q.match(/^(?:چه کسی (?:گفت|گفته|گفته است)|(?:بنا بر |به )?گفته چه کسی) (?:که )?(.+)$/)
+  const subject=ask?.[2]||known?.[1]
+  if(!subject&&!quote)return
+  const mode=ask?.[1]||(/^در اصل /.test(q)?'اصلی':/^مخفف /.test(q)?'اختصاری':known?'شناخته':'')
+  const original=/^(?:اصلی|واقعی|کامل)$/.test(mode)
+  const old=/^(?:قدیمی|سابق|قبلی|اولیه)$/.test(mode)||/ (?:در آغاز|در گذشته|در ابتدا|پیش از تغییر نام)$/.test(subject)
+  const target=subject?key(subject.replace(/ (?:در آغاز|در گذشته|در ابتدا|پیش از تغییر نام)$/,'')):''
+  const matches=new Map()
+  function add(raw,row){
+   const answer=raw.trim().replace(/^[«“"](.+)[»”"]$/,'$1')
+   if(!answer||answer.length>110||key(answer)===target||/^(او|وی|آن|این|خود|نامشخص)$/.test(fold(answer)))return
+   matches.set(fold(answer),{answer,index:row.index+1,sentence:row.text})
+  }
+  for(const row of rows){
+   const {text,seq,tokens}=row
+   if(tokens.length>140||/شاید|احتمال|نمی|نیست|نبود|نشد/.test(text))continue
+   if(quote){
+    const source=text.match(/(?:^|[، ]+)(?:بنا بر گفته|بنابر گفته|به گفته|به نقل از|طبق گفته|به روایت)(?:ٔ|‌ی)?\s+([^،؛:.]{2,55})[،:]/)
+    if(source){
+     const claim=fold(quote[1]).split(' ').filter(w=>!/^(?:که|را|به|از|در|و|با|است|بود|بوده|شد|شده|می|یک)$/.test(w))
+     const tail=fold(text.slice(source.index+source[0].length)).split(' ')
+     let cursor=0
+     for(const v of tail){
+      const w=claim[cursor]
+      if(w&&(w===v||(w.length>=4&&v===w+'ی')))cursor++
+     }
+     if(claim.length>=2&&cursor===claim.length)add(source[1],row)
+    }
+    continue
+   }
+   if(old||mode==='جدید'){
+    const rename=text.match(/(?:تغییر نام|نام)[^،؛.]{0,55}? از [«“"]([^»”"]+)[»”"] به [«“"]([^»”"]+)[»”"]/)
+    if(rename&&key(rename[old?2:1])===target)add(rename[old?1:2],row)
+    continue
+   }
+   if(original){
+    const initial=text.match(/^(?:نام|اسم)(?:ٔ|‌ی)?\s+(?:اصلی|واقعی|کامل)\s+([^،؛:.]+?)(?:\s*[،:]\s*| عبارت است از )([^،؛:.]{1,90})(?:[،؛.]|$)/)
+    if(initial&&key(initial[1])===target)add(initial[2].replace(/ (?:است|بود)$/,''),row)
+   }
+   const lead=text.match(/^([^،؛:.()]{1,85}?)\s*[، ]\s*(معروف به|مشهور به|با نام اصلی|با نام واقعی|با نام هنری|با نام اختصاری|با نام مستعار|با لقب|با عنوان)\s+(.+)$/)
+   if(lead&&mode){
+    const [,left,label,rest]=lead
+    const legal=/اصلی|واقعی/.test(label),abbrev=label.includes('اختصاری')
+    const reverse=legal?mode==='شناخته'||mode==='هنری':original
+    const forward=legal?original:abbrev?mode==='اختصاری':mode==='شناخته'||mode==='هنری'
+    const quoted=rest.match(/^[«“"]([^»”"]+)[»”"]/)?.[1]
+    const right=quoted||rest.split(/[،؛.()]/)[0].replace(/ (?:شناخته می‌?شود|شناخته شد|فعالیت می‌?کرد|است|بود)$/,'').trim()
+    const restKey=fold(rest).split(' ')
+    const named=quoted?key(quoted)===target:restKey.slice(0,8).some((_,i)=>key(restKey.slice(0,i+1).join(' '))===target)
+    if(reverse&&named&&!/^(?:او|وی|این|آن|در|از|به|با) /.test(fold(left)))add(left,row)
+    if(forward&&target===key(left)&&right.split(/\s+/).length<=5&&
+       (quoted||!/(?:^| )(?:در|برای|کرد|شد|دارد|فعالیت|می‌?کند|بازیگر|نویسنده|خواننده|توسط|که)(?: |$)/.test(right)))add(right,row)
+   }
+   if(mode==='کامل'&&row.index===0){
+    const bio=text.match(/^([^،؛.()]{3,70})\s*\(\s*(?:زاده|متولد|تولد)/)
+    if(bio){
+     const parts=fold(subject).split(' '),name=fold(bio[1]).split(' ')
+     if(parts.length>=2&&name.length<=6&&parts.every(w=>name.some(t=>t===w||w.length>=4&&t.startsWith(w)))&&!/^(در|او|وی|این|آن|از|به|با)$/.test(seq[0]))add(bio[1],row)
+    }
+   }
+  }
+  if(matches.size>1)return {unknown:true}
+  return matches.values().next().value
+ }
  function resolvePassage(rows,short,question){
+  const name=nameFact(rows,question)
+  if(name)return name
   const eventHit=namedAgent(rows,question)||eventFact(rows,question)
   if(eventHit)return eventHit
   const quantityHit=magnitude(rows,question)
