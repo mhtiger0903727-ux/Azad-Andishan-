@@ -68,3 +68,14 @@ const agentText='نقشهٔ میدان در سال ۱۳۴۵ توسط «پری م
 assert.equal(p(agentText,'چه کسی نقشه میدان را طراحی کرد؟').answer,'پری میرزایی')
 assert.ok(!p(agentText,'چه کسی نقشه بیمارستان را طراحی کرد؟')?.answer)
 assert.ok(!p(agentText+' نقشه میدان توسط حسن آذری طراحی شد.','چه کسی نقشه میدان را طراحی کرد؟')?.answer)
+const journey='مانی در سال ۱۳۸۰ از تبریز به زنجان رفت و سپس در سال ۱۳۸۴ به رشت رفت.'
+const indirect=p(intro+intro+journey,'مانی در چه سالی از تبریز به رشت رفت؟')
+assert.ok(!indirect.answer&&!indirect.suggestion)
+assert.equal(p('مانی در سال ۱۳۸۴ از تبریز به رشت رفت.','مانی در چه سالی از تبریز به رشت رفت؟').answer,'۱۳۸۴')
+const orderText='آموزشگاه از مقدماتی تا پیشرفته دانشجو می‌پذیرد.'
+const unsupported=p(intro+intro+orderText,'آموزشگاه بعد از پیشرفته در چه سطحی دانشجو می‌پذیرد؟')
+assert.ok(!unsupported.answer&&!unsupported.suggestion)
+for(const row of reader.passageFeatures('او گفت «بهار آمد». باد وزید.','چه کسی گفت بهار آمد؟')){
+ const inputs=reader.membership(row,'چه کسی گفت بهار آمد؟')
+ row.tokens.forEach((_,i)=>assert.ok(inputs(i).every(Number.isFinite)))
+}
