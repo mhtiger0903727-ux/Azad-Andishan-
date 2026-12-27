@@ -699,6 +699,39 @@ const AzadReader=(()=>{
  }
  // Resolve a quantity only when both the requested unit and the subject
  // are grounded. Count repeated occurrences of the same value just once.
+ // Keep qualifiers and units together when a question asks for a magnitude.
+ function magnitude(rows,question){
+  const q=clean(question).replace(/[؟?!.،]/g,' ').replace(/\s+/g,' ').trim()
+  if(!/چقدر|چه مقدار|چه میزان|چند درصد|چنددرصد/.test(q)||/نمی|نیست|چند نفر|چند سال| و (?:چه |چند|کجا|چقدر)| یا /.test(q))return
+  const stop=new Set('این آن به از در تا با را است بود شده شود میشود دارد داشت هستند یک و برای چه مقدار میزان چقدر چقدره چند چنددرصد درصد کرده می کند برابر معادل میباشد حدود تقریبا'.split(' '))
+  const terms=q.split(' ').filter(w=>!stop.has(w))
+  if(!terms.length)return
+  const amount=/(?:(?:نزدیک به|بیش از|کمتر از|بیشتر از|حداقل|حداکثر|حدود(?:اً?)?|تقریباً?|تقریبا|بالغ بر)\s+)?(?:منفی\s+|مثبت\s+|[−-])?[۰-۹٠-٩0-9]+(?:[٬٫.,][۰-۹٠-٩0-9]+)*(?:\s+(?:هزار|میلیون|میلیارد))?\s*(?:[%٪]|(?:درصد|کیلومتر|متر|سانتی‌?متر|میلی‌?متر|کیلوگرم|گرم|تن|هکتار|لیتر|درجه|نفر|تومان|ریال|دلار)(?:\s+(?:مربع|مکعب|بر ثانیه|بر ساعت|سانتی‌گراد|سلسیوس))?(?![\p{L}‌]))/gu
+  const matches=new Map()
+  for(const row of rows){
+   const {text,seq,index}=row
+   if(!terms.every(w=>seq.includes(w))||/شاید|احتمال|نیست|نمی|نبود|ندارد/.test(text))continue
+   for(const hit of text.matchAll(amount)){
+    const answer=hit[0],left=text.slice(0,hit.index),right=text.slice(hit.index+answer.length)
+    if(/[\p{L}\p{N}\/%٪–−-]$/u.test(left)||/[۰-۹٠-٩0-9][.,٬٫]$/.test(left)||/(?:^| )(تا|الی|بین|از|و|یا)\s*$/.test(left)&&/[۰-۹٠-٩0-9]/.test(left.slice(-25))||/^\s*(?:تا |الی |یا |[–−-]|در ساعت|در ثانیه)/.test(right))return {unknown:true}
+    if(/(?:حدود|کمتر از|بیشتر از|بیش از|منفی|مثبت|نزدیک به)\s*$/.test(left)||/^\s*(?:مربع|مکعب|بر |در هر |به ازای )/.test(right))return {unknown:true}
+    const percent=/[%٪]|درصد/.test(answer)
+    if(/درصد/.test(q)&&!percent)continue
+    if(/فاصله|طول|ارتفاع|عرض|مساحت|عمق/.test(q)&&!/متر|هکتار/.test(answer))continue
+    if(/وزن|جرم/.test(q)&&!/گرم|تن/.test(answer))continue
+    if(/سرعت/.test(q)&&!/بر ساعت|بر ثانیه/.test(answer))continue
+    if(/دما/.test(q)&&!answer.includes('درجه'))continue
+    const prior=left.split(/[؛،]/).pop()
+    const following=right.split(/[؛،]/)[0]
+    const clause=(/[۰-۹٠-٩0-9]/.test(prior)?prior.split(' و ').pop():prior)+' '+(/[۰-۹٠-٩0-9]/.test(following)?following.split(' و ')[0]:following)
+    const nearby=new Set(clean(clause).match(/[\p{L}\p{N}]+/gu))
+    if(!terms.every(w=>nearby.has(w)))continue
+    matches.set(clean(answer),{answer,sentence:text,index:index+1})
+   }
+  }
+  if(matches.size>1)return {unknown:true}
+  return matches.values().next().value
+ }
  function measure(rows,question){
   const q=clean(question).replace(/[؟?!.،]/g,' ').replace(/\s+/g,' ').trim()
   const years=/(?:چه سالی|کدام سال|چه سال |چه زمانی|چه تاریخی)/.test(q)
@@ -1067,6 +1100,8 @@ const AzadReader=(()=>{
   return rows.map((row,i)=>[...row.x,...cols[i],...stats.map(([a,b],k)=>cols[i][k]-(cols[i][k]===a?(b||0):a))])
  }
  function passage(raw,question){
+  if(raw.length<=60000&&question.length<=600&&question.split(/\s+/).length<4&&/چقدر|چه مقدار|چه میزان|چند درصد/.test(question))
+   return magnitude(passageFeatures(raw,question),question)||null
   if(raw.length<=60000&&question.length<=600&&question.split(/\s+/).length<4&&/ (کجاست|کدامند)[؟?]?$/.test(question))
    return sourceRelation(passageFeatures(raw,question),question)||null
   if(raw.length>60000||question.length>600||(question.split(/\s+/).length<4&&!/ (چیست|چیه|کیست|کیه|یعنی چه|یعنی چی)[؟?]?$/.test(question)))return null
@@ -1145,6 +1180,8 @@ const AzadReader=(()=>{
  function resolvePassage(rows,short,question){
   const eventHit=namedAgent(rows,question)||eventFact(rows,question)
   if(eventHit)return eventHit
+  const quantityHit=magnitude(rows,question)
+  if(quantityHit)return quantityHit
   const measured=measure(rows,question)
   if(measured?.unknown)return measured
   const completion=typedCompletion(rows,question)||completeQuestion(rows,question)
