@@ -1067,13 +1067,80 @@ const AzadReader=(()=>{
   return rows.map((row,i)=>[...row.x,...cols[i],...stats.map(([a,b],k)=>cols[i][k]-(cols[i][k]===a?(b||0):a))])
  }
  function passage(raw,question){
+  if(raw.length<=60000&&question.length<=600&&question.split(/\s+/).length<4&&/ (کجاست|کدامند)[؟?]?$/.test(question))
+   return sourceRelation(passageFeatures(raw,question),question)||null
   if(raw.length>60000||question.length>600||(question.split(/\s+/).length<4&&!/ (چیست|چیه|کیست|کیه|یعنی چه|یعنی چی)[؟?]?$/.test(question)))return null
   const rows=passageFeatures(raw,question)
   const short=raw.length<300||rows.length<2
-  const result=resolvePassage(rows,short,question)
+  let result=resolvePassage(rows,short,question)
+  if(!result?.answer){
+   const explicit=sourceRelation(rows,question)
+   if(explicit)result=explicit
+  }
   if(result?.sentence&&(result.answer||result.suggestion)&&incompatibleRelation(rows,question))
    return {answer:'',sentence:result.sentence,index:result.index}
   return result
+ }
+ // Resolve a slot only when the question and its local source syntax agree.
+ function sourceRelation(rows,question){
+  const normalize=s=>clean(s).replace(/[؟?!.،«»]/g,' ').replace(/\s+(ها|های|هایی)(?=\s|$)/g,'$1').replace(/\s+/g,' ').trim()
+  const q=normalize(question)
+  if(/(?:^| )(?:نیست|نبود|نشده|نمیشود|نمی|یا|چند|کدام سال|چه سالی)(?: |$)| و (?:چه |چرا|کجا|چگونه)/.test(q))return
+  const examples=/مثل چی|مانند چه|مثال|نمونه|کدامند|کداماند|شامل چه|نام ببرید|چه موارد|چه بخش|چه مراحل|چه دسته|چه نوع|چه گروه|چه اجزا|چه انواع/.test(q)
+  const definition=q.match(/^(.+?) (?:چیست|چیه|یعنی چه|کیست|کیه|کجاست|کجاس|کجا است|کجا قرار دارد)$/)
+  const relation=q.match(/^(.+?) (به|از|با|در|بر) (?:چه چیزی|چی|کجا|کدام مکان|چه کسی) (.+)$/)
+  const why=/^(?:چرا|به چه دلیل|به چه علت) /.test(q)
+  if(!examples&&!definition&&!relation&&!why)return
+  const filler=new Set('که این آن را می به از با بر برای چه کدام چند کسی کجا کی چرا چقدر چگونه شده شد است بود هستند میشود شدهاست در یک و یا تا چیزی چیست چیه چطور کیست کجاست باید کند کرده کرد دارد داشت خود کنید چی مانند مثل میشه شه میباشد شامل نام ببرید کدامند کداماند مثال بزنید نمونه دهید موارد بخش مراحل مراحلی گروه دسته اجزا انواع نوع هایی هست دلیل علت'.split(' '))
+  const keys=q.split(' ').filter(w=>!filler.has(w))
+  if(!keys.length)return
+  const hits=new Map()
+  const add=(phrase,row)=>{
+   const answer=phrase.trim()
+   if(answer.length<2||answer.length>190||q.includes(normalize(answer))||/^(او|آن|این|وی|نامعلوم|مختلف|دیگر|نامشخص)$/.test(answer))return
+   hits.set(normalize(answer),{answer,index:row.index+1,sentence:row.text})
+  }
+  for(const row of rows){
+   const {text,seq,tokens}=row
+   if(tokens.length>120||/شاید|احتمال|نیست|نبود|نه تنها|نمی|نشد|ندارد/.test(text))continue
+   const words=normalize(text).split(' ')
+   const all=keys.every(w=>words.includes(w))
+   if(examples&&all){
+    const list=text.match(/(?:زیر|عبارت[‌ ](?:اند|است) از|شامل|هستند|می‌شود|می‌شوند|مانند)\s*[:：]\s*([^؛.؟!]+)[.]?$/)
+    if(list&&/[،,]| و | یا /.test(list[1])&&keys.every(w=>normalize(text.slice(0,list.index+1)).split(' ').includes(w)))add(list[1],row)
+   }
+   if((examples||definition)&&all){
+    for(const group of text.matchAll(/[(（]([^()（）]{2,130})[)）]/g)){
+     const prefix=normalize(text.slice(0,group.index))
+     if(!keys.every(w=>prefix.split(' ').includes(w))||!keys.some(w=>prefix.endsWith(w)))continue
+     if(/[،,]| و | یا /.test(group[1])&&!/\d|[۰-۹]|زاده|درگذشت|به انگلیسی|به عربی/.test(group[1]))add(group[1],row)
+    }
+   }
+   if(definition&&/کجا/.test(q)){
+    const topic=definition[1].replace(/^پایتخت کشور /,'پایتخت ')
+    const line=normalize(text).replace(/^پایتخت کشور /,'پایتخت ')
+    if(line.startsWith(topic+' ')&&/^(پایتخت|مرکز|محل|زادگاه|مکان|آرامگاه) /.test(topic)){
+     const n=topic.split(' ').length+Number(normalize(text).startsWith('پایتخت کشور '))
+     const end=seq.length-1
+     if(end>n&&end-n<=5&&/^(است|بود|میباشد)$/.test(seq[end])&&!/[،؛:]| و | یا /.test(text))
+      add(text.slice(tokens[n].start,tokens[end-1].end),row)
+    }
+   }
+   if(relation&&all){
+    const tail=relation[3].split(' '),end=seq.length-tail.length
+    if(end<2||!tail.every((v,i)=>v===seq[end+i]))continue
+    const start=seq.lastIndexOf(relation[2],end-1)+1
+    if(start<2||start>=end||end-start>12||!relation[1].split(' ').every(w=>seq.slice(0,start-1).includes(w)))continue
+    const answer=text.slice(tokens[start].start,tokens[end-1].end)
+    if(!/[،؛:]| که | یا /.test(answer))add(answer,row)
+   }
+   if(why&&all){
+    const cause=text.match(/^([^،؛.!؟]{4,170}?)[، ]+((?:به همین دلیل|برای همین|از این رو|در نتیجه|به همین علت) .+)/)
+    if(cause&&keys.length>=2&&keys.filter(w=>normalize(cause[2]).split(' ').includes(w)).length>=2)add(cause[1],row)
+   }
+  }
+  if(hits.size>1)return {unknown:true}
+  return hits.values().next().value
  }
  function resolvePassage(rows,short,question){
   const eventHit=namedAgent(rows,question)||eventFact(rows,question)

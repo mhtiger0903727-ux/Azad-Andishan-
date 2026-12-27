@@ -90,3 +90,25 @@ assert.ok(p(plural+' کارگاه های سفالگری بهار شروع شدن
 assert.equal(p('ویرایش کتاب در شهر رشت آغاز شد.','ویرایش کتاب در کدام شهر شروع شد؟').answer,'رشت')
 assert.ok(!p('ویرایش کتاب در سال ۱۳۷۲ آغاز شد.','ویرایش کتاب در کدام شهر شروع شد؟')?.answer)
 assert.doesNotThrow(()=>p(intro+plural,'منظور از سفالگری یعنی چه؟'))
+const stages='کلاس به مراحل زیر تقسیم می‌شود: آموزش، تمرین و ارزیابی.'
+const fruits='مرکبات (پرتقال، لیمو و نارنج) پرفروش هستند.'
+const because='باران شدیدی بارید، برای همین مسابقه فوتبال لغو شد.'
+for(const padding of ['',intro+intro]){
+ for(const [text,question,gold] of [
+  [stages,'کلاس چه مراحلی دارد؟','آموزش، تمرین و ارزیابی'],
+  [fruits,'مرکبات مثل چی می شه؟','پرتقال، لیمو و نارنج'],
+  [because,'چرا مسابقه فوتبال لغو شد؟','باران شدیدی بارید'],
+  ['پایتخت فرانسه شهر پاریس است.','پایتخت فرانسه کجاست؟','شهر پاریس'],
+  ['سارا به دیدن آذرخش علاقه دارد.','سارا به چی علاقه دارد؟','دیدن آذرخش']
+ ]){
+  const found=p(padding+text,question)
+  assert.equal(found.answer,gold)
+  assert.equal(found.sentence,text)
+  assert.ok(found.sentence.includes(found.answer))
+ }
+}
+assert.ok(!p(stages,'آزمون چه مراحلی دارد؟')?.answer)
+assert.ok(!p(fruits,'خشکبار مثل چی می شه؟')?.answer)
+assert.ok(!p(stages+' کلاس به مراحل زیر تقسیم می‌شود: معرفی و تمرین.','کلاس چه مراحلی دارد؟')?.answer)
+ask('متن: '+stages)
+assert.equal(ask('کلاس چه مراحلی دارد؟'),'آموزش، تمرین و ارزیابی\n[جملهٔ ۱] '+stages)
