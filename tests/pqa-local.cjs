@@ -79,3 +79,14 @@ for(const row of reader.passageFeatures('او گفت «بهار آمد». باد
  const inputs=reader.membership(row,'چه کسی گفت بهار آمد؟')
  row.tokens.forEach((_,i)=>assert.ok(inputs(i).every(Number.isFinite)))
 }
+const plural='کارگاه‌های سفالگری پاییز آغاز شدند.'
+const seasonal='کارگاه های سفالگری چه فصلی شروع شدند؟'
+for(const raw of [plural,intro+intro+plural]){
+ const hit=p(raw,seasonal)
+ assert.equal(hit.answer,'پاییز')
+ assert.equal(hit.sentence,plural)
+}
+assert.ok(p(plural+' کارگاه های سفالگری بهار شروع شدند.',seasonal).unknown)
+assert.equal(p('ویرایش کتاب در شهر رشت آغاز شد.','ویرایش کتاب در کدام شهر شروع شد؟').answer,'رشت')
+assert.ok(!p('ویرایش کتاب در سال ۱۳۷۲ آغاز شد.','ویرایش کتاب در کدام شهر شروع شد؟')?.answer)
+assert.doesNotThrow(()=>p(intro+plural,'منظور از سفالگری یعنی چه؟'))
