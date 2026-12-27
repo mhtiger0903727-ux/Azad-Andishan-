@@ -1296,6 +1296,11 @@ const AzadReader=(()=>{
    if(explicit)result=explicit
   }
   if(!short&&result?.sentence&&!result.answer)result=sequenceAnswer(rows,question,result)
+  if(result?.sentence&&(result.answer||result.suggestion)&&/چه سالی|کدام سال|چه زمانی|چه تاریخی|کجا|کدام شهر|چه شهری/.test(question)){
+   const ordinal=/اولین|نخستین/.test(question)?/اولین|نخستین/:/آخرین|واپسین/.test(question)?/آخرین|واپسین/:null
+   if(ordinal&&(!ordinal.test(result.sentence)||/(?:یکی از|از جمله) (?:اولین|نخستین|آخرین|واپسین)/.test(result.sentence)))
+    return {answer:'',sentence:result.sentence,index:result.index}
+  }
   if(result?.sentence&&(result.answer||result.suggestion)&&incompatibleRelation(rows,question))
    return {answer:'',sentence:result.sentence,index:result.index}
   return result
@@ -1484,13 +1489,82 @@ const AzadReader=(()=>{
   if(matches.size>1)return {unknown:true}
   return matches.values().next().value
  }
+ // Resolve dates and places from an explicit biographical parenthesis.
+ function lifeRecord(rows,question){
+  const q=clean(question).replace(/[؟?!.،]/g,' ').replace(/\s+/g,' ').trim()
+  const born=/متولد|تولد|زاده|به دنیا آمد|بدنیا آمد/.test(q)
+  const died=/درگذشت|وفات|فوت|از دنیا رفت/.test(q)
+  if(born===died||/چند| یا |پیش از|بعد از|نشد|نیست|شناسنامه|کشور|استان|چه روز|چه ماه/.test(q))return
+  const year=/چه سالی|کدام سال|سال تولد|سال وفات|سال درگذشت/.test(q)
+  const date=/تاریخ|چه زمانی|چه موقع|(?:^| )کی(?: |$)/.test(q)
+  const place=/کجا|چه شهری|کدام شهر|محل|زادگاه|مکان/.test(q)
+  if(!(year||date||place))return
+  const compact=s=>clean(s).replace(/[\s‌]/g,'')
+  const person=compact(q.replace(/به دنیا آمد|بدنیا آمد|از دنیا رفت|در چه سالی|چه سالی|کدام سال|چه شهری|کدام شهر|چه زمانی|چه تاریخی|چه موقع/g,' ').split(' ').filter(w=>!/^(?:در|و|به|از|سال|تاریخ|کی|کجا|کجاست|محل|مکان|متولد|تولد|زاده|درگذشت|وفات|فوت|شد|شده|است|بود|کرد|چه|چیه|چیست|هست|شدهاست|میباشد)$/.test(w)).join(' '))
+  if(person.length<3)return
+  const found=new Map()
+  for(const {text,index} of rows){
+   const record=text.match(/^([^،؛()]{2,75})\s*\(([^()]{3,170})\)/)
+   if(!record||compact(record[1])!==person)continue
+   const parts=record[2].split(/\s*[–—؛-]\s*|[، ]+(?=درگذشته|وفات|فوت)/)
+   for(const part of parts){
+    const event=part.trim().match(/^(زاده|متولد|تولد|درگذشته|درگذشت|وفات|فوت)(?:ٔ|‌ی)?\s+(?:در )?(?:سال )?(.+)$/)
+    if(!event||born!==/^(زاده|متولد|تولد)$/.test(event[1]))continue
+    const details=event[2].match(/^((?:[۰-۹٠-٩0-9]{1,2}\s+)?(?:(?:فروردین|اردیبهشت|خرداد|تیر|مرداد|شهریور|مهر|آبان|آذر|دی|بهمن|اسفند|ژانویه|فوریه|مارس|آوریل|مه|ژوئن|ژوئیه|اوت|سپتامبر|اکتبر|نوامبر|دسامبر)\s+)?([۰-۹٠-٩0-9]{3,4})(?: میلادی| شمسی| قمری)?)(?:[، ]+(?:در )?([^،؛:]+))?$/)
+    if(!details||['میلادی','شمسی','قمری'].some(cal=>q.includes(cal)&&!details[1].includes(cal)))continue
+    if(place&&(!details[3]||details[3].split(/\s+/).length>4||/\p{N}| یا | و |ساکن|به دنیا/u.test(details[3])))continue
+    const answer=(date||year)&&place?event[2]:place?details[3]:year?details[2]:details[1]
+    found.set(compact(answer),{answer,index:index+1,sentence:text})
+   }
+  }
+  if(found.size>1)return {unknown:true}
+  return found.values().next().value
+ }
+ // For ordinal events require the ordinal to modify the event itself.
+ function ordinalFact(rows,question){
+  const fold=s=>clean(s).replace(/اولین‌?بار|نخستین‌?بار/g,'اولین بار').replace(/نخستین/g,'اولین').replace(/واپسین/g,'آخرین').replace(/\s+(ها|های)(?=\s|$)/g,'$1').replace(/[؟?!.،]/g,' ').replace(/\s+/g,' ').trim()
+  const q=fold(question)
+  const order=q.match(/(?:^| )(اولین|آخرین) (?:بار )?([^ ]+)/)
+  if(!order||/چه کسی|چند|نشد|نمی| یا | و (?:چه|در چه|کجا)/.test(q))return
+  const time=/چه سالی|کدام سال|چه زمانی|چه تاریخی/.test(q)
+  const location=/کجا|کدام شهر|چه شهری/.test(q)
+  if(time===location)return
+  const skip=/^(?:چه|در|به|از|با|برای|را|این|آن|شهر|شهری|کجا|سالی|سال|تاریخی|زمانی|کدام|بود|است|شد|شده|شدهاست|کرد|کرده|بار|که|می|کند|خود)$/
+  const terms=q.split(' ').filter(w=>!skip.test(w))
+  if(terms.length<2)return
+  const found=new Map()
+  for(const {text,index} of rows){
+   if(/شاید|احتمال|نشد|نمی|نیست|یکی از|از جمله/.test(text))continue
+   for(const segment of text.split(/[،؛]| و سپس | ولی | اما /)){
+    const clause=fold(segment)
+    if(!terms.every(w=>clause.split(' ').includes(w)))continue
+    if(!q.includes(order[1]+' بار')&&!clause.includes(order[1]+' '+order[2]))continue
+    const candidates=time?[...segment.matchAll(/(?:^|\s)((?:در )?(?:سال )?([۰-۹٠-٩0-9]{3,4})(?: میلادی| شمسی| قمری)?)(?=[\s.]|$)/g)]:
+     [...segment.matchAll(/(?:^|\s)در (?:شهر )?([\p{L}‌]+(?: [\p{L}‌]+){0,2}?) (?=(?:ساخته|تأسیس|تاسیس|برگزار|افتتاح|منتشر|چاپ|کشف|ابداع|تشکیل|اجرا|آغاز) شد)/gu)]
+    if(candidates.length!==1)continue
+    const match=candidates[0]
+    if(time&&!/(?:سال |در | میلادی| شمسی| قمری)/.test(match[1]))continue
+    if(!time&&/^(?:یک|آن|این|سال|تاریخ|دوره|کشور)(?: |$)/.test(match[1]))continue
+    const answer=time&&/چه سالی|کدام سال/.test(q)?match[2]:match[1]
+    found.set(clean(answer),{answer,index:index+1,sentence:text})
+   }
+  }
+  if(found.size>1)return {unknown:true}
+  return found.values().next().value
+ }
  function resolvePassage(rows,short,question){
+  const life=lifeRecord(rows,question)
+  if(life)return life
   const name=nameFact(rows,question)
   if(name)return name
   const eventHit=namedAgent(rows,question)||eventFact(rows,question)
   if(eventHit)return eventHit
   const quantityHit=magnitude(rows,question)
   if(quantityHit)return quantityHit
+  if(/اولین|نخستین|آخرین|واپسین/.test(question)&&/چه سالی|کدام سال|چه زمانی|چه تاریخی|کجا|کدام شهر|چه شهری/.test(question)){
+   const ordered=ordinalFact(rows,question)
+   if(ordered)return ordered
+  }
   const measured=measure(rows,question)
   if(measured?.unknown)return measured
   const completion=typedCompletion(rows,question)||completeQuestion(rows,question)
