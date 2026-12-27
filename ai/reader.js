@@ -465,8 +465,9 @@ const AzadReader=(()=>{
   return hits
  }
  // Passage QA features shared with the CPU trainer. All offsets refer to original text.
+ const passageWords=s=>Array.from(s.matchAll(/[\p{L}\p{M}\p{N}‌]+/gu),m=>({v:clean(m[0]),start:m.index,end:m.index+m[0].length})).filter(t=>t.v)
  function passageFeatures(raw,question){
-  const words=s=>Array.from(s.matchAll(/[\p{L}\p{M}\p{N}‌]+/gu),m=>({v:clean(m[0]),start:m.index,end:m.index+m[0].length})).filter(t=>t.v)
+  const words=passageWords
   const ignore=new Set('که این آن را می به از با بر برای چه کدام چند کسی کجا کی چرا چقدر چگونه شده شد است بود هستند میشود شدهاست در یک و یا ای سال دارد مورد زمانی نام عنوان عبارت'.split(' '))
   const stem=w=>w.length>4?w.replace(/هایی|های|ها|ترین|تر|ی$/,''):w
   const q=words(question).map(t=>t.v),all=new Set(q),keys=[...new Set(q.filter(w=>!ignore.has(w)))]
@@ -782,31 +783,48 @@ const AzadReader=(()=>{
  }
  // Accept a single literal completion only when the rest of the sentence
  // agrees with the question. Preserve the source spelling and offsets.
- // Compare complete clauses after joining separated plural suffixes. Keep
- // original character offsets so the answer still comes from the source.
- function typedCompletion(rows,question){
-  const fold=w=>w.replace(/^آغاز$/,'شروع').replace(/^تأسیس$/,'تاسیس').replace(/^نخستین$/,'اولین')
-  const merge=words=>{
-   const out=[]
-   for(const word of words){
-    if(out.length&&/^(ها|های|هایی)$/.test(word.v)){
-     out.at(-1).v+=word.v
-     out.at(-1).end=word.end
-    }else out.push({...word,v:fold(word.v)})
-   }
-   return out
+ // Normalize only for clause matching. Keep token boundaries in the original
+ // sentence so a joined verb or possessive can still be quoted verbatim.
+ function clauseWords(tokens,text){
+  const out=[]
+  for(const token of tokens){
+   const prev=out.at(-1),v=token.v
+   if(prev&&/^\s+$/.test(text.slice(prev.end,token.start))&&(
+    /^(ها|های|هایی|هایم|هایت|هایش|هایمان|هایتان|هایشان)$/.test(v)||
+    (/^(می|نمی)$/.test(prev.v)&&/^[آ-ی]{2,}(د|م|ی|یم|ید|ند)$/.test(v))||
+    (v==='است'&&/^(شده|بوده|کرده|گرفته|داده|رفته|آمده|داشته)$/.test(prev.v)))){
+    prev.v+=v
+    prev.end=token.end
+   }else out.push({...token,v:v.replace(/^آغاز$/,'شروع').replace(/^تأسیس$/,'تاسیس')
+    .replace(/^نخستین$/,'اولین').replace(/^کدوم$/,'کدام')})
   }
-  const q=merge((clean(question).match(/[\p{L}\p{N}]+/gu)||[]).map(v=>({v}))).map(t=>t.v)
+  return out
+ }
+ function clauseQuery(question){
+  question=question.replace(/(\p{N}{3,4})(?=در |با |به |از )/gu,'$1 ')
+  return clauseWords(passageWords(question),question).map(t=>t.v)
+ }
+ // Match a statement after an introductory date, retaining the dated citation.
+ function clauseCompletion(rows,question){
+  if(!/چه|کدام|کدوم|کجا|چند|کی/.test(question))return
+  const parts=rows.map(row=>{
+   const text=row.text.replace(/^در سال [۰-۹٠-٩0-9]{3,4}\s*،\s*/,'')
+   return text===row.text?row:{text,tokens:passageWords(text),index:row.index,evidence:row.text}
+  })
+  return typedCompletion(parts,question)||completeQuestion(parts,question)
+ }
+ function typedCompletion(rows,question){
+  const q=clauseQuery(question)
   const gap=q.findIndex(v=>/^(کدام|چه)$/.test(v))
   if(gap<1||gap+2>=q.length||q.length<5||q.some((v,i)=>i!==gap&&/^(کدام|چه|چند|کجا|چرا|کی)$/.test(v)))return
-  const unit=q[gap+1].replace(/ی$/,'')
-  if(!/^(فصل|شهر|کشور|استان|ماه|روز|رشته|زبان|دانشگاه|مدرسه)$/.test(unit))return
+  const unit=q[gap+1].replace(/ه(?:ای)$/,'ه').replace(/ی$/,'')
+  if(!/^(فصل|شهر|کشور|استان|ماه|روز|رشته|زبان|دانشگاه|مدرسه|کتاب|فیلم|شرکت|گروه|شبکه|مجله|روزنامه|سازمان|تیم)$/.test(unit))return
   const left=q.slice(0,gap),right=q.slice(gap+2)
   if(!right.length)return
   const answers=new Map()
   for(const row of rows){
    if(row.tokens.length>q.length*2+8||/[؛،؟]|شاید|احتمال|نیست|نمی|نشد|نبود| یا /.test(row.text))continue
-   const words=merge(row.tokens),end=words.length-right.length
+   const words=clauseWords(row.tokens,row.text),end=words.length-right.length
    if(!left.every((w,i)=>w===words[i]?.v)||!right.every((w,i)=>w===words[end+i]?.v))continue
    const hasUnit=words[gap]?.v===unit
    const start=gap+Number(hasUnit)
@@ -816,13 +834,13 @@ const AzadReader=(()=>{
       (unit==='ماه'&&/^(فروردین|اردیبهشت|خرداد|تیر|مرداد|شهریور|مهر|آبان|آذر|دی|بهمن|اسفند)$/.test(answer))||
       (unit==='روز'&&/^(شنبه|یکشنبه|دوشنبه|سهشنبه|چهارشنبه|پنجشنبه|جمعه)$/.test(clean(answer)))))continue
    if(/(?:^| )(از|به|در|تا|و|این|آن|همان|مختلف|دیگر|نامعلوم)(?: |$)/.test(answer))continue
-   answers.set(clean(answer),{answer,index:row.index+1,sentence:row.text})
+   answers.set(clean(answer),{answer,index:row.index+1,sentence:row.evidence||row.text})
   }
   if(answers.size>1)return {unknown:true}
   return answers.values().next().value
  }
  function completeQuestion(rows,question){
-  const q=clean(question).replace(/[؟?!.]+$/,'').trim().split(/\s+/)
+  const q=clauseQuery(question)
   const gap=q.findIndex(w=>/^(چه|کدام|کجا|چند|کی)$/.test(w))
   if(gap<0||q.some((w,i)=>i!==gap&&/^(چه|کدام|کجا|چند|کی|چرا|چطور|چگونه)$/.test(w)))return
   const head=q.slice(0,gap),tail=q.slice(gap+1)
@@ -830,7 +848,8 @@ const AzadReader=(()=>{
   if(marker==='چه'&&/^(کسی|چیزی|شخصی|سالی|زمانی|تاریخی|موقع)$/.test(tail[0]))tail.shift()
   if(head.length+tail.length<3||!tail.length)return
   const matches=new Map()
-  for(const {text,tokens,seq,index} of rows){
+  for(const row of rows){
+   const {text,index}=row,tokens=clauseWords(row.tokens,text),seq=tokens.map(t=>t.v)
    const end=seq.length-tail.length
    if(end<=head.length||end-head.length>12||!head.every((v,i)=>v===seq[i])||!tail.every((v,i)=>v===seq[end+i]))continue
    let phrase=text.slice(tokens[head.length].start,tokens[end-1].end)
@@ -838,7 +857,7 @@ const AzadReader=(()=>{
    if(marker==='چند'&&!/^(?:[۰-۹٠-٩0-9]+|یک|دو|سه|چهار|پنج|شش|هفت|هشت|نه|ده|بیست|سی|صد|هزار)$/.test(phrase))continue
    if(marker==='چه'&&q[gap+1]==='سالی'&&!/^(?:سال )?[۰-۹٠-٩0-9]{3,4}$/.test(phrase))continue
    if(marker==='چه'&&q[gap+1]==='سالی')phrase=phrase.replace(/^سال /,'')
-   matches.set(clean(phrase),{answer:phrase,sentence:text,index:index+1})
+   matches.set(clean(phrase),{answer:phrase,sentence:row.evidence||text,index:index+1})
   }
   if(matches.size>1)return {unknown:true}
   return matches.values().next().value
@@ -1567,7 +1586,7 @@ const AzadReader=(()=>{
   }
   const measured=measure(rows,question)
   if(measured?.unknown)return measured
-  const completion=typedCompletion(rows,question)||completeQuestion(rows,question)
+  const completion=clauseCompletion(rows,question)
   if(completion&&(!measured||completion.unknown))return completion
   if(measured&&completion&&measured.answer===completion.answer)return measured
   const assess=questionClues(rows,question)
