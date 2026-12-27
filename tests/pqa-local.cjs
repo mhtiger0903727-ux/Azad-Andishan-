@@ -132,3 +132,16 @@ assert.ok(!p('طول پل ۱۴ متر است. طول پل ۱۶ متر است.','
 assert.ok(!p('طول پل ۱۴ متر است.','طول تونل چقدر است؟')?.answer)
 ask('متن: '+measures[0][0])
 assert.equal(ask(measures[0][1]),measures[0][2]+'\n[جملهٔ ۱] '+measures[0][0])
+const colors='قرمز، آبی و زرد'
+const listQ='سه رنگ اصلی پرچم کدامند؟'
+for(const raw of ['سه رنگ اصلی پرچم '+colors+' هستند.',colors+' سه رنگ اصلی پرچم هستند.']){
+ for(const pad of ['',intro+intro]){
+  const h=p(pad+raw,listQ)
+  assert.equal(h.answer,colors)
+  assert.equal(h.sentence,raw)
+ }
+}
+assert.equal(p('آلات موسیقی شامل گیتار، پیانو و ویولن هستند.','آلات موسیقی شامل چه مواردی هستند؟').answer,'گیتار، پیانو و ویولن')
+assert.ok(!p('سه رنگ اصلی پرچم قرمز و آبی هستند.',listQ)?.answer)
+assert.ok(!p('سه رنگ اصلی پرچم قرمز، آبی و زرد نیستند.',listQ)?.answer)
+assert.ok(!p('سه رنگ اصلی پرچم قرمز، آبی و زرد هستند. سه رنگ اصلی پرچم سفید، سبز و سرخ هستند.',listQ)?.answer)
