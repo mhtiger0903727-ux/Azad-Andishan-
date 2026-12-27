@@ -671,6 +671,42 @@ const AzadReader=(()=>{
   }
  }
  // Direct definitions and time expressions must be contiguous source spans.
+ // Distinguish an explicit definition from incidental facts about the same
+ // subject. In "به ... «نام» گفته می‌شود" the term follows its definition.
+ function explicitDefinition(rows,topic){
+  const words=topic.split(/\s+/)
+  if(words.length>5||/(?:^| )(?:در|با|از|و|یا|چه|چند|کدام|را|چرا|برای|به)(?: |$)/.test(topic))return
+  const hits=new Map(),plain=new Set()
+  for(const row of rows){
+   const {tokens,seq,text,index}=row
+   if(tokens.length>100||!seq.includes(words[0])||/نیست|شاید|احتمال|نمی|نشده|؟|نبود|نگفته/.test(text))continue
+   const at=i=>words.every((w,k)=>seq[i+k]===w)
+   const add=answer=>{
+    if(answer.length>=3&&answer.length<=280)hits.set(clean(answer),{answer,index:index+1,sentence:text})
+   }
+   const named=text.match(/(?:^|،\s*)به\s+([^،؛.؟]{3,110}?)\s+گفته می[‌ ]?شود[.]?$/)
+   if(named){
+    const end=tokens.findIndex(t=>t.start>=named.index+named[0].lastIndexOf('گفته'))
+    const start=end-words.length
+    if(start>0&&at(start)){
+     const offset=text.indexOf(named[1],named.index)
+     if(tokens[start-1].start>=offset)add(text.slice(offset,tokens[start-1].end))
+    }
+   }
+   if(!at(0))continue
+   let rest=text.slice(tokens[words.length-1].end).trim().replace(/^،\s*/,'')
+   rest=rest.replace(/^یا [^\s،()]+\s+/,'').replace(/^\([^()]{1,80}\)\s*/,'')
+    .replace(/^از (?:دیدگاه|نظر) [^،؛.]{2,36}،\s*/,'')
+   if(/^(?:در|از|با|به|توسط|را|برای|که|یا|و|هم|نیز|این|او|آن|وی|پس|قبل|بعد|هنگام|ابتدا|امروزه) /.test(rest))continue
+   if(/^(?:یک |نوعی |گونه[‌ ]ای )[^؛؟.!]{2,70} است[.]?$/.test(rest))plain.add(index)
+   if(/^(?:[^؛؟.!]{2,85} است که |(?:نوعی|گونه[‌ ]ای|شاخه[‌ ]ای|بخشی|دسته[‌ ]ای|محصولی|ابزاری|وسیله[‌ ]ای|فرایندی|فرآیندی) [^؛؟.!]{2,105} است(?: |$|\.))/.test(rest)){
+    const answer=rest.replace(/[.]$/,'').trim()
+    if(!/[؛؟.!]/.test(answer)&&!/^\S+$/.test(answer)&&!answer.endsWith(' است'))add(answer)
+   }
+  }
+  if(hits.size>1||(hits.size&&plain.size))return {unknown:true}
+  return hits.values().next().value
+ }
  function extractFact(question,best,score){
   const q=clean(question).replace(/[؟?!.]/g,'').trim()
   const {tokens,seq,text}=best
@@ -1592,6 +1628,8 @@ const AzadReader=(()=>{
   const assess=questionClues(rows,question)
   const topic=clean(question).replace(/[؟?!.]/g,'').trim().match(/^(?:منظور از |معنی واژه |معنی |تعریف )?(.+?) (?:چیست|چیه|کیست|کیه|یعنی چه|یعنی چی|را تعریف کنید|را معرفی کنید|را شرح دهید|را توضیح دهید)$/)?.[1]
   if(topic){
+   const explicit=explicitDefinition(rows,topic)
+   if(explicit)return explicit
    const lines=rows.filter(row=>row.tokens.length<=100&&(clean(row.text).startsWith(topic+' ')||clean(row.text).startsWith(topic+'،')))
    const definitions=lines.map(r=>({answer:extractFact(question,r,1),sentence:r.text,index:r.index+1})).filter(r=>r.answer)
    if(definitions.length===1)return definitions[0]
