@@ -1,5 +1,5 @@
 {
-  "version": 61,
+  "version": 62,
   "status": "development",
   "targetExact": 586,
   "history": [
@@ -429,6 +429,92 @@
       "decision": "Keep scoped family name extraction. Dev exact +2 with zero falseDirect, unchanged official results.",
       "testsPassed": 32,
       "cache": "azad-offline-v61"
+    },
+    {
+      "version": 62,
+      "baseCommit": "54fe40a4cb96362c301184388b1a87f9b2626217",
+      "date": "2026-12-30",
+      "dataset": "sajjjadayobi/PersianQA@ba4806eb7894b1e78e214e16e7e717840c129450",
+      "experiment": "Rank comma-delimited list spans with 85 boosted trees. Train on articles 0-779. Require a unique matching component heading, full list, score >=0.15 and 1.1x runner-up to avoid unrelated lists found in development.",
+      "trainingRows": 646785,
+      "devArticles": 121,
+      "sklearn": "1.8.0",
+      "replay": [
+        "node training/pqa-lists.cjs pqa_train.json lists.txt",
+        "python training/pqa-phrases.py lists.txt > listModel.json"
+      ],
+      "modelSHA256": "a797510e4939e06bf5b90d72ce9e78983b985f9a027afb09ed7d897702df9b22",
+      "developmentBaseline": {
+        "n": 1208,
+        "positive": 846,
+        "cited": 374,
+        "exact": 52,
+        "abstain": 361,
+        "attempt": 699,
+        "uncertain": 620,
+        "unanswerableClues": 152,
+        "direct": 78,
+        "falseDirect": 0,
+        "directF1": 0.07725059426004778,
+        "suggestions": 57,
+        "suggestedExact": 5,
+        "suggestedOnMissing": 9,
+        "suggestionF1": 0.023223405353813724
+      },
+      "developmentCandidate": {
+        "n": 1208,
+        "positive": 846,
+        "cited": 375,
+        "exact": 53,
+        "abstain": 361,
+        "attempt": 700,
+        "uncertain": 620,
+        "unanswerableClues": 152,
+        "direct": 79,
+        "falseDirect": 0,
+        "directF1": 0.07843262735697448,
+        "suggestions": 57,
+        "suggestedExact": 5,
+        "suggestedOnMissing": 9,
+        "suggestionF1": 0.023223405353813724
+      },
+      "candidate": {
+        "n": 930,
+        "positive": 651,
+        "cited": 409,
+        "exact": 24,
+        "abstain": 276,
+        "attempt": 671,
+        "uncertain": 619,
+        "unanswerableClues": 152,
+        "direct": 42,
+        "falseDirect": 1,
+        "directF1": 0.048843057359705115,
+        "suggestions": 76,
+        "suggestedExact": 20,
+        "suggestedOnMissing": 9,
+        "suggestionF1": 0.05214573359734649
+      },
+      "retained": {
+        "n": 930,
+        "positive": 651,
+        "cited": 409,
+        "exact": 24,
+        "abstain": 276,
+        "attempt": 671,
+        "uncertain": 619,
+        "unanswerableClues": 152,
+        "direct": 42,
+        "falseDirect": 1,
+        "directF1": 0.048843057359705115,
+        "suggestions": 76,
+        "suggestedExact": 20,
+        "suggestedOnMissing": 9,
+        "suggestionF1": 0.05214573359734649
+      },
+      "decision": "Keep guarded parts extraction. Development exact +1, zero development falseDirect. Fixed final metrics unchanged.",
+      "testsPassed": 33,
+      "cache": "azad-offline-v62"
     }
   ]
 }
