@@ -1448,6 +1448,8 @@ const AzadReader=(()=>{
   return {...result,answer,suggestion:''}
  }
  function passage(raw,question,baseline=false){
+  if(raw.length<=60000&&question.length<=600&&/^شغل /.test(question)&&question.split(/\s+/).length<4)
+   return occupation(passageFeatures(raw,question),question)||null
   if(raw.length<=60000&&question.length<=600&&question.split(/\s+/).length<4&&/چقدر|چه مقدار|چه میزان|چند درصد/.test(question))
    return magnitude(passageFeatures(raw,question),question)||null
   if(raw.length<=60000&&question.length<=600&&question.split(/\s+/).length<4&&/ (کجاست|کدامند)[؟?]?$/.test(question))
@@ -1655,6 +1657,39 @@ const AzadReader=(()=>{
   if(matches.size>1)return {unknown:true}
   return matches.values().next().value
  }
+ // Strip biographical metadata only after linking the full subject or
+ // its explicitly introduced alias. Preserve the wording of coordinated jobs.
+ function occupation(rows,question){
+  const q=clean(question).replace(/[؟?!.]+$/,'').replace(/\s+/g,' ').trim()
+  const request=q.match(/^(?:شغل|حرفه|شغلهای|مشاغل) (.+?)(?: چیست| چیه| چه بود| چه بوده است| کدامند)?$/)||
+   q.match(/^(.+?) (?:چه ?کاره|چکاره|چه شغلی|چه شغل ?ها(?:یی|ی)?) (?:است|بود|بوده|بوده است|دارد|داره|داشت|داشته|داشته است)$/)
+  if(!request||/ چه زمانی| قبلی| نخستین| اولین| آخرین| به جز| غیر از| یا | سابق | قبلا| الان| در حال حاضر/.test(q))return
+  const compact=s=>clean(s).replace(/\s/g,'')
+  const person=compact(request[1])
+  if(person.length<3||person.length>55||/^(او|ایشان|این|آن|پدر|مادر|خواهر|برادر|همسر|بابا|داداش)/.test(person))return
+  const jobs=/^(?:پزشک|دندانپزشک|جراح|پرستار|روانشناس|دامپزشک|وکیل|قاضی|معلم|دبیر|استاد|آموزگار|مدرس|مدیر|مدیرعامل|طراح|مهندس|برنامهنویس|معمار|مترجم|روزنامهنگار|خبرنگار|مجری|نویسنده|مولف|مؤلف|شاعر|منتقد|پژوهشگر|محقق|دانشمند|زیستشناس|فیزیکدان|شیمیدان|ریاضیدان|فیلسوف|تاریخنگار|زبانشناس|هنرمند|نقاش|عکاس|فیلمساز|مستندساز|تهیهکننده|کارگردان|بازیگر|هنرپیشه|گوینده|دوبلور|خواننده|آهنگساز|نوازنده|موسیقیدان|ترانهسرا|ورزشکار|مربی|سرمربی|بازیکن|فوتبالیست|کشتیگیر|داور|راننده|خلبان|بازرگان|کارآفرین|کشاورز|فروشنده|کارگر|کارمند|سیاستمدار|وزیر|نماینده|افسر|نظامی)(?=[،, ]|$)/
+  const hits=new Map()
+  for(const {text,tokens,seq,index} of rows){
+   if(tokens.length>120||/شاید|احتمال|نیست|نبود|نمی| یا |[؟]/.test(text))continue
+   let start=/^(شغل|حرفه)$/.test(seq[0])?1:0
+   const alias=seq.findIndex((v,i)=>i>0&&i<7&&/^(معروف|مشهور|ملقب)$/.test(v)&&seq[i+1]==='به')
+   if(alias>0&&seq.slice(0,alias).join('')!==person)start=alias+2
+   let end=start,name=''
+   while(end<seq.length&&name.length<person.length)name+=seq[end++]
+   if(name!==person||end===seq.length)continue
+   let rest=text.slice(tokens[end-1].end).trim().replace(/^[»،,]\s*/,'').replace(/^،\s*/,'')
+   rest=rest.replace(/^\((?:زاده|متولد|تولد|درگذشته|[۰-۹٠-٩0-9])[^()]{1,140}\)\s*،?\s*/,'').replace(/^یک /,'')
+   const role=rest.match(/^به[‌ ]عنوان (?:یک )?([^؛؟.!]{2,75}?) (?:فعالیت|کار) می[‌ ]?کند(?=[،.؛]|$)/)
+   if(role)rest=role[1]+' است'
+   if(!jobs.test(clean(rest)))continue
+   const m=rest.match(/^([^؛؟.!]{2,145}?) (?:است|بود|می[‌ ]?باشد)(?=[،.؛]|$| که )/)
+   if(!m||/(?:^| )(?:شد|کرد|که|او|وی|پس|قبل|پیش|ولی|اما|سپس|به عنوان|در سال|از سال|قرار|دوست|پدر|مادر|همسر|نیز|در این|بوده|نیست|شده|سابق|انتخاب|استاد او)(?= |$)|\p{N}/u.test(clean(m[1])))continue
+   const answer=m[1].replace(/ (?:اهل [^،, ]{2,24}|ایرانی|آمریکایی|انگلیسی|فرانسوی|آلمانی|ایتالیایی|بریتانیایی|روسی|کانادایی)$/,'').trim()
+   hits.set(compact(answer),{answer,index:index+1,sentence:text})
+  }
+  if(hits.size>1)return {unknown:true}
+  return hits.values().next().value
+ }
  // Resolve dates and places from an explicit biographical parenthesis.
  function lifeRecord(rows,question){
   const q=clean(question).replace(/[؟?!.،]/g,' ').replace(/\s+/g,' ').trim()
@@ -1719,6 +1754,8 @@ const AzadReader=(()=>{
   return found.values().next().value
  }
  function resolvePassage(rows,short,question){
+  const job=occupation(rows,question)
+  if(job)return job
   const life=lifeRecord(rows,question)
   if(life)return life
   const name=nameFact(rows,question)
