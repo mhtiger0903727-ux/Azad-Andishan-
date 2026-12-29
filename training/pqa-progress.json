@@ -1,5 +1,5 @@
 {
-  "version": 59,
+  "version": 60,
   "status": "development",
   "targetExact": 586,
   "history": [
@@ -257,6 +257,92 @@
       "decision": "Keep prior model plus event-grounded age and relative-time extraction and preserve the name token \u06a9\u06cc in year questions. Dev exact +3, unchanged official results.",
       "testsPassed": 30,
       "cache": "azad-offline-v59"
+    },
+    {
+      "version": 60,
+      "baseCommit": "802a48609009f868e1be732142f87fb8d140c341",
+      "date": "2026-12-30",
+      "dataset": "sajjjadayobi/PersianQA@ba4806eb7894b1e78e214e16e7e717840c129450",
+      "experiment": "Train a location span classifier with 84 features. On eligible dev questions 19/114 pools included an exact answer and 5 top choices matched. Use as a secondary birthplace check only after verifying the person and event. Extract explicit residence separately.",
+      "trainingRows": 38715,
+      "devArticles": 121,
+      "sklearn": "1.8.0",
+      "replay": [
+        "node training/pqa-locations.cjs pqa_train.json locations.txt",
+        "python training/pqa-phrases.py locations.txt > locationModel.json"
+      ],
+      "modelSHA256": "579a22f1f295f1d6fb4d76781e80c6bbca1b2a490e4ebdf905b46af3134adb97",
+      "developmentBaseline": {
+        "n": 1208,
+        "positive": 846,
+        "cited": 373,
+        "exact": 48,
+        "abstain": 361,
+        "attempt": 698,
+        "uncertain": 623,
+        "unanswerableClues": 152,
+        "direct": 74,
+        "falseDirect": 0,
+        "directF1": 0.07252246187234093,
+        "suggestions": 57,
+        "suggestedExact": 5,
+        "suggestedOnMissing": 9,
+        "suggestionF1": 0.023223405353813724
+      },
+      "developmentCandidate": {
+        "n": 1208,
+        "positive": 846,
+        "cited": 373,
+        "exact": 50,
+        "abstain": 361,
+        "attempt": 698,
+        "uncertain": 621,
+        "unanswerableClues": 152,
+        "direct": 76,
+        "falseDirect": 0,
+        "directF1": 0.07488652806619435,
+        "suggestions": 57,
+        "suggestedExact": 5,
+        "suggestedOnMissing": 9,
+        "suggestionF1": 0.023223405353813724
+      },
+      "candidate": {
+        "n": 930,
+        "positive": 651,
+        "cited": 409,
+        "exact": 24,
+        "abstain": 276,
+        "attempt": 671,
+        "uncertain": 619,
+        "unanswerableClues": 152,
+        "direct": 42,
+        "falseDirect": 1,
+        "directF1": 0.048843057359705115,
+        "suggestions": 76,
+        "suggestedExact": 20,
+        "suggestedOnMissing": 9,
+        "suggestionF1": 0.05214573359734649
+      },
+      "retained": {
+        "n": 930,
+        "positive": 651,
+        "cited": 409,
+        "exact": 24,
+        "abstain": 276,
+        "attempt": 671,
+        "uncertain": 619,
+        "unanswerableClues": 152,
+        "direct": 42,
+        "falseDirect": 1,
+        "directF1": 0.048843057359705115,
+        "suggestions": 76,
+        "suggestedExact": 20,
+        "suggestedOnMissing": 9,
+        "suggestionF1": 0.05214573359734649
+      },
+      "decision": "Keep scoped location extraction and family subject guard. Dev exact +2 with zero falseDirect, unchanged official results.",
+      "testsPassed": 31,
+      "cache": "azad-offline-v60"
     }
   ]
 }
