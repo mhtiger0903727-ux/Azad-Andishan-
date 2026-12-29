@@ -769,9 +769,58 @@ const AzadReader=(()=>{
   if(matches.size>1)return {unknown:true}
   return matches.values().next().value
  }
+ // Parse a single owner's inventory as a sequence of count + noun pairs.
+ // Never combine counts from separate clauses or discard a requested noun.
+ function inventory(rows,question){
+  const q=clean(question).replace(/[؟?!.]+$/,'').replace(/\s+/g,' ').trim()
+  const match=q.match(/^(.+?) (?:چند(?: ?تا)?|چه تعداد) (\p{L}+)(?: و (\p{L}+))? (?:دارد|داره)$/u)
+  if(!match||/چند|کدام|چرا|چه | یا | و |نمی/.test(match[1]))return
+  const noun=w=>w.replace(/^(?:آبجی|ابجی)$/,'خواهر').replace(/^داداش$/,'برادر')
+  const owner=match[1].split(' '),wanted=[noun(match[2])]
+  if(match[3])wanted.push(noun(match[3]))
+  if(owner.length>6||new Set(wanted).size!==wanted.length)return
+  const starts=(seq,prefix)=>prefix.every((v,i)=>seq[i]===v)
+  const bio=owner.length>=2&&starts(rows[0]?.seq||[],owner)&&/زاده|متولد|تولد/.test(rows[0].text)
+  const small=/^(?:یک|دو|سه|چهار|پنج|شش|هفت|هشت|نه)$/
+  const tens=/^(?:بیست|سی|چهل|پنجاه|شصت|هفتاد|هشتاد|نود)$/
+  const number=w=>small.test(w)||tens.test(w)||/^(?:\d+|صفر|ده|یازده|دوازده|سیزده|چهارده|پانزده|شانزده|هفده|هجده|نوزده|صد|هزار)$/.test(w)
+  // A surname alone is unsafe if another full name shares it.
+  const surname=bio&&!rows.some(({seq})=>seq.some((w,i)=>w===owner.at(-1)&&i>0&&seq[i-1]!==owner.at(-2)))
+  const hits=new Map()
+  for(const {text,tokens,seq,index} of rows){
+   let i=starts(seq,owner)?owner.length:surname&&seq[0]===owner.at(-1)?1:0
+   if(!i||/نیست|شاید|احتمال|ندارد|نمی| یا |[؟؛]/.test(text))continue
+   const formal=seq[i]==='دارای'
+   if(formal)i++
+   const items=[]
+   while(number(seq[i])){
+    const start=i++
+    if(tens.test(seq[start])&&seq[i]==='و'&&small.test(seq[i+1]))i+=2
+    if(!seq[i]||number(seq[i])||/^(?:تا|الی|یا|و|از|به|در|برای)$/.test(seq[i]))break
+    if(!/^\s+$/.test(text.slice(tokens[i-1].end,tokens[i].start)))break
+    items.push({start,end:i,unit:noun(seq[i])})
+    i++
+    if(seq[i]==='و'&&number(seq[i+1]))i++
+    else if(!number(seq[i])||!/^\s*[،,]\s*$/.test(text.slice(tokens[i-1].end,tokens[i].start)))break
+   }
+   if(!items.length||seq[i]!==(formal?'است':'دارد'))continue
+   const found=items.filter(item=>wanted.includes(item.unit))
+   if(found.length>wanted.length)return {unknown:true}
+   if(found.length!==wanted.length||!wanted.every(w=>found.some(item=>item.unit===w)))continue
+   if(found.length===2&&items.indexOf(found[1])!==items.indexOf(found[0])+1)continue
+   const first=found[0],last=found.at(-1)
+   const end=last.end-Number(found.length===1)
+   const answer=text.slice(tokens[first.start].start,tokens[end].end)
+   hits.set(clean(answer),{answer,index:index+1,sentence:text})
+  }
+  if(hits.size>1)return {unknown:true}
+  return hits.values().next().value
+ }
  function measure(rows,question){
   const q=clean(question).replace(/[؟?!.،]/g,' ').replace(/\s+/g,' ').trim()
   const years=/(?:چه سالی|کدام سال|چه سال |چه زمانی|چه تاریخی)/.test(q)
+  // A single unit cannot establish both halves of a paired count.
+  if(/(?:چند(?: ?تا)?|چه تعداد) \p{L}+ و \p{L}+ (?:دارد|داره)$/u.test(q))return
   const unit=q.match(/(?:چند|چه تعداد) ([\p{L}]+)/u)?.[1]
   if(!years&&!unit||/چند نمونه|چند نوع|چند مورد|نام ببرید|از چه سالی تا| و (?:در |از |به )?(?:چه |کجا|کدام |چند |چگونه|چرا)|نشد|نیست|نداشت|نمی/.test(q))return
   const root=w=>w.replace(/(?:هایی|های|ها)$/,'').replace(/^(?:تأسیس|تاسیس|بنیانگذاری|پایهگذاری)$/,'تاسیس').replace(/^(?:شروع|آغاز)$/,'آغاز').replace(/^(?:تولد|متولد|زاده)$/,'تولد')
@@ -1620,6 +1669,8 @@ const AzadReader=(()=>{
    const ordered=ordinalFact(rows,question)
    if(ordered)return ordered
   }
+  const count=inventory(rows,question)
+  if(count)return count
   const measured=measure(rows,question)
   if(measured?.unknown)return measured
   const completion=clauseCompletion(rows,question)
