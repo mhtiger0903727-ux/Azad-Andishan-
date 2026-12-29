@@ -1,5 +1,5 @@
 {
-  "version": 57,
+  "version": 58,
   "status": "development",
   "targetExact": 586,
   "history": [
@@ -85,6 +85,92 @@
       "testsPassed": 28,
       "candidateBoundaryTestsPassed": true,
       "cache": "azad-offline-v57"
+    },
+    {
+      "version": 58,
+      "baseCommit": "745c5e370e53711ea8c030329be6d06ad1d7c092",
+      "date": "2026-12-29",
+      "dataset": "sajjjadayobi/PersianQA@ba4806eb7894b1e78e214e16e7e717840c129450",
+      "experiment": "Rank definition spans with 36 structural features using the existing phrase trainer. Require an explicit gloss or category construction and an existing citation.",
+      "trainingRows": 2807,
+      "devArticles": 121,
+      "sklearn": "1.8.0",
+      "replay": [
+        "node training/pqa-gloss.cjs pqa_train.json gloss.txt",
+        "python training/pqa-phrases.py gloss.txt > glossModel.json"
+      ],
+      "modelSHA256": "8a606eff3683719e643613e8f28e1cba9640b9620ed596ae818e2beb311482dc",
+      "developmentBaseline": {
+        "n": 1208,
+        "positive": 846,
+        "cited": 372,
+        "exact": 42,
+        "abstain": 361,
+        "attempt": 697,
+        "uncertain": 628,
+        "unanswerableClues": 152,
+        "direct": 68,
+        "falseDirect": 0,
+        "directF1": 0.06543026329078064,
+        "suggestions": 57,
+        "suggestedExact": 5,
+        "suggestedOnMissing": 9,
+        "suggestionF1": 0.023223405353813724
+      },
+      "developmentCandidate": {
+        "n": 1208,
+        "positive": 846,
+        "cited": 372,
+        "exact": 45,
+        "abstain": 361,
+        "attempt": 697,
+        "uncertain": 625,
+        "unanswerableClues": 152,
+        "direct": 71,
+        "falseDirect": 0,
+        "directF1": 0.0689763625815608,
+        "suggestions": 57,
+        "suggestedExact": 5,
+        "suggestedOnMissing": 9,
+        "suggestionF1": 0.023223405353813724
+      },
+      "candidate": {
+        "n": 930,
+        "positive": 651,
+        "cited": 409,
+        "exact": 24,
+        "abstain": 276,
+        "attempt": 671,
+        "uncertain": 619,
+        "unanswerableClues": 152,
+        "direct": 42,
+        "falseDirect": 1,
+        "directF1": 0.048843057359705115,
+        "suggestions": 76,
+        "suggestedExact": 20,
+        "suggestedOnMissing": 9,
+        "suggestionF1": 0.05214573359734649
+      },
+      "retained": {
+        "n": 930,
+        "positive": 651,
+        "cited": 409,
+        "exact": 24,
+        "abstain": 276,
+        "attempt": 671,
+        "uncertain": 619,
+        "unanswerableClues": 152,
+        "direct": 42,
+        "falseDirect": 1,
+        "directF1": 0.048843057359705115,
+        "suggestions": 76,
+        "suggestedExact": 20,
+        "suggestedOnMissing": 9,
+        "suggestionF1": 0.05214573359734649
+      },
+      "decision": "Keep new gloss model. Dev exact +3 with zero falseDirect. Test exact, falseDirect and citations unchanged. Direct F1 slightly improved, one more direct response without exact agreement.",
+      "testsPassed": 29,
+      "cache": "azad-offline-v58"
     }
   ]
 }
