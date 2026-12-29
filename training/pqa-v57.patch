@@ -1,0 +1,55 @@
+--- a/ai/reader.js
++++ b/ai/reader.js
+@@ -95,5 +95,8 @@
+  }
+- function split(raw){
++ function split(raw,joined=false){
+   if(raw.length>60000)throw RangeError('متن باید حداکثر ۶۰ هزار نویسه باشد.');
+-  return raw.split(/\r?\n+|(?<=[!؟?؛;])\s*|(?<=\.)\s+/u).map(s=>s.trim()).filter(Boolean)
++  if(joined)return raw.split(/\r?\n+|(?<=[!؟?؛;])\s*|(?<=\.)\s+/u).map(s=>s.trim()).filter(Boolean)
++  // Some Persian paragraphs omit the space after a sentence-final verb.
++  // Keep decimals, initials, domain names and nonterminal dots together.
++  return raw.split(/\r?\n+|(?<=[!؟?؛;])\s*|(?<=\.)\s+|(?<=(?:است|بود|شد|کرد|شدند|بودند|کردند|دارد|دارند|هستند|نیست|آمد|گرفت|رفت|شود|کند|دهد|کنند|میرد|گردد)\.)(?=[آ-ی])/u).map(s=>s.trim()).filter(Boolean)
+  }
+@@ -468,3 +471,3 @@
+  const passageWords=s=>Array.from(s.matchAll(/[\p{L}\p{M}\p{N}‌]+/gu),m=>({v:clean(m[0]),start:m.index,end:m.index+m[0].length})).filter(t=>t.v)
+- function passageFeatures(raw,question){
++ function passageFeatures(raw,question,joined=false){
+   const words=passageWords
+@@ -479,3 +482,3 @@
+   const freq=new Map()
+-  const rows=split(raw).map((text,index)=>{
++  const rows=split(raw,joined).map((text,index)=>{
+    const offset=raw.indexOf(text,cursor)
+@@ -1499,12 +1502,26 @@
+  function passage(raw,question,baseline=false){
++  const result=readPassage(raw,question,baseline,false)
++  if(raw.length>60000||question.length>600||result?.answer||!result?.sentence||!/[.][آ-ی]/.test(raw))return result
++  const lines=split(raw)
++  if(lines.length===split(raw,true).length)return result
++  // A wider context can resolve a reference lost at a missing space.
++  // Never quote an answer across two sentences or override an abstention.
++  const wider=readPassage(raw,question,baseline,true)
++  if(!wider?.answer||!wider.sentence?.includes(wider.answer))return result
++  const matches=lines.flatMap((line,index)=>line.includes(wider.answer)&&wider.sentence.includes(line)?[index]:[])
++  if(matches.length!==1)return result
++  const index=matches[0]
++  return {...wider,index:index+1,sentence:lines[index]}
++ }
++ function readPassage(raw,question,baseline,joined){
+   if(raw.length<=60000&&question.length<=600&&question.split(/\s+/).length<4&&/(?:^| )چرا /.test(question))
+-   return causeClause(passageFeatures(raw,question),question)||null
++   return causeClause(passageFeatures(raw,question,joined),question)||null
+   if(raw.length<=60000&&question.length<=600&&/^شغل /.test(question)&&question.split(/\s+/).length<4)
+-   return occupation(passageFeatures(raw,question),question)||null
++   return occupation(passageFeatures(raw,question,joined),question)||null
+   if(raw.length<=60000&&question.length<=600&&question.split(/\s+/).length<4&&/چقدر|چه مقدار|چه میزان|چند درصد/.test(question))
+-   return magnitude(passageFeatures(raw,question),question)||null
++   return magnitude(passageFeatures(raw,question,joined),question)||null
+   if(raw.length<=60000&&question.length<=600&&question.split(/\s+/).length<4&&/ (کجاست|کدامند)[؟?]?$/.test(question))
+-   return sourceRelation(passageFeatures(raw,question),question)||null
++   return sourceRelation(passageFeatures(raw,question,joined),question)||null
+   if(raw.length>60000||question.length>600||(question.split(/\s+/).length<4&&!/ (چیست|چیه|کیست|کیه|یعنی چه|یعنی چی)[؟?]?$/.test(question)))return null
+-  const rows=passageFeatures(raw,question)
++  const rows=passageFeatures(raw,question,joined)
+   const short=raw.length<300||rows.length<2
