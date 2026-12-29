@@ -1860,17 +1860,86 @@ const AzadReader=(()=>{
   return hits.values().next().value
  }
  // Resolve dates and places from an explicit biographical parenthesis.
+ // Compare dates without mixing years, ages, intervals and relative times.
+ function datePool(rows,question){
+  const q=clean(question).replace(/[؟?!.،]/g,' ').replace(/\s+/g,' ').trim()
+  if(!/چه سالی|کدام سال|چه زمانی|چه موقع|چه تاریخی|تاریخ |(?:^| )کی |چند سالگی|سال تولد/.test(q))return []
+  const terms=q.split(' ').filter(w=>w.length>=3&&!/^(چه|سالی|زمانی|تاریخی|تاریخ|سال|کدام|بود|است|شده|چند|سالگی|موقع|کرد|شدند|هستند)$/.test(w))
+  const pool=[]
+  for(const row of rows){
+   const {tokens,seq,text,index}=row
+   if(!tokens.length||tokens.length>180)continue
+   const numbers=seq.filter(w=>/^\d+$/.test(w)).length
+   for(let i=0;i<tokens.length;i++){
+    if(!/^\d{1,6}$/.test(seq[i]))continue
+    const prev=seq[i-1],next=seq[i+1],before=text.slice(0,tokens[i].start),after=text.slice(tokens[i].end)
+    if(/[۰-۹٠-٩0-9][٬٫.,/–-]$/.test(before)||/^[٬٫.,/–-][۰-۹٠-٩0-9]/.test(after))continue
+    const past=after.match(/^\s+(?:(?:هزار|میلیون|میلیارد) )?سال (?:پیش|قبل)(?=[،.؛ ]|$)/)
+    const age=next==='سالگی'||next==='ماهگی'
+    if(!past&&!age&&!/^\d{3,4}$/.test(seq[i]))continue
+    const prefix=before.match(/(?:^| )((?:در سال|از سال|سال|در|از|تا|نزدیک به|بیش از|حدود|در شناسنامه) )$/)
+    const start=prefix?tokens[i].start-prefix[1].length:tokens[i].start
+    const end=past?tokens[i].end+past[0].length:age?tokens[i+1].end:tokens[i].end
+    const local=seq.slice(Math.max(0,i-9),i+10)
+    const nearby=local.join(' ')
+    const event=[/متولد|تولد|زاده|به دنیا/,/وفات|فوت|درگذشت/,/تأسیس|تاسیس|ساخت/,/اولین|نخستین|اولینبار/,/آغاز|شروع/,/پایان|آخرین/,/شناسنامه/]
+    for(const pos of new Set([start,tokens[i].start])){
+     const answer=text.slice(pos,end)
+     const features=[index,+!index,seq.length,numbers,i,i/seq.length,seq[i].length,+!!past,+age,+(pos<tokens[i].start),
+      +(prev==='سال'),+(prev==='در'),+(prev==='از'),+(prev==='تا'),+(next==='تا'),+(next==='سال'),
+      +/میلادی|شمسی|قمری/.test(next),+q.includes(seq[i]),+/چه سالی|کدام سال/.test(q),+/چند سالگی/.test(q),
+      +/چه زمانی|چه موقع| کی /.test(q),+q.includes('تاریخ'),+q.includes('از چه'),+q.includes('تا چه'),
+      terms.length,terms.filter(w=>local.includes(w)).length,terms.filter(w=>seq.includes(w)).length,
+      ...event.flatMap(re=>[+re.test(q),+re.test(nearby),+(re.test(q)&&re.test(nearby))])]
+     pool.push({answer,features,index:index+1,sentence:text,nearby,prev,next,age,past:!!past})
+    }
+   }
+  }
+  return pool
+ }
+ // Compare only candidates in the requested time unit, with the event
+ // independently grounded. Never infer a calendar date from an age.
+ function relativeTime(rows,question){
+  const q=clean(question).replace(/[؟?!.،]/g,' ').replace(/\s+/g,' ').trim()
+  if(!/چه زمانی|چه موقع| کی /.test(q)||/چه سالی|کجا|چند| یا |قبل از|بعد از|نشد|نمی|نیست| و چه/.test(q))return
+  const root=w=>w.replace(/(?:هایی|های|ها)$/,'').replace(/^(?:قدیمیترین|کهنترین)$/,'کهنترین').replace(/^(?:اولین|نخستین)$/,'اولین')
+  const keys=clauseQuery(q).map(root).filter(w=>!/^(?:چه|زمانی|موقع|کی|به|در|از|را|مربوط|است|شد|شده|شدهاند|شدند|شدن|بود|کرد|شدهاست|میباشد)$/.test(w))
+  if(keys.length<2)return
+  const matched=[]
+  for(const entry of datePool(rows,question)){
+   if(!entry.past&&!entry.age)continue
+   const {sentence,answer,index}=entry
+   if(/شاید|احتمال|نیست|نشده|نمی|نکرد|نداشت|نرفت|نرسید| یا |نشد|نبود|یکی از|از جمله/.test(sentence))continue
+   const at=sentence.indexOf(answer)
+   if(at<0||sentence.lastIndexOf(answer)!==at)continue
+   const left=sentence.slice(0,at).split(/[.؛]/).at(-1)
+   const right=sentence.slice(at+answer.length).split(/[.؛]/)[0]
+   if(/(?:در|نزدیک به|بیش از|حدود|کمتر از|تا|الی|بین) $/.test(left)||/^ (?:تا|الی|یا) /.test(right))continue
+   const local=clauseQuery(left.slice(-90)+' '+right.slice(0,90)).map(root)
+   if(!keys.every(w=>local.includes(w)))continue
+   if(entry.age&&!/^در [۰-۹٠-٩0-9]{1,3} (?:سالگی|ماهگی)$/.test(answer))continue
+   if(entry.past&&/^(در سال|از سال|سال|تا|از) /.test(answer))continue
+   matched.push(entry)
+  }
+  if(matched.length>1)return {unknown:true}
+  if(matched.length===1){
+   const {answer,index,sentence}=matched[0]
+   return {answer,index,sentence}
+  }
+ }
  function lifeRecord(rows,question){
   const q=clean(question).replace(/[؟?!.،]/g,' ').replace(/\s+/g,' ').trim()
   const born=/متولد|تولد|زاده|به دنیا آمد|بدنیا آمد/.test(q)
   const died=/درگذشت|وفات|فوت|از دنیا رفت/.test(q)
   if(born===died||/چند| یا |پیش از|بعد از|نشد|نیست|شناسنامه|کشور|استان|چه روز|چه ماه/.test(q))return
   const year=/چه سالی|کدام سال|سال تولد|سال وفات|سال درگذشت/.test(q)
-  const date=/تاریخ|چه زمانی|چه موقع|(?:^| )کی(?: |$)/.test(q)
+  const date=!year&&/تاریخ|چه زمانی|چه موقع|(?:^| )کی(?: |$)/.test(q)
   const place=/کجا|چه شهری|کدام شهر|محل|زادگاه|مکان/.test(q)
   if(!(year||date||place))return
   const compact=s=>clean(s).replace(/[\s‌]/g,'')
-  const person=compact(q.replace(/به دنیا آمد|بدنیا آمد|از دنیا رفت|در چه سالی|چه سالی|کدام سال|چه شهری|کدام شهر|چه زمانی|چه تاریخی|چه موقع/g,' ').split(' ').filter(w=>!/^(?:در|و|به|از|سال|تاریخ|کی|کجا|کجاست|محل|مکان|متولد|تولد|زاده|درگذشت|وفات|فوت|شد|شده|است|بود|کرد|چه|چیه|چیست|هست|شدهاست|میباشد)$/.test(w)).join(' '))
+  // Keep the token کی inside a name when the question already specifies a year.
+  const subject=year?q:q.replace(/(?:^| )کی(?= |$)/g,' ')
+  const person=compact(subject.replace(/به دنیا آمد|بدنیا آمد|از دنیا رفت|در چه سالی|چه سالی|کدام سال|چه شهری|کدام شهر|چه زمانی|چه تاریخی|چه موقع/g,' ').split(' ').filter(w=>!/^(?:در|و|به|از|سال|تاریخ|کجا|کجاست|محل|مکان|متولد|تولد|زاده|درگذشت|وفات|فوت|شد|شده|است|بود|کرد|چه|چیه|چیست|هست|شدهاست|میباشد)$/.test(w)).join(' '))
   if(person.length<3)return
   const found=new Map()
   for(const {text,index} of rows){
@@ -1928,6 +1997,8 @@ const AzadReader=(()=>{
   if(reason)return reason
   const job=occupation(rows,question)
   if(job)return job
+  const relative=relativeTime(rows,question)
+  if(relative)return relative
   const life=lifeRecord(rows,question)
   if(life)return life
   const name=nameFact(rows,question)
@@ -2148,6 +2219,6 @@ const AzadReader=(()=>{
   })
   return hits.slice(0,3)
  }
- return {glossCandidates,neighborFeatures,phrasePool,roleFeatures,sequenceScores,retrievalFeatures,membership,shortlist,spanContext,coverage,passage,passageFeatures,quantities,handover,focus,ask,dialogue,locate,summarize,compare,pair,unpack,examples:train.length}
+ return {datePool,glossCandidates,neighborFeatures,phrasePool,roleFeatures,sequenceScores,retrievalFeatures,membership,shortlist,spanContext,coverage,passage,passageFeatures,quantities,handover,focus,ask,dialogue,locate,summarize,compare,pair,unpack,examples:train.length}
 })();
 if(typeof module!=='undefined')module.exports=AzadReader;
