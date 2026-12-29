@@ -1,5 +1,5 @@
 {
-  "version": 60,
+  "version": 61,
   "status": "development",
   "targetExact": 586,
   "history": [
@@ -343,6 +343,92 @@
       "decision": "Keep scoped location extraction and family subject guard. Dev exact +2 with zero falseDirect, unchanged official results.",
       "testsPassed": 31,
       "cache": "azad-offline-v60"
+    },
+    {
+      "version": 61,
+      "baseCommit": "eaf75eea5821d2d1a83bc9215ef79e6b3cfc589c",
+      "date": "2026-12-30",
+      "dataset": "sajjjadayobi/PersianQA@ba4806eb7894b1e78e214e16e7e717840c129450",
+      "experiment": "Train a 39-feature personal name end classifier on 1182 spans. With known starts and a matching candidate, 29/36 development name boundaries were correct. Require relation, identity and punctuation agreement at inference.",
+      "trainingRows": 1182,
+      "devArticles": 121,
+      "sklearn": "1.8.0",
+      "replay": [
+        "node training/pqa-person.cjs pqa_train.json people.txt",
+        "python training/pqa-phrases.py people.txt > personModel.json"
+      ],
+      "modelSHA256": "d1cdbc9d8fa7ccc5de5c3c7d04d26566a9308d79f4989a49336763ef9b51e2a2",
+      "developmentBaseline": {
+        "n": 1208,
+        "positive": 846,
+        "cited": 373,
+        "exact": 50,
+        "abstain": 361,
+        "attempt": 698,
+        "uncertain": 621,
+        "unanswerableClues": 152,
+        "direct": 76,
+        "falseDirect": 0,
+        "directF1": 0.07488652806619435,
+        "suggestions": 57,
+        "suggestedExact": 5,
+        "suggestedOnMissing": 9,
+        "suggestionF1": 0.023223405353813724
+      },
+      "developmentCandidate": {
+        "n": 1208,
+        "positive": 846,
+        "cited": 374,
+        "exact": 52,
+        "abstain": 361,
+        "attempt": 699,
+        "uncertain": 620,
+        "unanswerableClues": 152,
+        "direct": 78,
+        "falseDirect": 0,
+        "directF1": 0.07725059426004778,
+        "suggestions": 57,
+        "suggestedExact": 5,
+        "suggestedOnMissing": 9,
+        "suggestionF1": 0.023223405353813724
+      },
+      "candidate": {
+        "n": 930,
+        "positive": 651,
+        "cited": 409,
+        "exact": 24,
+        "abstain": 276,
+        "attempt": 671,
+        "uncertain": 619,
+        "unanswerableClues": 152,
+        "direct": 42,
+        "falseDirect": 1,
+        "directF1": 0.048843057359705115,
+        "suggestions": 76,
+        "suggestedExact": 20,
+        "suggestedOnMissing": 9,
+        "suggestionF1": 0.05214573359734649
+      },
+      "retained": {
+        "n": 930,
+        "positive": 651,
+        "cited": 409,
+        "exact": 24,
+        "abstain": 276,
+        "attempt": 671,
+        "uncertain": 619,
+        "unanswerableClues": 152,
+        "direct": 42,
+        "falseDirect": 1,
+        "directF1": 0.048843057359705115,
+        "suggestions": 76,
+        "suggestedExact": 20,
+        "suggestedOnMissing": 9,
+        "suggestionF1": 0.05214573359734649
+      },
+      "decision": "Keep scoped family name extraction. Dev exact +2 with zero falseDirect, unchanged official results.",
+      "testsPassed": 32,
+      "cache": "azad-offline-v61"
     }
   ]
 }
