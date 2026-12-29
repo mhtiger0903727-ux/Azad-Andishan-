@@ -24,6 +24,10 @@ def fit(data,col,skip):
         if v['is_leaf']:return round(float(v['value']),5)
         return [int(v['feature_idx']),round(float(v['num_threshold']),7),tree(nodes,v['left']),tree(nodes,v['right'])]
     return [float(model._baseline_prediction.item()),*[tree(p[0].nodes) for p in model._predictors]]
+if len(sys.argv)>2 and sys.argv[2]=='neighbors':
+    data=np.loadtxt(lines)
+    print(json.dumps(fit(data[data[:,0]<780],2,4),separators=(",",":")))
+    sys.exit(0)
 if len(sys.argv)>2 and sys.argv[2] in ("coverage","contrast","membership","retrieval"):
     print(json.dumps(fit(np.loadtxt(lines),1,2),separators=(",",":")))
     sys.exit(0)
