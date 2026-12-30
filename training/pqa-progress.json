@@ -1,5 +1,5 @@
 {
-  "version": 70,
+  "version": 71,
   "status": "development",
   "targetExact": 586,
   "history": [
@@ -1247,6 +1247,93 @@
       "decision": "Keep scoped kinship extraction. Development exact +2, zero development falseDirect. Fixed final metrics unchanged.",
       "testsPassed": 40,
       "cache": "azad-offline-v70"
+    },
+    {
+      "version": 71,
+      "baseCommit": "d1002271f8979f1a13999cdd4308d9f5f3c3889c",
+      "date": "2026-12-30",
+      "dataset": "sajjjadayobi/PersianQA@ba4806eb7894b1e78e214e16e7e717840c129450",
+      "experiment": "Two of 14 high-scoring unresolved development questions lacked an answer. Fit 85 boosted trees on baseline evidence from articles 0-779 to predict whole-token answer containment. At 0.8 the support classifier still selected 14 unanswerable examples in 92 development selections. Require explicit subject and predicate structure for classification, purpose, degree or registered birth year, abstaining on ambiguous spans.",
+      "trainingRows": 5075,
+      "devArticles": 121,
+      "sklearn": "1.8.0",
+      "replay": [
+        "for i in 0 1 2 3; do node training/pqa-support.cjs pqa_train.json support.$i $i 4; done",
+        "cat support.0 support.1 support.2 support.3 > support.txt",
+        "python training/pqa-phrases.py support.txt > supportModel.json"
+      ],
+      "modelSHA256": "079c26e9205efe3193b25ff1661a0ab3d92d55ec874ac3fabc96a680533a3c0b",
+      "developmentBaseline": {
+        "n": 1208,
+        "positive": 846,
+        "cited": 378,
+        "exact": 66,
+        "abstain": 361,
+        "attempt": 701,
+        "uncertain": 608,
+        "unanswerableClues": 152,
+        "direct": 92,
+        "falseDirect": 0,
+        "directF1": 0.09379905761702179,
+        "suggestions": 55,
+        "suggestedExact": 5,
+        "suggestedOnMissing": 9,
+        "suggestionF1": 0.023075651216697884
+      },
+      "developmentCandidate": {
+        "n": 1208,
+        "positive": 846,
+        "cited": 378,
+        "exact": 70,
+        "abstain": 361,
+        "attempt": 701,
+        "uncertain": 604,
+        "unanswerableClues": 152,
+        "direct": 96,
+        "falseDirect": 0,
+        "directF1": 0.09852719000472863,
+        "suggestions": 54,
+        "suggestedExact": 5,
+        "suggestedOnMissing": 9,
+        "suggestionF1": 0.023075651216697884
+      },
+      "candidate": {
+        "n": 930,
+        "positive": 651,
+        "cited": 409,
+        "exact": 24,
+        "abstain": 276,
+        "attempt": 671,
+        "uncertain": 619,
+        "unanswerableClues": 152,
+        "direct": 42,
+        "falseDirect": 1,
+        "directF1": 0.048843057359705115,
+        "suggestions": 76,
+        "suggestedExact": 20,
+        "suggestedOnMissing": 9,
+        "suggestionF1": 0.05214573359734649
+      },
+      "retained": {
+        "n": 930,
+        "positive": 651,
+        "cited": 409,
+        "exact": 24,
+        "abstain": 276,
+        "attempt": 671,
+        "uncertain": 619,
+        "unanswerableClues": 152,
+        "direct": 42,
+        "falseDirect": 1,
+        "directF1": 0.048843057359705115,
+        "suggestions": 76,
+        "suggestedExact": 20,
+        "suggestedOnMissing": 9,
+        "suggestionF1": 0.05214573359734649
+      },
+      "decision": "Keep scoped evidence verification. Development exact +4, zero development falseDirect. Fixed final metrics unchanged.",
+      "testsPassed": 41,
+      "cache": "azad-offline-v71"
     }
   ]
 }
