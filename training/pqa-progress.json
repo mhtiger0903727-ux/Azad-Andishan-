@@ -1,5 +1,5 @@
 {
-  "version": 72,
+  "version": 73,
   "status": "development",
   "targetExact": 586,
   "history": [
@@ -1420,6 +1420,92 @@
       "decision": "Keep scoped topic extraction. Development exact +5 and cited +3, zero development falseDirect. Fixed final metrics unchanged.",
       "testsPassed": 42,
       "cache": "azad-offline-v72"
+    },
+    {
+      "version": 73,
+      "baseCommit": "ac5d475b7a9e5044b89bdd3b22e0adac76e524c6",
+      "date": "2026-12-30",
+      "dataset": "sajjjadayobi/PersianQA@ba4806eb7894b1e78e214e16e7e717840c129450",
+      "experiment": "28 of 37 cited how/why development questions without a direct answer required internal spans. Fit 85 boosted trees on marked cause and method spans from baseline evidence in articles 0-779. Raw model top exact 3/40 development groups. Require unique syntax-aligned spans with a matching predicate for methods or a supported clause boundary for causes. Handle separated Persian verb prefixes and reject negation.",
+      "trainingRows": 4044,
+      "devArticles": 121,
+      "sklearn": "1.8.0",
+      "replay": [
+        "node training/pqa-means.cjs pqa_train.json means.txt",
+        "python training/pqa-phrases.py means.txt > meansModel.json"
+      ],
+      "modelSHA256": "d26564c81b15ff28362490b353ddb49b7b6205960ebfc33bc6003d9604bdab0d",
+      "developmentBaseline": {
+        "n": 1208,
+        "positive": 846,
+        "cited": 381,
+        "exact": 75,
+        "abstain": 361,
+        "attempt": 703,
+        "uncertain": 601,
+        "unanswerableClues": 152,
+        "direct": 101,
+        "falseDirect": 0,
+        "directF1": 0.1044373554893622,
+        "suggestions": 53,
+        "suggestedExact": 4,
+        "suggestedOnMissing": 9,
+        "suggestionF1": 0.02189361811977117
+      },
+      "developmentCandidate": {
+        "n": 1208,
+        "positive": 846,
+        "cited": 381,
+        "exact": 77,
+        "abstain": 361,
+        "attempt": 703,
+        "uncertain": 599,
+        "unanswerableClues": 152,
+        "direct": 103,
+        "falseDirect": 0,
+        "directF1": 0.10680142168321563,
+        "suggestions": 53,
+        "suggestedExact": 4,
+        "suggestedOnMissing": 9,
+        "suggestionF1": 0.02189361811977117
+      },
+      "candidate": {
+        "n": 930,
+        "positive": 651,
+        "cited": 409,
+        "exact": 24,
+        "abstain": 276,
+        "attempt": 671,
+        "uncertain": 619,
+        "unanswerableClues": 152,
+        "direct": 42,
+        "falseDirect": 1,
+        "directF1": 0.048843057359705115,
+        "suggestions": 76,
+        "suggestedExact": 20,
+        "suggestedOnMissing": 9,
+        "suggestionF1": 0.05214573359734649
+      },
+      "retained": {
+        "n": 930,
+        "positive": 651,
+        "cited": 409,
+        "exact": 24,
+        "abstain": 276,
+        "attempt": 671,
+        "uncertain": 619,
+        "unanswerableClues": 152,
+        "direct": 42,
+        "falseDirect": 1,
+        "directF1": 0.048843057359705115,
+        "suggestions": 76,
+        "suggestedExact": 20,
+        "suggestedOnMissing": 9,
+        "suggestionF1": 0.05214573359734649
+      },
+      "decision": "Keep scoped method and cause extraction. Development exact +2, zero development falseDirect. Fixed final metrics unchanged.",
+      "testsPassed": 43,
+      "cache": "azad-offline-v73"
     }
   ]
 }
