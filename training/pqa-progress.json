@@ -1,5 +1,5 @@
 {
-  "version": 69,
+  "version": 70,
   "status": "development",
   "targetExact": 586,
   "history": [
@@ -1161,6 +1161,92 @@
       "decision": "Keep scoped boundary ranker. Development exact +2, zero development falseDirect. Fixed final metrics unchanged.",
       "testsPassed": 39,
       "cache": "azad-offline-v69"
+    },
+    {
+      "version": 70,
+      "baseCommit": "a76adc85127f08d615a35d2e15ff23de0bc1551d",
+      "date": "2026-12-30",
+      "dataset": "sajjjadayobi/PersianQA@ba4806eb7894b1e78e214e16e7e717840c129450",
+      "experiment": "An unanswerable father question matched all terms in a grandfather sentence. Train person boundaries with shifted negative starts, kinship and title features on articles 0-779. Require a matching biography, a single possessive role mention, score >=0.5 and twice runner-up; limit extraction to occupation, co-acting spouse or independently confirmed parent. A synthetic conflicting job case failed until uniqueness was checked before ranking.",
+      "trainingRows": 3543,
+      "devArticles": 121,
+      "sklearn": "1.8.0",
+      "replay": [
+        "node training/pqa-kin.cjs pqa_train.json kin.txt",
+        "python training/pqa-phrases.py kin.txt > kinModel.json"
+      ],
+      "modelSHA256": "2d0725530cceacd1c44b42cfb7d73fd09bc776c34c347ef84dc18574c7cc0d53",
+      "developmentBaseline": {
+        "n": 1208,
+        "positive": 846,
+        "cited": 376,
+        "exact": 64,
+        "abstain": 361,
+        "attempt": 701,
+        "uncertain": 610,
+        "unanswerableClues": 152,
+        "direct": 90,
+        "falseDirect": 0,
+        "directF1": 0.09143499142316835,
+        "suggestions": 55,
+        "suggestedExact": 5,
+        "suggestedOnMissing": 9,
+        "suggestionF1": 0.023075651216697884
+      },
+      "developmentCandidate": {
+        "n": 1208,
+        "positive": 846,
+        "cited": 378,
+        "exact": 66,
+        "abstain": 361,
+        "attempt": 701,
+        "uncertain": 608,
+        "unanswerableClues": 152,
+        "direct": 92,
+        "falseDirect": 0,
+        "directF1": 0.09379905761702179,
+        "suggestions": 55,
+        "suggestedExact": 5,
+        "suggestedOnMissing": 9,
+        "suggestionF1": 0.023075651216697884
+      },
+      "candidate": {
+        "n": 930,
+        "positive": 651,
+        "cited": 409,
+        "exact": 24,
+        "abstain": 276,
+        "attempt": 671,
+        "uncertain": 619,
+        "unanswerableClues": 152,
+        "direct": 42,
+        "falseDirect": 1,
+        "directF1": 0.048843057359705115,
+        "suggestions": 76,
+        "suggestedExact": 20,
+        "suggestedOnMissing": 9,
+        "suggestionF1": 0.05214573359734649
+      },
+      "retained": {
+        "n": 930,
+        "positive": 651,
+        "cited": 409,
+        "exact": 24,
+        "abstain": 276,
+        "attempt": 671,
+        "uncertain": 619,
+        "unanswerableClues": 152,
+        "direct": 42,
+        "falseDirect": 1,
+        "directF1": 0.048843057359705115,
+        "suggestions": 76,
+        "suggestedExact": 20,
+        "suggestedOnMissing": 9,
+        "suggestionF1": 0.05214573359734649
+      },
+      "decision": "Keep scoped kinship extraction. Development exact +2, zero development falseDirect. Fixed final metrics unchanged.",
+      "testsPassed": 40,
+      "cache": "azad-offline-v70"
     }
   ]
 }
