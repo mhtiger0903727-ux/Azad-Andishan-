@@ -1,5 +1,5 @@
 {
-  "version": 79,
+  "version": 80,
   "status": "development",
   "targetExact": 586,
   "history": [
@@ -2060,6 +2060,108 @@
       "decision": "Reject before final evaluation. Among 597 unresolved dev questions the top choice improved from 24 to 27, but only 6 of 105 offers were exact and 21 were on missing questions. Retain the v78 reader unchanged.",
       "testsPassed": 49,
       "cache": "azad-offline-v79"
+    },
+    {
+      "version": 80,
+      "baseCommit": "c64717cf30548f149ac1585c8160fa5e7bff7694",
+      "date": "2026-12-30",
+      "dataset": "sajjjadayobi/PersianQA@ba4806eb7894b1e78e214e16e7e717840c129450",
+      "experiment": "Fit evidence containment on unresolved passages from training articles 0-779 with ordered lexical alignment, missing numbers, sentence competition, support and coverage. Reproduced v78 and v79 model hashes. Evaluate gates on the same 105 development offers from v79.",
+      "trainingRows": 5062,
+      "devArticles": 121,
+      "sklearn": "1.8.0",
+      "replay": [
+        "for i in 0 1 2 3; do node training/pqa-wide.cjs pqa_train.json wide.$i $i 4; done",
+        "cat wide.0 wide.1 wide.2 wide.3 > spans.txt",
+        "python training/pqa-phrases.py spans.txt > model.json",
+        "node training/pqa-pairwise.cjs spans.txt > pairs.txt",
+        "python training/pqa-phrases.py pairs.txt > pair.json",
+        "for i in 0 1 2 3; do node training/pqa-evidence.cjs pqa_train.json ev.$i $i 4; done",
+        "cat ev.0 ev.1 ev.2 ev.3 > features.txt",
+        "python training/pqa-phrases.py features.txt > evidence.json",
+        "node training/pqa-evidence.cjs pqa_train.json --compare model.json pair.json evidence.json"
+      ],
+      "modelSHA256": "009249ee2cab7237d03977d20e4b0fe67eb56603a43f1aef359fae7e553ad4aa",
+      "developmentBaseline": {
+        "n": 1208,
+        "positive": 846,
+        "cited": 381,
+        "exact": 85,
+        "abstain": 361,
+        "attempt": 703,
+        "uncertain": 591,
+        "unanswerableClues": 152,
+        "direct": 111,
+        "falseDirect": 0,
+        "directF1": 0.11625768645862936,
+        "suggestions": 51,
+        "suggestedExact": 3,
+        "suggestedOnMissing": 9,
+        "suggestionF1": 0.01992356295822665
+      },
+      "developmentCandidate": {
+        "n": 1208,
+        "positive": 846,
+        "cited": 381,
+        "exact": 85,
+        "abstain": 361,
+        "attempt": 703,
+        "uncertain": 591,
+        "unanswerableClues": 152,
+        "direct": 111,
+        "falseDirect": 0,
+        "directF1": 0.11625768645862936,
+        "suggestions": 51,
+        "suggestedExact": 3,
+        "suggestedOnMissing": 9,
+        "suggestionF1": 0.01992356295822665
+      },
+      "developmentRankingComparison": [
+        {
+          "cut": 0,
+          "offers": 105,
+          "correct": 6,
+          "falseDirect": 21
+        },
+        {
+          "cut": 0.8,
+          "offers": 26,
+          "correct": 0,
+          "falseDirect": 5
+        },
+        {
+          "cut": 0.9,
+          "offers": 10,
+          "correct": 0,
+          "falseDirect": 1
+        },
+        {
+          "cut": 0.95,
+          "offers": 0,
+          "correct": 0,
+          "falseDirect": 0
+        }
+      ],
+      "retained": {
+        "n": 930,
+        "positive": 651,
+        "cited": 409,
+        "exact": 24,
+        "abstain": 276,
+        "attempt": 671,
+        "uncertain": 619,
+        "unanswerableClues": 152,
+        "direct": 42,
+        "falseDirect": 1,
+        "directF1": 0.048843057359705115,
+        "suggestions": 76,
+        "suggestedExact": 20,
+        "suggestedOnMissing": 9,
+        "suggestionF1": 0.05214573359734649
+      },
+      "decision": "Rejected before official scoring. A 0.8 cutoff kept 26 offers with 5 falseDirect but lost all six exact answers. At 0.9 none of ten were correct; 0.95 suppressed all. Retained unchanged reader and scores.",
+      "testsPassed": 50,
+      "cache": "azad-offline-v80"
     }
   ]
 }
