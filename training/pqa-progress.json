@@ -1,5 +1,5 @@
 {
-  "version": 86,
+  "version": 87,
   "status": "development",
   "targetExact": 586,
   "history": [
@@ -2722,6 +2722,92 @@
       "decision": "Retain prior reader. At threshold 0.25 the selected top span gained one exact but 12 of 51 switches concerned missing questions. No new direct offers passed the span guard at any threshold. Official score unchanged.",
       "testsPassed": 56,
       "cache": "azad-offline-v86"
+    },
+    {
+      "version": 87,
+      "baseCommit": "5308267d5da696e3f1f2094243dd6bf8135adaab",
+      "date": "2026-12-31",
+      "dataset": "sajjjadayobi/PersianQA@ba4806eb7894b1e78e214e16e7e717840c129450",
+      "experiment": "Rank complete sentences of 11 to 65 tokens using ordered question bigrams, stem overlap and sentence features. Only allow unresolved definition questions with matching opening subject, supported endings and a clear ranking margin. Include colloquial short questions ending in \u0686\u06cc \u0647\u0633\u062a.",
+      "trainingRows": 57690,
+      "devArticles": 121,
+      "sklearn": "1.8.0",
+      "replay": [
+        "node training/pqa-whole.cjs pqa_train.json spans.txt",
+        "python training/pqa-phrases.py spans.txt > model.json"
+      ],
+      "modelSHA256": "af61892976059573001fe1fa62dcd8333525f831da7de2992b08c0812c694057",
+      "developmentBaseline": {
+        "n": 1208,
+        "positive": 846,
+        "cited": 385,
+        "exact": 93,
+        "abstain": 361,
+        "attempt": 703,
+        "uncertain": 583,
+        "unanswerableClues": 152,
+        "direct": 119,
+        "falseDirect": 0,
+        "directF1": 0.12571395123404308,
+        "suggestions": 51,
+        "suggestedExact": 3,
+        "suggestedOnMissing": 9,
+        "suggestionF1": 0.01992356295822665
+      },
+      "developmentCandidate": {
+        "n": 1208,
+        "positive": 846,
+        "cited": 388,
+        "exact": 96,
+        "abstain": 361,
+        "attempt": 706,
+        "uncertain": 583,
+        "unanswerableClues": 152,
+        "direct": 122,
+        "falseDirect": 0,
+        "directF1": 0.12926005052482323,
+        "suggestions": 51,
+        "suggestedExact": 3,
+        "suggestedOnMissing": 9,
+        "suggestionF1": 0.01992356295822665
+      },
+      "candidate": {
+        "n": 930,
+        "positive": 651,
+        "cited": 409,
+        "exact": 24,
+        "abstain": 276,
+        "attempt": 671,
+        "uncertain": 619,
+        "unanswerableClues": 152,
+        "direct": 42,
+        "falseDirect": 1,
+        "directF1": 0.048843057359705115,
+        "suggestions": 76,
+        "suggestedExact": 20,
+        "suggestedOnMissing": 9,
+        "suggestionF1": 0.05214573359734649
+      },
+      "retained": {
+        "n": 930,
+        "positive": 651,
+        "cited": 409,
+        "exact": 24,
+        "abstain": 276,
+        "attempt": 671,
+        "uncertain": 619,
+        "unanswerableClues": 152,
+        "direct": 42,
+        "falseDirect": 1,
+        "directF1": 0.048843057359705115,
+        "suggestions": 76,
+        "suggestedExact": 20,
+        "suggestedOnMissing": 9,
+        "suggestionF1": 0.05214573359734649
+      },
+      "decision": "Keep the fallback: three new exact development answers with correct citations and zero falseDirect. No change on the official evaluation.",
+      "testsPassed": 57,
+      "cache": "azad-offline-v87"
     }
   ]
 }
