@@ -1,5 +1,5 @@
 {
-  "version": 82,
+  "version": 83,
   "status": "development",
   "targetExact": 586,
   "history": [
@@ -2334,6 +2334,92 @@
       "decision": "Keep explicit alias extraction: +3 exact and +1 cited on development with zero falseDirect. Official metrics unchanged.",
       "testsPassed": 52,
       "cache": "azad-offline-v82"
+    },
+    {
+      "version": 83,
+      "baseCommit": "2440ea0df3ea002762c5594711f7a4b7f5da6956",
+      "date": "2026-12-30",
+      "dataset": "sajjjadayobi/PersianQA@ba4806eb7894b1e78e214e16e7e717840c129450",
+      "experiment": "Train a ranker for quoted titles, explicit definitions and parenthesized descriptions. Of 610 development questions with candidates, 17 had a matching candidate and 15 ranked it first. Require a unique syntactic match to the requested topic or creator, reject negated evidence, minimum score 0.04. Add regression tests for negation and subject mismatch.",
+      "trainingRows": 13200,
+      "devArticles": 121,
+      "sklearn": "1.8.0",
+      "replay": [
+        "node training/pqa-enclosed.cjs pqa_train.json spans.txt",
+        "python training/pqa-phrases.py spans.txt > model.json"
+      ],
+      "modelSHA256": "e755c0d97e83a5fb41972ea9819ff3f48ffb60912feb1ec9902e913ec082ea52",
+      "developmentBaseline": {
+        "n": 1208,
+        "positive": 846,
+        "cited": 384,
+        "exact": 90,
+        "abstain": 361,
+        "attempt": 703,
+        "uncertain": 586,
+        "unanswerableClues": 152,
+        "direct": 116,
+        "falseDirect": 0,
+        "directF1": 0.12216785194326293,
+        "suggestions": 51,
+        "suggestedExact": 3,
+        "suggestedOnMissing": 9,
+        "suggestionF1": 0.01992356295822665
+      },
+      "developmentCandidate": {
+        "n": 1208,
+        "positive": 846,
+        "cited": 385,
+        "exact": 93,
+        "abstain": 361,
+        "attempt": 703,
+        "uncertain": 583,
+        "unanswerableClues": 152,
+        "direct": 119,
+        "falseDirect": 0,
+        "directF1": 0.12571395123404308,
+        "suggestions": 51,
+        "suggestedExact": 3,
+        "suggestedOnMissing": 9,
+        "suggestionF1": 0.01992356295822665
+      },
+      "candidate": {
+        "n": 930,
+        "positive": 651,
+        "cited": 409,
+        "exact": 24,
+        "abstain": 276,
+        "attempt": 671,
+        "uncertain": 619,
+        "unanswerableClues": 152,
+        "direct": 42,
+        "falseDirect": 1,
+        "directF1": 0.048843057359705115,
+        "suggestions": 76,
+        "suggestedExact": 20,
+        "suggestedOnMissing": 9,
+        "suggestionF1": 0.05214573359734649
+      },
+      "retained": {
+        "n": 930,
+        "positive": 651,
+        "cited": 409,
+        "exact": 24,
+        "abstain": 276,
+        "attempt": 671,
+        "uncertain": 619,
+        "unanswerableClues": 152,
+        "direct": 42,
+        "falseDirect": 1,
+        "directF1": 0.048843057359705115,
+        "suggestions": 76,
+        "suggestedExact": 20,
+        "suggestedOnMissing": 9,
+        "suggestionF1": 0.05214573359734649
+      },
+      "decision": "Keep guarded extraction: 93 vs 90 exact on development including 2 vs 0 among the 426 answerable questions in 61 previously zero-hit articles. No additional falseDirect. Official evaluation unchanged.",
+      "testsPassed": 53,
+      "cache": "azad-offline-v83"
     }
   ]
 }
