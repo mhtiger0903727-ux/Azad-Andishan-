@@ -1497,7 +1497,8 @@ const AzadReader=(()=>{
   }
   return out
  }
- function votePool(rows,question,result){
+ function votePool(rows,question,result,limit=5){
+  if(limit!==5&&limit!==15)throw RangeError("Expected 5 or 15 candidates per ranker")
   const row=rows[result.index-1]
   if(!row||row.seq.length>90||row.text!==result.sentence)return []
   const union=new Map(),best=[],q=clean(question),keys=new Set(passageWords(question).map(t=>t.v))
@@ -1506,11 +1507,11 @@ const AzadReader=(()=>{
    for(const z of items)z.value=inferScore(model,z.features)
    items.sort((a,b)=>b.value-a.value)
    best.push(items[0]?.value||0)
-   for(const [i,z] of items.slice(0,5).entries()){
+   for(const [i,z] of items.slice(0,limit).entries()){
     const answer=z.answer
-    if(!union.has(answer))union.set(answer,{answer,scores:[0,0,0],ranks:[6,6,6]})
+    if(!union.has(answer))union.set(answer,{answer,scores:[0,0,0],ranks:Array(3).fill(limit+1)})
     const candidate=union.get(answer)
-    if(candidate.ranks[k]===6){
+    if(candidate.ranks[k]===limit+1){
      candidate.scores[k]=z.value
      candidate.ranks[k]=i+1
     }

@@ -1,5 +1,5 @@
 {
-  "version": 77,
+  "version": 78,
   "status": "development",
   "targetExact": 586,
   "history": [
@@ -1885,6 +1885,97 @@
       "decision": "Retain limited glossary improvement (+1 exact on first 80 development articles). No gain on last 41 or official evaluation. No falseDirect increase.",
       "testsPassed": 47,
       "cache": "azad-offline-v77"
+    },
+    {
+      "version": 78,
+      "baseCommit": "350f94c0d659d1437d1bd5704b0566a540f0c24f",
+      "date": "2026-12-30",
+      "dataset": "sajjjadayobi/PersianQA@ba4806eb7894b1e78e214e16e7e717840c129450",
+      "experiment": "Compare top 5 vs 15 per ranker with a retrained boosted classifier. Diagnostic only: unresolved dev questions with candidates. Offers use score >=0.5 and margin >=0.25 without production list guards. Test scoring only for retained reader.",
+      "trainingRows": 167518,
+      "devArticles": 121,
+      "sklearn": "1.8.0",
+      "replay": [
+        "for i in 0 1 2 3; do node training/pqa-wide.cjs pqa_train.json wide.$i $i 4; done",
+        "cat wide.0 wide.1 wide.2 wide.3 > spans.txt",
+        "python training/pqa-phrases.py spans.txt > model.json",
+        "node training/pqa-wide.cjs pqa_train.json --compare model.json"
+      ],
+      "modelSHA256": "6edf2a4c34f6d2e6cda5df48cd0c30f68004aafaff17cdaf576683c70bbfc759",
+      "developmentBaseline": {
+        "n": 1208,
+        "positive": 846,
+        "cited": 381,
+        "exact": 85,
+        "abstain": 361,
+        "attempt": 703,
+        "uncertain": 591,
+        "unanswerableClues": 152,
+        "direct": 111,
+        "falseDirect": 0,
+        "directF1": 0.11625768645862936,
+        "suggestions": 51,
+        "suggestedExact": 3,
+        "suggestedOnMissing": 9,
+        "suggestionF1": 0.01992356295822665
+      },
+      "developmentCandidate": {
+        "n": 1208,
+        "positive": 846,
+        "cited": 381,
+        "exact": 85,
+        "abstain": 361,
+        "attempt": 703,
+        "uncertain": 591,
+        "unanswerableClues": 152,
+        "direct": 111,
+        "falseDirect": 0,
+        "directF1": 0.11625768645862936,
+        "suggestions": 51,
+        "suggestedExact": 3,
+        "suggestedOnMissing": 9,
+        "suggestionF1": 0.01992356295822665
+      },
+      "developmentRankingComparison": [
+        {
+          "limit": 5,
+          "questions": 597,
+          "available": 131,
+          "exact": 23,
+          "offers": 13,
+          "correct": 0,
+          "falseDirect": 1
+        },
+        {
+          "limit": 15,
+          "questions": 597,
+          "available": 193,
+          "exact": 24,
+          "offers": 11,
+          "correct": 0,
+          "falseDirect": 2
+        }
+      ],
+      "retained": {
+        "n": 930,
+        "positive": 651,
+        "cited": 409,
+        "exact": 24,
+        "abstain": 276,
+        "attempt": 671,
+        "uncertain": 619,
+        "unanswerableClues": 152,
+        "direct": 42,
+        "falseDirect": 1,
+        "directF1": 0.048843057359705115,
+        "suggestions": 76,
+        "suggestedExact": 20,
+        "suggestedOnMissing": 9,
+        "suggestionF1": 0.05214573359734649
+      },
+      "decision": "Reject wider ranker before official scoring: 193 instead of 131 available correct spans, but top exact only 24 vs 23; zero correct among 11 offers, two falseDirect. Keep v77 weights and limit of 5. Runtime development and final scores unchanged.",
+      "testsPassed": 48,
+      "cache": "azad-offline-v78"
     }
   ]
 }
