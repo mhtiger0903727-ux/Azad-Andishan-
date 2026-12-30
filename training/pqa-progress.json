@@ -1,5 +1,5 @@
 {
-  "version": 71,
+  "version": 72,
   "status": "development",
   "targetExact": 586,
   "history": [
@@ -1334,6 +1334,92 @@
       "decision": "Keep scoped evidence verification. Development exact +4, zero development falseDirect. Fixed final metrics unchanged.",
       "testsPassed": 41,
       "cache": "azad-offline-v71"
+    },
+    {
+      "version": 72,
+      "baseCommit": "09382386296e03f08222961b1cfa9f0f850cc55b",
+      "date": "2026-12-30",
+      "dataset": "sajjjadayobi/PersianQA@ba4806eb7894b1e78e214e16e7e717840c129450",
+      "experiment": "15 development definition questions with a matching sentence prefix had no direct answer. Fit 85 boosted trees on full and partial definitions from articles 0-779, aligning subject tokens across spacing variants. Accept a unique alias, comma-separated category or bounded relative clause with model support, only if the existing reader lacks a direct answer. Unlike v64, never expand existing direct answers. The unguarded model picked 9 exact spans across 34 development groups.",
+      "trainingRows": 860,
+      "devArticles": 121,
+      "sklearn": "1.8.0",
+      "replay": [
+        "node training/pqa-topic.cjs pqa_train.json topic.txt",
+        "python training/pqa-phrases.py topic.txt > topicModel.json"
+      ],
+      "modelSHA256": "5c7b699e298c3fcb6edf89089ae0e68806db35d2b2d13ca1716d3d4211eed8e1",
+      "developmentBaseline": {
+        "n": 1208,
+        "positive": 846,
+        "cited": 378,
+        "exact": 70,
+        "abstain": 361,
+        "attempt": 701,
+        "uncertain": 604,
+        "unanswerableClues": 152,
+        "direct": 96,
+        "falseDirect": 0,
+        "directF1": 0.09852719000472863,
+        "suggestions": 54,
+        "suggestedExact": 5,
+        "suggestedOnMissing": 9,
+        "suggestionF1": 0.023075651216697884
+      },
+      "developmentCandidate": {
+        "n": 1208,
+        "positive": 846,
+        "cited": 381,
+        "exact": 75,
+        "abstain": 361,
+        "attempt": 703,
+        "uncertain": 601,
+        "unanswerableClues": 152,
+        "direct": 101,
+        "falseDirect": 0,
+        "directF1": 0.1044373554893622,
+        "suggestions": 53,
+        "suggestedExact": 4,
+        "suggestedOnMissing": 9,
+        "suggestionF1": 0.02189361811977117
+      },
+      "candidate": {
+        "n": 930,
+        "positive": 651,
+        "cited": 409,
+        "exact": 24,
+        "abstain": 276,
+        "attempt": 671,
+        "uncertain": 619,
+        "unanswerableClues": 152,
+        "direct": 42,
+        "falseDirect": 1,
+        "directF1": 0.048843057359705115,
+        "suggestions": 76,
+        "suggestedExact": 20,
+        "suggestedOnMissing": 9,
+        "suggestionF1": 0.05214573359734649
+      },
+      "retained": {
+        "n": 930,
+        "positive": 651,
+        "cited": 409,
+        "exact": 24,
+        "abstain": 276,
+        "attempt": 671,
+        "uncertain": 619,
+        "unanswerableClues": 152,
+        "direct": 42,
+        "falseDirect": 1,
+        "directF1": 0.048843057359705115,
+        "suggestions": 76,
+        "suggestedExact": 20,
+        "suggestedOnMissing": 9,
+        "suggestionF1": 0.05214573359734649
+      },
+      "decision": "Keep scoped topic extraction. Development exact +5 and cited +3, zero development falseDirect. Fixed final metrics unchanged.",
+      "testsPassed": 42,
+      "cache": "azad-offline-v72"
     }
   ]
 }

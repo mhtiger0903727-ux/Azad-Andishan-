@@ -1,0 +1,17 @@
+const assert=require('node:assert/strict')
+const {passage,passageFeatures,topicPool}=require('../ai/reader')
+const W=require('../ai/workshop')
+const padding=' در کتابخانه محله کتاب‌های جدید زیادی برای مطالعه پیدا می‌شود.'.repeat(6)
+const answer='گلخانه یا گرمخانه به مکانی برای پرورش گیاهان می‌گویند که نور کافی دارد'
+const q='گلخانه چیه؟',text=padding+' '+answer+'.'
+const h=passage(text,q)
+assert.equal(h?.answer,answer)
+assert.equal(h.index,7)
+const s=W.session()
+s.answer('متن: '+text)
+assert.equal(s.answer(q).text.split('\n')[0],answer)
+const rows=passageFeatures(text,q)
+assert.deepEqual(topicPool(rows,'گل چیه؟'),[])
+assert.ok(topicPool(rows,q).every(z=>z.features.every(Number.isFinite)))
+assert.ok(!passage(text.replace('می‌گویند','نمی‌گویند'),q)?.answer)
+assert.ok(!passage(text+' '+answer.replace('گیاهان','ماهی')+'.',q)?.answer)
