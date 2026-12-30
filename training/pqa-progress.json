@@ -1,5 +1,5 @@
 {
-  "version": 66,
+  "version": 67,
   "status": "development",
   "targetExact": 586,
   "history": [
@@ -865,6 +865,93 @@
       "decision": "Keep scoped extraction rules only. Development exact +2, zero development falseDirect. Fixed final metrics unchanged.",
       "testsPassed": 36,
       "cache": "azad-offline-v66"
+    },
+    {
+      "version": 67,
+      "baseCommit": "22239f1deb6d2cea4405c5b4b811de30fd5ce055",
+      "date": "2026-12-30",
+      "dataset": "sajjjadayobi/PersianQA@ba4806eb7894b1e78e214e16e7e717840c129450",
+      "experiment": "132 of 193 cited long development misses had a reference in the phrase pool. Fit 85 boosted trees on spans of at least five tokens in articles 0-779. Removing initial rank as feature gave 28 vs 29 correct top spans in 632 baseline development groups. Neither unguarded model was reliable. Use lexical model only for explicit goal, comparative and causal patterns with evidence and margin checks. Synthetic goal example abstained when moved to first or last position.",
+      "trainingRows": 79187,
+      "devArticles": 121,
+      "sklearn": "1.8.0",
+      "replay": [
+        "for i in 0 1 2 3; do node training/pqa-long.cjs pqa_train.json long.$i $i 4; done",
+        "cat long.0 long.1 long.2 long.3 > long.txt",
+        "python training/pqa-phrases.py long.txt > longModel.json"
+      ],
+      "modelSHA256": "3f9f423e9402e8de683ca6165cce8fb50b052547812a78171d2d96465bf6109b",
+      "developmentBaseline": {
+        "n": 1208,
+        "positive": 846,
+        "cited": 376,
+        "exact": 59,
+        "abstain": 361,
+        "attempt": 701,
+        "uncertain": 615,
+        "unanswerableClues": 152,
+        "direct": 85,
+        "falseDirect": 0,
+        "directF1": 0.08552482593853478,
+        "suggestions": 55,
+        "suggestedExact": 5,
+        "suggestedOnMissing": 9,
+        "suggestionF1": 0.023075651216697884
+      },
+      "developmentCandidate": {
+        "n": 1208,
+        "positive": 846,
+        "cited": 376,
+        "exact": 62,
+        "abstain": 361,
+        "attempt": 701,
+        "uncertain": 612,
+        "unanswerableClues": 152,
+        "direct": 88,
+        "falseDirect": 0,
+        "directF1": 0.08907092522931492,
+        "suggestions": 55,
+        "suggestedExact": 5,
+        "suggestedOnMissing": 9,
+        "suggestionF1": 0.023075651216697884
+      },
+      "candidate": {
+        "n": 930,
+        "positive": 651,
+        "cited": 409,
+        "exact": 24,
+        "abstain": 276,
+        "attempt": 671,
+        "uncertain": 619,
+        "unanswerableClues": 152,
+        "direct": 42,
+        "falseDirect": 1,
+        "directF1": 0.048843057359705115,
+        "suggestions": 76,
+        "suggestedExact": 20,
+        "suggestedOnMissing": 9,
+        "suggestionF1": 0.05214573359734649
+      },
+      "retained": {
+        "n": 930,
+        "positive": 651,
+        "cited": 409,
+        "exact": 24,
+        "abstain": 276,
+        "attempt": 671,
+        "uncertain": 619,
+        "unanswerableClues": 152,
+        "direct": 42,
+        "falseDirect": 1,
+        "directF1": 0.048843057359705115,
+        "suggestions": 76,
+        "suggestedExact": 20,
+        "suggestedOnMissing": 9,
+        "suggestionF1": 0.05214573359734649
+      },
+      "decision": "Keep scoped long answer ranker. Development exact +3, zero development falseDirect. Fixed final metrics unchanged.",
+      "testsPassed": 37,
+      "cache": "azad-offline-v67"
     }
   ]
 }
