@@ -1,5 +1,5 @@
 {
-  "version": 81,
+  "version": 82,
   "status": "development",
   "targetExact": 586,
   "history": [
@@ -2248,6 +2248,92 @@
       "decision": "Retain guarded extraction. Development exact increased by two and citations by two with zero falseDirect. No improvement on the official evaluation.",
       "testsPassed": 51,
       "cache": "azad-offline-v81"
+    },
+    {
+      "version": 82,
+      "baseCommit": "2711f1be11e5031f830fe8186d7905edd1bf29a5",
+      "date": "2026-12-30",
+      "dataset": "sajjjadayobi/PersianQA@ba4806eb7894b1e78e214e16e7e717840c129450",
+      "experiment": "Learn candidate boundaries before punctuation, alias and abbreviation markers across sentences. Unconstrained first choice matched just 9 of 1208 development questions. Require a unique explicit short form matching the question, distinguish abbreviated and commonly known names, and reject negative or conflicting evidence.",
+      "trainingRows": 209470,
+      "devArticles": 121,
+      "sklearn": "1.8.0",
+      "replay": [
+        "node training/pqa-aliases.cjs pqa_train.json spans.txt",
+        "python training/pqa-phrases.py spans.txt > model.json"
+      ],
+      "modelSHA256": "37a0ccf1be170ca1c787cf705cc111f9f20530840ce2f0f36f34a31b15e40ac0",
+      "developmentBaseline": {
+        "n": 1208,
+        "positive": 846,
+        "cited": 383,
+        "exact": 87,
+        "abstain": 361,
+        "attempt": 703,
+        "uncertain": 589,
+        "unanswerableClues": 152,
+        "direct": 113,
+        "falseDirect": 0,
+        "directF1": 0.11862175265248279,
+        "suggestions": 51,
+        "suggestedExact": 3,
+        "suggestedOnMissing": 9,
+        "suggestionF1": 0.01992356295822665
+      },
+      "developmentCandidate": {
+        "n": 1208,
+        "positive": 846,
+        "cited": 384,
+        "exact": 90,
+        "abstain": 361,
+        "attempt": 703,
+        "uncertain": 586,
+        "unanswerableClues": 152,
+        "direct": 116,
+        "falseDirect": 0,
+        "directF1": 0.12216785194326293,
+        "suggestions": 51,
+        "suggestedExact": 3,
+        "suggestedOnMissing": 9,
+        "suggestionF1": 0.01992356295822665
+      },
+      "candidate": {
+        "n": 930,
+        "positive": 651,
+        "cited": 409,
+        "exact": 24,
+        "abstain": 276,
+        "attempt": 671,
+        "uncertain": 619,
+        "unanswerableClues": 152,
+        "direct": 42,
+        "falseDirect": 1,
+        "directF1": 0.048843057359705115,
+        "suggestions": 76,
+        "suggestedExact": 20,
+        "suggestedOnMissing": 9,
+        "suggestionF1": 0.05214573359734649
+      },
+      "retained": {
+        "n": 930,
+        "positive": 651,
+        "cited": 409,
+        "exact": 24,
+        "abstain": 276,
+        "attempt": 671,
+        "uncertain": 619,
+        "unanswerableClues": 152,
+        "direct": 42,
+        "falseDirect": 1,
+        "directF1": 0.048843057359705115,
+        "suggestions": 76,
+        "suggestedExact": 20,
+        "suggestedOnMissing": 9,
+        "suggestionF1": 0.05214573359734649
+      },
+      "decision": "Keep explicit alias extraction: +3 exact and +1 cited on development with zero falseDirect. Official metrics unchanged.",
+      "testsPassed": 52,
+      "cache": "azad-offline-v82"
     }
   ]
 }
