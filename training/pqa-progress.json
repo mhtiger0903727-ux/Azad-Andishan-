@@ -1,5 +1,5 @@
 {
-  "version": 85,
+  "version": 86,
   "status": "development",
   "targetExact": 586,
   "history": [
@@ -2608,6 +2608,120 @@
       "decision": "Rejected before final scoring. In 521 development comparisons, coverage grew from 105 to 125 but top exact stayed at 20. None of 12 switches were correct; none cleared score 0.2 with margin 0.1. Keep prior reader unchanged.",
       "testsPassed": 55,
       "cache": "azad-offline-v85"
+    },
+    {
+      "version": 86,
+      "baseCommit": "1ca201ea537993c2ecadcbdd3ee9e9b82b1cfb70",
+      "date": "2026-12-31",
+      "dataset": "sajjjadayobi/PersianQA@ba4806eb7894b1e78e214e16e7e717840c129450",
+      "experiment": "Train a separate sentence preference classifier on 1784 exclusive matches, including 160 next-sentence positives from articles 0-779. Use v85 span scores within the chosen sentence. Compare on all 521 eligible dev pairs including unanswerable questions. Require span score >=0.2 and within-sentence margin >=0.1 for a new direct answer.",
+      "trainingRows": 1784,
+      "devArticles": 121,
+      "sklearn": "1.8.0",
+      "replay": [
+        "for i in 0 1 2 3; do node training/pqa-adjacent.cjs pqa_train.json adj.$i $i 4; done",
+        "cat adj.0 adj.1 adj.2 adj.3 > spans.txt",
+        "python training/pqa-phrases.py spans.txt > model.json",
+        "node training/pqa-switch.cjs spans.txt > sentences.txt",
+        "python training/pqa-phrases.py sentences.txt > switch.json",
+        "node training/pqa-switch.cjs spans.txt model.json switch.json"
+      ],
+      "modelSHA256": "5818de765c50394badeefde308fb4eaf0285da431b6bde27221125df171d5b48",
+      "developmentBaseline": {
+        "n": 1208,
+        "positive": 846,
+        "cited": 385,
+        "exact": 93,
+        "abstain": 361,
+        "attempt": 703,
+        "uncertain": 583,
+        "unanswerableClues": 152,
+        "direct": 119,
+        "falseDirect": 0,
+        "directF1": 0.12571395123404308,
+        "suggestions": 51,
+        "suggestedExact": 3,
+        "suggestedOnMissing": 9,
+        "suggestionF1": 0.01992356295822665
+      },
+      "developmentCandidate": {
+        "n": 1208,
+        "positive": 846,
+        "cited": 385,
+        "exact": 93,
+        "abstain": 361,
+        "attempt": 703,
+        "uncertain": 583,
+        "unanswerableClues": 152,
+        "direct": 119,
+        "falseDirect": 0,
+        "directF1": 0.12571395123404308,
+        "suggestions": 51,
+        "suggestedExact": 3,
+        "suggestedOnMissing": 9,
+        "suggestionF1": 0.01992356295822665
+      },
+      "developmentRankingComparison": [
+        {
+          "cut": 0.25,
+          "questions": 521,
+          "currentExact": 20,
+          "selectedExact": 21,
+          "switches": 51,
+          "gained": 1,
+          "lost": 0,
+          "missing": 12,
+          "offers": 0,
+          "correct": 0,
+          "falseDirect": 0
+        },
+        {
+          "cut": 0.5,
+          "questions": 521,
+          "currentExact": 20,
+          "selectedExact": 20,
+          "switches": 9,
+          "gained": 0,
+          "lost": 0,
+          "missing": 5,
+          "offers": 0,
+          "correct": 0,
+          "falseDirect": 0
+        },
+        {
+          "cut": 0.75,
+          "questions": 521,
+          "currentExact": 20,
+          "selectedExact": 20,
+          "switches": 2,
+          "gained": 0,
+          "lost": 0,
+          "missing": 1,
+          "offers": 0,
+          "correct": 0,
+          "falseDirect": 0
+        }
+      ],
+      "retained": {
+        "n": 930,
+        "positive": 651,
+        "cited": 409,
+        "exact": 24,
+        "abstain": 276,
+        "attempt": 671,
+        "uncertain": 619,
+        "unanswerableClues": 152,
+        "direct": 42,
+        "falseDirect": 1,
+        "directF1": 0.048843057359705115,
+        "suggestions": 76,
+        "suggestedExact": 20,
+        "suggestedOnMissing": 9,
+        "suggestionF1": 0.05214573359734649
+      },
+      "decision": "Retain prior reader. At threshold 0.25 the selected top span gained one exact but 12 of 51 switches concerned missing questions. No new direct offers passed the span guard at any threshold. Official score unchanged.",
+      "testsPassed": 56,
+      "cache": "azad-offline-v86"
     }
   ]
 }
