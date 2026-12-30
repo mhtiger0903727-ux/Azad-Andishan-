@@ -1,5 +1,5 @@
 {
-  "version": 78,
+  "version": 79,
   "status": "development",
   "targetExact": 586,
   "history": [
@@ -1976,6 +1976,90 @@
       "decision": "Reject wider ranker before official scoring: 193 instead of 131 available correct spans, but top exact only 24 vs 23; zero correct among 11 offers, two falseDirect. Keep v77 weights and limit of 5. Runtime development and final scores unchanged.",
       "testsPassed": 48,
       "cache": "azad-offline-v78"
+    },
+    {
+      "version": 79,
+      "baseCommit": "d4809e81fc71c1b683e31c2bb84e582f493475ff",
+      "date": "2026-12-30",
+      "dataset": "sajjjadayobi/PersianQA@ba4806eb7894b1e78e214e16e7e717840c129450",
+      "experiment": "Reproduced v78 wide model SHA256. Fit a binary preference classifier on both orders of distinct correct vs wrong span feature differences within questions on the first 780 articles. Compare the top five wide candidates pairwise on unresolved development questions. Diagnostic offers require mean pair preference >=0.8 and wide score >=0.2.",
+      "trainingRows": 145764,
+      "devArticles": 121,
+      "sklearn": "1.8.0",
+      "replay": [
+        "for i in 0 1 2 3; do node training/pqa-wide.cjs pqa_train.json wide.$i $i 4; done",
+        "cat wide.0 wide.1 wide.2 wide.3 > spans.txt",
+        "python training/pqa-phrases.py spans.txt > model.json",
+        "node training/pqa-pairwise.cjs spans.txt > pairs.txt",
+        "python training/pqa-phrases.py pairs.txt > pair.json",
+        "node training/pqa-pairwise.cjs pqa_train.json model.json pair.json"
+      ],
+      "modelSHA256": "8b23d6d8f68ce880591334bb8becabb72bebef4d196ff13233dd9bcd5993ef61",
+      "developmentBaseline": {
+        "n": 1208,
+        "positive": 846,
+        "cited": 381,
+        "exact": 85,
+        "abstain": 361,
+        "attempt": 703,
+        "uncertain": 591,
+        "unanswerableClues": 152,
+        "direct": 111,
+        "falseDirect": 0,
+        "directF1": 0.11625768645862936,
+        "suggestions": 51,
+        "suggestedExact": 3,
+        "suggestedOnMissing": 9,
+        "suggestionF1": 0.01992356295822665
+      },
+      "developmentCandidate": {
+        "n": 1208,
+        "positive": 846,
+        "cited": 381,
+        "exact": 85,
+        "abstain": 361,
+        "attempt": 703,
+        "uncertain": 591,
+        "unanswerableClues": 152,
+        "direct": 111,
+        "falseDirect": 0,
+        "directF1": 0.11625768645862936,
+        "suggestions": 51,
+        "suggestedExact": 3,
+        "suggestedOnMissing": 9,
+        "suggestionF1": 0.01992356295822665
+      },
+      "developmentRankingComparison": {
+        "questions": 597,
+        "available": 102,
+        "original": 24,
+        "pairwise": 27,
+        "gained": 5,
+        "lost": 2,
+        "offers": 105,
+        "correct": 6,
+        "falseDirect": 21
+      },
+      "retained": {
+        "n": 930,
+        "positive": 651,
+        "cited": 409,
+        "exact": 24,
+        "abstain": 276,
+        "attempt": 671,
+        "uncertain": 619,
+        "unanswerableClues": 152,
+        "direct": 42,
+        "falseDirect": 1,
+        "directF1": 0.048843057359705115,
+        "suggestions": 76,
+        "suggestedExact": 20,
+        "suggestedOnMissing": 9,
+        "suggestionF1": 0.05214573359734649
+      },
+      "decision": "Reject before final evaluation. Among 597 unresolved dev questions the top choice improved from 24 to 27, but only 6 of 105 offers were exact and 21 were on missing questions. Retain the v78 reader unchanged.",
+      "testsPassed": 49,
+      "cache": "azad-offline-v79"
     }
   ]
 }
