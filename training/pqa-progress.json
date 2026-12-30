@@ -1,5 +1,5 @@
 {
-  "version": 84,
+  "version": 85,
   "status": "development",
   "targetExact": 586,
   "history": [
@@ -2524,6 +2524,90 @@
       "decision": "Rejected: development exact 93 to 99 but official exact and falseDirect unchanged with directF1 decreasing from 0.04884305736 to 0.04883170688. Restored prior inference, rechecked all tests and scores. Only offline candidate generation and replay retained.",
       "testsPassed": 54,
       "cache": "azad-offline-v84"
+    },
+    {
+      "version": 85,
+      "baseCommit": "9fe39fe457ac085816e3f84e61f0afdbe98417df",
+      "date": "2026-12-31",
+      "dataset": "sajjjadayobi/PersianQA@ba4806eb7894b1e78e214e16e7e717840c129450",
+      "experiment": "Rank candidates from the selected and following sentences together for unresolved questions, using shared and exclusive question words, reference cues and sentence feature differences. Compare against the same scorer restricted to the original sentence.",
+      "trainingRows": 102130,
+      "devArticles": 121,
+      "sklearn": "1.8.0",
+      "replay": [
+        "for i in 0 1 2 3; do node training/pqa-adjacent.cjs pqa_train.json adj.$i $i 4; done",
+        "cat adj.0 adj.1 adj.2 adj.3 > spans.txt",
+        "python training/pqa-phrases.py spans.txt > model.json",
+        "node training/pqa-adjacent.cjs --compare spans.txt model.json"
+      ],
+      "modelSHA256": "d84d3eb9db0b0dd5c90278999fb60c9b962f34d3bf71147c3eaddd74d3c84f39",
+      "developmentBaseline": {
+        "n": 1208,
+        "positive": 846,
+        "cited": 385,
+        "exact": 93,
+        "abstain": 361,
+        "attempt": 703,
+        "uncertain": 583,
+        "unanswerableClues": 152,
+        "direct": 119,
+        "falseDirect": 0,
+        "directF1": 0.12571395123404308,
+        "suggestions": 51,
+        "suggestedExact": 3,
+        "suggestedOnMissing": 9,
+        "suggestionF1": 0.01992356295822665
+      },
+      "developmentCandidate": {
+        "n": 1208,
+        "positive": 846,
+        "cited": 385,
+        "exact": 93,
+        "abstain": 361,
+        "attempt": 703,
+        "uncertain": 583,
+        "unanswerableClues": 152,
+        "direct": 119,
+        "falseDirect": 0,
+        "directF1": 0.12571395123404308,
+        "suggestions": 51,
+        "suggestedExact": 3,
+        "suggestedOnMissing": 9,
+        "suggestionF1": 0.01992356295822665
+      },
+      "developmentRankingComparison": {
+        "questions": 521,
+        "currentAvailable": 105,
+        "bothAvailable": 125,
+        "currentTop": 20,
+        "bothTop": 20,
+        "changed": 12,
+        "correctChanges": 0,
+        "lost": 0,
+        "offers": 0,
+        "correct": 0,
+        "falseDirect": 0
+      },
+      "retained": {
+        "n": 930,
+        "positive": 651,
+        "cited": 409,
+        "exact": 24,
+        "abstain": 276,
+        "attempt": 671,
+        "uncertain": 619,
+        "unanswerableClues": 152,
+        "direct": 42,
+        "falseDirect": 1,
+        "directF1": 0.048843057359705115,
+        "suggestions": 76,
+        "suggestedExact": 20,
+        "suggestedOnMissing": 9,
+        "suggestionF1": 0.05214573359734649
+      },
+      "decision": "Rejected before final scoring. In 521 development comparisons, coverage grew from 105 to 125 but top exact stayed at 20. None of 12 switches were correct; none cleared score 0.2 with margin 0.1. Keep prior reader unchanged.",
+      "testsPassed": 55,
+      "cache": "azad-offline-v85"
     }
   ]
 }
