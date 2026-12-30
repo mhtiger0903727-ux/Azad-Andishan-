@@ -2950,6 +2950,34 @@ const AzadReader=(()=>{
   }
   return out
  }
+ function resizePool(rows,question,result){
+  const row=rows[result.index-1]
+  if(!row||row.text!==result.sentence||!result.answer)return []
+  const {tokens,text,seq}=row,pos=text.indexOf(result.answer)
+  if(pos<0||pos!==text.lastIndexOf(result.answer))return []
+  const a=tokens.findIndex(t=>t.start===pos)
+  const b=tokens.findIndex(t=>t.end===pos+result.answer.length)
+  if(a<0||b<a)return []
+  const keys=new Set(passageWords(question).map(t=>t.v)),out=[]
+  const edge=w=>[+keys.has(w),+stop.has(w),+/^\d+$/.test(w),
+   +/^(سال|نفر|ماه|روز|درصد|شهر|کشور|استان|رشته|فیلم|تیم)$/.test(w),
+   +/^(در|به|از|با|برای|و|را|که)$/.test(w),+/^(است|شد|بود|هستند|میشود)$/.test(w)]
+  for(let i=Math.max(0,a-3);i<=Math.min(a+3,b);i++){
+   for(let j=Math.max(i,a,b-3);j<=Math.min(b+3,seq.length-1);j++){
+    if(i!==a&&j!==b)continue
+    const answer=text.slice(tokens[i].start,tokens[j].end)
+    if(/[؛؟!()\n]/.test(answer))continue
+    out.push({answer,features:[i-a,j-b,+ (i===a&&j===b),b-a,j-i,i,seq.length-j,answer.length,
+     +answer.includes('،'),+answer.includes(' و '),+clean(question).includes(clean(answer)),
+     seq.slice(i,j+1).filter(t=>keys.has(t)).length,
+     +/چند|زمان|سال/.test(question),+/کجا|شهر|کشور/.test(question),
+     +/نام|اسم|کیست/.test(question),+/چیست|چیه/.test(question),
+     +/[،:«(]\s*$/.test(text.slice(0,tokens[i].start)),+/^\s*[،.)»]/.test(text.slice(tokens[j].end)),
+     ...edge(seq[i-1]),...edge(seq[i]),...edge(seq[j]),...edge(seq[j+1])]})
+   }
+  }
+  return out
+ }
  function countPool(rows,question){
   const q=passageWords(question).map(t=>t.v)
   const slot=q.findIndex(w=>/^(چندتا|چند|چقدر|تعداد|میزان|زمانی)$/.test(w))
@@ -3391,6 +3419,6 @@ const AzadReader=(()=>{
   })
   return hits.slice(0,3)
  }
- return {enclosedPool,aliasPool,relativePool,lexicalPool,slotPool,cardinalPool,votePool,meansPool,topicPool,supportFeatures,kinSpans,edgePool,leadFeatures,longPool,countPool,recoveryPool,shortPool,listPool,personSpans,locationPool,datePool,glossCandidates,neighborFeatures,phrasePool,roleFeatures,sequenceScores,retrievalFeatures,membership,shortlist,spanContext,coverage,passage,passageFeatures,quantities,handover,focus,ask,dialogue,locate,summarize,compare,pair,unpack,examples:train.length}
+ return {resizePool,enclosedPool,aliasPool,relativePool,lexicalPool,slotPool,cardinalPool,votePool,meansPool,topicPool,supportFeatures,kinSpans,edgePool,leadFeatures,longPool,countPool,recoveryPool,shortPool,listPool,personSpans,locationPool,datePool,glossCandidates,neighborFeatures,phrasePool,roleFeatures,sequenceScores,retrievalFeatures,membership,shortlist,spanContext,coverage,passage,passageFeatures,quantities,handover,focus,ask,dialogue,locate,summarize,compare,pair,unpack,examples:train.length}
 })();
 if(typeof module!=='undefined')module.exports=AzadReader;
