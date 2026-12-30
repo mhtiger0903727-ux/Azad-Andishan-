@@ -1716,6 +1716,30 @@ const AzadReader=(()=>{
   if(rows.slice(1).some(r=>r.seq.join(' ').startsWith(topic+' ')&&/ (است|میباشد)$/.test(r.seq.join(' '))))return
   return {answer:best.answer,index,sentence}
  }
+ // A numerical comparison must identify both the source quantity and target noun.
+ function explicitCount(rows,question,result){
+  const q=clean(question).replace(/[؟?!.]+$/,'').trim()
+  const compare=q.match(/^(.+?) (?:معادل|برابر با) چقدر (\p{L}+) (?:است|میشود)$/u)
+  const active=q.match(/^(?:در حال حاضر )?چند (\p{L}+) فعال (?:است|هستند)$/u)
+  if(!compare&&!active)return result
+  const row=rows[result.index-1]
+  if(!row||row.text!==result.sentence||/نیست|شاید|احتمال|نمی|نبود|نشد|ندارد/.test(row.text))return result
+  const {tokens,seq,text}=row
+  if(compare&&!passageWords(compare[1]).every(t=>row.set.has(t.v)))return result
+  const valid=countPool([row],question).filter(({i,compound,measured,next,answer})=>{
+   const prefix=text.slice(0,tokens[i].start)
+   if(compare&&!passageWords(compare[1]).every(t=>seq.slice(Math.max(0,i-12),i).includes(t.v)))return false
+   if(/[-–−+/%٪]|(?:حدود|تقریبا|بیش از|کمتر از|تا|بین) $/.test(clean(prefix).slice(-10)))return false
+   if(!/^\s+$/.test(text.slice(tokens[i].end,tokens[i+1]?.start)))return false
+   if(compare)return measured&&/^(بسته|جلد|کیلوگرم|گرم|لیتر|متر|کیلومتر|تن|عدد)$/.test(next)&&
+    answer===text.slice(tokens[i].start,tokens[i+1].end)&&/^\s+$/.test(text.slice(tokens[i+1].end,tokens[i+2].start))&&
+    /(?:به اندازه|معادل|برابر با)\s*$/.test(prefix)
+   return compound&&answer===text.slice(tokens[i].start,tokens[i].end)&&
+    /^(?:فعال|در حال فعالیت) (?:است|هستند)(?: |$)/.test(seq.slice(i+3).join(' '))
+  })
+  if(valid.length!==1)return result
+  return {...result,answer:valid[0].answer,suggestion:''}
+ }
  function passage(raw,question,baseline=false){
   if(raw.length<=60000&&question.length<=600&&question.split(/\s+/).length<4&&/(?:^| )چرا /.test(question))
    return causeClause(passageFeatures(raw,question),question)||null
@@ -1739,6 +1763,7 @@ const AzadReader=(()=>{
   if(!baseline&&!result?.answer)result=rankedParts(rows,question)||result
   if(!baseline&&!short&&result?.sentence&&!result.answer)result=rankedShort(rows,question,result)
   if(!baseline&&!short&&!result?.answer)result=recoverDefinition(rows,question,result)||result
+  if(!baseline&&!short&&result?.sentence&&!result.answer)result=explicitCount(rows,question,result)
   // Revise evidence only. A second retrieval model cannot promote an
   // uncertain quote into a direct answer or detach a suggestion from its source.
   if(result?.sentence&&!result.answer&&!result.suggestion&&rows[result.index-1]?.alternative)
@@ -2162,6 +2187,45 @@ const AzadReader=(()=>{
   }
   return candidates
  }
+ // Compare numbers by the counted phrase, including Persian spacing variants.
+ function countPool(rows,question){
+  const q=passageWords(question).map(t=>t.v)
+  const slot=q.findIndex(w=>/^(چندتا|چند|چقدر|تعداد|میزان|زمانی)$/.test(w))
+  if(slot<0)return []
+  const start=slot+1+(q[slot+1]==='تا'?1:0)
+  const words=new Set(q),out=[]
+  const isNum=w=>/^\d+$/.test(w)
+  const unit=w=>/^(نفر|عدد|تن|کیلوگرم|گرم|لیتر|متر|کیلومتر|ساعت|دقیقه|بسته|جلد|دستگاه|میلیون|هزار|میلیارد|درصد|سالگی|سال|ماهگی)$/.test(w)
+  for(const {text,seq,tokens,index} of rows){
+   const n=seq.length,count=seq.filter(isNum).length
+   if(count<1||n>125)continue
+   const hits=(i,j)=>seq.slice(Math.max(0,i),j).filter(w=>w.length>2&&words.has(w)).length
+   for(let i=0;i<n;i++){
+    if(!isNum(seq[i]))continue
+    const left=text.slice(0,tokens[i].start),right=text.slice(tokens[i].end)
+    if(/[0-9۰-۹٠-٩][.,٬٫/]$/.test(left)||/^[.,٬٫/][0-9۰-۹٠-٩]/.test(right))continue
+    const next=seq[i+1],prev=seq[i-1]
+    const joined=seq.slice(i+1,i+3).join('')
+    const compound=q[start]===joined&&!!seq[i+2]&&/^\s+$/.test(text.slice(tokens[i+1].end,tokens[i+2].start))
+    const adjacent=next===q[start]&&!!next
+    const measured=unit(next)&&seq[i+2]===q[start]&&!!q[start]
+    for(const [a,b] of [[i,i],[i,i+1],[i-1,i+1],[i-2,i]]){
+     if(a<0||b>=n)continue
+     const answer=text.slice(tokens[a].start,tokens[b].end)
+     if(/[،؛.]/.test(answer))continue
+     out.push({answer,index:index+1,sentence:text,i,next,compound,measured,adjacent,features:[
+      index,n,count,i,n-i,seq[i].length,+words.has(seq[i]),+unit(next),+unit(prev),+(prev==='سال'),
+      +(prev==='در'),+(next==='سالگی'),+adjacent,+compound,+measured,
+      +words.has(next),+words.has(prev),hits(0,n),hits(i-5,i),hits(i+1,i+6),
+      +q[slot].startsWith('چند'),+(q[slot]==='چقدر'),+(q[slot]==='زمانی'),
+      i-a,b-i,+words.has(seq[b+1]),+words.has(seq[a-1]),+unit(seq[b]),+unit(seq[b+1]),
+      +(seq[a]==='در'),+(seq[b+1]===q[start]&&!!q[start]),+(q[slot-1]===prev&&!!prev)
+     ]})
+    }
+   }
+  }
+  return out
+ }
  function datePool(rows,question){
   const q=clean(question).replace(/[؟?!.،]/g,' ').replace(/\s+/g,' ').trim()
   if(!/چه سالی|کدام سال|چه زمانی|چه موقع|چه تاریخی|تاریخ |(?:^| )کی |چند سالگی|سال تولد/.test(q))return []
@@ -2565,6 +2629,6 @@ const AzadReader=(()=>{
   })
   return hits.slice(0,3)
  }
- return {recoveryPool,shortPool,listPool,personSpans,locationPool,datePool,glossCandidates,neighborFeatures,phrasePool,roleFeatures,sequenceScores,retrievalFeatures,membership,shortlist,spanContext,coverage,passage,passageFeatures,quantities,handover,focus,ask,dialogue,locate,summarize,compare,pair,unpack,examples:train.length}
+ return {countPool,recoveryPool,shortPool,listPool,personSpans,locationPool,datePool,glossCandidates,neighborFeatures,phrasePool,roleFeatures,sequenceScores,retrievalFeatures,membership,shortlist,spanContext,coverage,passage,passageFeatures,quantities,handover,focus,ask,dialogue,locate,summarize,compare,pair,unpack,examples:train.length}
 })();
 if(typeof module!=='undefined')module.exports=AzadReader;

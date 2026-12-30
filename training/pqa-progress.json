@@ -1,5 +1,5 @@
 {
-  "version": 65,
+  "version": 66,
   "status": "development",
   "targetExact": 586,
   "history": [
@@ -779,6 +779,92 @@
       "decision": "Keep guarded definition recovery. Development exact and cited +1, zero development falseDirect. Fixed final metrics unchanged.",
       "testsPassed": 35,
       "cache": "azad-offline-v65"
+    },
+    {
+      "version": 66,
+      "baseCommit": "e1149d9e1e3cc9c76bcf1a55f325996226c5dbf9",
+      "date": "2026-12-30",
+      "dataset": "sajjjadayobi/PersianQA@ba4806eb7894b1e78e214e16e7e717840c129450",
+      "experiment": "Ten of fourteen cited numeric development misses for amount and time questions contained multiple numbers. Fit 85 boosted trees on numeric spans with adjacent nouns, units and spacing variants in articles 0-779. Among 85 dev groups only 8 included an exact span and none ranked first. Reject weights. Use unique explicit comparison with unit and matching source terms or a split compound count with active predicate only on existing evidence without a direct answer.",
+      "trainingRows": 12174,
+      "devArticles": 121,
+      "sklearn": "1.8.0",
+      "replay": [
+        "node training/pqa-counts.cjs pqa_train.json counts.txt",
+        "python training/pqa-phrases.py counts.txt > countModel.json"
+      ],
+      "rejectedModelSHA256": "fc6a08b20a4abb146cd96bd5a96d89713e61f51130d15afd0f1ee5642eb0f80c",
+      "developmentBaseline": {
+        "n": 1208,
+        "positive": 846,
+        "cited": 376,
+        "exact": 57,
+        "abstain": 361,
+        "attempt": 701,
+        "uncertain": 617,
+        "unanswerableClues": 152,
+        "direct": 83,
+        "falseDirect": 0,
+        "directF1": 0.08316075974468133,
+        "suggestions": 56,
+        "suggestedExact": 5,
+        "suggestedOnMissing": 9,
+        "suggestionF1": 0.023075651216697884
+      },
+      "developmentCandidate": {
+        "n": 1208,
+        "positive": 846,
+        "cited": 376,
+        "exact": 59,
+        "abstain": 361,
+        "attempt": 701,
+        "uncertain": 615,
+        "unanswerableClues": 152,
+        "direct": 85,
+        "falseDirect": 0,
+        "directF1": 0.08552482593853478,
+        "suggestions": 55,
+        "suggestedExact": 5,
+        "suggestedOnMissing": 9,
+        "suggestionF1": 0.023075651216697884
+      },
+      "candidate": {
+        "n": 930,
+        "positive": 651,
+        "cited": 409,
+        "exact": 24,
+        "abstain": 276,
+        "attempt": 671,
+        "uncertain": 619,
+        "unanswerableClues": 152,
+        "direct": 42,
+        "falseDirect": 1,
+        "directF1": 0.048843057359705115,
+        "suggestions": 76,
+        "suggestedExact": 20,
+        "suggestedOnMissing": 9,
+        "suggestionF1": 0.05214573359734649
+      },
+      "retained": {
+        "n": 930,
+        "positive": 651,
+        "cited": 409,
+        "exact": 24,
+        "abstain": 276,
+        "attempt": 671,
+        "uncertain": 619,
+        "unanswerableClues": 152,
+        "direct": 42,
+        "falseDirect": 1,
+        "directF1": 0.048843057359705115,
+        "suggestions": 76,
+        "suggestedExact": 20,
+        "suggestedOnMissing": 9,
+        "suggestionF1": 0.05214573359734649
+      },
+      "decision": "Keep scoped extraction rules only. Development exact +2, zero development falseDirect. Fixed final metrics unchanged.",
+      "testsPassed": 36,
+      "cache": "azad-offline-v66"
     }
   ]
 }
