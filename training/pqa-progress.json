@@ -1,5 +1,5 @@
 {
-  "version": 100,
+  "version": 101,
   "status": "development",
   "targetExact": 586,
   "history": [
@@ -3942,6 +3942,94 @@
       "decision": "Keep the list extractor. Development gained two exact answers with zero falseDirect. No change in official exact or falseDirect.",
       "testsPassed": 70,
       "cache": "azad-offline-v100"
+    },
+    {
+      "version": 101,
+      "baseCommit": "63ad2c5924076c2210dbd049f11012fa18f90f68",
+      "date": "2026-12-31",
+      "dataset": "sajjjadayobi/PersianQA@ba4806eb7894b1e78e214e16e7e717840c129450",
+      "experiment": "Rank spans across consecutive sentences at clause boundaries. Require one sentence to match existing evidence, score >= 0.1 and lead >= 1.5x. The independent pool covered 17 exact development references and ranked two first before filtering.",
+      "trainingRows": 171885,
+      "devArticles": 121,
+      "sklearn": "1.8.0",
+      "replay": [
+        "node training/pqa-bridge.cjs pqa_train.json spans.txt",
+        "python training/pqa-phrases.py spans.txt > model.json"
+      ],
+      "modelSHA256": "5c89ff6aa6f0c79e487c86c01f925a224abba0d4f1378ad957c16de4de609246",
+      "developmentBaseline": {
+        "n": 1208,
+        "positive": 846,
+        "cited": 389,
+        "exact": 111,
+        "abstain": 361,
+        "attempt": 706,
+        "uncertain": 570,
+        "unanswerableClues": 152,
+        "direct": 135,
+        "falseDirect": 0,
+        "directF1": 0.144373922160434,
+        "suggestions": 50,
+        "suggestedExact": 3,
+        "suggestedOnMissing": 9,
+        "suggestionF1": 0.01906390252409813
+      },
+      "developmentCandidate": {
+        "n": 1208,
+        "positive": 846,
+        "cited": 389,
+        "exact": 111,
+        "abstain": 361,
+        "attempt": 706,
+        "uncertain": 570,
+        "unanswerableClues": 152,
+        "direct": 135,
+        "falseDirect": 0,
+        "directF1": 0.144373922160434,
+        "suggestions": 50,
+        "suggestedExact": 3,
+        "suggestedOnMissing": 9,
+        "suggestionF1": 0.01906390252409813
+      },
+      "developmentRetained": {
+        "n": 1208,
+        "positive": 846,
+        "cited": 389,
+        "exact": 111,
+        "abstain": 361,
+        "attempt": 706,
+        "uncertain": 570,
+        "unanswerableClues": 152,
+        "direct": 135,
+        "falseDirect": 0,
+        "directF1": 0.144373922160434,
+        "suggestions": 50,
+        "suggestedExact": 3,
+        "suggestedOnMissing": 9,
+        "suggestionF1": 0.01906390252409813
+      },
+      "candidateRule": " function bridgeAnswer(rows,question,result){\n  const pool=bridgePool(rows,question).filter(z=>z.index===result.index||z.index+1===result.index)\n  for(const z of pool)z.value=inferScore(bridgeModel,z.features)\n  pool.sort((a,b)=>b.value-a.value)\n  const best=pool[0]\n  if(!best||best.value<.1||best.value<1.5*(pool[1]?.value||0))return result\n  return {answer:best.answer,sentence:best.sentence,following:best.following,index:best.index}\n }\n",
+      "candidateInsertion": "Define bridgeModel from model.json and insert rule before passage. Before Revise evidence only call bridgeAnswer when !baseline && !short && result?.sentence && !result.answer. In workshop before the longAnswer direct reply insert: if(longAnswer.following)return reply(answer+'\\n[\u062c\u0645\u0644\u0647\u0654 '+index.toLocaleString('fa-IR')+'] '+sentence+'\\n[\u062c\u0645\u0644\u0647\u0654 '+(index+1).toLocaleString('fa-IR')+'] '+longAnswer.following)",
+      "retained": {
+        "n": 930,
+        "positive": 651,
+        "cited": 409,
+        "exact": 26,
+        "abstain": 276,
+        "attempt": 671,
+        "uncertain": 616,
+        "unanswerableClues": 152,
+        "direct": 45,
+        "falseDirect": 1,
+        "directF1": 0.05306732771300772,
+        "suggestions": 74,
+        "suggestedExact": 18,
+        "suggestedOnMissing": 9,
+        "suggestionF1": 0.04907353697676279
+      },
+      "decision": "No increase in direct responses or development exact. Retain v100 behavior and single-sentence citation path. Only the retained reader was evaluated on the official set.",
+      "testsPassed": 71,
+      "cache": "azad-offline-v101"
     }
   ]
 }
