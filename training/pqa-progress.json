@@ -1,5 +1,5 @@
 {
-  "version": 94,
+  "version": 95,
   "status": "development",
   "targetExact": 586,
   "history": [
@@ -3414,6 +3414,94 @@
       "decision": "Reject on development: exact rose by one but falseDirect increased from zero to one. Keep v93 predictions and the experimental pool for reproducibility. Only the retained reader was evaluated on the official set.",
       "testsPassed": 64,
       "cache": "azad-offline-v94"
+    },
+    {
+      "version": 95,
+      "baseCommit": "da9caa2c28afddad52a9662e229883302937fb16",
+      "date": "2026-12-31",
+      "dataset": "sajjjadayobi/PersianQA@ba4806eb7894b1e78e214e16e7e717840c129450",
+      "experiment": "Rank seasons and historical periods across all sentences for unanswered time questions. Require probability >= 0.1 and a 1.5x lead over the next span.",
+      "trainingRows": 2896,
+      "devArticles": 121,
+      "sklearn": "1.8.0",
+      "replay": [
+        "node training/pqa-period.cjs pqa_train.json spans.txt",
+        "python training/pqa-phrases.py spans.txt > model.json"
+      ],
+      "modelSHA256": "d37783fb2199b774da68d1b31cea0941610c4eea5641776a720adcff674916d4",
+      "developmentBaseline": {
+        "n": 1208,
+        "positive": 846,
+        "cited": 389,
+        "exact": 104,
+        "abstain": 361,
+        "attempt": 706,
+        "uncertain": 575,
+        "unanswerableClues": 152,
+        "direct": 130,
+        "falseDirect": 0,
+        "directF1": 0.13871631530023693,
+        "suggestions": 50,
+        "suggestedExact": 3,
+        "suggestedOnMissing": 9,
+        "suggestionF1": 0.01906390252409813
+      },
+      "developmentCandidate": {
+        "n": 1208,
+        "positive": 846,
+        "cited": 390,
+        "exact": 104,
+        "abstain": 361,
+        "attempt": 708,
+        "uncertain": 575,
+        "unanswerableClues": 152,
+        "direct": 132,
+        "falseDirect": 0,
+        "directF1": 0.14003906662298826,
+        "suggestions": 50,
+        "suggestedExact": 3,
+        "suggestedOnMissing": 9,
+        "suggestionF1": 0.01906390252409813
+      },
+      "developmentRetained": {
+        "n": 1208,
+        "positive": 846,
+        "cited": 389,
+        "exact": 104,
+        "abstain": 361,
+        "attempt": 706,
+        "uncertain": 575,
+        "unanswerableClues": 152,
+        "direct": 130,
+        "falseDirect": 0,
+        "directF1": 0.13871631530023693,
+        "suggestions": 50,
+        "suggestedExact": 3,
+        "suggestedOnMissing": 9,
+        "suggestionF1": 0.01906390252409813
+      },
+      "candidateRule": " function periodAnswer(rows,question,result){\n  if(/\u0646\u06cc\u0633\u062a|\u0646\u0645\u06cc|\u0646\u0634\u062f|\u0646\u0628\u0648\u062f/.test(clean(question)))return result\n  const pool=periodPool(rows,question)\n  for(const z of pool)z.value=inferScore(periodModel,z.features)\n  pool.sort((a,b)=>b.value-a.value)\n  const best=pool[0]\n  if(!best||best.value<.1||best.value<1.5*(pool[1]?.value||0))return result\n  return {index:best.index,sentence:best.sentence,answer:best.answer,suggestion:''}\n }\n",
+      "candidateInsertion": "Define periodModel from model.json and insert rule before passage. Before Revise evidence only call periodAnswer when !baseline && !short && !result?.sentence && !result?.answer. Score articles 780 onward from pqa_train.json.",
+      "retained": {
+        "n": 930,
+        "positive": 651,
+        "cited": 409,
+        "exact": 26,
+        "abstain": 276,
+        "attempt": 671,
+        "uncertain": 616,
+        "unanswerableClues": 152,
+        "direct": 45,
+        "falseDirect": 1,
+        "directF1": 0.05306732771300772,
+        "suggestions": 74,
+        "suggestedExact": 18,
+        "suggestedOnMissing": 9,
+        "suggestionF1": 0.04907353697676279
+      },
+      "decision": "Reject on development. Two additional direct answers, neither exact. Keep v94 predictions, testing only the retained reader on the official set.",
+      "testsPassed": 65,
+      "cache": "azad-offline-v95"
     }
   ]
 }

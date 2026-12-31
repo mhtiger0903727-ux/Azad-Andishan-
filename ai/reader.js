@@ -3305,6 +3305,33 @@ const AzadReader=(()=>{
   }
   return out
  }
+ function periodPool(rows,question){
+  if(!/چه زمانی|چه موقع|چه دوره|چه قرن|کدام دوره|کدام قرن|کدام فصل|چه فصل|چه عصری|چه تاریخی|چه سالی|از کی|در چه زمان|چه دورانی/.test(question))return []
+  const q=clean(question),keys=new Set(passageWords(question).map(t=>t.v).filter(w=>!stop.has(w)&&w.length>2))
+  const pool=[],season=/^(بهار|تابستان|پاییز|زمستان|پائیز)$/
+  const period=/^(دوره|دوران|قرن|سده|عصر|عهد|دهه|فصل|اوایل|اواخر|ابتدای|انتهای|آغاز|پایان|نیمه|اواسط|زمان)$/
+  for(const [id,row] of rows.entries()){
+   const {seq,tokens,text}=row
+   if(seq.length>100)continue
+   const anchors=seq.filter(w=>keys.has(w))
+   for(let i=0;i<seq.length;i++){
+    if(!period.test(seq[i])&&!season.test(seq[i]))continue
+    for(let j=i+1;j<=Math.min(i+8,seq.length);j++){
+     const w=seq[j-1],next=seq[j],answer=text.slice(tokens[i].start,tokens[j-1].end)
+     if(/[،؛:()]/.test(answer)||/^(بود|شد|است|می|بودند|دارد|را|که|توسط|برای|هستند)$/.test(w))break
+     if((j===i+1&&!season.test(w))||/^(از|در|تا|و|یا|به)$/.test(w)||q.includes(clean(answer)))continue
+     const features=[...row.x,i,j-i,seq.length-j,anchors.length,keys.size,
+      +/چه زمانی/.test(q),+/دوره|دوران/.test(q),+/قرن|سده/.test(q),+/فصل/.test(q),
+      +season.test(w),+season.test(seq[i]),+/قرن|سده/.test(seq[i]),+/عصر|دوران|دوره/.test(seq[i]),
+      +/هجری|میلادی|قمری|شمسی/.test(w),+/(م|مین)$/.test(w),+keys.has(w),+keys.has(next),+keys.has(seq[i-1]),
+      +/^(در|تا|از|به)$/.test(seq[i-1]),+stop.has(next),+/^(است|شد|بود|در|را|به|که)$/.test(next),
+      +/ یا | و /.test(answer),+/[۰-۹0-9]/.test(answer),+seq.slice(i,j).some(t=>keys.has(t))]
+     pool.push({index:id+1,sentence:text,answer,features})
+    }
+   }
+  }
+  return pool
+ }
  function countPool(rows,question){
   const q=passageWords(question).map(t=>t.v)
   const slot=q.findIndex(w=>/^(چندتا|چند|چقدر|تعداد|میزان|زمانی)$/.test(w))
@@ -3746,6 +3773,6 @@ const AzadReader=(()=>{
   })
   return hits.slice(0,3)
  }
- return {nearbyListPool,tailPool,infixPool,actorPool,regionPool,explainPool,variantPool,wholePool,resizePool,enclosedPool,aliasPool,relativePool,lexicalPool,slotPool,cardinalPool,votePool,meansPool,topicPool,supportFeatures,kinSpans,edgePool,leadFeatures,longPool,countPool,recoveryPool,shortPool,listPool,personSpans,locationPool,datePool,glossCandidates,neighborFeatures,phrasePool,roleFeatures,sequenceScores,retrievalFeatures,membership,shortlist,spanContext,coverage,passage,passageFeatures,quantities,handover,focus,ask,dialogue,locate,summarize,compare,pair,unpack,examples:train.length}
+ return {periodPool,nearbyListPool,tailPool,infixPool,actorPool,regionPool,explainPool,variantPool,wholePool,resizePool,enclosedPool,aliasPool,relativePool,lexicalPool,slotPool,cardinalPool,votePool,meansPool,topicPool,supportFeatures,kinSpans,edgePool,leadFeatures,longPool,countPool,recoveryPool,shortPool,listPool,personSpans,locationPool,datePool,glossCandidates,neighborFeatures,phrasePool,roleFeatures,sequenceScores,retrievalFeatures,membership,shortlist,spanContext,coverage,passage,passageFeatures,quantities,handover,focus,ask,dialogue,locate,summarize,compare,pair,unpack,examples:train.length}
 })();
 if(typeof module!=='undefined')module.exports=AzadReader;
