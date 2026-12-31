@@ -1,5 +1,5 @@
 {
-  "version": 105,
+  "version": 106,
   "status": "development",
   "targetExact": 586,
   "history": [
@@ -4382,6 +4382,94 @@
       "decision": "Reject on development. Two additional direct answers, neither exact. Retain v104 predictions, testing only the retained reader on the official set.",
       "testsPassed": 75,
       "cache": "azad-offline-v105"
+    },
+    {
+      "version": 106,
+      "baseCommit": "cf05bcd349671fa88d1d263ff2c0cf3b29ade7b2",
+      "date": "2026-12-31",
+      "dataset": "sajjjadayobi/PersianQA@ba4806eb7894b1e78e214e16e7e717840c129450",
+      "experiment": "Rank sentences by normalized reference inclusion using retrieval signals, ordered word overlap, character trigrams and margins over neighboring and competing sentences. Retry existing direct extractors when score >= 0.4 and lead >= 0.15. Offer missing citations only when score >= 0.6.",
+      "trainingRows": 68050,
+      "devArticles": 121,
+      "sklearn": "1.8.0",
+      "replay": [
+        "node training/pqa-reroute.cjs pqa_train.json spans.txt",
+        "python training/pqa-phrases.py spans.txt > model.json"
+      ],
+      "modelSHA256": "3e804733283895853d263fa2f5410d749eae8da58edebdf2da2403b22348b089",
+      "developmentBaseline": {
+        "n": 1208,
+        "positive": 846,
+        "cited": 390,
+        "exact": 113,
+        "abstain": 361,
+        "attempt": 706,
+        "uncertain": 568,
+        "unanswerableClues": 152,
+        "direct": 137,
+        "falseDirect": 0,
+        "directF1": 0.14673798835428742,
+        "suggestions": 49,
+        "suggestedExact": 2,
+        "suggestedOnMissing": 9,
+        "suggestionF1": 0.017881869427171414
+      },
+      "developmentCandidate": {
+        "n": 1208,
+        "positive": 846,
+        "cited": 392,
+        "exact": 113,
+        "abstain": 361,
+        "attempt": 708,
+        "uncertain": 570,
+        "unanswerableClues": 152,
+        "direct": 137,
+        "falseDirect": 0,
+        "directF1": 0.14673798835428742,
+        "suggestions": 49,
+        "suggestedExact": 2,
+        "suggestedOnMissing": 9,
+        "suggestionF1": 0.017881869427171414
+      },
+      "developmentRetained": {
+        "n": 1208,
+        "positive": 846,
+        "cited": 392,
+        "exact": 113,
+        "abstain": 361,
+        "attempt": 708,
+        "uncertain": 570,
+        "unanswerableClues": 152,
+        "direct": 137,
+        "falseDirect": 0,
+        "directF1": 0.14673798835428742,
+        "suggestions": 49,
+        "suggestedExact": 2,
+        "suggestedOnMissing": 9,
+        "suggestionF1": 0.017881869427171414
+      },
+      "candidateRule": " function rerouteAnswer(rows,question,result){\n  if(result?.suggestion||rows.length>80||question.length>180||/\u0646\u06cc\u0633\u062a|\u0646\u0645\u06cc|\u0646\u0628\u0648\u062f|\u0646\u0634\u062f|\u0628\u0647 \u062c\u0632|\u063a\u06cc\u0631 \u0627\u0632/.test(clean(question)))return result\n  const pool=reroutePool(rows,question)\n  for(const z of pool)z.value=inferScore(rerouteModel,z.features)\n  pool.sort((a,b)=>b.value-a.value)\n  const best=pool[0]\n  if(!best||best.index===result?.index||best.value<.4||best.value-(pool[1]?.value||0)<.15)return result\n  const source={answer:'',sentence:best.sentence,index:best.index,score:best.value}\n  for(const extract of [sequenceAnswer,rankedName,supportedAnswer,slotAnswer,lexicalAnswer,relativeAnswer,aliasAnswer,enclosedAnswer,explainAnswer,regionAnswer,actorAnswer,tailAnswer,seriesAnswer]){\n   const hit=extract(rows,question,source)\n   if(hit?.answer&&hit.index===best.index&&best.sentence.includes(hit.answer))return hit\n  }\n  if(!result?.sentence&&best.value>=.6)return source\n  return result\n }\n",
+      "candidateInsertion": "Define rerouteModel from model.json and insert rule before passage. Before Revise evidence only call rerouteAnswer when !baseline && !short && !result?.answer.",
+      "retained": {
+        "n": 930,
+        "positive": 651,
+        "cited": 410,
+        "exact": 26,
+        "abstain": 276,
+        "attempt": 672,
+        "uncertain": 617,
+        "unanswerableClues": 152,
+        "direct": 45,
+        "falseDirect": 1,
+        "directF1": 0.05306732771300772,
+        "suggestions": 74,
+        "suggestedExact": 18,
+        "suggestedOnMissing": 9,
+        "suggestionF1": 0.04907353697676279
+      },
+      "decision": "Keep for two additional development citations (390 to 392). Stricter 0.5/0.2/0.8 thresholds gave no gain. Direct exact and falseDirect unchanged on development and final evaluation. Final citations 409 to 410.",
+      "testsPassed": 76,
+      "cache": "azad-offline-v106"
     }
   ]
 }
