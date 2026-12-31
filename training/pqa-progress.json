@@ -1,5 +1,5 @@
 {
-  "version": 93,
+  "version": 94,
   "status": "development",
   "targetExact": 586,
   "history": [
@@ -3326,6 +3326,94 @@
       "decision": "Keep the development gain of three exact answers at zero falseDirect. Official exact and falseDirect unchanged. One additional direct answer was not exact, and aggregate direct F1 increased.",
       "testsPassed": 63,
       "cache": "azad-offline-v93"
+    },
+    {
+      "version": 94,
+      "baseCommit": "2402e053088ea5221906766f3596c66f0d63bd5e",
+      "date": "2026-12-31",
+      "dataset": "sajjjadayobi/PersianQA@ba4806eb7894b1e78e214e16e7e717840c129450",
+      "experiment": "Rank list spans in both neighboring sentences, with shared and new question terms, list punctuation and direction. Promote comma lists for explicit enumeration questions at score >= 0.01.",
+      "trainingRows": 29614,
+      "devArticles": 121,
+      "sklearn": "1.8.0",
+      "replay": [
+        "node training/pqa-nearby-list.cjs pqa_train.json spans.txt",
+        "python training/pqa-phrases.py spans.txt > model.json"
+      ],
+      "modelSHA256": "1f3a5bc602d035d111c7acdb350f81e7cd1db2e25a1d6f88263696bef6108a14",
+      "developmentBaseline": {
+        "n": 1208,
+        "positive": 846,
+        "cited": 389,
+        "exact": 104,
+        "abstain": 361,
+        "attempt": 706,
+        "uncertain": 575,
+        "unanswerableClues": 152,
+        "direct": 130,
+        "falseDirect": 0,
+        "directF1": 0.13871631530023693,
+        "suggestions": 50,
+        "suggestedExact": 3,
+        "suggestedOnMissing": 9,
+        "suggestionF1": 0.01906390252409813
+      },
+      "developmentCandidate": {
+        "n": 1208,
+        "positive": 846,
+        "cited": 389,
+        "exact": 105,
+        "abstain": 360,
+        "attempt": 706,
+        "uncertain": 572,
+        "unanswerableClues": 152,
+        "direct": 133,
+        "falseDirect": 1,
+        "directF1": 0.13989834839716364,
+        "suggestions": 50,
+        "suggestedExact": 3,
+        "suggestedOnMissing": 9,
+        "suggestionF1": 0.01906390252409813
+      },
+      "developmentRetained": {
+        "n": 1208,
+        "positive": 846,
+        "cited": 389,
+        "exact": 104,
+        "abstain": 361,
+        "attempt": 706,
+        "uncertain": 575,
+        "unanswerableClues": 152,
+        "direct": 130,
+        "falseDirect": 0,
+        "directF1": 0.13871631530023693,
+        "suggestions": 50,
+        "suggestedExact": 3,
+        "suggestedOnMissing": 9,
+        "suggestionF1": 0.01906390252409813
+      },
+      "candidateRule": " function nearbyListAnswer(rows,question,result){\n  if(!/\u0628\u0628\u0631\u06cc\u062f|\u06a9\u062f\u0627\u0645\u0646\u062f|\u0686\u0647 \u0646\u0627\u0645|\u06a9\u062f\u0627\u0645 \u06a9\u0634\u0648\u0631\u0647\u0627|\u0686\u0647 \u0631\u0634\u062a\u0647|\u0686\u0647 \u0686\u06cc\u0632\u0647\u0627\u06cc\u06cc/.test(question))return result\n  const pool=nearbyListPool(rows,question,result)\n  for(const z of pool)z.value=inferScore(nearbyListModel,z.features)\n  pool.sort((a,b)=>b.value-a.value)\n  const best=pool[0]\n  if(!best||best.value<.01||!best.answer.includes('\u060c'))return result\n  return {...result,index:best.index,sentence:best.sentence,answer:best.answer,suggestion:''}\n }\n",
+      "candidateInsertion": "Define nearbyListModel from model.json and insert rule before passage. For non-baseline non-short passages with result.sentence but no answer call nearbyListAnswer before the Revise evidence only comment. Score articles 780 onward from pqa_train.json.",
+      "retained": {
+        "n": 930,
+        "positive": 651,
+        "cited": 409,
+        "exact": 26,
+        "abstain": 276,
+        "attempt": 671,
+        "uncertain": 616,
+        "unanswerableClues": 152,
+        "direct": 45,
+        "falseDirect": 1,
+        "directF1": 0.05306732771300772,
+        "suggestions": 74,
+        "suggestedExact": 18,
+        "suggestedOnMissing": 9,
+        "suggestionF1": 0.04907353697676279
+      },
+      "decision": "Reject on development: exact rose by one but falseDirect increased from zero to one. Keep v93 predictions and the experimental pool for reproducibility. Only the retained reader was evaluated on the official set.",
+      "testsPassed": 64,
+      "cache": "azad-offline-v94"
     }
   ]
 }

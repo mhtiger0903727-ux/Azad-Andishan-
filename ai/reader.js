@@ -3273,6 +3273,38 @@ const AzadReader=(()=>{
   }
   return pool
  }
+ function nearbyListPool(rows,question,result){
+  const center=rows[result.index-1]
+  if(!center||center.text!==result.sentence||!/نام|کدام|چیست|چیه|چه |چه‌|ببرید|شامل|کدامند|چی هستند|عبارت/.test(question))return []
+  const keys=new Set(passageWords(question).map(t=>t.v).filter(w=>!stop.has(w))),out=[]
+  for(const d of [-1,1]){
+   const index=result.index+d,row=rows[index-1]
+   if(!row||row.seq.length>90||!/[،,]| و /.test(row.text))continue
+   const {seq,tokens,text}=row,n=seq.length
+   const common=seq.filter(w=>keys.has(w)&&center.set.has(w)).length
+   const fresh=seq.filter(w=>keys.has(w)&&!center.set.has(w)).length
+   const starts=[0],ends=[n]
+   for(let i=1;i<n;i++){
+    const gap=text.slice(tokens[i-1].end,tokens[i].start)
+    if(/[:؛]/.test(gap)||keys.has(seq[i-1])||/^(از|شامل|مانند|چون|نظیر|همچون|به|و|عبارتند|ترین)$/.test(seq[i-1]))starts.push(i)
+    if(/[:؛]/.test(gap)||/^(را|می|است|هستند|بودند|بود|میشود|که|استفاده|دارند|قرار|نام|تشکیل|میتوان)$/.test(seq[i]))ends.push(i)
+   }
+   for(const i of starts)for(const j of ends){
+    if(j-i<3||j-i>60)continue
+    const answer=text.slice(tokens[i].start,tokens[j-1].end)
+    const commas=(answer.match(/[،,]/g)||[]).length,joins=(answer.match(/ و /g)||[]).length
+    if(!commas&&!joins)continue
+    const shared=seq.slice(i,j).filter(w=>keys.has(w)).length
+    const features=[...row.x,d,common,fresh,i,n-j,j-i,commas,joins,shared,shared/(j-i),
+     +/ببرید|کدامند/.test(question),+/نام/.test(question),+/ها|های/.test(question),
+     +/^(شامل|مانند|همچون|نظیر|از)$/.test(seq[i-1]),+keys.has(seq[i-1]),+keys.has(seq[j]),
+     +/:/.test(text.slice(0,tokens[i].start)),+answer.includes(' که '),+answer.includes(' را '),
+     +stop.has(seq[i]),+stop.has(seq[j-1]),+answer.includes('«'),+answer.includes('؛')]
+    out.push({answer,features,index,sentence:text})
+   }
+  }
+  return out
+ }
  function countPool(rows,question){
   const q=passageWords(question).map(t=>t.v)
   const slot=q.findIndex(w=>/^(چندتا|چند|چقدر|تعداد|میزان|زمانی)$/.test(w))
@@ -3714,6 +3746,6 @@ const AzadReader=(()=>{
   })
   return hits.slice(0,3)
  }
- return {tailPool,infixPool,actorPool,regionPool,explainPool,variantPool,wholePool,resizePool,enclosedPool,aliasPool,relativePool,lexicalPool,slotPool,cardinalPool,votePool,meansPool,topicPool,supportFeatures,kinSpans,edgePool,leadFeatures,longPool,countPool,recoveryPool,shortPool,listPool,personSpans,locationPool,datePool,glossCandidates,neighborFeatures,phrasePool,roleFeatures,sequenceScores,retrievalFeatures,membership,shortlist,spanContext,coverage,passage,passageFeatures,quantities,handover,focus,ask,dialogue,locate,summarize,compare,pair,unpack,examples:train.length}
+ return {nearbyListPool,tailPool,infixPool,actorPool,regionPool,explainPool,variantPool,wholePool,resizePool,enclosedPool,aliasPool,relativePool,lexicalPool,slotPool,cardinalPool,votePool,meansPool,topicPool,supportFeatures,kinSpans,edgePool,leadFeatures,longPool,countPool,recoveryPool,shortPool,listPool,personSpans,locationPool,datePool,glossCandidates,neighborFeatures,phrasePool,roleFeatures,sequenceScores,retrievalFeatures,membership,shortlist,spanContext,coverage,passage,passageFeatures,quantities,handover,focus,ask,dialogue,locate,summarize,compare,pair,unpack,examples:train.length}
 })();
 if(typeof module!=='undefined')module.exports=AzadReader;
