@@ -3922,6 +3922,34 @@ const AzadReader=(()=>{
   }
   return out
  }
+ function subjectPool(rows,question){
+  const q=passageWords(question).map(t=>t.v)
+  if(!/چیست|چیه|تعریف|معرفی|کیست|چه نوع|چه چیزی|کدام است|به چه|چی هست/.test(question))return []
+  const out=[]
+  for(const {text,seq,tokens,index} of rows.slice(0,4)){
+   const n=seq.length
+   if(n<4||n>85)continue
+   let k=0
+   while(k<Math.min(n-3,6)&&q.includes(seq[k]))k++
+   if(!k)continue
+   const gap=text.slice(tokens[k-1].end,tokens[k].start)
+   const ends=new Set([n])
+   for(let j=k+3;j<n;j++){
+    if(/[،؛:]/.test(text.slice(tokens[j-1].end,tokens[j].start))||/^(که|و|اما|یا)$/.test(seq[j]))ends.add(j)
+   }
+   for(const j of ends)for(const i of [0,k]){
+    const answer=text.slice(tokens[i].start,tokens[j-1].end)
+    out.push({answer,sentence:text,index:index+1,features:[index,n,k,j-k,n-j,q.length,+(i===0),+!!i,answer.length,
+     +/چیه/.test(question),+/چیست/.test(question),+/کیست/.test(question),+/تعریف|معرفی/.test(question),
+     +/[،؛:]/.test(gap),+text.includes('('),+text.includes('«'),+text.includes('‌'),+(/[\u064b-\u065f]/.test(text)),
+     +/^(یک|یکی|نوعی)$/.test(seq[k]),+seq[k].endsWith('ی'),+stop.has(seq[k]),+stop.has(seq[j-1]),
+     +/^(است|هستند|بود|دارد|میشود)$/.test(seq[j-1]),+(seq[j]==='که'),+(seq[j]==='و'),
+     seq.slice(k,j).filter(w=>q.includes(w)).length,seq.slice(k,j).filter(w=>stop.has(w)).length,
+     seq.slice(0,k).join('').length,seq[k].length,seq[j-1].length]})
+   }
+  }
+  return out
+ }
  function countPool(rows,question){
   const q=passageWords(question).map(t=>t.v)
   const slot=q.findIndex(w=>/^(چندتا|چند|چقدر|تعداد|میزان|زمانی)$/.test(w))
@@ -4363,6 +4391,6 @@ const AzadReader=(()=>{
   })
   return hits.slice(0,3)
  }
- return {mentionPool,junctionPool,quantityPool,reroutePool,compactPool,anchorPool,copulaPool,proposalPool,bridgePool,seriesPool,islandPool,groundedPool,orderPool,trimPool,periodPool,nearbyListPool,tailPool,infixPool,actorPool,regionPool,explainPool,variantPool,wholePool,resizePool,enclosedPool,aliasPool,relativePool,lexicalPool,slotPool,cardinalPool,votePool,meansPool,topicPool,supportFeatures,kinSpans,edgePool,leadFeatures,longPool,countPool,recoveryPool,shortPool,listPool,personSpans,locationPool,datePool,glossCandidates,neighborFeatures,phrasePool,roleFeatures,sequenceScores,retrievalFeatures,membership,shortlist,spanContext,coverage,passage,passageFeatures,quantities,handover,focus,ask,dialogue,locate,summarize,compare,pair,unpack,examples:train.length}
+ return {subjectPool,mentionPool,junctionPool,quantityPool,reroutePool,compactPool,anchorPool,copulaPool,proposalPool,bridgePool,seriesPool,islandPool,groundedPool,orderPool,trimPool,periodPool,nearbyListPool,tailPool,infixPool,actorPool,regionPool,explainPool,variantPool,wholePool,resizePool,enclosedPool,aliasPool,relativePool,lexicalPool,slotPool,cardinalPool,votePool,meansPool,topicPool,supportFeatures,kinSpans,edgePool,leadFeatures,longPool,countPool,recoveryPool,shortPool,listPool,personSpans,locationPool,datePool,glossCandidates,neighborFeatures,phrasePool,roleFeatures,sequenceScores,retrievalFeatures,membership,shortlist,spanContext,coverage,passage,passageFeatures,quantities,handover,focus,ask,dialogue,locate,summarize,compare,pair,unpack,examples:train.length}
 })();
 if(typeof module!=='undefined')module.exports=AzadReader;
