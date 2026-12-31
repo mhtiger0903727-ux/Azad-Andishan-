@@ -1,5 +1,5 @@
 {
-  "version": 101,
+  "version": 102,
   "status": "development",
   "targetExact": 586,
   "history": [
@@ -4030,6 +4030,94 @@
       "decision": "No increase in direct responses or development exact. Retain v100 behavior and single-sentence citation path. Only the retained reader was evaluated on the official set.",
       "testsPassed": 71,
       "cache": "azad-offline-v101"
+    },
+    {
+      "version": 102,
+      "baseCommit": "2a96f712fd97966f15bde0dacdaa666ac2b5827d",
+      "date": "2026-12-31",
+      "dataset": "sajjjadayobi/PersianQA@ba4806eb7894b1e78e214e16e7e717840c129450",
+      "experiment": "Train a verifier for baseline suggestions using span boundaries and question overlap outside the answer. Require at least three content words, 75% coverage, a two-word lead over competing sentences, no shared content inside the span and score >= 0.4.",
+      "trainingRows": 578,
+      "devArticles": 121,
+      "sklearn": "1.8.0",
+      "replay": [
+        "node training/pqa-proposal.cjs pqa_train.json spans.txt",
+        "python training/pqa-phrases.py spans.txt > model.json"
+      ],
+      "modelSHA256": "14026e8fe1e474899b9fadb7c58d0f63145837c6bed190337bd4b6fe7067576b",
+      "developmentBaseline": {
+        "n": 1208,
+        "positive": 846,
+        "cited": 389,
+        "exact": 111,
+        "abstain": 361,
+        "attempt": 706,
+        "uncertain": 570,
+        "unanswerableClues": 152,
+        "direct": 135,
+        "falseDirect": 0,
+        "directF1": 0.144373922160434,
+        "suggestions": 50,
+        "suggestedExact": 3,
+        "suggestedOnMissing": 9,
+        "suggestionF1": 0.01906390252409813
+      },
+      "developmentCandidate": {
+        "n": 1208,
+        "positive": 846,
+        "cited": 389,
+        "exact": 112,
+        "abstain": 361,
+        "attempt": 706,
+        "uncertain": 569,
+        "unanswerableClues": 152,
+        "direct": 136,
+        "falseDirect": 0,
+        "directF1": 0.1455559552573607,
+        "suggestions": 49,
+        "suggestedExact": 2,
+        "suggestedOnMissing": 9,
+        "suggestionF1": 0.017881869427171414
+      },
+      "developmentRetained": {
+        "n": 1208,
+        "positive": 846,
+        "cited": 389,
+        "exact": 112,
+        "abstain": 361,
+        "attempt": 706,
+        "uncertain": 569,
+        "unanswerableClues": 152,
+        "direct": 136,
+        "falseDirect": 0,
+        "directF1": 0.1455559552573607,
+        "suggestions": 49,
+        "suggestedExact": 2,
+        "suggestedOnMissing": 9,
+        "suggestionF1": 0.017881869427171414
+      },
+      "candidateRule": " function proposalAnswer(rows,question,result){\n  if(/\u0628\u0647 \u062c\u0632|\u063a\u06cc\u0631 \u0627\u0632|\u0646\u06cc\u0633\u062a|\u0646\u0628\u0648\u062f|\u0646\u0645\u06cc|\u0646\u0634\u062f|\u0646\u062f\u0627\u0631\u062f/.test(clean(question)))return result\n  const [candidate]=proposalPool(rows,question,result)\n  if(!candidate)return result\n  const {features,answer}=candidate\n  const [,total,matched,,lead,shared]=features\n  if(shared||matched<3||matched<.75*total||lead<2)return result\n  if(inferScore(proposalModel,features)<.4)return result\n  return {...result,answer,suggestion:''}\n }\n",
+      "candidateInsertion": "Define proposalModel from model.json and insert rule before passage. Before Revise evidence only call proposalAnswer when !baseline && !short && result?.suggestion && !result.answer.",
+      "retained": {
+        "n": 930,
+        "positive": 651,
+        "cited": 409,
+        "exact": 26,
+        "abstain": 276,
+        "attempt": 671,
+        "uncertain": 616,
+        "unanswerableClues": 152,
+        "direct": 45,
+        "falseDirect": 1,
+        "directF1": 0.05306732771300772,
+        "suggestions": 74,
+        "suggestedExact": 18,
+        "suggestedOnMissing": 9,
+        "suggestionF1": 0.04907353697676279
+      },
+      "decision": "Keep the verifier. On development one additional direct response was exact, falseDirect stayed zero. Official exact and falseDirect were unchanged.",
+      "testsPassed": 72,
+      "cache": "azad-offline-v102"
     }
   ]
 }
