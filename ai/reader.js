@@ -3714,6 +3714,56 @@ const AzadReader=(()=>{
   }
   return pool
  }
+ function compactPool(rows,question){
+  const words=passageWords(question).map(t=>t.v)
+  const k=words.findIndex(w=>/^(چه|کدام|چند|کجا|کی|چیست|چیه|چگونه|چرا|کیست|چطور|چقدر)$/.test(w))
+  if(k<0)return []
+  const fold=s=>s.replace(/[آإأ]/g,'ا').replace(/[ؤ]/g,'و').replace(/ئ/g,'ی')
+  const before=fold(words.slice(0,k).join('')),after=fold(words.slice(k+1).join(''))
+  const grams=s=>new Set(Array.from({length:Math.max(0,s.length-3)},(_,i)=>s.slice(i,i+4)))
+  const keys=new Set([...grams(before),...grams(after)])
+  if(keys.size<3)return []
+  const ranked=rows.map(({seq},id)=>{
+   const s=fold(seq.join(''))
+   const hits=[...keys].filter(w=>s.includes(w)).length
+   return {id,hits,s}
+  }).sort((a,b)=>b.hits-a.hits)
+  const pool=[],query=fold(words.join(''))
+  for(const {id,hits,s} of ranked.slice(0,2)){
+   const {seq,text,tokens}=rows[id],n=seq.length
+   if(hits<3||hits/keys.size<.3||n>95)continue
+   const offsets=[0]
+   for(const w of seq)offsets.push(offsets.at(-1)+w.length)
+   const gap=i=>!i||i===n||/[،؛:,«»()]/.test(text.slice(tokens[i-1].end,tokens[i].start))
+   const marker=w=>/^(است|شد|بود|کرد|شدند|دارد|را|که|میشود|هستند)$/.test(w)
+   const flags=w=>[+words.includes(w),+stop.has(w),+marker(w),+/^\d+$/.test(w)]
+   const left=offsets.map(pos=>{
+    let l=0
+    while(l<pos&&l<before.length&&s[pos-1-l]===before[before.length-1-l])l++
+    return l
+   })
+   const right=offsets.map(pos=>{
+    let r=0
+    while(r<after.length&&s[pos+r]===after[r])r++
+    return r
+   })
+   for(let i=0;i<n;i++)for(let j=i+1;j<=Math.min(i+32,n);j++){
+    if(Math.max(left[i],right[j])<4)continue
+    if(left[i]<4&&!gap(i)&&!stop.has(seq[i-1])&&!marker(seq[i-1]))continue
+    if(right[j]<4&&!gap(j)&&!stop.has(seq[j])&&!marker(seq[j]))continue
+    const segment=s.slice(offsets[i],offsets[j])
+    if(query.includes(segment))continue
+    const answer=text.slice(tokens[i].start,tokens[j-1].end)
+    const features=[hits,keys.size,hits/keys.size,hits-(ranked.find(z=>z.id!==id)?.hits||0),
+     id,n,i,n-j,j-i,left[i],right[j],left[i]+right[j],before.length-left[i],after.length-right[j],
+     +gap(i),+gap(j),+answer.includes('،'),+answer.includes(' و '),+answer.includes('‌'),
+     +/چند|زمان|سال/.test(question),+/کجا|شهر|کشور/.test(question),+/نام|کیست|چه کسی/.test(question),
+     +/چیست|چیه/.test(question),...flags(seq[i-1]),...flags(seq[i]),...flags(seq[j-1]),...flags(seq[j])]
+    pool.push({answer,features,index:id+1,sentence:text})
+   }
+  }
+  return pool
+ }
  function countPool(rows,question){
   const q=passageWords(question).map(t=>t.v)
   const slot=q.findIndex(w=>/^(چندتا|چند|چقدر|تعداد|میزان|زمانی)$/.test(w))
@@ -4155,6 +4205,6 @@ const AzadReader=(()=>{
   })
   return hits.slice(0,3)
  }
- return {anchorPool,copulaPool,proposalPool,bridgePool,seriesPool,islandPool,groundedPool,orderPool,trimPool,periodPool,nearbyListPool,tailPool,infixPool,actorPool,regionPool,explainPool,variantPool,wholePool,resizePool,enclosedPool,aliasPool,relativePool,lexicalPool,slotPool,cardinalPool,votePool,meansPool,topicPool,supportFeatures,kinSpans,edgePool,leadFeatures,longPool,countPool,recoveryPool,shortPool,listPool,personSpans,locationPool,datePool,glossCandidates,neighborFeatures,phrasePool,roleFeatures,sequenceScores,retrievalFeatures,membership,shortlist,spanContext,coverage,passage,passageFeatures,quantities,handover,focus,ask,dialogue,locate,summarize,compare,pair,unpack,examples:train.length}
+ return {compactPool,anchorPool,copulaPool,proposalPool,bridgePool,seriesPool,islandPool,groundedPool,orderPool,trimPool,periodPool,nearbyListPool,tailPool,infixPool,actorPool,regionPool,explainPool,variantPool,wholePool,resizePool,enclosedPool,aliasPool,relativePool,lexicalPool,slotPool,cardinalPool,votePool,meansPool,topicPool,supportFeatures,kinSpans,edgePool,leadFeatures,longPool,countPool,recoveryPool,shortPool,listPool,personSpans,locationPool,datePool,glossCandidates,neighborFeatures,phrasePool,roleFeatures,sequenceScores,retrievalFeatures,membership,shortlist,spanContext,coverage,passage,passageFeatures,quantities,handover,focus,ask,dialogue,locate,summarize,compare,pair,unpack,examples:train.length}
 })();
 if(typeof module!=='undefined')module.exports=AzadReader;

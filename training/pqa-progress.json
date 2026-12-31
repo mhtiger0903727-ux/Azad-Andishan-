@@ -1,5 +1,5 @@
 {
-  "version": 104,
+  "version": 105,
   "status": "development",
   "targetExact": 586,
   "history": [
@@ -4294,6 +4294,94 @@
       "decision": "Reject on development. No exact gain and falseDirect increased from zero to one. Keep v103 response selection and evaluate only the retained reader on the official set.",
       "testsPassed": 74,
       "cache": "azad-offline-v104"
+    },
+    {
+      "version": 105,
+      "baseCommit": "d9a238449f97561e99537f01144c1c4f0787b571",
+      "date": "2026-12-31",
+      "dataset": "sajjjadayobi/PersianQA@ba4806eb7894b1e78e214e16e7e717840c129450",
+      "experiment": "Retrieve two sentences using compact four-character overlap across spacing variants and rank spans by left and right character matches around the interrogative. Preserve original offsets, require matching evidence, score >= 0.25 and a twofold lead.",
+      "trainingRows": 29788,
+      "devArticles": 121,
+      "sklearn": "1.8.0",
+      "replay": [
+        "node training/pqa-compact.cjs pqa_train.json spans.txt",
+        "python training/pqa-phrases.py spans.txt > model.json"
+      ],
+      "modelSHA256": "0472367e791b156b1f8bf17a38d412584a1b00a33db8ad364486436deb61a2b1",
+      "developmentBaseline": {
+        "n": 1208,
+        "positive": 846,
+        "cited": 390,
+        "exact": 113,
+        "abstain": 361,
+        "attempt": 706,
+        "uncertain": 568,
+        "unanswerableClues": 152,
+        "direct": 137,
+        "falseDirect": 0,
+        "directF1": 0.14673798835428742,
+        "suggestions": 49,
+        "suggestedExact": 2,
+        "suggestedOnMissing": 9,
+        "suggestionF1": 0.017881869427171414
+      },
+      "developmentCandidate": {
+        "n": 1208,
+        "positive": 846,
+        "cited": 390,
+        "exact": 113,
+        "abstain": 361,
+        "attempt": 706,
+        "uncertain": 566,
+        "unanswerableClues": 152,
+        "direct": 139,
+        "falseDirect": 0,
+        "directF1": 0.1470757120962665,
+        "suggestions": 48,
+        "suggestedExact": 2,
+        "suggestedOnMissing": 9,
+        "suggestionF1": 0.01754414568519235
+      },
+      "developmentRetained": {
+        "n": 1208,
+        "positive": 846,
+        "cited": 390,
+        "exact": 113,
+        "abstain": 361,
+        "attempt": 706,
+        "uncertain": 568,
+        "unanswerableClues": 152,
+        "direct": 137,
+        "falseDirect": 0,
+        "directF1": 0.14673798835428742,
+        "suggestions": 49,
+        "suggestedExact": 2,
+        "suggestedOnMissing": 9,
+        "suggestionF1": 0.017881869427171414
+      },
+      "candidateRule": " function compactAnswer(rows,question,result){\n  const pool=compactPool(rows,question)\n  for(const z of pool)z.value=inferScore(compactModel,z.features)\n  pool.sort((a,b)=>b.value-a.value)\n  const best=pool[0]\n  if(!best||best.value<.25||best.value<2*(pool[1]?.value||0))return result\n  if(result?.sentence!==best.sentence||result.index!==best.index)return result\n  return {...result,answer:best.answer,suggestion:''}\n }\n",
+      "candidateInsertion": "Define compactModel from model.json and insert rule before passage. Before Revise evidence only call compactAnswer when !baseline && !short && !result?.answer.",
+      "retained": {
+        "n": 930,
+        "positive": 651,
+        "cited": 409,
+        "exact": 26,
+        "abstain": 276,
+        "attempt": 671,
+        "uncertain": 616,
+        "unanswerableClues": 152,
+        "direct": 45,
+        "falseDirect": 1,
+        "directF1": 0.05306732771300772,
+        "suggestions": 74,
+        "suggestedExact": 18,
+        "suggestedOnMissing": 9,
+        "suggestionF1": 0.04907353697676279
+      },
+      "decision": "Reject on development. Two additional direct answers, neither exact. Retain v104 predictions, testing only the retained reader on the official set.",
+      "testsPassed": 75,
+      "cache": "azad-offline-v105"
     }
   ]
 }
