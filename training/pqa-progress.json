@@ -1,5 +1,5 @@
 {
-  "version": 95,
+  "version": 96,
   "status": "development",
   "targetExact": 586,
   "history": [
@@ -3502,6 +3502,94 @@
       "decision": "Reject on development. Two additional direct answers, neither exact. Keep v94 predictions, testing only the retained reader on the official set.",
       "testsPassed": 65,
       "cache": "azad-offline-v95"
+    },
+    {
+      "version": 96,
+      "baseCommit": "c5f3e81838ad30a2d94e30f1cc6e046591e536ed",
+      "date": "2026-12-31",
+      "dataset": "sajjjadayobi/PersianQA@ba4806eb7894b1e78e214e16e7e717840c129450",
+      "experiment": "Train a boundary classifier on annotated spans with both endpoints varied by up to two tokens. No original position indicator. Unrestricted changes fixed five and lost five dev exact answers. Limit expansions to matching subject prefixes on relational definitions, preserving existing tool definitions.",
+      "trainingRows": 71217,
+      "devArticles": 121,
+      "sklearn": "1.8.0",
+      "replay": [
+        "node training/pqa-trim.cjs pqa_train.json spans.txt",
+        "python training/pqa-phrases.py spans.txt > model.json"
+      ],
+      "modelSHA256": "db387134d3e1c0480a61ab5d3a34592a1a88fc63a85aee227c33d86d60198633",
+      "developmentBaseline": {
+        "n": 1208,
+        "positive": 846,
+        "cited": 389,
+        "exact": 104,
+        "abstain": 361,
+        "attempt": 706,
+        "uncertain": 575,
+        "unanswerableClues": 152,
+        "direct": 130,
+        "falseDirect": 0,
+        "directF1": 0.13871631530023693,
+        "suggestions": 50,
+        "suggestedExact": 3,
+        "suggestedOnMissing": 9,
+        "suggestionF1": 0.01906390252409813
+      },
+      "developmentCandidate": {
+        "n": 1208,
+        "positive": 846,
+        "cited": 389,
+        "exact": 107,
+        "abstain": 361,
+        "attempt": 706,
+        "uncertain": 575,
+        "unanswerableClues": 152,
+        "direct": 130,
+        "falseDirect": 0,
+        "directF1": 0.13885776770810931,
+        "suggestions": 50,
+        "suggestedExact": 3,
+        "suggestedOnMissing": 9,
+        "suggestionF1": 0.01906390252409813
+      },
+      "developmentRetained": {
+        "n": 1208,
+        "positive": 846,
+        "cited": 389,
+        "exact": 107,
+        "abstain": 361,
+        "attempt": 706,
+        "uncertain": 575,
+        "unanswerableClues": 152,
+        "direct": 130,
+        "falseDirect": 0,
+        "directF1": 0.13885776770810931,
+        "suggestions": 50,
+        "suggestedExact": 3,
+        "suggestedOnMissing": 9,
+        "suggestionF1": 0.01906390252409813
+      },
+      "candidateRule": " function trimAnswer(rows,question,result){\n  const pool=trimPool(rows,question,result)\n  for(const z of pool)z.value=inferScore(trimModel,z.features)\n  pool.sort((a,b)=>b.value-a.value)\n  const best=pool[0],current=pool.find(z=>z.answer===result.answer)\n  if(!best||!current||best===current||best.value<.35||best.value<2*current.value)return result\n  if(!/\u0686\u06cc\u0633\u062a|\u0686\u06cc\u0647|\u0686\u06cc \u0647\u0633\u062a|\u062a\u0639\u0631\u06cc\u0641/.test(question)||!/^(\u0646\u0648\u0639\u06cc|\u0628\u062e\u0634\u06cc|\u0645\u062d\u0635\u0648\u0644\u06cc|\u06af\u0648\u0646\u0647\u200c\u0627\u06cc|\u06af\u0631\u0648\u0647\u06cc|\u0645\u062c\u0645\u0648\u0639\u0647\u200c\u0627\u06cc|\u0634\u0627\u062e\u0647\u200c\u0627\u06cc) /.test(result.answer))return result\n  if(!result.sentence.startsWith(best.answer)||!best.answer.endsWith(\" \"+result.answer))return result\n  const subject=clean(best.answer.slice(0,-result.answer.length).trim())\n  if(!clean(question).startsWith(subject+\" \"))return result\n  return {...result,answer:best.answer}\n }\n",
+      "candidateInsertion": "Define trimModel from model.json and insert rule before passage. Before Revise evidence only call trimAnswer when !baseline && !short && result?.sentence && result.answer. Use base commit predictions for development comparisons.",
+      "retained": {
+        "n": 930,
+        "positive": 651,
+        "cited": 409,
+        "exact": 26,
+        "abstain": 276,
+        "attempt": 671,
+        "uncertain": 616,
+        "unanswerableClues": 152,
+        "direct": 45,
+        "falseDirect": 1,
+        "directF1": 0.05306732771300772,
+        "suggestions": 74,
+        "suggestedExact": 18,
+        "suggestedOnMissing": 9,
+        "suggestionF1": 0.04907353697676279
+      },
+      "decision": "Keep the restricted rule. Three changed development answers became exact, none lost. Official exact and falseDirect unchanged.",
+      "testsPassed": 66,
+      "cache": "azad-offline-v96"
     }
   ]
 }
