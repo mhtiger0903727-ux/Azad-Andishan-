@@ -1,5 +1,5 @@
 {
-  "version": 97,
+  "version": 98,
   "status": "development",
   "targetExact": 586,
   "history": [
@@ -3678,6 +3678,94 @@
       "decision": "Keep the birth-order rule: two exact gains from three additional development responses and no falseDirect increase. Official exact and falseDirect unchanged.",
       "testsPassed": 67,
       "cache": "azad-offline-v97"
+    },
+    {
+      "version": 98,
+      "baseCommit": "2fac80fa263ce1cf4e13f1497cfb185a9f485235",
+      "date": "2026-12-31",
+      "dataset": "sajjjadayobi/PersianQA@ba4806eb7894b1e78e214e16e7e717840c129450",
+      "experiment": "Rerank the top 15 candidates of each of three rankers using context outside each span, competing sentence overlap, and votes for longer or shorter variants. Require probability >= 0.5 and twice the runner-up score.",
+      "trainingRows": 167518,
+      "devArticles": 121,
+      "sklearn": "1.8.0",
+      "replay": [
+        "node training/pqa-grounded.cjs pqa_train.json spans.txt",
+        "python training/pqa-phrases.py spans.txt > model.json"
+      ],
+      "modelSHA256": "b23aadce7d1dc9c6cf67d7d97f407a713151cb7b822395d2b67a5f7b8a68e8ef",
+      "developmentBaseline": {
+        "n": 1208,
+        "positive": 846,
+        "cited": 389,
+        "exact": 109,
+        "abstain": 361,
+        "attempt": 706,
+        "uncertain": 572,
+        "unanswerableClues": 152,
+        "direct": 133,
+        "falseDirect": 0,
+        "directF1": 0.14200985596658056,
+        "suggestions": 50,
+        "suggestedExact": 3,
+        "suggestedOnMissing": 9,
+        "suggestionF1": 0.01906390252409813
+      },
+      "developmentCandidate": {
+        "n": 1208,
+        "positive": 846,
+        "cited": 389,
+        "exact": 109,
+        "abstain": 360,
+        "attempt": 706,
+        "uncertain": 565,
+        "unanswerableClues": 152,
+        "direct": 140,
+        "falseDirect": 1,
+        "directF1": 0.14405871333458686,
+        "suggestions": 47,
+        "suggestedExact": 3,
+        "suggestedOnMissing": 8,
+        "suggestionF1": 0.018168422905214254
+      },
+      "developmentRetained": {
+        "n": 1208,
+        "positive": 846,
+        "cited": 389,
+        "exact": 109,
+        "abstain": 361,
+        "attempt": 706,
+        "uncertain": 572,
+        "unanswerableClues": 152,
+        "direct": 133,
+        "falseDirect": 0,
+        "directF1": 0.14200985596658056,
+        "suggestions": 50,
+        "suggestedExact": 3,
+        "suggestedOnMissing": 9,
+        "suggestionF1": 0.01906390252409813
+      },
+      "candidateRule": " function groundedAnswer(rows,question,result){\n  const pool=groundedPool(rows,question,result)\n  for(const z of pool)z.value=inferScore(groundedModel,z.features)\n  pool.sort((a,b)=>b.value-a.value)\n  const best=pool[0]\n  if(!best||best.value<.5||best.value<2*(pool[1]?.value||0))return result\n  return {...result,answer:best.answer,suggestion:''}\n }\n",
+      "candidateInsertion": "Define groundedModel from model.json and insert rule before passage. Before Revise evidence only call groundedAnswer when !baseline && !short && result?.sentence && !result.answer.",
+      "retained": {
+        "n": 930,
+        "positive": 651,
+        "cited": 409,
+        "exact": 26,
+        "abstain": 276,
+        "attempt": 671,
+        "uncertain": 616,
+        "unanswerableClues": 152,
+        "direct": 45,
+        "falseDirect": 1,
+        "directF1": 0.05306732771300772,
+        "suggestions": 74,
+        "suggestedExact": 18,
+        "suggestedOnMissing": 9,
+        "suggestionF1": 0.04907353697676279
+      },
+      "decision": "Reject on development. Seven more direct answers, zero exact gains and one new falseDirect. Retain v97 predictions and evaluate only the retained reader on the official set.",
+      "testsPassed": 68,
+      "cache": "azad-offline-v98"
     }
   ]
 }
