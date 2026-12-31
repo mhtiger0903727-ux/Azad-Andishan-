@@ -3886,6 +3886,42 @@ const AzadReader=(()=>{
   }
   return out
  }
+ function mentionPool(rows,question){
+  const q=clean(question)
+  if(!/چه کسی|چه کسانی|چه شخصی|کیست|کی بود|کیه|توسط کی|چه فردی|نام چه|کدام شخص|نام او|نامش|نام اولین|چه نام|نام دارد|نام داشت|نام برده/.test(q))return []
+  const keys=new Set(passageWords(question).map(t=>t.v).filter(w=>w.length>1&&!stop.has(w)))
+  const role=w=>/^(توسط|فرمان|دست|نام|دکتر|استاد|آقای|خانم|پروفسور|مهندس|پادشاه|شاه|همسر|برادر|پدر|مادر|مربی|فرزند|رهبر|جانشین|بنیانگذار)$/.test(w)
+  const limit=w=>!w||stop.has(w)||/^(از|در|تا|با|به|را|که|یا|توسط|این|او|آن|وی|و|بر|سال|است|شد|بود|کرد|شدند|آمد|دارد|کرده|داد|بوده|داشت|کردند|گرفت|میشود)$/.test(w)||/\d/.test(w)
+  const ranked=reroutePool(rows,question)
+  for(const z of ranked)z.score=inferScore(rerouteModel,z.features)
+  ranked.sort((a,b)=>b.score-a.score)
+  const out=[],memo=new Map()
+  function count(s){
+   if(!memo.has(s))memo.set(s,rows.filter(r=>(' '+r.seq.join(' ')+' ').includes(' '+s+' ')).length)
+   return memo.get(s)
+  }
+  for(const {sentence,index,score} of ranked.slice(0,3)){
+   const {tokens,seq}=rows[index-1],n=seq.length
+   if(n>95)continue
+   const gap=i=>!i||i===n||/[،؛:,()«»]/.test(sentence.slice(tokens[i-1].end,tokens[i].start))
+   const hits=(i,j)=>seq.slice(Math.max(0,i),j).filter(w=>keys.has(w)).length
+   for(let i=0;i<n;i++){
+    if(limit(seq[i])||keys.has(seq[i]))continue
+    for(let j=i;j<Math.min(n,i+5);j++){
+     if(limit(seq[j])||keys.has(seq[j])||j>i&&gap(j))break
+     const span=seq.slice(i,j+1).join(' '),c=count(span)
+     const left=seq[i-1],right=seq[j+1]
+     const answer=sentence.slice(tokens[i].start,tokens[j].end)
+     out.push({answer,sentence,index,features:[index,score,ranked[0].score-score,keys.size,hits(0,n),hits(i-5,i),hits(j+1,j+6),
+      i,n-j-1,j-i,answer.length,+gap(i),+gap(j+1),+limit(left),+limit(right),+role(left),+role(seq[i]),+role(right),
+      +keys.has(left),+keys.has(right),+(right==='را'),+(left==='توسط'),+/توسط/.test(q),+/کیست/.test(q),+/نام/.test(q),
+      c,count(seq[i]),count(seq[j]),left?count(left+' '+span):0,right?count(span+' '+right):0,
+      +rows[0].seq.join(' ').startsWith(span+' '),+rows[0].set.has(seq[j]),+!!rows[index-2]?.set.has(seq[j]),+!!rows[index]?.set.has(seq[j])]})
+    }
+   }
+  }
+  return out
+ }
  function countPool(rows,question){
   const q=passageWords(question).map(t=>t.v)
   const slot=q.findIndex(w=>/^(چندتا|چند|چقدر|تعداد|میزان|زمانی)$/.test(w))
@@ -4327,6 +4363,6 @@ const AzadReader=(()=>{
   })
   return hits.slice(0,3)
  }
- return {junctionPool,quantityPool,reroutePool,compactPool,anchorPool,copulaPool,proposalPool,bridgePool,seriesPool,islandPool,groundedPool,orderPool,trimPool,periodPool,nearbyListPool,tailPool,infixPool,actorPool,regionPool,explainPool,variantPool,wholePool,resizePool,enclosedPool,aliasPool,relativePool,lexicalPool,slotPool,cardinalPool,votePool,meansPool,topicPool,supportFeatures,kinSpans,edgePool,leadFeatures,longPool,countPool,recoveryPool,shortPool,listPool,personSpans,locationPool,datePool,glossCandidates,neighborFeatures,phrasePool,roleFeatures,sequenceScores,retrievalFeatures,membership,shortlist,spanContext,coverage,passage,passageFeatures,quantities,handover,focus,ask,dialogue,locate,summarize,compare,pair,unpack,examples:train.length}
+ return {mentionPool,junctionPool,quantityPool,reroutePool,compactPool,anchorPool,copulaPool,proposalPool,bridgePool,seriesPool,islandPool,groundedPool,orderPool,trimPool,periodPool,nearbyListPool,tailPool,infixPool,actorPool,regionPool,explainPool,variantPool,wholePool,resizePool,enclosedPool,aliasPool,relativePool,lexicalPool,slotPool,cardinalPool,votePool,meansPool,topicPool,supportFeatures,kinSpans,edgePool,leadFeatures,longPool,countPool,recoveryPool,shortPool,listPool,personSpans,locationPool,datePool,glossCandidates,neighborFeatures,phrasePool,roleFeatures,sequenceScores,retrievalFeatures,membership,shortlist,spanContext,coverage,passage,passageFeatures,quantities,handover,focus,ask,dialogue,locate,summarize,compare,pair,unpack,examples:train.length}
 })();
 if(typeof module!=='undefined')module.exports=AzadReader;
