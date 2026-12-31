@@ -1,5 +1,5 @@
 {
-  "version": 99,
+  "version": 100,
   "status": "development",
   "targetExact": 586,
   "history": [
@@ -3854,6 +3854,94 @@
       "decision": "Reject on development. Three additional direct responses with zero exact gains and one new falseDirect. Keep v98 behavior and evaluate only the retained reader on the official set.",
       "testsPassed": 69,
       "cache": "azad-offline-v99"
+    },
+    {
+      "version": 100,
+      "baseCommit": "f304b255a52e32bbb50fa5d4551fb69a2ea6eb77",
+      "date": "2026-12-31",
+      "dataset": "sajjjadayobi/PersianQA@ba4806eb7894b1e78e214e16e7e717840c129450",
+      "experiment": "Rank long comma-separated spans across sentences using segment length, repeated heads, clause boundaries and query stems. For explicit enumeration questions require score >= 0.12, a twofold lead and agreement with the existing evidence.",
+      "trainingRows": 137504,
+      "devArticles": 121,
+      "sklearn": "1.8.0",
+      "replay": [
+        "node training/pqa-series.cjs pqa_train.json spans.txt",
+        "python training/pqa-phrases.py spans.txt > model.json"
+      ],
+      "modelSHA256": "f2c3a9202caec9dc41dc204576b410918bb932f0fb0e3c5f16a65732a4b4a0c2",
+      "developmentBaseline": {
+        "n": 1208,
+        "positive": 846,
+        "cited": 389,
+        "exact": 109,
+        "abstain": 361,
+        "attempt": 706,
+        "uncertain": 572,
+        "unanswerableClues": 152,
+        "direct": 133,
+        "falseDirect": 0,
+        "directF1": 0.14200985596658056,
+        "suggestions": 50,
+        "suggestedExact": 3,
+        "suggestedOnMissing": 9,
+        "suggestionF1": 0.01906390252409813
+      },
+      "developmentCandidate": {
+        "n": 1208,
+        "positive": 846,
+        "cited": 389,
+        "exact": 111,
+        "abstain": 361,
+        "attempt": 706,
+        "uncertain": 570,
+        "unanswerableClues": 152,
+        "direct": 135,
+        "falseDirect": 0,
+        "directF1": 0.144373922160434,
+        "suggestions": 50,
+        "suggestedExact": 3,
+        "suggestedOnMissing": 9,
+        "suggestionF1": 0.01906390252409813
+      },
+      "developmentRetained": {
+        "n": 1208,
+        "positive": 846,
+        "cited": 389,
+        "exact": 111,
+        "abstain": 361,
+        "attempt": 706,
+        "uncertain": 570,
+        "unanswerableClues": 152,
+        "direct": 135,
+        "falseDirect": 0,
+        "directF1": 0.144373922160434,
+        "suggestions": 50,
+        "suggestedExact": 3,
+        "suggestedOnMissing": 9,
+        "suggestionF1": 0.01906390252409813
+      },
+      "candidateRule": " function seriesAnswer(rows,question,result){\n  if(!result?.sentence||!/\u0628\u0628\u0631\u06cc\u062f|\u06a9\u062f\u0627\u0645|\u06a9\u062f\u0648\u0645|\u0686\u0647 \u0645\u0648\u0627\u0631\u062f|\u0686\u0647 \u0686\u06cc\u0632\u0647\u0627\u06cc\u06cc|\u0645\u062b\u0627\u0644|\u0646\u0645\u0648\u0646\u0647/.test(question))return result\n  if(/\u0646\u06cc\u0633\u062a|\u0646\u0645\u06cc|\u0646\u0628\u0648\u062f|\u0646\u0634\u062f|\u0628\u0647 \u062c\u0632|\u063a\u06cc\u0631 \u0627\u0632/.test(clean(question)))return result\n  const pool=seriesPool(rows,question)\n  for(const z of pool)z.value=inferScore(seriesModel,z.features)\n  pool.sort((a,b)=>b.value-a.value)\n  const best=pool[0]\n  if(!best||best.value<.12||best.value<2*(pool[1]?.value||0))return result\n  if(best.index!==result.index||best.sentence!==result.sentence)return result\n  return {...result,answer:best.answer,suggestion:''}\n }\n",
+      "candidateInsertion": "Define seriesModel from model.json and insert rule before passage. Before Revise evidence only call seriesAnswer when !baseline && !short && !result?.answer.",
+      "retained": {
+        "n": 930,
+        "positive": 651,
+        "cited": 409,
+        "exact": 26,
+        "abstain": 276,
+        "attempt": 671,
+        "uncertain": 616,
+        "unanswerableClues": 152,
+        "direct": 45,
+        "falseDirect": 1,
+        "directF1": 0.05306732771300772,
+        "suggestions": 74,
+        "suggestedExact": 18,
+        "suggestedOnMissing": 9,
+        "suggestionF1": 0.04907353697676279
+      },
+      "decision": "Keep the list extractor. Development gained two exact answers with zero falseDirect. No change in official exact or falseDirect.",
+      "testsPassed": 70,
+      "cache": "azad-offline-v100"
     }
   ]
 }
