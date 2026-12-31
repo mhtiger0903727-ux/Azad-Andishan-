@@ -3662,6 +3662,58 @@ const AzadReader=(()=>{
   }
   return out
  }
+ function anchorPool(rows,question){
+  const q=passageWords(question).map(t=>t.v),keys=new Set(q)
+  if(q.length<3||q.length>45)return []
+  const starts=new Map()
+  for(let k=0;k<q.length-1;k++){
+   const pair=q[k]+' '+q[k+1]
+   if(!starts.has(pair))starts.set(pair,[])
+   starts.get(pair).push(k)
+  }
+  const matches=new Map()
+  for(const [id,{seq}] of rows.entries()){
+   for(let p=0;p<seq.length-1;p++){
+    for(const k of starts.get(seq[p]+' '+seq[p+1])||[]){
+     for(let len=2;len<=Math.min(8,seq.length-p,q.length-k);len++){
+      if(seq[p+len-1]!==q[k+len-1])break
+      const key=k*10+len
+      matches.set(key,matches.has(key)?null:{id,p,k,len})
+     }
+    }
+   }
+  }
+  const anchors=[...matches.values()].filter(Boolean).sort((a,b)=>b.len-a.len)
+  const pool=[],seen=new Set()
+  for(const {id,p,k,len} of anchors.slice(0,6)){
+   if(len<anchors[0].len)break
+   const {seq,text,tokens}=rows[id],n=seq.length
+   if(n>100)continue
+   const flags=w=>[+keys.has(w),+stop.has(w),+/^(است|شد|بود|کرد|شدند|دارد|را|که|میشود)$/.test(w),
+    +/^(در|به|از|با|تا|برای|توسط)$/.test(w),+/^\d+$/.test(w)]
+   const ask=w=>+/^(چه|چی|چند|کدام|کجا|چیست|چیه|کیست|کی|چگونه|چرا)$/.test(w)
+   const gap=i=>!i||i===n||/[،؛:,«»()]/.test(text.slice(tokens[i-1].end,tokens[i].start))
+   for(const direction of [-1,1])for(let skip=0;skip<=2;skip++){
+    for(let size=1;size<=35;size++){
+     const i=direction===1?p+len+skip:p-skip-size,j=i+size
+     if(i<0||j>n)break
+     if(size>7&&!gap(direction===1?j:i)&&!keys.has(direction===1?seq[j]:seq[i-1]))continue
+     const key=id+':'+i+':'+j
+     if(seen.has(key))continue
+     seen.add(key)
+     const answer=text.slice(tokens[i].start,tokens[j-1].end)
+     if(clean(question).includes(clean(answer)))continue
+     const shared=seq.slice(i,j).filter(w=>keys.has(w)).length
+     const features=[id,n,i,n-j,len,len/q.length,k,q.length-k-len,direction,skip,size,shared,
+      +gap(i),+gap(j),ask(q[k-1]),ask(q[k+len]),+answer.includes('،'),+answer.includes(' و '),
+      +/چند|زمان|سال/.test(question),+/کجا|شهر|کشور/.test(question),+/نام|کیست|چه کسی/.test(question),
+      +/چیست|چیه/.test(question),...flags(seq[i-1]),...flags(seq[i]),...flags(seq[j-1]),...flags(seq[j])]
+     pool.push({answer,features,index:id+1,sentence:text})
+    }
+   }
+  }
+  return pool
+ }
  function countPool(rows,question){
   const q=passageWords(question).map(t=>t.v)
   const slot=q.findIndex(w=>/^(چندتا|چند|چقدر|تعداد|میزان|زمانی)$/.test(w))
@@ -4103,6 +4155,6 @@ const AzadReader=(()=>{
   })
   return hits.slice(0,3)
  }
- return {copulaPool,proposalPool,bridgePool,seriesPool,islandPool,groundedPool,orderPool,trimPool,periodPool,nearbyListPool,tailPool,infixPool,actorPool,regionPool,explainPool,variantPool,wholePool,resizePool,enclosedPool,aliasPool,relativePool,lexicalPool,slotPool,cardinalPool,votePool,meansPool,topicPool,supportFeatures,kinSpans,edgePool,leadFeatures,longPool,countPool,recoveryPool,shortPool,listPool,personSpans,locationPool,datePool,glossCandidates,neighborFeatures,phrasePool,roleFeatures,sequenceScores,retrievalFeatures,membership,shortlist,spanContext,coverage,passage,passageFeatures,quantities,handover,focus,ask,dialogue,locate,summarize,compare,pair,unpack,examples:train.length}
+ return {anchorPool,copulaPool,proposalPool,bridgePool,seriesPool,islandPool,groundedPool,orderPool,trimPool,periodPool,nearbyListPool,tailPool,infixPool,actorPool,regionPool,explainPool,variantPool,wholePool,resizePool,enclosedPool,aliasPool,relativePool,lexicalPool,slotPool,cardinalPool,votePool,meansPool,topicPool,supportFeatures,kinSpans,edgePool,leadFeatures,longPool,countPool,recoveryPool,shortPool,listPool,personSpans,locationPool,datePool,glossCandidates,neighborFeatures,phrasePool,roleFeatures,sequenceScores,retrievalFeatures,membership,shortlist,spanContext,coverage,passage,passageFeatures,quantities,handover,focus,ask,dialogue,locate,summarize,compare,pair,unpack,examples:train.length}
 })();
 if(typeof module!=='undefined')module.exports=AzadReader;

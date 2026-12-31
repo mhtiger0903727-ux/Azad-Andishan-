@@ -1,5 +1,5 @@
 {
-  "version": 103,
+  "version": 104,
   "status": "development",
   "targetExact": 586,
   "history": [
@@ -4206,6 +4206,94 @@
       "decision": "Keep the guarded extraction. Development gained one exact answer and one correct citation without a falseDirect increase. Official exact and falseDirect unchanged.",
       "testsPassed": 73,
       "cache": "azad-offline-v103"
+    },
+    {
+      "version": 104,
+      "baseCommit": "941fe11395133266710e337eb2138b3dc1d32edb",
+      "date": "2026-12-31",
+      "dataset": "sajjjadayobi/PersianQA@ba4806eb7894b1e78e214e16e7e717840c129450",
+      "experiment": "Rank spans before and after the longest unique contiguous question match of up to eight words. Require a match of at least three tokens, agreement with selected evidence, score >= 0.1 and twice the runner-up score.",
+      "trainingRows": 123285,
+      "devArticles": 121,
+      "sklearn": "1.8.0",
+      "replay": [
+        "node training/pqa-anchor.cjs pqa_train.json spans.txt",
+        "python training/pqa-phrases.py spans.txt > model.json"
+      ],
+      "modelSHA256": "cf909712c2ae3909aa78ff7dd07bcc6fc88f97b487f969fc9a22fe14cad6b1af",
+      "developmentBaseline": {
+        "n": 1208,
+        "positive": 846,
+        "cited": 390,
+        "exact": 113,
+        "abstain": 361,
+        "attempt": 706,
+        "uncertain": 568,
+        "unanswerableClues": 152,
+        "direct": 137,
+        "falseDirect": 0,
+        "directF1": 0.14673798835428742,
+        "suggestions": 49,
+        "suggestedExact": 2,
+        "suggestedOnMissing": 9,
+        "suggestionF1": 0.017881869427171414
+      },
+      "developmentCandidate": {
+        "n": 1208,
+        "positive": 846,
+        "cited": 390,
+        "exact": 113,
+        "abstain": 360,
+        "attempt": 706,
+        "uncertain": 567,
+        "unanswerableClues": 152,
+        "direct": 138,
+        "falseDirect": 1,
+        "directF1": 0.14673798835428742,
+        "suggestions": 49,
+        "suggestedExact": 2,
+        "suggestedOnMissing": 9,
+        "suggestionF1": 0.017881869427171414
+      },
+      "developmentRetained": {
+        "n": 1208,
+        "positive": 846,
+        "cited": 390,
+        "exact": 113,
+        "abstain": 361,
+        "attempt": 706,
+        "uncertain": 568,
+        "unanswerableClues": 152,
+        "direct": 137,
+        "falseDirect": 0,
+        "directF1": 0.14673798835428742,
+        "suggestions": 49,
+        "suggestedExact": 2,
+        "suggestedOnMissing": 9,
+        "suggestionF1": 0.017881869427171414
+      },
+      "candidateRule": " function anchorAnswer(rows,question,result){\n  const pool=anchorPool(rows,question)\n  for(const z of pool)z.value=inferScore(anchorModel,z.features)\n  pool.sort((a,b)=>b.value-a.value)\n  const best=pool[0]\n  if(!best||best.features[4]<3||best.value<.1||best.value<2*(pool[1]?.value||0))return result\n  if(result?.sentence!==best.sentence||result.index!==best.index)return result\n  return {...result,answer:best.answer,suggestion:''}\n }\n",
+      "candidateInsertion": "Define anchorModel from model.json and insert rule before passage. Before Revise evidence only call anchorAnswer when !baseline && !short && !result?.answer.",
+      "retained": {
+        "n": 930,
+        "positive": 651,
+        "cited": 409,
+        "exact": 26,
+        "abstain": 276,
+        "attempt": 671,
+        "uncertain": 616,
+        "unanswerableClues": 152,
+        "direct": 45,
+        "falseDirect": 1,
+        "directF1": 0.05306732771300772,
+        "suggestions": 74,
+        "suggestedExact": 18,
+        "suggestedOnMissing": 9,
+        "suggestionF1": 0.04907353697676279
+      },
+      "decision": "Reject on development. No exact gain and falseDirect increased from zero to one. Keep v103 response selection and evaluate only the retained reader on the official set.",
+      "testsPassed": 74,
+      "cache": "azad-offline-v104"
     }
   ]
 }
