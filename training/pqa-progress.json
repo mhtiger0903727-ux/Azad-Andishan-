@@ -1,5 +1,5 @@
 {
-  "version": 102,
+  "version": 103,
   "status": "development",
   "targetExact": 586,
   "history": [
@@ -4118,6 +4118,94 @@
       "decision": "Keep the verifier. On development one additional direct response was exact, falseDirect stayed zero. Official exact and falseDirect were unchanged.",
       "testsPassed": 72,
       "cache": "azad-offline-v102"
+    },
+    {
+      "version": 103,
+      "baseCommit": "69b7a0bd3b7d9179b21717ea7d047b371f9d4032",
+      "date": "2026-12-31",
+      "dataset": "sajjjadayobi/PersianQA@ba4806eb7894b1e78e214e16e7e717840c129450",
+      "experiment": "Rank boundaries immediately before a ZWNJ-attached Persian copula. Training only: include separate copulas as augmentation (4 to 322 positive candidates). Restrict promotion to short comma-delimited nominal answers with two preceding lexical matches and score >= 0.003.",
+      "trainingRows": 235249,
+      "devArticles": 121,
+      "sklearn": "1.8.0",
+      "replay": [
+        "node training/pqa-copula.cjs pqa_train.json spans.txt",
+        "python training/pqa-phrases.py spans.txt > model.json"
+      ],
+      "modelSHA256": "40636b5b613287a80e6180dad2c58db08b714e72315be82281b449e4eb1fe7ae",
+      "developmentBaseline": {
+        "n": 1208,
+        "positive": 846,
+        "cited": 389,
+        "exact": 112,
+        "abstain": 361,
+        "attempt": 706,
+        "uncertain": 569,
+        "unanswerableClues": 152,
+        "direct": 136,
+        "falseDirect": 0,
+        "directF1": 0.1455559552573607,
+        "suggestions": 49,
+        "suggestedExact": 2,
+        "suggestedOnMissing": 9,
+        "suggestionF1": 0.017881869427171414
+      },
+      "developmentCandidate": {
+        "n": 1208,
+        "positive": 846,
+        "cited": 390,
+        "exact": 113,
+        "abstain": 361,
+        "attempt": 706,
+        "uncertain": 568,
+        "unanswerableClues": 152,
+        "direct": 137,
+        "falseDirect": 0,
+        "directF1": 0.14673798835428742,
+        "suggestions": 49,
+        "suggestedExact": 2,
+        "suggestedOnMissing": 9,
+        "suggestionF1": 0.017881869427171414
+      },
+      "developmentRetained": {
+        "n": 1208,
+        "positive": 846,
+        "cited": 390,
+        "exact": 113,
+        "abstain": 361,
+        "attempt": 706,
+        "uncertain": 568,
+        "unanswerableClues": 152,
+        "direct": 137,
+        "falseDirect": 0,
+        "directF1": 0.14673798835428742,
+        "suggestions": 49,
+        "suggestedExact": 2,
+        "suggestedOnMissing": 9,
+        "suggestionF1": 0.017881869427171414
+      },
+      "candidateRule": " function copulaAnswer(rows,question,result){\n  if(!/\u0686\u06cc\u0633\u062a|\u0686\u06cc\u0647/.test(question)||/\u0646\u06cc\u0633\u062a|\u0646\u0645\u06cc|\u0646\u0628\u0648\u062f|\u0646\u0634\u062f|\u0628\u0647 \u062c\u0632/.test(clean(question)))return result\n  const pool=copulaPool(rows,question)\n  for(const z of pool)z.value=inferScore(copulaModel,z.features)\n  pool.sort((a,b)=>b.value-a.value)\n  const best=pool[0]\n  if(!best||best.value<.003||best.features[6]<2||best.features[7]>0)return result\n  const {answer,sentence,index}=best\n  if(!sentence.includes('\u060c '+answer+'\u200c\u0627\u0633\u062a')||answer.split(/\\s+/).length>5)return result\n  if(/\u0634\u062f\u0647|\u0628\u0648\u062f\u0647|\u06a9\u0631\u062f\u0647|\u062f\u0627\u0634\u062a\u0647|\u0646\u06cc\u0633\u062a|\u0646\u0628\u0648\u062f|\u0634\u0627\u06cc\u062f|\u0627\u062d\u062a\u0645\u0627\u0644/.test(clean(sentence)))return result\n  return {answer,sentence,index,suggestion:''}\n }\n",
+      "candidateInsertion": "Define copulaModel from model.json and insert rule before passage. Before Revise evidence only call copulaAnswer when !baseline && !short && !result?.answer.",
+      "retained": {
+        "n": 930,
+        "positive": 651,
+        "cited": 409,
+        "exact": 26,
+        "abstain": 276,
+        "attempt": 671,
+        "uncertain": 616,
+        "unanswerableClues": 152,
+        "direct": 45,
+        "falseDirect": 1,
+        "directF1": 0.05306732771300772,
+        "suggestions": 74,
+        "suggestedExact": 18,
+        "suggestedOnMissing": 9,
+        "suggestionF1": 0.04907353697676279
+      },
+      "decision": "Keep the guarded extraction. Development gained one exact answer and one correct citation without a falseDirect increase. Official exact and falseDirect unchanged.",
+      "testsPassed": 73,
+      "cache": "azad-offline-v103"
     }
   ]
 }
