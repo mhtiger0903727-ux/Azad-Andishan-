@@ -1,5 +1,5 @@
 {
-  "version": 89,
+  "version": 90,
   "status": "development",
   "targetExact": 586,
   "history": [
@@ -2980,6 +2980,92 @@
       "decision": "Keep the cause extractor. Development gained two exact answers with no new false direct answers. Final evaluation gained one exact answer with falseDirect unchanged.",
       "testsPassed": 59,
       "cache": "azad-offline-v89"
+    },
+    {
+      "version": 90,
+      "baseCommit": "98ffc98822723c8ff243c7b77649a3d091f295aa",
+      "date": "2026-12-31",
+      "dataset": "sajjjadayobi/PersianQA@ba4806eb7894b1e78e214e16e7e717840c129450",
+      "experiment": "Rank extended location spans up to 16 tokens in the selected evidence, including geographic qualifiers and coordinated names. Restrict direct answers to explicit birth statements with a matching person and geographic descriptor, score >= 0.20 and margin >= 0.05.",
+      "trainingRows": 59465,
+      "devArticles": 121,
+      "sklearn": "1.8.0",
+      "replay": [
+        "node training/pqa-region.cjs pqa_train.json spans.txt",
+        "python training/pqa-phrases.py spans.txt > model.json"
+      ],
+      "modelSHA256": "b332ba515f54bed56149b2478e55245ce29ba30e6c05f5b1a4f4ed9d5e43dffd",
+      "developmentBaseline": {
+        "n": 1208,
+        "positive": 846,
+        "cited": 389,
+        "exact": 99,
+        "abstain": 361,
+        "attempt": 706,
+        "uncertain": 580,
+        "unanswerableClues": 152,
+        "direct": 125,
+        "falseDirect": 0,
+        "directF1": 0.13280614981560335,
+        "suggestions": 51,
+        "suggestedExact": 3,
+        "suggestedOnMissing": 9,
+        "suggestionF1": 0.01992356295822665
+      },
+      "developmentCandidate": {
+        "n": 1208,
+        "positive": 846,
+        "cited": 389,
+        "exact": 100,
+        "abstain": 361,
+        "attempt": 706,
+        "uncertain": 579,
+        "unanswerableClues": 152,
+        "direct": 126,
+        "falseDirect": 0,
+        "directF1": 0.13398818291253006,
+        "suggestions": 51,
+        "suggestedExact": 3,
+        "suggestedOnMissing": 9,
+        "suggestionF1": 0.01992356295822665
+      },
+      "candidate": {
+        "n": 930,
+        "positive": 651,
+        "cited": 409,
+        "exact": 26,
+        "abstain": 276,
+        "attempt": 671,
+        "uncertain": 617,
+        "unanswerableClues": 152,
+        "direct": 44,
+        "falseDirect": 1,
+        "directF1": 0.05191525398028884,
+        "suggestions": 75,
+        "suggestedExact": 19,
+        "suggestedOnMissing": 9,
+        "suggestionF1": 0.05060963528705464
+      },
+      "retained": {
+        "n": 930,
+        "positive": 651,
+        "cited": 409,
+        "exact": 26,
+        "abstain": 276,
+        "attempt": 671,
+        "uncertain": 617,
+        "unanswerableClues": 152,
+        "direct": 44,
+        "falseDirect": 1,
+        "directF1": 0.05191525398028884,
+        "suggestions": 75,
+        "suggestedExact": 19,
+        "suggestedOnMissing": 9,
+        "suggestionF1": 0.05060963528705464
+      },
+      "decision": "Retain guarded birthplace extraction. Development improved by one exact answer without falseDirect. Official evaluation gained one exact answer with falseDirect unchanged.",
+      "testsPassed": 60,
+      "cache": "azad-offline-v90"
     }
   ]
 }
