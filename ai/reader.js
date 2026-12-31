@@ -3847,6 +3847,45 @@ const AzadReader=(()=>{
   }
   return out
  }
+ function junctionPool(rows,question){
+  const ranked=reroutePool(rows,question)
+  for(const z of ranked)z.score=inferScore(rerouteModel,z.features)
+  ranked.sort((a,b)=>b.score-a.score)
+  const top=ranked[0]
+  if(!top||top.score<.18||rows[top.index-1].seq.length>80)return []
+  const {sentence,index,score}=top
+  const sources=[[shortPool,shortModel],[edgePool,edgeModel],[phrasePool,phraseModel],[longPool,longModel],[tailPool,tailModel],[slotPool,slotModel],[lexicalPool,lexicalModel]]
+  const starts=new Map(),ends=new Map(),spans=[]
+  const add=(map,pos,k,val)=>{
+   if(!map.has(pos))map.set(pos,Array(sources.length).fill(0))
+   map.get(pos)[k]=Math.max(map.get(pos)[k],val)
+  }
+  for(const [k,[gen,model]] of sources.entries()){
+   const pool=gen(rows,question,top)
+   for(const z of pool)z.value=inferScore(model,z.features)
+   pool.sort((a,b)=>b.value-a.value)
+   for(const {answer,value} of pool.slice(0,3)){
+    const a=sentence.indexOf(answer)
+    if(!answer||a<0||sentence.lastIndexOf(answer)!==a)continue
+    const b=a+answer.length
+    add(starts,a,k,value)
+    add(ends,b,k,value)
+    spans.push({a,b,k,value})
+   }
+  }
+  const out=[],support=v=>v.filter(Boolean).length
+  for(const [a,left] of starts)for(const [b,right] of ends){
+   if(b<=a||b-a>120||support(left)<2||support(right)<2)continue
+   const answer=sentence.slice(a,b)
+   const exact=Array(sources.length).fill(0)
+   for(const z of spans)if(z.a===a&&z.b===b)exact[z.k]=z.value
+   const meta=proposalPool(rows,question,{sentence,index,score,suggestion:answer})[0]
+   if(!meta)continue
+   out.push({answer,sentence,index,features:[score-(ranked[1]?.score||0),support(left),support(right),support(exact),
+    Math.max(...left),Math.max(...right),Math.max(...exact),...left,...right,...exact,...meta.features]})
+  }
+  return out
+ }
  function countPool(rows,question){
   const q=passageWords(question).map(t=>t.v)
   const slot=q.findIndex(w=>/^(چندتا|چند|چقدر|تعداد|میزان|زمانی)$/.test(w))
@@ -4288,6 +4327,6 @@ const AzadReader=(()=>{
   })
   return hits.slice(0,3)
  }
- return {quantityPool,reroutePool,compactPool,anchorPool,copulaPool,proposalPool,bridgePool,seriesPool,islandPool,groundedPool,orderPool,trimPool,periodPool,nearbyListPool,tailPool,infixPool,actorPool,regionPool,explainPool,variantPool,wholePool,resizePool,enclosedPool,aliasPool,relativePool,lexicalPool,slotPool,cardinalPool,votePool,meansPool,topicPool,supportFeatures,kinSpans,edgePool,leadFeatures,longPool,countPool,recoveryPool,shortPool,listPool,personSpans,locationPool,datePool,glossCandidates,neighborFeatures,phrasePool,roleFeatures,sequenceScores,retrievalFeatures,membership,shortlist,spanContext,coverage,passage,passageFeatures,quantities,handover,focus,ask,dialogue,locate,summarize,compare,pair,unpack,examples:train.length}
+ return {junctionPool,quantityPool,reroutePool,compactPool,anchorPool,copulaPool,proposalPool,bridgePool,seriesPool,islandPool,groundedPool,orderPool,trimPool,periodPool,nearbyListPool,tailPool,infixPool,actorPool,regionPool,explainPool,variantPool,wholePool,resizePool,enclosedPool,aliasPool,relativePool,lexicalPool,slotPool,cardinalPool,votePool,meansPool,topicPool,supportFeatures,kinSpans,edgePool,leadFeatures,longPool,countPool,recoveryPool,shortPool,listPool,personSpans,locationPool,datePool,glossCandidates,neighborFeatures,phrasePool,roleFeatures,sequenceScores,retrievalFeatures,membership,shortlist,spanContext,coverage,passage,passageFeatures,quantities,handover,focus,ask,dialogue,locate,summarize,compare,pair,unpack,examples:train.length}
 })();
 if(typeof module!=='undefined')module.exports=AzadReader;
