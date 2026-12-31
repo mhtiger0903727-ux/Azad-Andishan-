@@ -1,5 +1,5 @@
 {
-  "version": 110,
+  "version": 111,
   "status": "development",
   "targetExact": 586,
   "history": [
@@ -4839,6 +4839,94 @@
       "decision": "Development improved 113 to 116 with no additional falseDirect. Both passed 80 tests. Reverted candidate due to lower final directF1 with no exact gain. Expose subjectPool for replay only.",
       "testsPassed": 80,
       "cache": "azad-offline-v110"
+    },
+    {
+      "version": 111,
+      "baseCommit": "362a1ac182871f224aa5068accefb6f732fb3eca",
+      "date": "2027-01-01",
+      "dataset": "sajjjadayobi/PersianQA@ba4806eb7894b1e78e214e16e7e717840c129450",
+      "experiment": "Rank paired phrases joined by Persian conjunction using suffix agreement, balanced lengths and adjacent boundary cues from two sentences with strongest stem overlap. Require matching citation, 0.05 score and 0.03 margin.",
+      "trainingRows": 110541,
+      "devArticles": 121,
+      "sklearn": "1.8.0",
+      "replay": [
+        "node training/pqa-duo.cjs pqa_train.json spans.txt",
+        "python training/pqa-phrases.py spans.txt > model.json"
+      ],
+      "modelSHA256": "c63d637a1d684deb9d040ef09169f401c932047f5b60b6ab91260fa12373b54f",
+      "developmentBaseline": {
+        "n": 1208,
+        "positive": 846,
+        "cited": 392,
+        "exact": 113,
+        "abstain": 361,
+        "attempt": 708,
+        "uncertain": 570,
+        "unanswerableClues": 152,
+        "direct": 137,
+        "falseDirect": 0,
+        "directF1": 0.14673798835428742,
+        "suggestions": 49,
+        "suggestedExact": 2,
+        "suggestedOnMissing": 9,
+        "suggestionF1": 0.017881869427171414
+      },
+      "developmentCandidate": {
+        "n": 1208,
+        "positive": 846,
+        "cited": 392,
+        "exact": 113,
+        "abstain": 361,
+        "attempt": 708,
+        "uncertain": 567,
+        "unanswerableClues": 152,
+        "direct": 140,
+        "falseDirect": 0,
+        "directF1": 0.14729952799859822,
+        "suggestions": 49,
+        "suggestedExact": 2,
+        "suggestedOnMissing": 9,
+        "suggestionF1": 0.017881869427171414
+      },
+      "developmentRetained": {
+        "n": 1208,
+        "positive": 846,
+        "cited": 392,
+        "exact": 113,
+        "abstain": 361,
+        "attempt": 708,
+        "uncertain": 570,
+        "unanswerableClues": 152,
+        "direct": 137,
+        "falseDirect": 0,
+        "directF1": 0.14673798835428742,
+        "suggestions": 49,
+        "suggestedExact": 2,
+        "suggestedOnMissing": 9,
+        "suggestionF1": 0.017881869427171414
+      },
+      "candidateRule": " function duoAnswer(rows,question,result){\n  if(!result?.sentence||result.suggestion||rows.length>80||question.length>180||/\u0646\u06cc\u0633\u062a|\u0646\u0645\u06cc|\u0646\u0628\u0648\u062f|\u0646\u0634\u062f|\u0628\u0647 \u062c\u0632|\u063a\u06cc\u0631 \u0627\u0632/.test(clean(question)))return result\n  const pool=duoPool(rows,question)\n  for(const z of pool)z.value=inferScore(duoModel,z.features)\n  pool.sort((a,b)=>b.value-a.value)\n  const best=pool[0]\n  if(!best||best.index!==result.index||best.value<.05||best.value-(pool[1]?.value||0)<.03)return result\n  return {answer:best.answer,sentence:best.sentence,index:best.index,score:best.value}\n }\n",
+      "candidateInsertion": "Define duoModel from model.json and insert rule before passage. Before Revise evidence only call duoAnswer when !baseline && !short && !result?.answer.",
+      "retained": {
+        "n": 930,
+        "positive": 651,
+        "cited": 410,
+        "exact": 26,
+        "abstain": 276,
+        "attempt": 672,
+        "uncertain": 617,
+        "unanswerableClues": 152,
+        "direct": 45,
+        "falseDirect": 1,
+        "directF1": 0.05306732771300772,
+        "suggestions": 74,
+        "suggestedExact": 18,
+        "suggestedOnMissing": 9,
+        "suggestionF1": 0.04907353697676279
+      },
+      "decision": "Reject on development. 30 candidate sets contained the answer across 788 questions. Three extra direct responses with no exact gain reduced exact precision from 113/137 to 113/140. Retain prior inference and expose duoPool for replay only.",
+      "testsPassed": 81,
+      "cache": "azad-offline-v111"
     }
   ]
 }
