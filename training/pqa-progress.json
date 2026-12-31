@@ -1,5 +1,5 @@
 {
-  "version": 91,
+  "version": 92,
   "status": "development",
   "targetExact": 586,
   "history": [
@@ -3152,6 +3152,94 @@
       "decision": "Keep the guarded name extraction. Development gained one exact answer without falseDirect. Official evaluation unchanged.",
       "testsPassed": 61,
       "cache": "azad-offline-v91"
+    },
+    {
+      "version": 92,
+      "baseCommit": "8b2acaefe69325fedc6cfda3cc2467576e19a2c9",
+      "date": "2026-12-31",
+      "dataset": "sajjjadayobi/PersianQA@ba4806eb7894b1e78e214e16e7e717840c129450",
+      "experiment": "Rank internal 1-8 token spans by matching the context on both sides of the question word. Require probability >= 0.15 and a twofold lead over the runner-up.",
+      "trainingRows": 31287,
+      "devArticles": 121,
+      "sklearn": "1.8.0",
+      "replay": [
+        "node training/pqa-infix.cjs pqa_train.json spans.txt",
+        "python training/pqa-phrases.py spans.txt > model.json"
+      ],
+      "modelSHA256": "b01a28c42752982a6145c1aac2338ceaa05c05debfa1d11d9fb6b487458af8a9",
+      "developmentBaseline": {
+        "n": 1208,
+        "positive": 846,
+        "cited": 389,
+        "exact": 101,
+        "abstain": 361,
+        "attempt": 706,
+        "uncertain": 578,
+        "unanswerableClues": 152,
+        "direct": 127,
+        "falseDirect": 0,
+        "directF1": 0.13517021600945678,
+        "suggestions": 51,
+        "suggestedExact": 3,
+        "suggestedOnMissing": 9,
+        "suggestionF1": 0.01992356295822665
+      },
+      "developmentCandidate": {
+        "n": 1208,
+        "positive": 846,
+        "cited": 389,
+        "exact": 101,
+        "abstain": 359,
+        "attempt": 706,
+        "uncertain": 573,
+        "unanswerableClues": 152,
+        "direct": 132,
+        "falseDirect": 2,
+        "directF1": 0.13550793975143585,
+        "suggestions": 48,
+        "suggestedExact": 3,
+        "suggestedOnMissing": 8,
+        "suggestionF1": 0.01958583921624759
+      },
+      "developmentRetained": {
+        "n": 1208,
+        "positive": 846,
+        "cited": 389,
+        "exact": 101,
+        "abstain": 361,
+        "attempt": 706,
+        "uncertain": 578,
+        "unanswerableClues": 152,
+        "direct": 127,
+        "falseDirect": 0,
+        "directF1": 0.13517021600945678,
+        "suggestions": 51,
+        "suggestedExact": 3,
+        "suggestedOnMissing": 9,
+        "suggestionF1": 0.01992356295822665
+      },
+      "candidateRule": " function infixAnswer(rows,question,result){\n  const pool=infixPool(rows,question,result)\n  for(const z of pool)z.value=inferScore(infixModel,z.features)\n  pool.sort((a,b)=>b.value-a.value)\n  const best=pool[0]\n  if(!best||best.value<.15||best.value<2*(pool[1]?.value||0))return result\n  return {...result,answer:best.answer,suggestion:''}\n }\n",
+      "candidateInsertion": "Define infixModel from model.json and insert rule before passage. For non-baseline non-short passages with result.sentence but no answer call infixAnswer before the Revise evidence only comment. Score articles 780 onward from pqa_train.json.",
+      "retained": {
+        "n": 930,
+        "positive": 651,
+        "cited": 409,
+        "exact": 26,
+        "abstain": 276,
+        "attempt": 671,
+        "uncertain": 617,
+        "unanswerableClues": 152,
+        "direct": 44,
+        "falseDirect": 1,
+        "directF1": 0.05191525398028884,
+        "suggestions": 75,
+        "suggestedExact": 19,
+        "suggestedOnMissing": 9,
+        "suggestionF1": 0.05060963528705464
+      },
+      "decision": "Reject on development: five additional direct answers, no exact gain and falseDirect increased from 0 to 2. Keep v91 predictions. Retain the candidate generator for research only. Only the retained reader was evaluated on the official set.",
+      "testsPassed": 62,
+      "cache": "azad-offline-v92"
     }
   ]
 }

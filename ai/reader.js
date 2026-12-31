@@ -3198,6 +3198,37 @@ const AzadReader=(()=>{
   }
   return pool
  }
+ function infixPool(rows,question,result){
+  const row=rows[result.index-1]
+  if(!row||row.seq.length>90||row.text!==result.sentence)return []
+  const {tokens,seq,text}=row,n=seq.length,q=passageWords(question).map(t=>t.v)
+  const k=q.findIndex(w=>/^(چه|چی|چند|کدام|کی|کجا|چیست|چیه|کیست|چقدر|چگونه|چطور|چرا)$/.test(w))
+  if(k<0)return []
+  const keys=new Set(q),pool=[]
+  const flags=w=>[+keys.has(w),+stop.has(w),+/^(از|به|در|با|بر|برای|تا|توسط)$/.test(w),
+   +/^(را|و|یا|که|این|آن|یک)$/.test(w),+/^(است|شد|بود|دارد|کرد|شدند|داشت|کرده|شده|میشود)$/.test(w),+/\d/.test(w)]
+  const gap=i=>+/[،؛:,()«»]/.test(text.slice(tokens[i-1].end,tokens[i].start))
+  for(let i=1;i<n-1;i++){
+   let shared=0,common=0
+   for(let j=i+1;j<=Math.min(i+8,n-1);j++){
+    const w=seq[j-1],left=seq[i-1],right=seq[j]
+    shared+=+keys.has(w);common+=+stop.has(w)
+    if(shared===j-i||(!keys.has(left)&&!keys.has(right)))continue
+    let l=0,r=0
+    while(l<i&&q[k-l-1]===seq[i-l-1])l++
+    while(j+r<n&&q[k+r+1]===seq[j+r])r++
+    const after=q.slice(k+1).indexOf(right),before=q.slice(0,k).lastIndexOf(left)
+    if(!l&&!r&&(before<0||after<0))continue
+    const answer=text.slice(tokens[i].start,tokens[j-1].end)
+    const features=[...row.x,i,n-j,j-i,shared,common,l,r,l+r,after,before,k,q.length,
+     +(before>=0&&after>=0),+(right===q[k+2]),+(left===q[k-2]),+stop.has(q[k+1]),
+     +/چند|چقدر/.test(q[k]),+/چه|کدام/.test(q[k]),+/کجا/.test(q[k]),+answer.includes('،'),
+     gap(i),gap(j),seq[i].length,w.length,...flags(left),...flags(right),...flags(seq[i]),...flags(w)]
+    pool.push({answer,features})
+   }
+  }
+  return pool
+ }
  function countPool(rows,question){
   const q=passageWords(question).map(t=>t.v)
   const slot=q.findIndex(w=>/^(چندتا|چند|چقدر|تعداد|میزان|زمانی)$/.test(w))
@@ -3639,6 +3670,6 @@ const AzadReader=(()=>{
   })
   return hits.slice(0,3)
  }
- return {actorPool,regionPool,explainPool,variantPool,wholePool,resizePool,enclosedPool,aliasPool,relativePool,lexicalPool,slotPool,cardinalPool,votePool,meansPool,topicPool,supportFeatures,kinSpans,edgePool,leadFeatures,longPool,countPool,recoveryPool,shortPool,listPool,personSpans,locationPool,datePool,glossCandidates,neighborFeatures,phrasePool,roleFeatures,sequenceScores,retrievalFeatures,membership,shortlist,spanContext,coverage,passage,passageFeatures,quantities,handover,focus,ask,dialogue,locate,summarize,compare,pair,unpack,examples:train.length}
+ return {infixPool,actorPool,regionPool,explainPool,variantPool,wholePool,resizePool,enclosedPool,aliasPool,relativePool,lexicalPool,slotPool,cardinalPool,votePool,meansPool,topicPool,supportFeatures,kinSpans,edgePool,leadFeatures,longPool,countPool,recoveryPool,shortPool,listPool,personSpans,locationPool,datePool,glossCandidates,neighborFeatures,phrasePool,roleFeatures,sequenceScores,retrievalFeatures,membership,shortlist,spanContext,coverage,passage,passageFeatures,quantities,handover,focus,ask,dialogue,locate,summarize,compare,pair,unpack,examples:train.length}
 })();
 if(typeof module!=='undefined')module.exports=AzadReader;
