@@ -1,5 +1,5 @@
 {
-  "version": 90,
+  "version": 91,
   "status": "development",
   "targetExact": 586,
   "history": [
@@ -3066,6 +3066,92 @@
       "decision": "Retain guarded birthplace extraction. Development improved by one exact answer without falseDirect. Official evaluation gained one exact answer with falseDirect unchanged.",
       "testsPassed": 60,
       "cache": "azad-offline-v90"
+    },
+    {
+      "version": 91,
+      "baseCommit": "718c989e91a926382abbf1482d9d99ad6e034e2d",
+      "date": "2026-12-31",
+      "dataset": "sajjjadayobi/PersianQA@ba4806eb7894b1e78e214e16e7e717840c129450",
+      "experiment": "Train a person span ranker with document word frequency, title and verb boundaries and adjacent question cues. Require a matching explicit relation in the selected sentence, evidence score >= 0.4, span probability >= 0.15 and a twofold lead over the runner-up.",
+      "trainingRows": 26582,
+      "devArticles": 121,
+      "sklearn": "1.8.0",
+      "replay": [
+        "node training/pqa-actor.cjs pqa_train.json spans.txt",
+        "python training/pqa-phrases.py spans.txt > model.json"
+      ],
+      "modelSHA256": "15412441eb7618ef3926716b8383228cce327abdd683c273ee79e987383cdc01",
+      "developmentBaseline": {
+        "n": 1208,
+        "positive": 846,
+        "cited": 389,
+        "exact": 100,
+        "abstain": 361,
+        "attempt": 706,
+        "uncertain": 579,
+        "unanswerableClues": 152,
+        "direct": 126,
+        "falseDirect": 0,
+        "directF1": 0.13398818291253006,
+        "suggestions": 51,
+        "suggestedExact": 3,
+        "suggestedOnMissing": 9,
+        "suggestionF1": 0.01992356295822665
+      },
+      "developmentCandidate": {
+        "n": 1208,
+        "positive": 846,
+        "cited": 389,
+        "exact": 101,
+        "abstain": 361,
+        "attempt": 706,
+        "uncertain": 578,
+        "unanswerableClues": 152,
+        "direct": 127,
+        "falseDirect": 0,
+        "directF1": 0.13517021600945678,
+        "suggestions": 51,
+        "suggestedExact": 3,
+        "suggestedOnMissing": 9,
+        "suggestionF1": 0.01992356295822665
+      },
+      "candidate": {
+        "n": 930,
+        "positive": 651,
+        "cited": 409,
+        "exact": 26,
+        "abstain": 276,
+        "attempt": 671,
+        "uncertain": 617,
+        "unanswerableClues": 152,
+        "direct": 44,
+        "falseDirect": 1,
+        "directF1": 0.05191525398028884,
+        "suggestions": 75,
+        "suggestedExact": 19,
+        "suggestedOnMissing": 9,
+        "suggestionF1": 0.05060963528705464
+      },
+      "retained": {
+        "n": 930,
+        "positive": 651,
+        "cited": 409,
+        "exact": 26,
+        "abstain": 276,
+        "attempt": 671,
+        "uncertain": 617,
+        "unanswerableClues": 152,
+        "direct": 44,
+        "falseDirect": 1,
+        "directF1": 0.05191525398028884,
+        "suggestions": 75,
+        "suggestedExact": 19,
+        "suggestedOnMissing": 9,
+        "suggestionF1": 0.05060963528705464
+      },
+      "decision": "Keep the guarded name extraction. Development gained one exact answer without falseDirect. Official evaluation unchanged.",
+      "testsPassed": 61,
+      "cache": "azad-offline-v91"
     }
   ]
 }
