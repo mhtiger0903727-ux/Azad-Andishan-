@@ -1,5 +1,5 @@
 {
-  "version": 98,
+  "version": 99,
   "status": "development",
   "targetExact": 586,
   "history": [
@@ -3766,6 +3766,94 @@
       "decision": "Reject on development. Seven more direct answers, zero exact gains and one new falseDirect. Retain v97 predictions and evaluate only the retained reader on the official set.",
       "testsPassed": 68,
       "cache": "azad-offline-v98"
+    },
+    {
+      "version": 99,
+      "baseCommit": "559ebf954d16c10c16b1c100cb34861291698a57",
+      "date": "2026-12-31",
+      "dataset": "sajjjadayobi/PersianQA@ba4806eb7894b1e78e214e16e7e717840c129450",
+      "experiment": "Rank spans between query words and clause boundaries in the two sentences with highest inverse square-root frequency weighted query coverage. Candidate generation and scoring ignore pretrained model scores. Require probability >= 0.1, a twofold lead and agreement with existing evidence when present.",
+      "trainingRows": 49419,
+      "devArticles": 121,
+      "sklearn": "1.8.0",
+      "replay": [
+        "node training/pqa-island.cjs pqa_train.json spans.txt",
+        "python training/pqa-phrases.py spans.txt > model.json"
+      ],
+      "modelSHA256": "6ecd4c669a883443ba589123e1ce3af1124a551323fde7302bb262db0f70dbe3",
+      "developmentBaseline": {
+        "n": 1208,
+        "positive": 846,
+        "cited": 389,
+        "exact": 109,
+        "abstain": 361,
+        "attempt": 706,
+        "uncertain": 572,
+        "unanswerableClues": 152,
+        "direct": 133,
+        "falseDirect": 0,
+        "directF1": 0.14200985596658056,
+        "suggestions": 50,
+        "suggestedExact": 3,
+        "suggestedOnMissing": 9,
+        "suggestionF1": 0.01906390252409813
+      },
+      "developmentCandidate": {
+        "n": 1208,
+        "positive": 846,
+        "cited": 389,
+        "exact": 109,
+        "abstain": 360,
+        "attempt": 707,
+        "uncertain": 570,
+        "unanswerableClues": 153,
+        "direct": 136,
+        "falseDirect": 1,
+        "directF1": 0.1426008725150439,
+        "suggestions": 50,
+        "suggestedExact": 3,
+        "suggestedOnMissing": 9,
+        "suggestionF1": 0.01906390252409813
+      },
+      "developmentRetained": {
+        "n": 1208,
+        "positive": 846,
+        "cited": 389,
+        "exact": 109,
+        "abstain": 361,
+        "attempt": 706,
+        "uncertain": 572,
+        "unanswerableClues": 152,
+        "direct": 133,
+        "falseDirect": 0,
+        "directF1": 0.14200985596658056,
+        "suggestions": 50,
+        "suggestedExact": 3,
+        "suggestedOnMissing": 9,
+        "suggestionF1": 0.01906390252409813
+      },
+      "candidateRule": " function islandAnswer(rows,question,result){\n  const pool=islandPool(rows,question)\n  for(const z of pool)z.value=inferScore(islandModel,z.features)\n  pool.sort((a,b)=>b.value-a.value)\n  const best=pool[0]\n  if(!best||best.value<.1||best.value<2*(pool[1]?.value||0))return result\n  if(result?.sentence&&result.sentence!==best.sentence)return result\n  return {answer:best.answer,sentence:best.sentence,index:best.index,suggestion:''}\n }\n",
+      "candidateInsertion": "Define islandModel from model.json and insert rule before passage. Before Revise evidence only call islandAnswer when !baseline && !short && !result?.answer.",
+      "retained": {
+        "n": 930,
+        "positive": 651,
+        "cited": 409,
+        "exact": 26,
+        "abstain": 276,
+        "attempt": 671,
+        "uncertain": 616,
+        "unanswerableClues": 152,
+        "direct": 45,
+        "falseDirect": 1,
+        "directF1": 0.05306732771300772,
+        "suggestions": 74,
+        "suggestedExact": 18,
+        "suggestedOnMissing": 9,
+        "suggestionF1": 0.04907353697676279
+      },
+      "decision": "Reject on development. Three additional direct responses with zero exact gains and one new falseDirect. Keep v98 behavior and evaluate only the retained reader on the official set.",
+      "testsPassed": 69,
+      "cache": "azad-offline-v99"
     }
   ]
 }

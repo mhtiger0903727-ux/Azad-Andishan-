@@ -3455,6 +3455,51 @@ const AzadReader=(()=>{
     contained.length,shorter.length,support(contained),support(shorter)]}
   })
  }
+ function islandPool(rows,question){
+  const words=passageWords(question).map(t=>t.v)
+  const keys=new Set(words.filter(w=>!stop.has(w)&&w.length>1&&!/^(چند|کدام|چرا|چه|کیست|چیست|چیه|چگونه|کجا|کسی|زمانی)$/.test(w)))
+  if(!keys.size)return []
+  const counts=new Map()
+  for(const row of rows)for(const w of new Set(row.seq))counts.set(w,(counts.get(w)||0)+1)
+  const weight=w=>1/Math.sqrt(counts.get(w)||1)
+  const total=[...keys].reduce((n,w)=>n+weight(w),0)
+  const ranked=rows.map(({seq},id)=>{
+   const hits=[...new Set(seq.filter(w=>keys.has(w)))]
+   const score=hits.reduce((n,w)=>n+weight(w),0)/total
+   return {id,score,hits:hits.length}
+  }).sort((a,b)=>b.score-a.score)
+  const pool=[],query=new Set(words)
+  for(const {id,score,hits} of ranked.slice(0,2)){
+   const {tokens,text,seq}=rows[id],n=seq.length
+   if(score<.3||n>90||n<2)continue
+   const gap=i=>!i||i===n||/[،؛:,()«»]/.test(text.slice(tokens[i-1].end,tokens[i].start))
+   const marker=w=>/^(است|شد|بود|دارد|کرد|شدند|داشت|کرده|شده|میشود|هستند|را|که|توسط)$/.test(w)
+   const flags=w=>[+query.has(w),+keys.has(w),+stop.has(w),+marker(w),+/^\d+$/.test(w),+/^(از|در|به|برای|با|تا|بر)$/.test(w)]
+   const spans=new Set()
+   const add=(i,j)=>{if(j>i&&j-i<=36)spans.add(i*100+j)}
+   for(let i=0;i<n;){
+    if(query.has(seq[i])||marker(seq[i])){i++;continue}
+    let j=i+1
+    while(j<n&&!gap(j)&&!query.has(seq[j])&&!marker(seq[j]))j++
+    add(i,j)
+    if(stop.has(seq[i]))add(i+1,j)
+    if(stop.has(seq[j-1]))add(i,j-1)
+    if(i>0&&query.has(seq[i-1])&&!stop.has(seq[i-1]))add(i,n)
+    i=j
+   }
+   for(const code of spans){
+    const i=Math.floor(code/100),j=code%100
+    const answer=text.slice(tokens[i].start,tokens[j-1].end)
+    const features=[score,score-(ranked.find(z=>z.id!==id)?.score||0),hits,keys.size,id,n,i,n-j,j-i,
+     +gap(i),+gap(j),+answer.includes('،'),+answer.includes(' و '),+answer.includes(' که '),
+     +/چند|سال|زمان/.test(question),+/کجا|شهر|کشور/.test(question),+/کیست|نام|چه کسی/.test(question),
+     +/چیست|چیه/.test(question),+/چرا|چطور|چگونه/.test(question),
+     ...flags(seq[i-1]),...flags(seq[i]),...flags(seq[j-1]),...flags(seq[j])]
+    pool.push({answer,features,index:id+1,sentence:text})
+   }
+  }
+  return pool
+ }
  function countPool(rows,question){
   const q=passageWords(question).map(t=>t.v)
   const slot=q.findIndex(w=>/^(چندتا|چند|چقدر|تعداد|میزان|زمانی)$/.test(w))
@@ -3896,6 +3941,6 @@ const AzadReader=(()=>{
   })
   return hits.slice(0,3)
  }
- return {groundedPool,orderPool,trimPool,periodPool,nearbyListPool,tailPool,infixPool,actorPool,regionPool,explainPool,variantPool,wholePool,resizePool,enclosedPool,aliasPool,relativePool,lexicalPool,slotPool,cardinalPool,votePool,meansPool,topicPool,supportFeatures,kinSpans,edgePool,leadFeatures,longPool,countPool,recoveryPool,shortPool,listPool,personSpans,locationPool,datePool,glossCandidates,neighborFeatures,phrasePool,roleFeatures,sequenceScores,retrievalFeatures,membership,shortlist,spanContext,coverage,passage,passageFeatures,quantities,handover,focus,ask,dialogue,locate,summarize,compare,pair,unpack,examples:train.length}
+ return {islandPool,groundedPool,orderPool,trimPool,periodPool,nearbyListPool,tailPool,infixPool,actorPool,regionPool,explainPool,variantPool,wholePool,resizePool,enclosedPool,aliasPool,relativePool,lexicalPool,slotPool,cardinalPool,votePool,meansPool,topicPool,supportFeatures,kinSpans,edgePool,leadFeatures,longPool,countPool,recoveryPool,shortPool,listPool,personSpans,locationPool,datePool,glossCandidates,neighborFeatures,phrasePool,roleFeatures,sequenceScores,retrievalFeatures,membership,shortlist,spanContext,coverage,passage,passageFeatures,quantities,handover,focus,ask,dialogue,locate,summarize,compare,pair,unpack,examples:train.length}
 })();
 if(typeof module!=='undefined')module.exports=AzadReader;
