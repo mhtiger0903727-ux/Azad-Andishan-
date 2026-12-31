@@ -1,5 +1,5 @@
 {
-  "version": 92,
+  "version": 93,
   "status": "development",
   "targetExact": 586,
   "history": [
@@ -3240,6 +3240,92 @@
       "decision": "Reject on development: five additional direct answers, no exact gain and falseDirect increased from 0 to 2. Keep v91 predictions. Retain the candidate generator for research only. Only the retained reader was evaluated on the official set.",
       "testsPassed": 62,
       "cache": "azad-offline-v92"
+    },
+    {
+      "version": 93,
+      "baseCommit": "d3f041fdd4eaa1be9f71c1b3de0f60b01afd9de2",
+      "date": "2026-12-31",
+      "dataset": "sajjjadayobi/PersianQA@ba4806eb7894b1e78e214e16e7e717840c129450",
+      "experiment": "Train a sentence suffix classifier with shared token runs, content overlap before and after the boundary and punctuation. Restrict direct answers to selected question types and colon or copula-relative boundaries with evidence >= 0.43, probability >= 0.1 and threefold lead.",
+      "trainingRows": 38030,
+      "devArticles": 121,
+      "sklearn": "1.8.0",
+      "replay": [
+        "node training/pqa-tail.cjs pqa_train.json spans.txt",
+        "python training/pqa-phrases.py spans.txt > model.json"
+      ],
+      "modelSHA256": "0396947162afe2531574919af8220b238a7bb30e80a1a96a947cdb0d873c7085",
+      "developmentBaseline": {
+        "n": 1208,
+        "positive": 846,
+        "cited": 389,
+        "exact": 101,
+        "abstain": 361,
+        "attempt": 706,
+        "uncertain": 578,
+        "unanswerableClues": 152,
+        "direct": 127,
+        "falseDirect": 0,
+        "directF1": 0.13517021600945678,
+        "suggestions": 51,
+        "suggestedExact": 3,
+        "suggestedOnMissing": 9,
+        "suggestionF1": 0.01992356295822665
+      },
+      "developmentCandidate": {
+        "n": 1208,
+        "positive": 846,
+        "cited": 389,
+        "exact": 104,
+        "abstain": 361,
+        "attempt": 706,
+        "uncertain": 575,
+        "unanswerableClues": 152,
+        "direct": 130,
+        "falseDirect": 0,
+        "directF1": 0.13871631530023693,
+        "suggestions": 50,
+        "suggestedExact": 3,
+        "suggestedOnMissing": 9,
+        "suggestionF1": 0.01906390252409813
+      },
+      "candidate": {
+        "n": 930,
+        "positive": 651,
+        "cited": 409,
+        "exact": 26,
+        "abstain": 276,
+        "attempt": 671,
+        "uncertain": 616,
+        "unanswerableClues": 152,
+        "direct": 45,
+        "falseDirect": 1,
+        "directF1": 0.05306732771300772,
+        "suggestions": 74,
+        "suggestedExact": 18,
+        "suggestedOnMissing": 9,
+        "suggestionF1": 0.04907353697676279
+      },
+      "retained": {
+        "n": 930,
+        "positive": 651,
+        "cited": 409,
+        "exact": 26,
+        "abstain": 276,
+        "attempt": 671,
+        "uncertain": 616,
+        "unanswerableClues": 152,
+        "direct": 45,
+        "falseDirect": 1,
+        "directF1": 0.05306732771300772,
+        "suggestions": 74,
+        "suggestedExact": 18,
+        "suggestedOnMissing": 9,
+        "suggestionF1": 0.04907353697676279
+      },
+      "decision": "Keep the development gain of three exact answers at zero falseDirect. Official exact and falseDirect unchanged. One additional direct answer was not exact, and aggregate direct F1 increased.",
+      "testsPassed": 63,
+      "cache": "azad-offline-v93"
     }
   ]
 }
