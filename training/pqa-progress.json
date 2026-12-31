@@ -1,5 +1,5 @@
 {
-  "version": 106,
+  "version": 107,
   "status": "development",
   "targetExact": 586,
   "history": [
@@ -4470,6 +4470,94 @@
       "decision": "Keep for two additional development citations (390 to 392). Stricter 0.5/0.2/0.8 thresholds gave no gain. Direct exact and falseDirect unchanged on development and final evaluation. Final citations 409 to 410.",
       "testsPassed": 76,
       "cache": "azad-offline-v106"
+    },
+    {
+      "version": 107,
+      "baseCommit": "81bef8a168df078f3e4a16a0e8e4a0315365faf5",
+      "date": "2026-12-31",
+      "dataset": "sajjjadayobi/PersianQA@ba4806eb7894b1e78e214e16e7e717840c129450",
+      "experiment": "Rank compound numerals, grouped digits and ordinal spans with optional unit extensions using question, proximity and unit features. Score threshold 0.25, minimum margin 0.10.",
+      "trainingRows": 11142,
+      "devArticles": 121,
+      "sklearn": "1.8.0",
+      "replay": [
+        "node training/pqa-quantity.cjs pqa_train.json spans.txt",
+        "python training/pqa-phrases.py spans.txt > model.json"
+      ],
+      "modelSHA256": "f64357edb2ce55462fc4a4109d1c8b1ef1652903e778552e9094f1b56d19b31c",
+      "developmentBaseline": {
+        "n": 1208,
+        "positive": 846,
+        "cited": 392,
+        "exact": 113,
+        "abstain": 361,
+        "attempt": 708,
+        "uncertain": 570,
+        "unanswerableClues": 152,
+        "direct": 137,
+        "falseDirect": 0,
+        "directF1": 0.14673798835428742,
+        "suggestions": 49,
+        "suggestedExact": 2,
+        "suggestedOnMissing": 9,
+        "suggestionF1": 0.017881869427171414
+      },
+      "developmentCandidate": {
+        "n": 1208,
+        "positive": 846,
+        "cited": 392,
+        "exact": 113,
+        "abstain": 360,
+        "attempt": 708,
+        "uncertain": 569,
+        "unanswerableClues": 152,
+        "direct": 138,
+        "falseDirect": 1,
+        "directF1": 0.14673798835428742,
+        "suggestions": 49,
+        "suggestedExact": 2,
+        "suggestedOnMissing": 9,
+        "suggestionF1": 0.017881869427171414
+      },
+      "developmentRetained": {
+        "n": 1208,
+        "positive": 846,
+        "cited": 392,
+        "exact": 113,
+        "abstain": 361,
+        "attempt": 708,
+        "uncertain": 570,
+        "unanswerableClues": 152,
+        "direct": 137,
+        "falseDirect": 0,
+        "directF1": 0.14673798835428742,
+        "suggestions": 49,
+        "suggestedExact": 2,
+        "suggestedOnMissing": 9,
+        "suggestionF1": 0.017881869427171414
+      },
+      "candidateRule": " function quantityAnswer(rows,question,result){\n  if(result?.suggestion||rows.length>80||question.length>180||/\u0646\u06cc\u0633\u062a|\u0646\u0645\u06cc|\u0646\u0628\u0648\u062f|\u0646\u0634\u062f|\u0628\u0647 \u062c\u0632|\u063a\u06cc\u0631 \u0627\u0632/.test(clean(question)))return result\n  const pool=quantityPool(rows,question)\n  for(const z of pool)z.value=inferScore(quantityModel,z.features)\n  pool.sort((a,b)=>b.value-a.value)\n  const best=pool[0]\n  if(!best||best.value<.25||best.value-(pool[1]?.value||0)<.1)return result\n  return {answer:best.answer,sentence:best.sentence,index:best.index,score:best.value}\n }\n",
+      "candidateInsertion": "Define quantityModel from model.json and insert rule before passage. Before Revise evidence only call quantityAnswer when !baseline && !short && !result?.answer.",
+      "retained": {
+        "n": 930,
+        "positive": 651,
+        "cited": 410,
+        "exact": 26,
+        "abstain": 276,
+        "attempt": 672,
+        "uncertain": 617,
+        "unanswerableClues": 152,
+        "direct": 45,
+        "falseDirect": 1,
+        "directF1": 0.05306732771300772,
+        "suggestions": 74,
+        "suggestedExact": 18,
+        "suggestedOnMissing": 9,
+        "suggestionF1": 0.04907353697676279
+      },
+      "decision": "Rejected on development. Only 14 of 145 questions with candidates contained a gold span. No additional exact answer and one extra falseDirect. Retain v106 inference and expose quantityPool for reproducibility only.",
+      "testsPassed": 77,
+      "cache": "azad-offline-v107"
     }
   ]
 }

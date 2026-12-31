@@ -3812,6 +3812,41 @@ const AzadReader=(()=>{
    ...best.map(([a,b],k)=>stats[i][k]-(stats[i][k]===a?(b||0):a)),
    ...stats[i].map((x,k)=>x-Math.max(stats[i-1]?.[k]||0,stats[i+1]?.[k]||0))]}))
  }
+ function quantityPool(rows,question){
+  const q=passageWords(question).map(t=>t.v)
+  const k=q.findIndex(w=>/^(چند|چندتا|چندمین|چندم|چقدر|چقدره|مقدار|تعداد|میزان|اندازه|مساحت|ارتفاع|طول|وزن|جمعیت|قیمت|فاصله|درصد|مدت|سال|سالی)$/.test(w))
+  if(k<0)return []
+  const ordinal=w=>/^(اول|نخستین|دوم|سوم|.+مین|[0-9]+م|چهارم|پنجم|ششم|هفتم|هشتم|نهم|دهم)$/.test(w)
+  const number=w=>/^(\d+|یک|دو|سه|چهار|پنج|شش|هفت|هشت|نه|ده|یازده|دوازده|سیزده|چهارده|پانزده|شانزده|هفده|هجده|نوزده|بیست|سی|چهل|پنجاه|شصت|هفتاد|هشتاد|نود|صد|دویست|سیصد|هزار)$/.test(w)
+  const units='نفر تن عدد سال ساله سالگی ماه روز ساعت دقیقه ثانیه متر کیلومتر سانتیمتر گرم کیلوگرم میلیون میلیارد هزار درصد دلار تومان هکتار مربع میلادی شمسی'.split(' ')
+  const keys=q.filter(w=>w.length>1&&!stop.has(w)&&w!==q[k])
+  const out=[]
+  for(const {text,seq,tokens,index} of rows){
+   if(seq.length>130)continue
+   const hits=keys.filter(w=>seq.includes(w)).length
+   const link=i=>i+1<seq.length&&/^[.,٬٫/]$/.test(text.slice(tokens[i].end,tokens[i+1].start))
+   for(let i=0;i<seq.length;i++){
+    if(!number(seq[i])&&!ordinal(seq[i])||i&&link(i-1)&&number(seq[i-1]))continue
+    let j=i
+    while(link(j)&&number(seq[j+1]))j++
+    while(seq[j+1]==='و'&&(number(seq[j+2])||ordinal(seq[j+2])))j+=2
+    const next=seq[j+1]
+    const nearby=seq.slice(Math.max(0,i-5),j+6).filter(w=>keys.includes(w)).length
+    for(let b=j;b<=j+2&&b<seq.length;b++){
+     if(b>j&&!units.includes(seq[b]))break
+     const answer=text.slice(tokens[i].start,tokens[b].end)
+     out.push({answer,index,sentence:text,features:[index,seq.length,i,seq.length-b,hits,keys.length,hits/Math.max(1,keys.length),nearby,
+      j-i,b-j,answer.length,+ordinal(seq[j]),+q[k].startsWith('چندم'),+q[k].startsWith('چند'),+q[k].startsWith('چقدر'),
+      +/^\d+$/.test(seq[i]),seq[i].length,+(seq[i]==='یک'),+q.includes(seq[i]),+q.includes(next),+(next===q[k+1]),
+      +q.includes(seq[i-1]),+q.includes(seq[b+1]),+units.includes(next),+units.includes(seq[i-1]),+units.includes(seq[b+1]),
+      +/^(سال|سالی)$/.test(q[k]),+/^(در|سال|حدود|از)$/.test(seq[i-1]),+/(نفر|تن)/.test(next),+(/^سال/.test(next)),
+      ...units.map(u=>+(next===u)),...units.map(u=>+q.includes(u))]})
+    }
+    i=j
+   }
+  }
+  return out
+ }
  function countPool(rows,question){
   const q=passageWords(question).map(t=>t.v)
   const slot=q.findIndex(w=>/^(چندتا|چند|چقدر|تعداد|میزان|زمانی)$/.test(w))
@@ -4253,6 +4288,6 @@ const AzadReader=(()=>{
   })
   return hits.slice(0,3)
  }
- return {reroutePool,compactPool,anchorPool,copulaPool,proposalPool,bridgePool,seriesPool,islandPool,groundedPool,orderPool,trimPool,periodPool,nearbyListPool,tailPool,infixPool,actorPool,regionPool,explainPool,variantPool,wholePool,resizePool,enclosedPool,aliasPool,relativePool,lexicalPool,slotPool,cardinalPool,votePool,meansPool,topicPool,supportFeatures,kinSpans,edgePool,leadFeatures,longPool,countPool,recoveryPool,shortPool,listPool,personSpans,locationPool,datePool,glossCandidates,neighborFeatures,phrasePool,roleFeatures,sequenceScores,retrievalFeatures,membership,shortlist,spanContext,coverage,passage,passageFeatures,quantities,handover,focus,ask,dialogue,locate,summarize,compare,pair,unpack,examples:train.length}
+ return {quantityPool,reroutePool,compactPool,anchorPool,copulaPool,proposalPool,bridgePool,seriesPool,islandPool,groundedPool,orderPool,trimPool,periodPool,nearbyListPool,tailPool,infixPool,actorPool,regionPool,explainPool,variantPool,wholePool,resizePool,enclosedPool,aliasPool,relativePool,lexicalPool,slotPool,cardinalPool,votePool,meansPool,topicPool,supportFeatures,kinSpans,edgePool,leadFeatures,longPool,countPool,recoveryPool,shortPool,listPool,personSpans,locationPool,datePool,glossCandidates,neighborFeatures,phrasePool,roleFeatures,sequenceScores,retrievalFeatures,membership,shortlist,spanContext,coverage,passage,passageFeatures,quantities,handover,focus,ask,dialogue,locate,summarize,compare,pair,unpack,examples:train.length}
 })();
 if(typeof module!=='undefined')module.exports=AzadReader;
