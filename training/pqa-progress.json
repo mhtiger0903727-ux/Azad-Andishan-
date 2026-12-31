@@ -1,5 +1,5 @@
 {
-  "version": 88,
+  "version": 89,
   "status": "development",
   "targetExact": 586,
   "history": [
@@ -2894,6 +2894,92 @@
       "decision": "Retain guarded meaning paraphrases: +1 exact on development with zero falseDirect. No improvement on the official evaluation.",
       "testsPassed": 58,
       "cache": "azad-offline-v88"
+    },
+    {
+      "version": 89,
+      "baseCommit": "7682ff624dc3bd2bb26d33978b74027cbd01a5c7",
+      "date": "2026-12-31",
+      "dataset": "sajjjadayobi/PersianQA@ba4806eb7894b1e78e214e16e7e717840c129450",
+      "experiment": "Rank cause and method spans from cue and punctuation boundaries in the baseline evidence using a boosted classifier. On development, restrict promotion to explicit Persian cause phrases in non-negated why questions with score >= 0.15 and lead >= 0.05.",
+      "trainingRows": 60712,
+      "devArticles": 121,
+      "sklearn": "1.8.0",
+      "replay": [
+        "node training/pqa-explain.cjs pqa_train.json spans.txt",
+        "python training/pqa-phrases.py spans.txt > model.json"
+      ],
+      "modelSHA256": "f864ff78a10f3220d344c4ba30d539f56ec924a26d2c2f669c33855724c79f2a",
+      "developmentBaseline": {
+        "n": 1208,
+        "positive": 846,
+        "cited": 389,
+        "exact": 97,
+        "abstain": 361,
+        "attempt": 706,
+        "uncertain": 582,
+        "unanswerableClues": 152,
+        "direct": 123,
+        "falseDirect": 0,
+        "directF1": 0.13044208362174992,
+        "suggestions": 51,
+        "suggestedExact": 3,
+        "suggestedOnMissing": 9,
+        "suggestionF1": 0.01992356295822665
+      },
+      "developmentCandidate": {
+        "n": 1208,
+        "positive": 846,
+        "cited": 389,
+        "exact": 99,
+        "abstain": 361,
+        "attempt": 706,
+        "uncertain": 580,
+        "unanswerableClues": 152,
+        "direct": 125,
+        "falseDirect": 0,
+        "directF1": 0.13280614981560335,
+        "suggestions": 51,
+        "suggestedExact": 3,
+        "suggestedOnMissing": 9,
+        "suggestionF1": 0.01992356295822665
+      },
+      "candidate": {
+        "n": 930,
+        "positive": 651,
+        "cited": 409,
+        "exact": 25,
+        "abstain": 276,
+        "attempt": 671,
+        "uncertain": 618,
+        "unanswerableClues": 152,
+        "direct": 43,
+        "falseDirect": 1,
+        "directF1": 0.050379155669996976,
+        "suggestions": 75,
+        "suggestedExact": 19,
+        "suggestedOnMissing": 9,
+        "suggestionF1": 0.05060963528705464
+      },
+      "retained": {
+        "n": 930,
+        "positive": 651,
+        "cited": 409,
+        "exact": 25,
+        "abstain": 276,
+        "attempt": 671,
+        "uncertain": 618,
+        "unanswerableClues": 152,
+        "direct": 43,
+        "falseDirect": 1,
+        "directF1": 0.050379155669996976,
+        "suggestions": 75,
+        "suggestedExact": 19,
+        "suggestedOnMissing": 9,
+        "suggestionF1": 0.05060963528705464
+      },
+      "decision": "Keep the cause extractor. Development gained two exact answers with no new false direct answers. Final evaluation gained one exact answer with falseDirect unchanged.",
+      "testsPassed": 59,
+      "cache": "azad-offline-v89"
     }
   ]
 }
