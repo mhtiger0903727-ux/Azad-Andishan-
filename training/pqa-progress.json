@@ -1,5 +1,5 @@
 {
-  "version": 124,
+  "version": 125,
   "status": "development",
   "targetExact": 586,
   "history": [
@@ -6072,6 +6072,95 @@
       "decision": "Rejected for deployment because there was no gain in direct exact or F1 on development. Retain v123 inference; add reproducible alignment features, training and diagnostic scripts, regression test. Official test used exclusively to verify retained model.",
       "testsPassed": 94,
       "cache": "azad-offline-v124"
+    },
+    {
+      "version": 125,
+      "baseCommit": "3b877286247fed09e4a74a624c51f9e63c369318",
+      "date": "2027-01-01",
+      "dataset": "sajjjadayobi/PersianQA@ba4806eb7894b1e78e214e16e7e717840c129450",
+      "experiment": "Train three independent hashed lexical SGD logistic heads for exact start, exact end and inside-answer tokens; 32768 dimensions, 97,711,789 sparse feature incidences and 17 epochs per head. Search all spans up to 20 tokens in top two retrieved sentences. On 532 eligible unresolved development questions, 268 have exact candidate and 20 rank exact first, before confidence gates. Candidate direct exact 123 to 124 but falseDirect 0 to 1; rejected.",
+      "trainingRows": 443721,
+      "devArticles": 121,
+      "sklearn": "1.8.0",
+      "replay": [
+        "node training/pqa-sparse.cjs pqa_train.json sparse.bin",
+        "python training/pqa-sparse.py sparse.bin > model.json",
+        "node training/pqa-sparse-check.cjs pqa_train.json model.json"
+      ],
+      "modelSHA256": "dc119ea7158d8753e0c9ee1674b3607f93c5a6659701816a82bb4edfcf761ff8",
+      "developmentBaseline": {
+        "n": 1208,
+        "positive": 846,
+        "cited": 399,
+        "exact": 123,
+        "abstain": 361,
+        "attempt": 714,
+        "uncertain": 565,
+        "unanswerableClues": 152,
+        "direct": 148,
+        "falseDirect": 0,
+        "directF1": 0.15926753918171058,
+        "suggestions": 49,
+        "suggestedExact": 2,
+        "suggestedOnMissing": 9,
+        "suggestionF1": 0.017881869427171414
+      },
+      "developmentCandidate": {
+        "n": 1208,
+        "positive": 846,
+        "cited": 399,
+        "exact": 124,
+        "abstain": 360,
+        "attempt": 714,
+        "uncertain": 553,
+        "unanswerableClues": 152,
+        "direct": 160,
+        "falseDirect": 1,
+        "directF1": 0.16424886791701337,
+        "suggestions": 49,
+        "suggestedExact": 2,
+        "suggestedOnMissing": 9,
+        "suggestionF1": 0.017881869427171414
+      },
+      "developmentRetained": {
+        "n": 1208,
+        "positive": 846,
+        "cited": 399,
+        "exact": 123,
+        "abstain": 361,
+        "attempt": 714,
+        "uncertain": 565,
+        "unanswerableClues": 152,
+        "direct": 148,
+        "falseDirect": 0,
+        "directF1": 0.15926753918171058,
+        "suggestions": 49,
+        "suggestedExact": 2,
+        "suggestedOnMissing": 9,
+        "suggestionF1": 0.017881869427171414
+      },
+      "candidateRule": " function sparseAnswer(rows,question,result){\n  if(result?.suggestion||result?.unknown||rows.length>100||question.length>180||/\u0646\u06cc\u0633\u062a|\u0646\u0645\u06cc|\u0646\u0628\u0648\u062f|\u0646\u0634\u062f|\u0628\u0647 \u062c\u0632|\u063a\u06cc\u0631 \u0627\u0632/.test(clean(question)))return result\n  const pool=sparseRank(rows,question,sparseModel)\n  const best=pool[0]\n  if(!best||Math.min(best.a,best.b)<-1||best.value-(pool[1]?.value??-100)<.3||\n     best.confidence<.2||result?.sentence&&best.index!==result.index)return result\n  return {answer:best.answer,sentence:best.sentence,index:best.index,score:best.confidence}\n }\n",
+      "candidateInsertion": "Define sparseModel from model.json and append candidateRule before passage; before Revise evidence only call sparseAnswer when !baseline && !short && !result?.answer.",
+      "retained": {
+        "n": 930,
+        "positive": 651,
+        "cited": 410,
+        "exact": 26,
+        "abstain": 276,
+        "attempt": 672,
+        "uncertain": 617,
+        "unanswerableClues": 152,
+        "direct": 45,
+        "falseDirect": 1,
+        "directF1": 0.05306732771300772,
+        "suggestions": 74,
+        "suggestedExact": 18,
+        "suggestedOnMissing": 9,
+        "suggestionF1": 0.04907353697676279
+      },
+      "decision": "Retain v124 inference because development falseDirect increased; record training and reproducible dev diagnostics. Official test used exclusively to verify retained model.",
+      "testsPassed": 95,
+      "cache": "azad-offline-v125"
     }
   ]
 }

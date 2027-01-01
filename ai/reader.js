@@ -3921,6 +3921,92 @@ const AzadReader=(()=>{
  }
  // Soft token alignment: compare inflected or misspelled question words,
  // and score ordered alignment separately from isolated lexical overlap.
+ // Deterministic sparse lexical features shared by trainer and local inference.
+ const boundaryHashSize=32768
+ function sparseBoundaries(row,question,rank=0,score=0){
+  const words=row.seq,q=passageWords(question).map(t=>t.v)
+  const type=/چند|چقدر|چه مقدار|تعداد/.test(question)?'count':/چه سال|چه زمانی|تاریخ|کدام سال/.test(question)?'time':
+   /کجا|کدام شهر|چه کشور|چه شهر/.test(question)?'place':/چه کسی|کیست|کیه|چه شخص|نام|اسم/.test(question)?'person':
+   /چرا|علت|دلیل/.test(question)?'cause':/چگونه|چطور|چه طریق/.test(question)?'method':/چیست|چیه|تعریف|یعنی/.test(question)?'definition':'other'
+  const root=w=>w.replace(/[أإآ]/g,'ا').replace(/[ۀة]/g,'ه').replace(/ؤ/g,'و').replace(/ئ/g,'ی').replace(/‌/g,'')
+  const stem=w=>w.length>=5?w.replace(/(?:هایی|های|ها|ترین|شان|تان|مان|ان|ی)$/,''):w
+  const Q=q.map(root),W=words.map(root),qset=new Set(Q),roots=new Set(Q.map(stem))
+  const gap=Q.findIndex(w=>/^(چه|کدام|چند|کجا|کی|چرا|چیست|چیه|کیست|کیه|چگونه|چطور|چقدر)$/.test(w))
+  const linked=Q.slice(Math.max(0,gap-2),gap+4).filter(w=>w.length>1&&!stop.has(w))
+  const hit=W.map(w=>+(qset.has(w))),matched=W.map(w=>+(roots.has(stem(w))))
+  const bucket=v=>v<0?'n':v===0?'0':v<2?'1':v<4?'2':v<8?'3':v<16?'4':'5'
+  const hits=hit.flatMap((v,i)=>v?[i]:[])
+  const nearest=i=>hits.length?Math.min(...hits.map(j=>Math.abs(i-j))):100
+  const shape=w=>!w?'edge':/^\p{N}+$/u.test(w)?'num':/^[a-z]+$/i.test(w)?'latin':
+   /^(از|در|تا|به|با|بر|برای|توسط)$/.test(w)?'prep':/^(را|و|که|یا|این|آن|او|وی)$/.test(w)?'function':
+   /^(است|شد|بود|کرد|شدند|هستند|میشود|دارد|شده)$/.test(w)?'verb':'word'
+  const hash=s=>{
+   let h=2166136261
+   for(let i=0;i<s.length;i++)h=Math.imul(h^s.charCodeAt(i),16777619)
+   return (h>>>0)%boundaryHashSize
+  }
+  return W.map((w,i)=>{
+   const f=new Set(),add=s=>f.add(hash(s)),pair=s=>{add(s);add(type+'|'+s)}
+   pair('bias');pair('pos='+bucket(i));pair('end='+bucket(W.length-i-1))
+   pair('rank='+rank);pair('score='+Math.floor(score*5));pair('len='+bucket(W.length))
+   pair('match='+hit[i]+matched[i]);pair('near='+bucket(nearest(i)))
+   pair('coverage='+bucket(hit.reduce((a,b)=>a+b,0)));pair('gap='+String(gap>=0))
+   for(let d=-2;d<=2;d++){
+    const v=W[i+d]||''
+    pair(d+'w='+v);pair(d+'shape='+shape(v));pair(d+'len='+bucket(v.length))
+    pair(d+'match='+(hit[i+d]||0)+(matched[i+d]||0))
+    if(v.length>=3){
+     pair(d+'pre='+v.slice(0,2));pair(d+'suf='+v.slice(-2))
+     if(d===0){pair('pre3='+v.slice(0,3));pair('suf3='+v.slice(-3))}
+    }
+   }
+   for(const v of linked){
+    add('focus='+v+'|shape='+shape(w));add('focus='+v+'|stem='+stem(w))
+   }
+   pair('adj='+shape(W[i-1]||'')+'|'+shape(w)+'|'+shape(W[i+1]||''))
+   pair('left='+bucket(hit.slice(Math.max(0,i-5),i).reduce((a,b)=>a+b,0)))
+   pair('right='+bucket(hit.slice(i+1,i+6).reduce((a,b)=>a+b,0)))
+   const before=row.text.slice(row.tokens[i-1]?.end||0,row.tokens[i].start)
+   const after=row.text.slice(row.tokens[i].end,row.tokens[i+1]?.start)
+   pair('punct='+Number(/[^\s]/.test(before))+Number(/[^\s]/.test(after)))
+   row.boundary(i).forEach((v,k)=>pair('b'+k+'='+bucket(v)))
+   return [...f].sort((a,b)=>a-b)
+  })
+ }
+ function sparseSources(rows,question){
+  if(!rows.length||rows.length>100||question.length>180)return []
+  const ranked=reroutePool(rows,question)
+  for(const z of ranked)z.score=inferScore(rerouteModel,z.features)
+  ranked.sort((a,b)=>b.score-a.score)
+  return ranked.slice(0,2).filter(z=>rows[z.index-1]?.seq.length>0&&rows[z.index-1].seq.length<=100)
+ }
+ const sparseDecoded=new WeakMap()
+ function sparseRank(rows,question,model){
+  if(!sparseDecoded.has(model))sparseDecoded.set(model,model.map(([bias,scale,b64])=>{
+   const bytes=atob(b64),w=new Int16Array(boundaryHashSize)
+   for(let j=0;j<w.length;j++)w[j]=bytes.charCodeAt(2*j)|(bytes.charCodeAt(2*j+1)<<8)
+   return {bias,scale,w}
+  }))
+  const decoded=sparseDecoded.get(model)
+  const pool=[]
+  for(const [rank,z] of sparseSources(rows,question).entries()){
+   const row=rows[z.index-1],n=row.tokens.length
+   const fs=sparseBoundaries(row,question,rank,z.score)
+   const logits=fs.map(v=>decoded.map(m=>m.bias+m.scale*v.reduce((s,j)=>s+m.w[j],0)))
+   const retrieval=Math.log(Math.max(.001,z.score)/Math.max(.001,1-z.score))
+   for(let i=0;i<n;i++){
+    let middle=0
+    for(let j=i;j<Math.min(n,i+20);j++){
+     middle+=logits[j][2]
+     const answer=row.text.slice(row.tokens[i].start,row.tokens[j].end)
+     const a=logits[i][0],b=logits[j][1],c=middle/(j-i+1)
+     const value=a+b+.5*c+.7*retrieval-.08*(j-i)
+     pool.push({answer,sentence:row.text,index:z.index,value,a,b,c,confidence:z.score})
+    }
+   }
+  }
+  return pool.sort((a,b)=>b.value-a.value)
+ }
  function alignPool(rows,question){
   if(!rows.length||rows.length>100||question.length>180)return []
   const base=reroutePool(rows,question)
@@ -4975,6 +5061,6 @@ const AzadReader=(()=>{
   })
   return hits.slice(0,3)
  }
- return {alignPool,jointPool,officePool,objectPool,sentencePool,windowPool,isolatePool,ordinalPool,tallyPool,namedPool,reasonPool,calendarPool,atlasPool,duoPool,subjectPool,mentionPool,junctionPool,quantityPool,reroutePool,compactPool,anchorPool,copulaPool,proposalPool,bridgePool,seriesPool,islandPool,groundedPool,orderPool,trimPool,periodPool,nearbyListPool,tailPool,infixPool,actorPool,regionPool,explainPool,variantPool,wholePool,resizePool,enclosedPool,aliasPool,relativePool,lexicalPool,slotPool,cardinalPool,votePool,meansPool,topicPool,supportFeatures,kinSpans,edgePool,leadFeatures,longPool,countPool,recoveryPool,shortPool,listPool,personSpans,locationPool,datePool,glossCandidates,neighborFeatures,phrasePool,roleFeatures,sequenceScores,retrievalFeatures,membership,shortlist,spanContext,coverage,passage,passageFeatures,quantities,handover,focus,ask,dialogue,locate,summarize,compare,pair,unpack,examples:train.length}
+ return {sparseRank,sparseSources,sparseBoundaries,alignPool,jointPool,officePool,objectPool,sentencePool,windowPool,isolatePool,ordinalPool,tallyPool,namedPool,reasonPool,calendarPool,atlasPool,duoPool,subjectPool,mentionPool,junctionPool,quantityPool,reroutePool,compactPool,anchorPool,copulaPool,proposalPool,bridgePool,seriesPool,islandPool,groundedPool,orderPool,trimPool,periodPool,nearbyListPool,tailPool,infixPool,actorPool,regionPool,explainPool,variantPool,wholePool,resizePool,enclosedPool,aliasPool,relativePool,lexicalPool,slotPool,cardinalPool,votePool,meansPool,topicPool,supportFeatures,kinSpans,edgePool,leadFeatures,longPool,countPool,recoveryPool,shortPool,listPool,personSpans,locationPool,datePool,glossCandidates,neighborFeatures,phrasePool,roleFeatures,sequenceScores,retrievalFeatures,membership,shortlist,spanContext,coverage,passage,passageFeatures,quantities,handover,focus,ask,dialogue,locate,summarize,compare,pair,unpack,examples:train.length}
 })();
 if(typeof module!=='undefined')module.exports=AzadReader;
