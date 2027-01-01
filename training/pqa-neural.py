@@ -32,7 +32,10 @@ def batch(groupids):
     near[~valid]=len(idx)
     return x[idx],ids[idx],y[idx],begin,owner,near
 def init(d,n):return (rng.normal(size=(d,n))*np.sqrt(2/d)).astype('f')
-factorized=len(sys.argv)>3 and sys.argv[3]=='factorized'
+mode=sys.argv[3] if len(sys.argv)>3 else 'joint'
+if mode not in ('joint','factorized','augmented'):raise ValueError('Unknown training mode')
+factorized=mode in ('factorized','augmented')
+pretraining=False
 D=12;H=32
 params=[rng.normal(0,.1,(8192,D)).astype('f'),init(x.shape[1]+D,H),np.zeros(H,'f'),
     init(H*5,H),np.zeros(H,'f'),init(H,4 if factorized else 3),np.zeros(4 if factorized else 3,'f')]
@@ -67,7 +70,7 @@ def run(B,train=False):
         grad[:,:2]=(p[:,:2]-Y[:,:2])*nonnull[owner,None]/max(1,nonnull.sum())
         grad[begin,:2]=0
         grad[:,2]=(p[:,2]-Y[:,2])*.025/len(begin)
-        grad[begin,3]=(ab-nonnull)/len(begin)
+        if not pretraining:grad[begin,3]=(ab-nonnull)/len(begin)
     else:
         logits[:,:2]-=np.maximum.reduceat(logits[:,:2],begin,axis=0)[owner]
         p=np.exp(np.clip(logits,-40,40))
@@ -94,6 +97,17 @@ def run(B,train=False):
         w-=.0015*(m[i]/(1-.9**step))/(np.sqrt(v[i]/(1-.999**step))+1e-7)
 print('train groups',len(fit),'train tokens',int(fitrows.sum()),'dev groups',len(dev),'gold nonnull',int((y[starts[fit],0]==0).sum()),flush=True)
 val=batch(dev);best=np.inf
+if mode=='augmented':
+    synth=fit[data[starts[fit],1]<0]
+    fit=fit[data[starts[fit],1]>=0]
+    assert len(synth)>0 and np.all(data[starts[synth],0]<780)
+    print('synthetic groups',len(synth),'real groups',len(fit),flush=True)
+    pretraining=True
+    for epoch in range(3):
+        order=rng.permutation(synth)
+        for k in range(0,len(order),60):run(batch(order[k:k+60]),True)
+        print('cloze pretraining epoch',epoch+1,flush=True)
+    pretraining=False
 for epoch in range(14 if not factorized else 12):
     order=rng.permutation(fit)
     for k in range(0,len(order),60):run(batch(order[k:k+60]),True)
