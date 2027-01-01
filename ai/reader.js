@@ -2571,6 +2571,17 @@ const AzadReader=(()=>{
   const {answer,index,sentence}=pool[0]
   return {answer,index,sentence,score:inferScore(ordinalModel,pool[0].features)}
  }
+ const isolateModel=[-1.2396908869280152,[7,0.4829855,0.078878,[5,15.5,-0.021708,-0.07558]],[7,0.4829855,0.070262,[5,15.5,-0.020382,-0.072665]],[7,0.4829855,0.062902,[5,15.5,-0.019131,-0.069896]],[7,0.4829855,0.056546,[5,15.5,-0.017951,-0.067254]],[7,0.4829855,0.051007,[5,15.5,-0.016839,-0.064726]],[7,0.4829855,0.046143,[5,15.5,-0.015791,-0.062299]],[7,0.4829855,0.041844,[5,15.5,-0.014805,-0.059964]],[7,0.4829855,0.038024,[5,15.5,-0.013877,-0.057713]],[4,61.0,[3,0.3762675,0.054516,-0.005412],-0.051136],[7,0.4829855,0.032721,[2,0.565099,-0.012491,-0.055158]],[4,61.0,[3,0.3762675,0.047885,-0.005898],-0.047498],[7,0.4829855,0.028267,[2,0.565099,-0.010864,-0.051755]],[2,0.280332,-0.04817,[2,0.6035935,0.066585,-0.026408]],[4,61.0,[3,0.3762675,0.041018,-0.006209],-0.043197],[2,0.280332,-0.045985,[2,0.6035935,0.059188,-0.023941]],[7,0.4829855,0.024017,[2,0.565099,-0.008634,-0.048452]],[2,0.280332,-0.043971,[2,0.6035935,0.053562,-0.022344]],[18,1.5,[2,0.565099,-0.001917,-0.051876],0.022932],[2,0.280332,-0.042274,[3,0.448718,0.051803,-0.019221]],[49,0.5,[3,0.414213,0.057729,-0.016867],-0.033557],[2,0.280332,-0.040279,[2,0.6035935,0.04466,-0.018839]],[18,1.5,[2,0.565099,-0.002417,-0.049209],0.021391],[2,0.280332,-0.038703,[3,0.448718,0.042912,-0.015898]],[49,0.5,[2,0.613443,0.042006,-0.023918],-0.030939],[5,15.5,[49,0.5,0.03004,-0.020497],-0.042342],[13,1.5,[5,15.5,-0.003121,-0.050169],0.018228],[2,0.280332,-0.035677,[2,0.6035935,0.035909,-0.016341]],[18,1.5,[2,0.565099,-0.001139,-0.04596],0.017694],[2,0.280332,-0.034267,[30,0.5,0.031505,-0.018784]],[3,0.367277,0.019659,[4,41.5,-0.034592,0.008548]],[2,0.280332,-0.033528,[3,0.448718,0.033949,-0.013443]],[49,0.5,[3,0.414213,0.043652,-0.014915],-0.026892],[4,79.5,[3,0.367277,0.031397,-0.011798],-0.037763],[2,0.280332,-0.032703,[30,0.5,0.029195,-0.016734]],[5,15.5,[4,29.5,-0.009763,0.033982],-0.035544],[13,1.5,[4,79.5,-0.003076,-0.044623],0.014927],[49,0.5,[3,0.414213,0.040275,-0.013695],-0.02554],[2,0.280332,-0.03091,[30,0.5,0.026387,-0.015119]],[3,0.367277,0.016575,[4,41.5,-0.031801,0.011642]],[2,0.280332,-0.030177,[2,0.6035935,0.027128,-0.011695]],[13,1.5,[4,79.5,-0.002529,-0.043014],0.013947],[49,0.5,[2,0.6035935,0.031774,-0.017803],-0.023567],[13,1.5,[5,15.5,-0.002727,-0.041695],0.013282],[2,0.280332,-0.028139,[28,0.5,-0.007842,0.034151]],[3,0.367277,0.015993,[4,41.5,-0.030434,0.010977]],[18,1.5,[2,0.565099,0.001848,-0.041211],0.013761],[2,0.280332,-0.027903,[4,34.5,-0.007654,0.031408]],[18,1.5,[2,0.565099,0.001932,-0.040466],0.013303],[49,0.5,[2,0.6035935,0.028951,-0.016544],-0.021787],[13,1.5,[2,0.498508,-0.034864,0.003998],0.012557],[3,0.367277,0.01481,[4,41.5,-0.029161,0.011358]],[2,0.280332,-0.026693,[28,0.5,-0.006807,0.031207]],[5,15.5,[17,3.5,0.031542,-0.012275],-0.031048],[18,1.5,[2,0.565099,0.001793,-0.039598],0.013192],[13,1.5,[2,0.498508,-0.033599,0.003507],0.01215],[3,0.367277,0.014686,[4,41.5,-0.02828,0.010549]],[13,1.5,[4,79.5,-0.001707,-0.039137],0.01177],[49,0.5,[30,0.5,0.02627,-0.016036],-0.020876],[3,0.367277,0.013937,[4,41.5,-0.027553,0.010875]],[2,0.280332,-0.025527,[4,34.5,-0.007635,0.029277]],[7,0.4829855,0.011368,[2,0.565099,-0.001206,-0.033575]],[2,0.280332,-0.024427,[4,34.5,-0.007775,0.02829]],[3,0.367277,0.014012,[2,0.6275725,-0.029847,0.00654]],[4,79.5,[17,3.5,0.030692,-0.012974],-0.028543],[13,1.5,[2,0.498508,-0.03206,0.003739],0.011356],[49,0.5,[2,0.6035935,0.026458,-0.015272],-0.019537],[7,0.4829855,0.010984,[2,0.565099,-0.00122,-0.032702]],[2,0.280332,-0.023388,[28,0.5,-0.00756,0.029394]],[3,0.367277,0.013453,[2,0.6275725,-0.029014,0.006511]],[5,15.5,[17,3.5,0.029594,-0.012919],-0.027076],[13,1.5,[2,0.498508,-0.031233,0.004079],0.010805],[3,0.367277,0.01314,[4,41.5,-0.025323,0.009662]],[7,0.4829855,0.010612,[2,0.565099,-0.000982,-0.031862]],[49,0.5,[4,52.0,-0.008037,0.03418],-0.018865],[7,0.4829855,0.010631,[2,0.565099,-0.001436,-0.031207]],[2,0.280332,-0.023083,[29,0.5,0.024125,-0.010874]],[7,0.1904765,-0.01538,[6,7.5,-0.025466,0.038297]],[49,0.5,[4,52.0,-0.008255,0.033173],-0.017752],[4,79.5,[17,3.5,0.029115,-0.012515],-0.026521],[18,1.5,[7,0.874008,-0.033333,0.00867],0.0111],[13,1.5,[2,0.498508,-0.029838,0.004593],0.010129],[3,0.367277,0.012713,[2,0.6275725,-0.027304,0.00614]],[2,0.280332,-0.021636,[4,34.5,-0.008013,0.026974]],[5,15.5,[17,3.5,0.028053,-0.012209],-0.025645],[7,0.4829855,0.010197,[2,0.565099,-0.000103,-0.031333]]]
+ function isolateAnswer(rows,question,result){
+  if(result?.sentence||result?.suggestion||!/(تعریف|معرفی) (کنید|کن)|چیست|چیه|کیست/.test(question)||/نیست|نمی|نشد|نبود|غیر از|به جز/.test(clean(question)))return result
+  const pool=isolatePool(rows,question)
+  if(pool.length!==1)return result
+  const {answer,index,sentence,features}=pool[0]
+  if(features[0]!==0||features[3]<.05||index!==1||/شاید|احتمال|نیست|نبود/.test(sentence))return result
+  const score=inferScore(isolateModel,features)
+  if(score<.2)return result
+  return {answer,index,sentence,score}
+ }
  function passage(raw,question,baseline=false,retry=true,variants=true){
   if(raw.length<=60000&&question.length<=600&&question.split(/\s+/).length<4&&/(?:^| )چرا /.test(question))
    return causeClause(passageFeatures(raw,question),question)||null
@@ -2638,6 +2649,7 @@ const AzadReader=(()=>{
   if(!baseline&&!short&&!result?.answer)result=namedAnswer(rows,question,result)
   if(!baseline&&!short&&!result?.answer)result=tallyAnswer(rows,question,result)
   if(!baseline&&!short&&!result?.answer)result=ordinalAnswer(rows,question,result)
+  if(!baseline&&retry&&variants&&!short&&!result?.answer)result=isolateAnswer(rows,question,result)
   // Revise evidence only. A second retrieval model cannot promote an
   // uncertain quote into a direct answer or detach a suggestion from its source.
   if(result?.sentence&&!result.answer&&!result.suggestion&&rows[result.index-1]?.alternative)
@@ -4263,6 +4275,28 @@ const AzadReader=(()=>{
   }
   return out
  }
+ function isolatePool(rows,question){
+  if(rows.length<2||rows.length>60||question.length>180)return []
+  const ranked=reroutePool(rows,question)
+  for(const z of ranked)z.value=inferScore(rerouteModel,z.features)
+  ranked.sort((a,b)=>b.value-a.value)
+  const out=[]
+  for(const [rank,z] of ranked.slice(0,3).entries()){
+   const {sentence,index,value}=z
+   if(value<.1||sentence.length>600)continue
+   const hit=passage(sentence,question,false,false,false)
+   if(!hit?.answer||hit.sentence!==sentence||!sentence.includes(hit.answer))continue
+   const answer=hit.answer
+   const meta=proposalPool(rows,question,{sentence,index,score:value,suggestion:answer})[0]
+   if(!meta)continue
+   const w=passageWords(answer).map(t=>t.v)
+   const pos=sentence.indexOf(answer)
+   out.push({answer,index,sentence,features:[rank,index,value,value-ranked[rank===0?1:0].value,
+    answer.length,w.length,pos,answer.length/sentence.length,+/\d/.test(w.join('')),
+    rows.filter(r=>r.text.includes(answer)).length,+question.includes(answer),...meta.features]})
+  }
+  return out
+ }
  function countPool(rows,question){
   const q=passageWords(question).map(t=>t.v)
   const slot=q.findIndex(w=>/^(چندتا|چند|چقدر|تعداد|میزان|زمانی)$/.test(w))
@@ -4704,6 +4738,6 @@ const AzadReader=(()=>{
   })
   return hits.slice(0,3)
  }
- return {ordinalPool,tallyPool,namedPool,reasonPool,calendarPool,atlasPool,duoPool,subjectPool,mentionPool,junctionPool,quantityPool,reroutePool,compactPool,anchorPool,copulaPool,proposalPool,bridgePool,seriesPool,islandPool,groundedPool,orderPool,trimPool,periodPool,nearbyListPool,tailPool,infixPool,actorPool,regionPool,explainPool,variantPool,wholePool,resizePool,enclosedPool,aliasPool,relativePool,lexicalPool,slotPool,cardinalPool,votePool,meansPool,topicPool,supportFeatures,kinSpans,edgePool,leadFeatures,longPool,countPool,recoveryPool,shortPool,listPool,personSpans,locationPool,datePool,glossCandidates,neighborFeatures,phrasePool,roleFeatures,sequenceScores,retrievalFeatures,membership,shortlist,spanContext,coverage,passage,passageFeatures,quantities,handover,focus,ask,dialogue,locate,summarize,compare,pair,unpack,examples:train.length}
+ return {isolatePool,ordinalPool,tallyPool,namedPool,reasonPool,calendarPool,atlasPool,duoPool,subjectPool,mentionPool,junctionPool,quantityPool,reroutePool,compactPool,anchorPool,copulaPool,proposalPool,bridgePool,seriesPool,islandPool,groundedPool,orderPool,trimPool,periodPool,nearbyListPool,tailPool,infixPool,actorPool,regionPool,explainPool,variantPool,wholePool,resizePool,enclosedPool,aliasPool,relativePool,lexicalPool,slotPool,cardinalPool,votePool,meansPool,topicPool,supportFeatures,kinSpans,edgePool,leadFeatures,longPool,countPool,recoveryPool,shortPool,listPool,personSpans,locationPool,datePool,glossCandidates,neighborFeatures,phrasePool,roleFeatures,sequenceScores,retrievalFeatures,membership,shortlist,spanContext,coverage,passage,passageFeatures,quantities,handover,focus,ask,dialogue,locate,summarize,compare,pair,unpack,examples:train.length}
 })();
 if(typeof module!=='undefined')module.exports=AzadReader;
