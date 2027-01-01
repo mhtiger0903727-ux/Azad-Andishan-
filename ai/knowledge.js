@@ -3,6 +3,14 @@
 const AzadKnowledge=(()=>{
  const checked='2027-01-01'
  const sources={
+  historyHarvardPrimary:{name:'Harvard Library — Primary sources',url:'https://guides.library.harvard.edu/HistSciInfo/primary'},
+  historyHarvardSecondary:{name:'Harvard Library — Secondary sources',url:'https://guides.library.harvard.edu/histsciinfo/secondary'},
+  historyCornell:{name:'Cornell University Library — Types of sources',url:'https://guides.library.cornell.edu/citations_and_sources/types_of_sources'},
+  historyLOC:{name:'Library of Congress — Getting started with primary sources',url:'https://www.loc.gov/static/programs/teachers/getting-started-with-primary-sources/'},
+  historyCompareLOC:{name:'Library of Congress — Evaluating sources and using evidence',url:'https://blogs.loc.gov/teachers/2014/05/primary-sources-and-research-part-iii-evaluating-sources-and-using-evidence-2/'},
+  historyNARA:{name:'National Archives — Analyze a written document',url:'https://www.archives.gov/education/lessons/worksheets/analyze-a-written-document-novice'},
+  historyRawNARA:{name:'National Archives — History in the raw',url:'https://www.archives.gov/education/history-in-the-raw.html'},
+
   cellOS:{name:'OpenStax — Studying Cells',url:'https://openstax.org/books/biology/pages/4-1-studying-cells'},
   cellPartsOS:{name:'OpenStax — Cellular components',url:'https://openstax.org/books/biology/pages/4-5-the-cytoskeleton'},
   cellSummaryOS:{name:'OpenStax — Cells chapter summary',url:'https://openstax.org/books/biology/pages/4-chapter-summary'},
@@ -22,6 +30,12 @@ const AzadKnowledge=(()=>{
   usgs:{name:'USGS — بارش و چرخهٔ آب',url:'https://www.usgs.gov/water-science-school/science/precipitation-and-water-cycle'}
  }
  const entries=[
+  {id:'history-primary',topic:'تاریخ',title:'منبع دست اول تاریخی',answer:'منبع دست اول برای پرسش پژوهشیِ تاریخی شواهد مستقیم فراهم می‌کند؛ مانند نامه، عکس یا یادداشت شاهد یک رویداد. خاطراتی که شاهد مدتی بعد نوشته است نیز می‌تواند منبع دست اول باشد.',source:'historyHarvardPrimary',sources:['historyHarvardPrimary','historyRawNARA'],checked:'2027-01-02',groups:[['منبع دست اول','منابع دست اول','منبع اولیه','منابع اولیه','منبع نخستین'],['چیست','چیستند','چیه','یعنی','تعریف','مثال','چه هستند']]},
+  {id:'history-secondary',topic:'تاریخ',title:'منبع دست دوم تاریخی',answer:'منبع دست دوم گزارش یا تحلیلی است که با استفاده از شواهد و منابع پیشین به توضیح رویداد می‌پردازد، مثل بسیاری از کتاب‌ها و مقاله‌های پژوهشی تاریخ.',source:'historyHarvardSecondary',sources:['historyHarvardSecondary','historyCornell'],checked:'2027-01-02',groups:[['منبع دست دوم','منابع دست دوم','منبع ثانویه','منابع ثانویه'],['چیست','چیستند','چیه','یعنی','تعریف','مثال','چه هستند']]},
+  {id:'history-document',topic:'تاریخ',title:'بررسی سند تاریخی',answer:'برای بررسی یک سند تاریخی، ابتدا نوع سند و نشانه‌های آن، نویسنده، تاریخ ایجاد و مخاطب را معلوم کن. سپس مضمون، منظور نویسنده و شواهد متن را در شرایط تاریخی زمان ایجاد بررسی کن.',source:'historyNARA',sources:['historyNARA','historyLOC'],checked:'2027-01-02',groups:[['سند تاریخی','اسناد تاریخی','مدرک تاریخی'],['تحلیل','بررسی','اعتبار','ارزیابی'],['چگونه','چطور','چیست','چه چیز','چجوری','چه نکاتی']]},
+  {id:'history-corroboration',topic:'تاریخ',title:'راستی‌آزمایی منابع تاریخی',answer:'برای سنجش یک ادعای تاریخی، چند شاهد مستقل را مقایسه کن و توافق‌ها و اختلاف‌هایشان را ثبت کن. دیدگاه، هدف و شرایط تهیهٔ هر منبع را در نظر بگیر و اختلاف‌های حل‌نشده را قطعی تلقی نکن.',source:'historyCompareLOC',sources:['historyCompareLOC','historyNARA'],checked:'2027-01-02',groups:[['راستی ازمایی','اعتبارسنجی','مقایسه منابع','تطبیق منابع','بررسی اعتبار'],['تاریخ','تاریخی','منابع تاریخی'],['چگونه','چطور','چیست','چیه','چه کاری','چجوری']]},
+  {id:'history-chronology',topic:'تاریخ',title:'بررسی ترتیب زمانی رویدادها',answer:'هنگام تنظیم خط زمانی تاریخ، تاریخ خود رویداد را از زمان نگارش یا انتشار منبع جدا کن. تاریخ‌های ذکرشده را با شواهد دیگر تطبیق بده و موارد نامطمئن را جداگانه علامت بزن.',source:'historyNARA',sources:['historyNARA','historyHarvardPrimary','historyLOC'],checked:'2027-01-02',groups:[['زمان بندی رویدادهای تاریخی','ترتیب زمانی','خط زمانی','گاه شماری','گاهشماری'],['چگونه','چطور','چیست','چیه','چه کاری','تدوین','تنظیم','بررسی']]},
+
   {id:'cell-basics',topic:'زیست‌شناسی',title:'سلول و نقش آن',answer:'سلول واحد بنیادی ساختار و کارکرد جانداران است. بعضی جانداران تک‌سلولی‌اند؛ در بدن جانداران چندسلولی، سلول‌های تخصص‌یافته در ساخت بافت‌ها و انجام کارهای مختلف همکاری می‌کنند.',source:'cellOS',sources:['cellOS','cellNLM'],checked:'2027-01-01',groups:[['سلول چیست','سلول چیه','سلول یعنی','تعریف سلول','مفهوم سلول','وظیفه سلول','وظیفه ی سلول','نقش سلول','کار سلول','یاخته چیست']]},
   {id:'cell-membrane',topic:'زیست‌شناسی',title:'غشای سلول',answer:'غشای سلول مرز میان فضای داخل سلول و محیط بیرون است و ورود و خروج بسیاری از مواد را تنظیم می‌کند.',source:'cellPartsOS',sources:['cellPartsOS','cellNLM'],checked:'2027-01-01',groups:[['غشای سلول','غشای یاخته','غشا سلول','غشای پلاسمایی','غشای سلولی'],['چیست','چیه','کار','کاربرد','وظیفه','نقش','نقشی','چیکار','چه کاری','یعنی']]},
   {id:'cell-nucleus',topic:'زیست‌شناسی',title:'هستهٔ سلول',answer:'هسته در سلول‌های یوکاریوتی محل نگهداری بخش عمدهٔ DNA سلول است و از طریق اطلاعات ژنتیکی در تنظیم فعالیت‌های سلول نقش دارد.',source:'cellPartsOS',sources:['cellPartsOS','cellNLM'],checked:'2027-01-01',groups:[['هسته سلول','هسته ی سلول','هسته یاخته','هسته ی یاخته','هسته در سلول'],['چیست','چیه','کار','وظیفه','نقش','نقشی','چیکار','چه کاری','یعنی']]},

@@ -1,5 +1,5 @@
 const assert=require('node:assert/strict')
-const {plan,stage,collect,domain,limits}=require('../training/research.cjs')
+const {plan,stage,collect,collectReport,domain,limits}=require('../training/research.cjs')
 const p=plan()
 assert.equal(plan(undefined,['فناوری']).topic,'فناوری')
 assert.equal(plan(undefined,['unrecognized private tag']).topic,p.topic)
@@ -23,4 +23,12 @@ assert.equal(stage([{...sample,verification:'unverified'}])[0].status,'review')
  assert.equal(searches,2);assert.equal(reads,3);assert.equal(pages.length,2)
  assert.ok(pages.every(p=>p.status==='unverified'))
  await assert.rejects(()=>collect({...p,queries:['arbitrary user text']},{}))
+ const report=await collectReport(p,{
+  async search(q){return ['https://www.archives.gov/a','https://guides.library.harvard.edu/b']},
+  async read(url){if(url.includes('archives.gov'))throw Error('simulated unavailable source');return {url,text:'unverified educational content'}}
+ })
+ assert.equal(report.pages.length,1)
+ assert.equal(report.attempts.filter(x=>x.operation==='search').length,2)
+ assert.equal(report.attempts.filter(x=>x.operation==='read'&&x.status==='failed').length,1)
+ assert.equal(report.attempts.filter(x=>x.operation==='read'&&x.status==='unverified').length,1)
 })().catch(e=>{console.error(e);process.exitCode=1})

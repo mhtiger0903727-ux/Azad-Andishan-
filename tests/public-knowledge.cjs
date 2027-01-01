@@ -1,7 +1,7 @@
 const assert=require('node:assert/strict')
 const k=require('../ai/knowledge.js')
 const {session}=require('../ai/workshop.js')
-assert.equal(k.size,19)
+assert.equal(k.size,24)
 const cases=[
  ['منظومه شمسی چند سیاره دارد؟','planets-count'],
  ['نام سیاره های منظومه شمسی چیست؟','planets-order'],
@@ -21,24 +21,31 @@ const cases=[
  ['هستهٔ سلول چه نقشی دارد؟','cell-nucleus'],
  ['ریبوزوم ها چه کاری انجام می دهند؟','cell-ribosome'],
  ['وظیفه میتوکندری چیست؟','cell-mitochondria'],
- ['تعریف سیتوپلاسم چیست؟','cell-cytoplasm']
+ ['تعریف سیتوپلاسم چیست؟','cell-cytoplasm'],
+ ['منبع دست اول چیست؟','history-primary'],
+ ['منابع ثانویه یعنی چه؟','history-secondary'],
+ ['چگونه سند تاریخی را بررسی کنیم؟','history-document'],
+ ['چگونه راستی‌آزمایی منابع تاریخی انجام می‌شود؟','history-corroboration'],
+ ['چگونه می‌توان زمان‌بندی رویدادهای تاریخی را با منبع معتبر بررسی کرد؟','history-chronology']
 ]
 // One extra form is checked after normalization, not an exact stored question.
 for(const [q,id] of cases){
  const h=k.lookup(q)
  assert.equal(h?.id,id,q)
- assert.ok(h.source.url.startsWith('https://')&&h.source.checked==='2027-01-01')
+ assert.ok(h.source.url.startsWith('https://')&&h.source.checked===(id.startsWith('history-')?'2027-01-02':'2027-01-01'))
 }
 assert.equal(k.lookup('صورت کسر چیست؟')?.id,'fraction-parts')
 assert.equal(k.lookup('مخرج کسر چیست؟')?.id,'fraction-parts')
 assert.equal(k.lookup('هسته سلول و میتوکندری چیست؟'),null)
 assert.ok(k.lookup('یاخته چیست؟')?.answer.includes('سلول'))
 assert.ok(k.lookup('غشای پلاسمایی چیه؟')?.answer.includes('بیرون'))
+assert.equal(k.lookup('منابع دست اول و منابع دست دوم چیستند؟'),null)
+assert.ok(k.lookup('منبع اولیه چیه؟')?.answer.includes('مستقیم'))
 assert.equal(k.lookup('پایتخت کشور فرانسه کجاست؟'),null)
 assert.equal(k.lookup('واحد جرم و زمان چیست؟'),null)
 assert.equal(k.lookup('واحد جرم چیست و چرا کیلوگرم نیست؟'),null)
-assert.equal(k.nextStudy().topic,'تاریخ')
-for(const [q] of cases.slice(-11)){
+assert.equal(k.nextStudy().topic,'جغرافیا')
+for(const [q] of cases.slice(-16)){
  const h=k.lookup(q)
  assert.equal(h.confidence,'cross-checked')
  assert.ok(new Set(h.sources.map(s=>new URL(s.url).hostname)).size>=2)

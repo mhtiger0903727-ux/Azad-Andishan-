@@ -1,0 +1,11 @@
+const assert=require('node:assert/strict')
+const {passageFeatures,translationPool}=require('../ai/reader')
+const q='چه کسی تیم را تمرین داد؟'
+const rows=passageFeatures('مربی سارا بهرامی تیم را تمرین داد. علی در شهر ماند.',q)
+const pool=translationPool(rows,q,{تمرین:[['اموزش',.4,4]]})
+assert.ok(pool.some(z=>z.answer==='سارا بهرامی'&&z.index===1))
+assert.ok(pool.every(z=>z.sentence.includes(z.answer)&&z.features.every(Number.isFinite)))
+assert.equal(new Set(pool.map(z=>z.features.length)).size,1)
+assert.deepEqual(translationPool([],q,{}),[])
+assert.deepEqual(translationPool(rows,q,null),[])
+assert.deepEqual(translationPool(rows,'ا'.repeat(181),{}),[])

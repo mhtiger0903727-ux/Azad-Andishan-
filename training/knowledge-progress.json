@@ -515,6 +515,284 @@
           ]
         }
       ]
+    },
+    {
+      "version": 132,
+      "date": "2027-01-02",
+      "change": "Five original Persian historical-research concepts with cross-checked evidence. Local bounded reader successfully retrieved the public Library of Congress guide. Research batch now records per-source failed/rejected/unverified outcomes and continues within fixed limits instead of aborting on a single source failure.",
+      "plan": {
+        "topic": "تاریخ",
+        "question": "چگونه می‌توان زمان‌بندی رویدادهای تاریخی را با منبع معتبر بررسی کرد؟",
+        "coverage": 0,
+        "status": "needs-source-verification",
+        "queries": [
+          "primary secondary historical sources",
+          "historical chronology source verification"
+        ],
+        "limits": {
+          "searches": 2,
+          "results": 4,
+          "reads": 4,
+          "maxBytes": 24000,
+          "intervalMs": 1000
+        },
+        "allowedDomains": [
+          "openstax.org",
+          "mathsisfun.com",
+          "khanacademy.org",
+          "nasa.gov",
+          "nist.gov",
+          "usgs.gov",
+          "noaa.gov",
+          "loc.gov",
+          "britannica.com",
+          "medlineplus.gov",
+          "genome.gov",
+          "archives.gov",
+          "guides.library.harvard.edu",
+          "guides.library.cornell.edu"
+        ]
+      },
+      "facts": 24,
+      "added": 5,
+      "records": [
+        {
+          "id": "history-primary",
+          "topic": "تاریخ",
+          "title": "منبع دست اول تاریخی",
+          "answer": "منبع دست اول برای پرسش پژوهشیِ تاریخی شواهد مستقیم فراهم می‌کند؛ مانند نامه، عکس یا یادداشت شاهد یک رویداد. خاطراتی که شاهد مدتی بعد نوشته است نیز می‌تواند منبع دست اول باشد.",
+          "source": {
+            "name": "Harvard Library — Primary sources",
+            "url": "https://guides.library.harvard.edu/HistSciInfo/primary",
+            "checked": "2027-01-02"
+          },
+          "sources": [
+            {
+              "name": "Harvard Library — Primary sources",
+              "url": "https://guides.library.harvard.edu/HistSciInfo/primary",
+              "checked": "2027-01-02"
+            },
+            {
+              "name": "National Archives — History in the raw",
+              "url": "https://www.archives.gov/education/history-in-the-raw.html",
+              "checked": "2027-01-02"
+            }
+          ],
+          "confidence": "cross-checked",
+          "date": "2027-01-02",
+          "verification": "cross-checked",
+          "status": "verified-proposal",
+          "reason": []
+        },
+        {
+          "id": "history-secondary",
+          "topic": "تاریخ",
+          "title": "منبع دست دوم تاریخی",
+          "answer": "منبع دست دوم گزارش یا تحلیلی است که با استفاده از شواهد و منابع پیشین به توضیح رویداد می‌پردازد، مثل بسیاری از کتاب‌ها و مقاله‌های پژوهشی تاریخ.",
+          "source": {
+            "name": "Harvard Library — Secondary sources",
+            "url": "https://guides.library.harvard.edu/histsciinfo/secondary",
+            "checked": "2027-01-02"
+          },
+          "sources": [
+            {
+              "name": "Harvard Library — Secondary sources",
+              "url": "https://guides.library.harvard.edu/histsciinfo/secondary",
+              "checked": "2027-01-02"
+            },
+            {
+              "name": "Cornell University Library — Types of sources",
+              "url": "https://guides.library.cornell.edu/citations_and_sources/types_of_sources",
+              "checked": "2027-01-02"
+            }
+          ],
+          "confidence": "cross-checked",
+          "date": "2027-01-02",
+          "verification": "cross-checked",
+          "status": "verified-proposal",
+          "reason": []
+        },
+        {
+          "id": "history-document",
+          "topic": "تاریخ",
+          "title": "بررسی سند تاریخی",
+          "answer": "برای بررسی یک سند تاریخی، ابتدا نوع سند و نشانه‌های آن، نویسنده، تاریخ ایجاد و مخاطب را معلوم کن. سپس مضمون، منظور نویسنده و شواهد متن را در شرایط تاریخی زمان ایجاد بررسی کن.",
+          "source": {
+            "name": "National Archives — Analyze a written document",
+            "url": "https://www.archives.gov/education/lessons/worksheets/analyze-a-written-document-novice",
+            "checked": "2027-01-02"
+          },
+          "sources": [
+            {
+              "name": "National Archives — Analyze a written document",
+              "url": "https://www.archives.gov/education/lessons/worksheets/analyze-a-written-document-novice",
+              "checked": "2027-01-02"
+            },
+            {
+              "name": "Library of Congress — Getting started with primary sources",
+              "url": "https://www.loc.gov/static/programs/teachers/getting-started-with-primary-sources/",
+              "checked": "2027-01-02"
+            }
+          ],
+          "confidence": "cross-checked",
+          "date": "2027-01-02",
+          "verification": "cross-checked",
+          "status": "verified-proposal",
+          "reason": []
+        },
+        {
+          "id": "history-corroboration",
+          "topic": "تاریخ",
+          "title": "راستی‌آزمایی منابع تاریخی",
+          "answer": "برای سنجش یک ادعای تاریخی، چند شاهد مستقل را مقایسه کن و توافق‌ها و اختلاف‌هایشان را ثبت کن. دیدگاه، هدف و شرایط تهیهٔ هر منبع را در نظر بگیر و اختلاف‌های حل‌نشده را قطعی تلقی نکن.",
+          "source": {
+            "name": "Library of Congress — Evaluating sources and using evidence",
+            "url": "https://blogs.loc.gov/teachers/2014/05/primary-sources-and-research-part-iii-evaluating-sources-and-using-evidence-2/",
+            "checked": "2027-01-02"
+          },
+          "sources": [
+            {
+              "name": "Library of Congress — Evaluating sources and using evidence",
+              "url": "https://blogs.loc.gov/teachers/2014/05/primary-sources-and-research-part-iii-evaluating-sources-and-using-evidence-2/",
+              "checked": "2027-01-02"
+            },
+            {
+              "name": "National Archives — Analyze a written document",
+              "url": "https://www.archives.gov/education/lessons/worksheets/analyze-a-written-document-novice",
+              "checked": "2027-01-02"
+            }
+          ],
+          "confidence": "cross-checked",
+          "date": "2027-01-02",
+          "verification": "cross-checked",
+          "status": "verified-proposal",
+          "reason": []
+        },
+        {
+          "id": "history-chronology",
+          "topic": "تاریخ",
+          "title": "بررسی ترتیب زمانی رویدادها",
+          "answer": "هنگام تنظیم خط زمانی تاریخ، تاریخ خود رویداد را از زمان نگارش یا انتشار منبع جدا کن. تاریخ‌های ذکرشده را با شواهد دیگر تطبیق بده و موارد نامطمئن را جداگانه علامت بزن.",
+          "source": {
+            "name": "National Archives — Analyze a written document",
+            "url": "https://www.archives.gov/education/lessons/worksheets/analyze-a-written-document-novice",
+            "checked": "2027-01-02"
+          },
+          "sources": [
+            {
+              "name": "National Archives — Analyze a written document",
+              "url": "https://www.archives.gov/education/lessons/worksheets/analyze-a-written-document-novice",
+              "checked": "2027-01-02"
+            },
+            {
+              "name": "Harvard Library — Primary sources",
+              "url": "https://guides.library.harvard.edu/HistSciInfo/primary",
+              "checked": "2027-01-02"
+            },
+            {
+              "name": "Library of Congress — Getting started with primary sources",
+              "url": "https://www.loc.gov/static/programs/teachers/getting-started-with-primary-sources/",
+              "checked": "2027-01-02"
+            }
+          ],
+          "confidence": "cross-checked",
+          "date": "2027-01-02",
+          "verification": "cross-checked",
+          "status": "verified-proposal",
+          "reason": []
+        }
+      ],
+      "sources": [
+        "https://guides.library.harvard.edu/HistSciInfo/primary",
+        "https://www.archives.gov/education/history-in-the-raw.html",
+        "https://guides.library.harvard.edu/histsciinfo/secondary",
+        "https://guides.library.cornell.edu/citations_and_sources/types_of_sources",
+        "https://www.archives.gov/education/lessons/worksheets/analyze-a-written-document-novice",
+        "https://www.loc.gov/static/programs/teachers/getting-started-with-primary-sources/",
+        "https://blogs.loc.gov/teachers/2014/05/primary-sources-and-research-part-iii-evaluating-sources-and-using-evidence-2/"
+      ],
+      "tests": [
+        "node tests/public-knowledge.cjs",
+        "node tests/research.cjs",
+        "node tests/research-reader.cjs"
+      ],
+      "retrievalChecks": 27,
+      "nextStudy": {
+        "topic": "جغرافیا",
+        "question": "عرض و طول جغرافیایی چگونه تعریف می‌شوند؟",
+        "coverage": 0,
+        "status": "needs-source-verification",
+        "queries": [
+          "latitude longitude definition",
+          "geographic coordinates explanation"
+        ],
+        "limits": {
+          "searches": 2,
+          "results": 4,
+          "reads": 4,
+          "maxBytes": 24000,
+          "intervalMs": 1000
+        },
+        "allowedDomains": [
+          "openstax.org",
+          "mathsisfun.com",
+          "khanacademy.org",
+          "nasa.gov",
+          "nist.gov",
+          "usgs.gov",
+          "noaa.gov",
+          "loc.gov",
+          "britannica.com",
+          "medlineplus.gov",
+          "genome.gov",
+          "archives.gov",
+          "guides.library.harvard.edu",
+          "guides.library.cornell.edu"
+        ]
+      },
+      "sourceAttempts": [
+        {
+          "url": "https://www.loc.gov/static/programs/teachers/getting-started-with-primary-sources/",
+          "bytes": 5193,
+          "status": "unverified",
+          "containsContext": true,
+          "containsCompare": true
+        },
+        {
+          "topic": "تاریخ",
+          "pages": [],
+          "attempts": [
+            {
+              "operation": "search",
+              "query": "primary secondary historical sources",
+              "status": "completed",
+              "accepted": 2
+            },
+            {
+              "operation": "search",
+              "query": "historical chronology source verification",
+              "status": "completed",
+              "accepted": 1
+            },
+            {
+              "operation": "read",
+              "url": "https://guides.library.harvard.edu/HistSciInfo/primary",
+              "status": "failed"
+            },
+            {
+              "operation": "read",
+              "url": "https://www.archives.gov/education/lessons/worksheets/analyze-a-written-document-novice",
+              "status": "failed"
+            },
+            {
+              "operation": "read",
+              "url": "https://guides.library.harvard.edu/histsciinfo/secondary",
+              "status": "failed"
+            }
+          ]
+        }
+      ],
+      "runtime": "One actual local HTTPS read succeeded at 5,193 bytes; three other permitted direct reads failed under the existing limits. Independent Harvard Library and National Archives evidence was read through authorized web search tools. Source URLs supplied to the local bounded adapter were search-result receipts, not an installed live search API. No automatic claim promotion, private data, or connection to PersianQA."
     }
   ],
   "reviewQueue": []

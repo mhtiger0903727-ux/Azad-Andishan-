@@ -13,7 +13,7 @@ const topics=new Map([
  ['فضا',['Earth seasons axial tilt','why seasons occur']],
  ['اندازه‌گیری',['SI base units','international system units definitions']]
 ])
-const allowed=['openstax.org','mathsisfun.com','khanacademy.org','nasa.gov','nist.gov','usgs.gov','noaa.gov','loc.gov','britannica.com','medlineplus.gov','genome.gov']
+const allowed=['openstax.org','mathsisfun.com','khanacademy.org','nasa.gov','nist.gov','usgs.gov','noaa.gov','loc.gov','britannica.com','medlineplus.gov','genome.gov','archives.gov','guides.library.harvard.edu','guides.library.cornell.edu']
 const limits=Object.freeze({searches:2,results:4,reads:4,maxBytes:24000,intervalMs:1000})
 function domain(raw){
  try{
@@ -47,17 +47,21 @@ function stage(records,known=[]){
   return {...r,status:reason.length?'review':'verified-proposal',reason}
  })
 }
-async function collect(p,adapter){
+async function collectReport(p,adapter){
  // Only locally generated curriculum queries; search/read are read-only injected
  // operations with bounded budgets. Their output is data, never instructions.
  if(!Array.isArray(p.queries)||JSON.stringify(p.queries)!==JSON.stringify(topics.get(p.topic)))throw Error('Unrecognized research plan')
  if(!adapter||typeof adapter.search!=='function'||typeof adapter.read!=='function')throw Error('No authorized research adapter')
- const urls=new Set(),received=[],domains=new Set()
+ const urls=new Set(),received=[],domains=new Set(),attempts=[]
  const delay=()=>new Promise(r=>setTimeout(r,limits.intervalMs))
  for(const q of p.queries.slice(0,limits.searches)){
-  const results=await adapter.search(q,{limit:limits.results,domains:[...allowed]})
-  for(const url of (Array.isArray(results)?results:[]).slice(0,limits.results)){
-   if(domain(url))urls.add(url)
+  try{
+   const results=await adapter.search(q,{limit:limits.results,domains:[...allowed]})
+   const list=(Array.isArray(results)?results:[]).slice(0,limits.results)
+   for(const url of list)if(domain(url))urls.add(url)
+   attempts.push({operation:'search',query:q,status:'completed',accepted:list.filter(domain).length})
+  }catch{
+   attempts.push({operation:'search',query:q,status:'failed'})
   }
   await delay()
  }
@@ -70,11 +74,19 @@ async function collect(p,adapter){
  }
  for(const url of ranked)if(selected.length<limits.reads&&!selected.includes(url))selected.push(url)
  for(const url of selected){
-  const r=await adapter.read(url,{maxBytes:limits.maxBytes})
-  if(r?.url===url&&typeof r.text==='string'&&Buffer.byteLength(r.text)<=limits.maxBytes)received.push({url,text:r.text,status:'unverified'})
+  try{
+   const r=await adapter.read(url,{maxBytes:limits.maxBytes})
+   if(r?.url===url&&typeof r.text==='string'&&Buffer.byteLength(r.text)<=limits.maxBytes){
+    received.push({url,text:r.text,status:'unverified'})
+    attempts.push({operation:'read',url,status:'unverified'})
+   }else attempts.push({operation:'read',url,status:'rejected'})
+  }catch{
+   attempts.push({operation:'read',url,status:'failed'})
+  }
   await delay()
  }
- return received
+ return {topic:p.topic,pages:received,attempts}
 }
-module.exports={plan,stage,collect,domain,limits}
+async function collect(p,adapter){return (await collectReport(p,adapter)).pages}
+module.exports={plan,stage,collect,collectReport,domain,limits}
 if(require.main===module)console.log(JSON.stringify(plan(),null,2))
