@@ -1,6 +1,6 @@
 const assert=require('node:assert/strict')
 const {plan,limits}=require('../training/research.cjs')
-const {receipt,runReceipt,reportSummary}=require('../training/research-receipt.cjs')
+const {receipt,runReceipt,reportSummary,historyFingerprints}=require('../training/research-receipt.cjs')
 const p=plan()
 const raw={topic:p.topic,queries:p.queries.map((query,i)=>({query,urls:i===0?['https://oceanservice.noaa.gov/facts/latitude.html','https://unapproved.example/','https://oceanservice.noaa.gov/facts/latitude.html']:['https://education.nationalgeographic.org/resource/equator/']}))}
 assert.deepEqual(receipt(p,raw).queries[0].urls,['https://oceanservice.noaa.gov/facts/latitude.html'])
@@ -15,4 +15,10 @@ assert.throws(()=>receipt(p,{...raw,queries:[{query:p.queries[0],urls:Array(limi
  assert.equal(r.pages.length,2)
  const summary=reportSummary(r)
  assert.ok(summary.pages.every(x=>x.status==='unverified'&&!('text'in x)))
+ const previous=historyFingerprints([{sourceAttempts:[summary]}])
+ assert.equal(previous.length,2)
+ const next=await runReceipt(raw,p,async(url)=>({url,text:'unverified source text '+url}),previous)
+ assert.equal(next.pages.length,0)
+ assert.equal(next.attempts.filter(x=>x.status==='duplicate-content').length,2)
+ assert.deepEqual(historyFingerprints([{sourceAttempts:[{attempts:[{status:'unverified',operation:'read',url:'https://evil.example/',fingerprint:'a'.repeat(64)}]}]}]),[])
 })().catch(e=>{console.error(e);process.exitCode=1})

@@ -14,7 +14,7 @@ const topics=new Map([
  ['فضا',['Earth seasons axial tilt','why seasons occur']],
  ['اندازه‌گیری',['SI base units','international system units definitions']]
 ])
-const allowed=['openstax.org','mathsisfun.com','khanacademy.org','nasa.gov','nist.gov','usgs.gov','noaa.gov','loc.gov','britannica.com','medlineplus.gov','genome.gov','archives.gov','guides.library.harvard.edu','guides.library.cornell.edu','education.nationalgeographic.org','courses.grainger.illinois.edu','kb.wisc.edu']
+const allowed=['openstax.org','mathsisfun.com','khanacademy.org','nasa.gov','nist.gov','usgs.gov','noaa.gov','loc.gov','britannica.com','medlineplus.gov','genome.gov','archives.gov','guides.library.harvard.edu','guides.library.cornell.edu','education.nationalgeographic.org','courses.grainger.illinois.edu','kb.wisc.edu','chem.libretexts.org','goldbook.iupac.org']
 const limits=Object.freeze({searches:2,results:4,reads:4,maxBytes:24000,intervalMs:1000})
 function domain(raw){
  try{
@@ -48,12 +48,12 @@ function stage(records,known=[]){
   return {...r,status:reason.length?'review':'verified-proposal',reason}
  })
 }
-async function collectReport(p,adapter){
+async function collectReport(p,adapter,knownFingerprints=[]){
  // Only locally generated curriculum queries; search/read are read-only injected
  // operations with bounded budgets. Their output is data, never instructions.
  if(!Array.isArray(p.queries)||JSON.stringify(p.queries)!==JSON.stringify(topics.get(p.topic)))throw Error('Unrecognized research plan')
  if(!adapter||typeof adapter.search!=='function'||typeof adapter.read!=='function')throw Error('No authorized research adapter')
- const urls=new Set(),received=[],domains=new Set(),attempts=[],fingerprints=new Set()
+ const urls=new Set(),received=[],domains=new Set(),attempts=[],fingerprints=new Set((Array.isArray(knownFingerprints)?knownFingerprints:[]).filter(x=>typeof x==='string'&&/^[a-f0-9]{64}$/.test(x)).slice(-256))
  const delay=()=>new Promise(r=>setTimeout(r,limits.intervalMs))
  for(const q of p.queries.slice(0,limits.searches)){
   try{

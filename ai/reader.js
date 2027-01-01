@@ -4118,6 +4118,72 @@ const AzadReader=(()=>{
   }
   return entries
  }
+ const attentionHashSize=4096,attentionWordIds=8
+ function attentionIds(w,prev='',next=''){
+  const hash=s=>{let h=2166136261;for(let i=0;i<s.length;i++)h=Math.imul(h^s.charCodeAt(i),16777619);return (h>>>0)%attentionHashSize}
+  const marked='^'+w+'$'
+  return ['word='+w,'prev='+prev,'next='+next,'pre='+marked.slice(0,3),'suf='+marked.slice(-3),
+    'mid='+marked.slice(Math.max(0,Math.floor(marked.length/2)-1),Math.floor(marked.length/2)+2),
+    'char='+marked.slice(1,4),'char='+marked.slice(-4,-1)].map(hash)
+ }
+ function attentionInput(rows,question){
+  const q=passageWords(question).map(t=>t.v).slice(0,32)
+  if(!q.length)return null
+  const entries=neuralRows(rows,question)
+  if(!entries.length)return null
+  const queries=q.map((w,i)=>attentionIds(w,q[i-1],q[i+1]))
+  return {queries,entries:entries.map(t=>{
+   const seq=t.index?rows[t.index-1].seq:[]
+   return {...t,ids:attentionIds(t.index?seq[t.token]:'<NULL>',seq[t.token-1],seq[t.token+1])}
+  })}
+ }
+ const attentionDecoded=new WeakMap()
+ function attentionRead(rows,question,model){
+  const data=attentionInput(rows,question)
+  if(!data)return {candidates:[],nullScore:0}
+  const {entries,queries}=data,{mean,scale,embedding,query:Q,key:K,A,b,C,d,G,h}=model
+  if(!attentionDecoded.has(model)){
+   const raw=atob(embedding.weights),weights=new Int16Array(raw.length/2)
+   for(let i=0;i<weights.length;i++)weights[i]=raw.charCodeAt(2*i)|(raw.charCodeAt(2*i+1)<<8)
+   attentionDecoded.set(model,weights)
+  }
+  const weights=attentionDecoded.get(model),dim=weights.length/attentionHashSize
+  const embed=ids=>{
+   const e=Array(dim).fill(0)
+   for(const id of ids)for(let k=0;k<dim;k++)e[k]+=weights[id*dim+k]*embedding.scale/ids.length
+   return e
+  }
+  const project=(x,m,out,offset=0)=>{
+   for(let j=0;j<x.length;j++)for(let k=0;k<out.length;k++)out[k]+=x[j]*m[j+offset][k]
+   return out
+  }
+  const qe=queries.map(embed),qk=qe.map(v=>project(v,Q,Array(dim).fill(0)))
+  const hidden=entries.map(t=>{
+   const e=embed(t.ids),k=project(e,K,Array(dim).fill(0))
+   const scores=qk.map(v=>v.reduce((sum,z,i)=>sum+z*k[i],0)/Math.sqrt(dim))
+   const max=Math.max(...scores),p=scores.map(v=>Math.exp(v-max)),sum=p.reduce((a,b)=>a+b,0)
+   const context=Array(dim).fill(0)
+   for(let j=0;j<qe.length;j++)for(let z=0;z<dim;z++)context[z]+=qe[j][z]*p[j]/sum
+   const x=t.features.map((v,k)=>Math.max(-5,Math.min(5,(v-mean[k])/scale[k]))).concat(e,context,e.map((v,i)=>v*context[i]))
+   return project(x,A,b.slice()).map(v=>Math.max(0,v))
+  })
+  const logits=entries.map((t,i)=>{
+   const mid=d.slice()
+   for(let k=-1;k<=1;k++)if(entries[i+k]?.index===t.index)project(hidden[i+k],C,mid,(k+1)*b.length)
+   return project(mid.map(v=>Math.max(0,v)),G,h.slice())
+  })
+  const pool=[]
+  for(let i=1;i<entries.length;i++){
+   let inside=0
+   for(let j=i;j<Math.min(entries.length,i+20)&&entries[j].index===entries[i].index;j++){
+    inside+=logits[j][2]
+    const row=rows[entries[i].index-1]
+    pool.push({answer:row.text.slice(entries[i].start,entries[j].end),index:entries[i].index,sentence:row.text,value:logits[i][0]+logits[j][1]+.15*inside/(j-i+1)})
+   }
+  }
+  pool.sort((a,b)=>b.value-a.value)
+  return {candidates:pool,nullScore:logits[0][0]+logits[0][1],answerability:1/(1+Math.exp(-logits[0][3]))}
+ }
  const neuralDecoded=new WeakMap()
  function neuralRead(rows,question,model){
   const entries=neuralRows(rows,question)
@@ -5561,6 +5627,6 @@ const AzadReader=(()=>{
   })
   return hits.slice(0,3)
  }
- return {repairPool,answerForm,questionFormFeatures,formPrior,formPool,translationPool,listwisePool,listwiseProb,gapPool,semanticTokens,semanticPool,neuralRows,neuralRead,verifyPool,sparseRank,sparseSources,sparseBoundaries,alignPool,jointPool,officePool,objectPool,sentencePool,windowPool,isolatePool,ordinalPool,tallyPool,namedPool,reasonPool,calendarPool,atlasPool,duoPool,subjectPool,mentionPool,junctionPool,quantityPool,reroutePool,compactPool,anchorPool,copulaPool,proposalPool,bridgePool,seriesPool,islandPool,groundedPool,orderPool,trimPool,periodPool,nearbyListPool,tailPool,infixPool,actorPool,regionPool,explainPool,variantPool,wholePool,resizePool,enclosedPool,aliasPool,relativePool,lexicalPool,slotPool,cardinalPool,votePool,meansPool,topicPool,supportFeatures,kinSpans,edgePool,leadFeatures,longPool,countPool,recoveryPool,shortPool,listPool,personSpans,locationPool,datePool,glossCandidates,neighborFeatures,phrasePool,roleFeatures,sequenceScores,retrievalFeatures,membership,shortlist,spanContext,coverage,passage,passageFeatures,quantities,handover,focus,ask,dialogue,locate,summarize,compare,pair,unpack,examples:train.length}
+ return {attentionInput,attentionRead,repairPool,answerForm,questionFormFeatures,formPrior,formPool,translationPool,listwisePool,listwiseProb,gapPool,semanticTokens,semanticPool,neuralRows,neuralRead,verifyPool,sparseRank,sparseSources,sparseBoundaries,alignPool,jointPool,officePool,objectPool,sentencePool,windowPool,isolatePool,ordinalPool,tallyPool,namedPool,reasonPool,calendarPool,atlasPool,duoPool,subjectPool,mentionPool,junctionPool,quantityPool,reroutePool,compactPool,anchorPool,copulaPool,proposalPool,bridgePool,seriesPool,islandPool,groundedPool,orderPool,trimPool,periodPool,nearbyListPool,tailPool,infixPool,actorPool,regionPool,explainPool,variantPool,wholePool,resizePool,enclosedPool,aliasPool,relativePool,lexicalPool,slotPool,cardinalPool,votePool,meansPool,topicPool,supportFeatures,kinSpans,edgePool,leadFeatures,longPool,countPool,recoveryPool,shortPool,listPool,personSpans,locationPool,datePool,glossCandidates,neighborFeatures,phrasePool,roleFeatures,sequenceScores,retrievalFeatures,membership,shortlist,spanContext,coverage,passage,passageFeatures,quantities,handover,focus,ask,dialogue,locate,summarize,compare,pair,unpack,examples:train.length}
 })();
 if(typeof module!=='undefined')module.exports=AzadReader;

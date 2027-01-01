@@ -13,9 +13,22 @@ function receipt(p,raw){
  })
  return {topic:p.topic,queries}
 }
-async function runReceipt(raw,p=plan(),reader=readPublicPage){
+// Read only previous public research audit digests; no private questions or page text.
+function historyFingerprints(history){
+ const out=[]
+ for(const round of Array.isArray(history)?history.slice(-32):[]){
+  for(const report of Array.isArray(round?.sourceAttempts)?round.sourceAttempts.slice(-4):[]){
+   for(const attempt of Array.isArray(report?.attempts)?report.attempts.slice(-8):[]){
+    if(attempt.operation==='read'&&['unverified','duplicate-content'].includes(attempt.status)&&
+       domain(attempt.url)&&typeof attempt.fingerprint==='string'&&/^[a-f0-9]{64}$/.test(attempt.fingerprint))out.push(attempt.fingerprint)
+   }
+  }
+ }
+ return [...new Set(out)].slice(-256)
+}
+async function runReceipt(raw,p=plan(),reader=readPublicPage,knownFingerprints=[]){
  const checked=receipt(p,raw),map=new Map(checked.queries.map(x=>[x.query,x.urls]))
- const report=await collectReport(p,{search:async q=>map.get(q)||[],read:reader})
+ const report=await collectReport(p,{search:async q=>map.get(q)||[],read:reader},knownFingerprints)
  return {...report,receipt:checked}
 }
 function reportSummary(report){
@@ -23,9 +36,10 @@ function reportSummary(report){
   pages:report.pages.map(x=>({url:x.url,bytes:Buffer.byteLength(x.text),status:'unverified',fingerprint:x.fingerprint})),
   attempts:report.attempts}
 }
-module.exports={receipt,runReceipt,reportSummary}
+module.exports={receipt,runReceipt,reportSummary,historyFingerprints}
 if(require.main===module){
  const input=JSON.parse(require('node:fs').readFileSync(process.argv[2]))
- runReceipt(input).then(r=>console.log(JSON.stringify(reportSummary(r),null,2)))
+ const history=require('./knowledge-progress.json').history
+ runReceipt(input,plan(),readPublicPage,historyFingerprints(history)).then(r=>console.log(JSON.stringify(reportSummary(r),null,2)))
  .catch(e=>{console.error(e.message);process.exitCode=1})
 }

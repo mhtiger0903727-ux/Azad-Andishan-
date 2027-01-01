@@ -1386,6 +1386,323 @@
         }
       ],
       "runtime": "Both bounded direct local reads failed. Public query results were collected using the authorized web search (including scoped queries), content read and corroborated in University of Illinois and University of Wisconsin–Madison course/support resources, and summarized independently in Persian. No source text executed or automatically promoted. New SHA-256 normalized content deduplication works with controlled test fixtures; received content remains unverified."
+    },
+    {
+      "version": 135,
+      "date": "2027-01-02",
+      "change": "Five independent facts on atoms, molecules, elements, compounds and water; bounded historical research-fingerprint deduplication.",
+      "plan": {
+        "topic": "شیمی",
+        "question": "اتم و مولکول چه تفاوتی دارند؟",
+        "coverage": 0,
+        "status": "needs-source-verification",
+        "queries": [
+          "atom molecule definitions",
+          "atoms elements molecules distinction"
+        ],
+        "limits": {
+          "searches": 2,
+          "results": 4,
+          "reads": 4,
+          "maxBytes": 24000,
+          "intervalMs": 1000
+        },
+        "allowedDomains": [
+          "openstax.org",
+          "mathsisfun.com",
+          "khanacademy.org",
+          "nasa.gov",
+          "nist.gov",
+          "usgs.gov",
+          "noaa.gov",
+          "loc.gov",
+          "britannica.com",
+          "medlineplus.gov",
+          "genome.gov",
+          "archives.gov",
+          "guides.library.harvard.edu",
+          "guides.library.cornell.edu",
+          "education.nationalgeographic.org",
+          "courses.grainger.illinois.edu",
+          "kb.wisc.edu",
+          "chem.libretexts.org",
+          "goldbook.iupac.org"
+        ]
+      },
+      "facts": 39,
+      "added": 5,
+      "records": [
+        {
+          "id": "chem-atom-molecule",
+          "topic": "شیمی",
+          "title": "تفاوت اتم و مولکول",
+          "answer": "اتم واحد سازندهٔ یک عنصر است، اما مولکول از اتصال شیمیایی چند اتم تشکیل می‌شود. برای مثال، O₂ از دو اتم اکسیژن و H₂O از دو اتم هیدروژن و یک اتم اکسیژن ساخته شده است.",
+          "source": {
+            "name": "OpenStax – Chemistry 2e, Phases and Classification of Matter",
+            "url": "https://openstax.org/books/chemistry-2e/pages/1-2-phases-and-classification-of-matter",
+            "checked": "2027-01-02"
+          },
+          "sources": [
+            {
+              "name": "OpenStax – Chemistry 2e, Phases and Classification of Matter",
+              "url": "https://openstax.org/books/chemistry-2e/pages/1-2-phases-and-classification-of-matter",
+              "checked": "2027-01-02"
+            },
+            {
+              "name": "Chemistry LibreTexts — Atoms and Molecules",
+              "url": "https://chem.libretexts.org/Bookshelves/Introductory_Chemistry/Chemistry_for_Changing_Times_(Hill_and_McCreary)/02:_Atoms/2.06:_Atoms_and_Molecules-_Real_and_Relevant",
+              "checked": "2027-01-02"
+            },
+            {
+              "name": "IUPAC Gold Book — molecule (M04002)",
+              "url": "https://goldbook.iupac.org/terms/view/M04002",
+              "checked": "2027-01-02"
+            }
+          ],
+          "confidence": "cross-checked",
+          "date": "2027-01-02",
+          "verification": "cross-checked",
+          "status": "verified-proposal",
+          "reason": []
+        },
+        {
+          "id": "chem-atom",
+          "topic": "شیمی",
+          "title": "اتم",
+          "answer": "اتم کوچک‌ترین واحدی است که ویژگی شیمیایی یک عنصر را حفظ می‌کند. در ساختار آن هسته‌ای با پروتون و معمولاً نوترون وجود دارد و الکترون‌ها پیرامون هسته‌اند؛ هستهٔ بیشتر اتم‌های هیدروژن فقط یک پروتون دارد.",
+          "source": {
+            "name": "IUPAC Gold Book — atom (A00493)",
+            "url": "https://goldbook.iupac.org/terms/view/A00493",
+            "checked": "2027-01-02"
+          },
+          "sources": [
+            {
+              "name": "IUPAC Gold Book — atom (A00493)",
+              "url": "https://goldbook.iupac.org/terms/view/A00493",
+              "checked": "2027-01-02"
+            },
+            {
+              "name": "OpenStax – Biology, Atoms, Isotopes, Ions, and Molecules",
+              "url": "https://openstax.org/books/biology/pages/2-1-atoms-isotopes-ions-and-molecules-the-building-blocks",
+              "checked": "2027-01-02"
+            },
+            {
+              "name": "Chemistry LibreTexts — Atoms and Molecules",
+              "url": "https://chem.libretexts.org/Bookshelves/Introductory_Chemistry/Chemistry_for_Changing_Times_(Hill_and_McCreary)/02:_Atoms/2.06:_Atoms_and_Molecules-_Real_and_Relevant",
+              "checked": "2027-01-02"
+            }
+          ],
+          "confidence": "cross-checked",
+          "date": "2027-01-02",
+          "verification": "cross-checked",
+          "status": "verified-proposal",
+          "reason": []
+        },
+        {
+          "id": "chem-molecule",
+          "topic": "شیمی",
+          "title": "مولکول",
+          "answer": "در تعریف متعارف شیمی و تعریف رسمی IUPAC، مولکول مجموعه‌ای از دست‌کم دو اتم با بار الکتریکی کل صفر است که با پیوند شیمیایی کنار هم قرار گرفته‌اند. مولکول می‌تواند از اتم‌های یک عنصر یا چند عنصر ساخته شود.",
+          "source": {
+            "name": "IUPAC Gold Book — molecule (M04002)",
+            "url": "https://goldbook.iupac.org/terms/view/M04002",
+            "checked": "2027-01-02"
+          },
+          "sources": [
+            {
+              "name": "IUPAC Gold Book — molecule (M04002)",
+              "url": "https://goldbook.iupac.org/terms/view/M04002",
+              "checked": "2027-01-02"
+            },
+            {
+              "name": "OpenStax – Chemistry 2e, Phases and Classification of Matter",
+              "url": "https://openstax.org/books/chemistry-2e/pages/1-2-phases-and-classification-of-matter",
+              "checked": "2027-01-02"
+            },
+            {
+              "name": "Chemistry LibreTexts — Atoms and Molecules",
+              "url": "https://chem.libretexts.org/Bookshelves/Introductory_Chemistry/Chemistry_for_Changing_Times_(Hill_and_McCreary)/02:_Atoms/2.06:_Atoms_and_Molecules-_Real_and_Relevant",
+              "checked": "2027-01-02"
+            }
+          ],
+          "confidence": "cross-checked",
+          "date": "2027-01-02",
+          "verification": "cross-checked",
+          "status": "verified-proposal",
+          "reason": []
+        },
+        {
+          "id": "chem-element-compound",
+          "topic": "شیمی",
+          "title": "عنصر و ترکیب شیمیایی",
+          "answer": "عنصر از یک نوع اتم تشکیل شده است. ترکیب شیمیایی حاوی دست‌کم دو عنصر متفاوت با نسبت مشخص است. مثلاً O₂ مولکولی از یک عنصر، ولی H₂O مولکولی از یک ترکیب است؛ همهٔ ترکیبات نیز از مولکول‌های جداگانه تشکیل نمی‌شوند.",
+          "source": {
+            "name": "OpenStax – Chemistry 2e, Phases and Classification of Matter",
+            "url": "https://openstax.org/books/chemistry-2e/pages/1-2-phases-and-classification-of-matter",
+            "checked": "2027-01-02"
+          },
+          "sources": [
+            {
+              "name": "OpenStax – Chemistry 2e, Phases and Classification of Matter",
+              "url": "https://openstax.org/books/chemistry-2e/pages/1-2-phases-and-classification-of-matter",
+              "checked": "2027-01-02"
+            },
+            {
+              "name": "Chemistry LibreTexts — Atoms and Molecules",
+              "url": "https://chem.libretexts.org/Bookshelves/Introductory_Chemistry/Chemistry_for_Changing_Times_(Hill_and_McCreary)/02:_Atoms/2.06:_Atoms_and_Molecules-_Real_and_Relevant",
+              "checked": "2027-01-02"
+            }
+          ],
+          "confidence": "cross-checked",
+          "date": "2027-01-02",
+          "verification": "cross-checked",
+          "status": "verified-proposal",
+          "reason": []
+        },
+        {
+          "id": "chem-water-formula",
+          "topic": "شیمی",
+          "title": "فرمول مولکولی آب",
+          "answer": "فرمول مولکولی آب H₂O است: هر مولکول آن دو اتم هیدروژن و یک اتم اکسیژن دارد. عدد کوچک کنار H شمار اتم‌های هیدروژن در یک مولکول را نشان می‌دهد.",
+          "source": {
+            "name": "OpenStax – Chemistry 2e, Phases and Classification of Matter",
+            "url": "https://openstax.org/books/chemistry-2e/pages/1-2-phases-and-classification-of-matter",
+            "checked": "2027-01-02"
+          },
+          "sources": [
+            {
+              "name": "OpenStax – Chemistry 2e, Phases and Classification of Matter",
+              "url": "https://openstax.org/books/chemistry-2e/pages/1-2-phases-and-classification-of-matter",
+              "checked": "2027-01-02"
+            },
+            {
+              "name": "Chemistry LibreTexts — Atoms and Molecules",
+              "url": "https://chem.libretexts.org/Bookshelves/Introductory_Chemistry/Chemistry_for_Changing_Times_(Hill_and_McCreary)/02:_Atoms/2.06:_Atoms_and_Molecules-_Real_and_Relevant",
+              "checked": "2027-01-02"
+            }
+          ],
+          "confidence": "cross-checked",
+          "date": "2027-01-02",
+          "verification": "cross-checked",
+          "status": "verified-proposal",
+          "reason": []
+        }
+      ],
+      "sources": [
+        "https://openstax.org/books/chemistry-2e/pages/1-2-phases-and-classification-of-matter",
+        "https://chem.libretexts.org/Bookshelves/Introductory_Chemistry/Chemistry_for_Changing_Times_(Hill_and_McCreary)/02:_Atoms/2.06:_Atoms_and_Molecules-_Real_and_Relevant",
+        "https://goldbook.iupac.org/terms/view/M04002",
+        "https://goldbook.iupac.org/terms/view/A00493",
+        "https://openstax.org/books/biology/pages/2-1-atoms-isotopes-ions-and-molecules-the-building-blocks"
+      ],
+      "tests": [
+        "node tests/public-knowledge.cjs",
+        "node tests/research.cjs",
+        "node tests/research-reader.cjs",
+        "node tests/research-receipt.cjs"
+      ],
+      "retrievalChecks": 8,
+      "nextStudy": {
+        "topic": "فیزیک",
+        "question": "انرژی و توان چه تفاوتی دارند؟",
+        "coverage": 1,
+        "status": "needs-source-verification",
+        "queries": [
+          "energy power definitions",
+          "energy power SI units"
+        ],
+        "limits": {
+          "searches": 2,
+          "results": 4,
+          "reads": 4,
+          "maxBytes": 24000,
+          "intervalMs": 1000
+        },
+        "allowedDomains": [
+          "openstax.org",
+          "mathsisfun.com",
+          "khanacademy.org",
+          "nasa.gov",
+          "nist.gov",
+          "usgs.gov",
+          "noaa.gov",
+          "loc.gov",
+          "britannica.com",
+          "medlineplus.gov",
+          "genome.gov",
+          "archives.gov",
+          "guides.library.harvard.edu",
+          "guides.library.cornell.edu",
+          "education.nationalgeographic.org",
+          "courses.grainger.illinois.edu",
+          "kb.wisc.edu",
+          "chem.libretexts.org",
+          "goldbook.iupac.org"
+        ]
+      },
+      "sourceAttempts": [
+        {
+          "topic": "شیمی",
+          "receipt": {
+            "topic": "شیمی",
+            "queries": [
+              {
+                "query": "atom molecule definitions",
+                "urls": [
+                  "https://openstax.org/books/chemistry-2e/pages/1-2-phases-and-classification-of-matter",
+                  "https://goldbook.iupac.org/terms/view/A00493",
+                  "https://goldbook.iupac.org/terms/view/M04002"
+                ],
+                "rejected": 0
+              },
+              {
+                "query": "atoms elements molecules distinction",
+                "urls": [
+                  "https://chem.libretexts.org/Bookshelves/Introductory_Chemistry/Chemistry_for_Changing_Times_(Hill_and_McCreary)/02:_Atoms/2.06:_Atoms_and_Molecules-_Real_and_Relevant",
+                  "https://openstax.org/books/biology/pages/2-1-atoms-isotopes-ions-and-molecules-the-building-blocks"
+                ],
+                "rejected": 0
+              }
+            ]
+          },
+          "pages": [],
+          "attempts": [
+            {
+              "operation": "search",
+              "query": "atom molecule definitions",
+              "status": "completed",
+              "accepted": 3
+            },
+            {
+              "operation": "search",
+              "query": "atoms elements molecules distinction",
+              "status": "completed",
+              "accepted": 2
+            },
+            {
+              "operation": "read",
+              "url": "https://chem.libretexts.org/Bookshelves/Introductory_Chemistry/Chemistry_for_Changing_Times_(Hill_and_McCreary)/02:_Atoms/2.06:_Atoms_and_Molecules-_Real_and_Relevant",
+              "status": "failed"
+            },
+            {
+              "operation": "read",
+              "url": "https://goldbook.iupac.org/terms/view/A00493",
+              "status": "failed"
+            },
+            {
+              "operation": "read",
+              "url": "https://openstax.org/books/biology/pages/2-1-atoms-isotopes-ions-and-molecules-the-building-blocks",
+              "status": "failed"
+            },
+            {
+              "operation": "read",
+              "url": "https://goldbook.iupac.org/terms/view/M04002",
+              "status": "failed"
+            }
+          ]
+        }
+      ],
+      "runtime": "All four direct local reads failed. OpenStax Chemistry and Biology and independent Chemistry LibreTexts pages were actually opened and checked by the authorized web research tool. Official IUPAC Gold Book atom/molecule definitions were available through indexed search results, but direct web open failed; independent full-page sources corroborated the definitions. Original Persian factual summaries only. Historical public source digests are bounded to 256 and never mark content as verified. No copied source prose, private data, or PersianQA content."
     }
   ],
   "reviewQueue": []
