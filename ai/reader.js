@@ -4135,6 +4135,61 @@ const AzadReader=(()=>{
   pool.sort((a,b)=>b.value-a.value)
   return {candidates:pool,nullScore:logits[0][0]+logits[0][1],...(logits[0].length>3?{answerability:1/(1+Math.exp(-logits[0][3]))}:{})}
  }
+ // Corpus-derived semantic vectors, trained exclusively on training articles.
+ const semanticFold=w=>w.normalize('NFKC').replace(/[أإآ]/g,'ا').replace(/[ىي]/g,'ی').replace(/ك/g,'ک').replace(/[ۀة]/g,'ه').replace(/ؤ/g,'و').replace(/ئ/g,'ی').replace(/‌/g,'').replace(/[\u064b-\u065f]/g,'')
+ const semanticTokens=s=>passageWords(s).map(t=>semanticFold(t.v)).filter(w=>w.length>1)
+ const semanticDecoded=new WeakMap()
+ function semanticPool(rows,question,model){
+  if(!rows.length||rows.length>100||question.length>180)return []
+  if(!semanticDecoded.has(model)){
+   const [vocab,dim,encoded]=model,bytes=atob(encoded),vec=new Int8Array(bytes.length)
+   for(let i=0;i<bytes.length;i++)vec[i]=bytes.charCodeAt(i)
+   semanticDecoded.set(model,{dim,vec,index:new Map(vocab.map((w,i)=>[w,i]))})
+  }
+  const {dim,vec,index}=semanticDecoded.get(model)
+  const q=semanticTokens(question).filter(w=>!stop.has(w)&&!/^(چه|کدام|چند|کجا|چرا|چیست|چیه|چگونه|چطور|کسی|کیست|کیه)$/.test(w))
+  if(!q.length||q.length>24)return []
+  const termSimilarity=(a,b)=>{
+   if(a===b)return 1
+   const i=index.get(a),j=index.get(b)
+   if(i===undefined||j===undefined)return 0
+   let ab=0,aa=0,bb=0
+   for(let k=0;k<dim;k++){const x=vec[i*dim+k],y=vec[j*dim+k];ab+=x*y;aa+=x*x;bb+=y*y}
+   return Math.max(0,ab/Math.sqrt(aa*bb||1))
+  }
+  const words=rows.map(r=>r.seq.map(semanticFold))
+  const unique=[...new Set(words.flat())],similar=q.map(w=>new Map(unique.map(t=>[t,termSimilarity(w,t)])))
+  const df=q.map(w=>words.filter(s=>s.includes(w)).length),weights=df.map(f=>1/Math.sqrt(Math.max(1,f)))
+  const denom=weights.reduce((a,b)=>a+b,0)||1
+  const score=(grid,lo=0,hi=Infinity)=>grid.map(s=>s.slice(lo,hi).reduce((a,b)=>Math.max(a,b),0))
+  const avg=x=>x.reduce((a,b,k)=>a+b*weights[k],0)/denom
+  const ranked=reroutePool(rows,question).map((z,i)=>{
+   const grid=similar.map(m=>words[i].map(w=>m.get(w)||0))
+   const maxima=score(grid),semantic=avg(maxima),prior=inferScore(rerouteModel,z.features)
+   const nonexact=q.map((w,k)=>words[i].includes(w)?0:maxima[k])
+   return {...z,grid,semantic,prior,nonexact:avg(nonexact),combined:.7*prior+.3*semantic}
+  }).sort((a,b)=>b.combined-a.combined)
+  const out=[]
+  for(const [rank,z] of ranked.slice(0,3).entries()){
+   const row=rows[z.index-1],source={...z,score:z.prior}
+   if(!row.tokens.length||row.tokens.length>90)continue
+   for(const c of votePool(rows,question,source,15)){
+    const start=row.text.indexOf(c.answer)
+    if(start<0||start!==row.text.lastIndexOf(c.answer))continue
+    const a=row.tokens.findIndex(t=>t.start===start),b=row.tokens.findIndex(t=>t.end===start+c.answer.length)
+    if(a<0||b<a)continue
+    const left=score(z.grid,0,a),right=score(z.grid,b+1),inside=score(z.grid,a,b+1)
+    const nearby=score(z.grid,Math.max(0,a-4),Math.min(row.seq.length,b+5))
+    const outside=left.map((v,k)=>Math.max(v,right[k]))
+    out.push({answer:c.answer,sentence:row.text,index:z.index,features:[...c.features,...row.x,...row.boundary(a),...row.boundary(b),
+     rank,z.prior,z.semantic,z.nonexact,z.combined,z.combined-(ranked[rank?0:1]?.combined||0),
+     avg(left),avg(right),avg(inside),avg(outside),avg(nearby),avg(outside)-avg(inside),
+     outside.filter(x=>x>=.6).length,inside.filter(x=>x>=.6).length,
+     a,b-a+1,row.seq.length-b-1,inferScore(forests[3],row.span(a,b))]})
+   }
+  }
+  return out
+ }
  function alignPool(rows,question){
   if(!rows.length||rows.length>100||question.length>180)return []
   const base=reroutePool(rows,question)
@@ -5189,6 +5244,6 @@ const AzadReader=(()=>{
   })
   return hits.slice(0,3)
  }
- return {neuralRows,neuralRead,verifyPool,sparseRank,sparseSources,sparseBoundaries,alignPool,jointPool,officePool,objectPool,sentencePool,windowPool,isolatePool,ordinalPool,tallyPool,namedPool,reasonPool,calendarPool,atlasPool,duoPool,subjectPool,mentionPool,junctionPool,quantityPool,reroutePool,compactPool,anchorPool,copulaPool,proposalPool,bridgePool,seriesPool,islandPool,groundedPool,orderPool,trimPool,periodPool,nearbyListPool,tailPool,infixPool,actorPool,regionPool,explainPool,variantPool,wholePool,resizePool,enclosedPool,aliasPool,relativePool,lexicalPool,slotPool,cardinalPool,votePool,meansPool,topicPool,supportFeatures,kinSpans,edgePool,leadFeatures,longPool,countPool,recoveryPool,shortPool,listPool,personSpans,locationPool,datePool,glossCandidates,neighborFeatures,phrasePool,roleFeatures,sequenceScores,retrievalFeatures,membership,shortlist,spanContext,coverage,passage,passageFeatures,quantities,handover,focus,ask,dialogue,locate,summarize,compare,pair,unpack,examples:train.length}
+ return {semanticTokens,semanticPool,neuralRows,neuralRead,verifyPool,sparseRank,sparseSources,sparseBoundaries,alignPool,jointPool,officePool,objectPool,sentencePool,windowPool,isolatePool,ordinalPool,tallyPool,namedPool,reasonPool,calendarPool,atlasPool,duoPool,subjectPool,mentionPool,junctionPool,quantityPool,reroutePool,compactPool,anchorPool,copulaPool,proposalPool,bridgePool,seriesPool,islandPool,groundedPool,orderPool,trimPool,periodPool,nearbyListPool,tailPool,infixPool,actorPool,regionPool,explainPool,variantPool,wholePool,resizePool,enclosedPool,aliasPool,relativePool,lexicalPool,slotPool,cardinalPool,votePool,meansPool,topicPool,supportFeatures,kinSpans,edgePool,leadFeatures,longPool,countPool,recoveryPool,shortPool,listPool,personSpans,locationPool,datePool,glossCandidates,neighborFeatures,phrasePool,roleFeatures,sequenceScores,retrievalFeatures,membership,shortlist,spanContext,coverage,passage,passageFeatures,quantities,handover,focus,ask,dialogue,locate,summarize,compare,pair,unpack,examples:train.length}
 })();
 if(typeof module!=='undefined')module.exports=AzadReader;

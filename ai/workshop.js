@@ -1,6 +1,7 @@
 // Train a small Persian example classifier on this device. No user messages in the corpus.
 const Workshop=(()=>{
  const reader=typeof module==='undefined'?AzadReader:require('./reader.js')
+ const publicKnowledge=typeof module==='undefined'?AzadKnowledge:require('./knowledge.js')
  const clean=s=>s.replace(/[۰-۹٠-٩]/g,d=>String(d.charCodeAt(0)&15)).replace(/ي/g,'ی').replace(/ك/g,'ک').replace(/[\u064b-\u0652]/g,'').replace(/[‌\s]+/g,' ').replace(/[؟!،.]+$/,'').trim()
  const examples={
   summary:['این مطلب رو کوتاه کن','چی میگه','لب مطلب رو بگو','خلاصه شو بگو','در دو جمله خلاصه کن','خلاصه کن','خلاصه اش کن','این متن رو خلاصه کن','چکیده مطلب رو بگو','خلاصه','اصل مطلب چیه','کوتاهش کن','خلاصه متن رو بنویس','متن رو کوتاه کن','خلاصه تر بگو'],
@@ -250,6 +251,19 @@ const Workshop=(()=>{
    const inline=request.match(/^(خلاصه کن|رسمی کن|خودمونی کن|اینو بخون|این متن رو بخون|نکات کلیدی|تیتر بزن)[ ،]+(.+)$/s)
    const suffix=request.match(/^(.+?)[،.\s]+(?:اینو |این رو |رو )?(خلاصه کن|رسمیش کن|خودمونیش کن|رسمی کن|خودمونی کن)[.؟!]*$/s)
    const refersBack=suffix&&/^(این|اون|همین|همون|اینو|اونو)( (متن|پیام|مطلب|نوشته|جواب))?$/.test(clean(suffix[1]))
+   // Explicit separate knowledge mode; a supplied passage or pending task
+   // cannot be answered from this public knowledge base.
+   if(!raw&&!waiting){
+    const ask=request.match(/^(?:دانشنامه|دانش عمومی)[:：]\s*(.+)$/s)
+    if(ask){
+     const hit=publicKnowledge.lookup(ask[1])
+     return {text:hit?hit.answer+'\nمنبع: '+hit.source.name+'\n'+hit.source.url:'در دانشنامهٔ محلی هنوز پاسخ تأییدشده‌ای برای این سؤال ندارم.',choices:[],options:[],operation:'knowledge'}
+    }
+    if(/^(موضوع یادگیری بعدی|پیشنهاد یادگیری)[؟?!]*$/.test(text)){
+     const plan=publicKnowledge.nextStudy()
+     return {text:'موضوع پیشنهادی: '+plan.topic+'\nسؤال آموزشی: '+plan.question+'\nنیازمند بررسی و تأیید منبع است.',choices:[],options:[],operation:'learning-plan'}
+    }
+   }
    const parts=request.match(/^([^:\n：]{1,90})[:：\n]+([\s\S]*)$/)||(inline&&!/^(لطفا|برام|برای من)$/.test(clean(inline[2]))&&inline)||(suffix&&[null,suffix[2],refersBack?'':suffix[1]])
    const cmd=clean(parts?parts[1]:request)
    let task=predict(cmd),body=parts?.[2].trim()

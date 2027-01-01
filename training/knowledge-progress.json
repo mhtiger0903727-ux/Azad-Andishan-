@@ -1,0 +1,26 @@
+{
+  "schema": 1,
+  "boundary": "Explicit public knowledge mode only. Never used to train, tune, select answers, or score PersianQA. No user-private data or runtime web access.",
+  "history": [
+    {
+      "version": 129,
+      "date": "2027-01-01",
+      "change": "Initial offline sourced knowledge base, explicit workshop command and deterministic least-covered-topic learning planner.",
+      "facts": 8,
+      "sources": [
+        "https://science.nasa.gov/solar-system/planets/",
+        "https://www.nist.gov/si-redefinition/definitions-si-base-units",
+        "https://www.nist.gov/si-redefinition",
+        "https://www.usgs.gov/water-science-school/science/precipitation-and-water-cycle"
+      ],
+      "tests": "node tests/public-knowledge.cjs",
+      "retrievalChecks": 8,
+      "nextStudy": {
+        "topic": "ریاضی",
+        "question": "مفهوم کسر و نسبت چیست؟",
+        "status": "needs-source-verification"
+      },
+      "runtime": "Local static facts and topic planner; research and verification remain in controlled scheduled development cycles."
+    }
+  ]
+}
