@@ -4056,6 +4056,85 @@ const AzadReader=(()=>{
   }
   return {candidates:out,questionFeatures:qfeatures}
  }
+ // Question-conditioned neural reading. The first entry is the explicit
+ // null answer, competing with all tokens from up to three retrieved sentences.
+ const neuralHashSize=8192,neuralIdCount=12
+ function neuralRows(rows,question){
+  if(!rows.length||rows.length>100||question.length>180)return []
+  const sources=reroutePool(rows,question)
+  for(const z of sources)z.score=inferScore(rerouteModel,z.features)
+  sources.sort((a,b)=>b.score-a.score)
+  const selected=sources.slice(0,3).filter(z=>rows[z.index-1]?.tokens.length>0&&rows[z.index-1].tokens.length<=120)
+  if(!selected.length)return []
+  const q=passageWords(question).map(t=>t.v)
+  const keys=q.filter(w=>w.length>1&&!stop.has(w))
+  const type=/چند|چقدر|تعداد/.test(question)?'count':/چه سال|چه زمانی|تاریخ|کدام سال/.test(question)?'date':
+   /کجا|چه شهر|چه کشور/.test(question)?'place':/چه کسی|کیست|کیه|نام|اسم/.test(question)?'name':
+   /چرا|علت|دلیل/.test(question)?'cause':/چگونه|چطور/.test(question)?'method':/چیست|چیه|تعریف|یعنی/.test(question)?'define':'other'
+  const gap=q.findIndex(w=>/^(چه|کدام|چند|کجا|کی|چرا|چیست|چیه|کیست|کیه|چگونه|چطور|چقدر)$/.test(w))
+  const focus=q[gap+1]||'',before=q[gap-1]||''
+  const hash=s=>{
+   let h=2166136261
+   for(let i=0;i<s.length;i++)h=Math.imul(h^s.charCodeAt(i),16777619)
+   return (h>>>0)%neuralHashSize
+  }
+  const ids=(w,p,n)=>['w='+w,'prev='+p,'next='+n,'pre='+w.slice(0,3),'suf='+w.slice(-3),
+   'type='+type,type+'|'+w,type+'|'+w.slice(-3),'focus='+focus,'before='+before,
+   'qfirst='+q[0],'qlast='+q.at(-1)].map(hash)
+  const global=[rows.length,q.length,keys.length,keys.filter(w=>!rows.some(r=>r.set.has(w))).length,
+   selected[0].score,selected[1]?.score||0,selected[2]?.score||0,
+   selected[0].score-(selected[1]?.score||0),inferScore(coverageModel,coverage(rows))]
+  const entries=[]
+  const n=rows[selected[0].index-1].boundary(0).length
+  entries.push({index:0,token:-1,start:0,end:0,ids:ids('<NULL>','',''),features:[1,0,0,...global,...Array(n+32).fill(0)]})
+  for(const [rank,z] of selected.entries()){
+   const row=rows[z.index-1]
+   row.tokens.forEach((t,i)=>{
+    const w=row.seq[i],features=[0,rank,z.score,...global,...row.boundary(i),...row.x.slice(0,32)]
+    entries.push({index:z.index,token:i,start:t.start,end:t.end,ids:ids(w,row.seq[i-1]||'',row.seq[i+1]||''),features})
+   })
+  }
+  return entries
+ }
+ const neuralDecoded=new WeakMap()
+ function neuralRead(rows,question,model){
+  const entries=neuralRows(rows,question)
+  if(!entries.length)return {candidates:[],nullScore:0}
+  const [mu,scale,[es,encoded],A,b,C,d,G,h]=model
+  if(!neuralDecoded.has(model)){
+   const raw=atob(encoded),weights=new Int16Array(raw.length/2)
+   for(let i=0;i<weights.length;i++)weights[i]=raw.charCodeAt(2*i)|(raw.charCodeAt(2*i+1)<<8)
+   neuralDecoded.set(model,weights)
+  }
+  const weights=neuralDecoded.get(model),dim=weights.length/neuralHashSize
+  const project=(x,m,out,offset=0)=>{
+   for(let j=0;j<x.length;j++)for(let k=0;k<out.length;k++)out[k]+=x[j]*m[j+offset][k]
+   return out
+  }
+  const hidden=entries.map(t=>{
+   const embedding=Array(dim).fill(0)
+   for(const id of t.ids)for(let k=0;k<dim;k++)embedding[k]+=weights[id*dim+k]*es/t.ids.length
+   const x=t.features.map((v,k)=>Math.max(-5,Math.min(5,(v-mu[k])/scale[k]))).concat(embedding)
+   return project(x,A,b.slice()).map(v=>Math.max(0,v))
+  })
+  const logits=hidden.map((_,i)=>{
+   const units=d.slice()
+   for(let k=-2;k<=2;k++)if(entries[i+k]?.index===entries[i].index)project(hidden[i+k],C,units,(k+2)*b.length)
+   return project(units.map(v=>Math.max(0,v)),G,h.slice())
+  })
+  const pool=[]
+  for(let i=1;i<entries.length;i++){
+   let inside=0
+   const row=rows[entries[i].index-1]
+   for(let j=i;j<Math.min(entries.length,i+20)&&entries[j].index===entries[i].index;j++){
+    inside+=logits[j][2]
+    const score=logits[i][0]+logits[j][1]+.15*inside/(j-i+1)
+    pool.push({answer:row.text.slice(entries[i].start,entries[j].end),index:entries[i].index,sentence:row.text,value:score})
+   }
+  }
+  pool.sort((a,b)=>b.value-a.value)
+  return {candidates:pool,nullScore:logits[0][0]+logits[0][1],...(logits[0].length>3?{answerability:1/(1+Math.exp(-logits[0][3]))}:{})}
+ }
  function alignPool(rows,question){
   if(!rows.length||rows.length>100||question.length>180)return []
   const base=reroutePool(rows,question)
@@ -5110,6 +5189,6 @@ const AzadReader=(()=>{
   })
   return hits.slice(0,3)
  }
- return {verifyPool,sparseRank,sparseSources,sparseBoundaries,alignPool,jointPool,officePool,objectPool,sentencePool,windowPool,isolatePool,ordinalPool,tallyPool,namedPool,reasonPool,calendarPool,atlasPool,duoPool,subjectPool,mentionPool,junctionPool,quantityPool,reroutePool,compactPool,anchorPool,copulaPool,proposalPool,bridgePool,seriesPool,islandPool,groundedPool,orderPool,trimPool,periodPool,nearbyListPool,tailPool,infixPool,actorPool,regionPool,explainPool,variantPool,wholePool,resizePool,enclosedPool,aliasPool,relativePool,lexicalPool,slotPool,cardinalPool,votePool,meansPool,topicPool,supportFeatures,kinSpans,edgePool,leadFeatures,longPool,countPool,recoveryPool,shortPool,listPool,personSpans,locationPool,datePool,glossCandidates,neighborFeatures,phrasePool,roleFeatures,sequenceScores,retrievalFeatures,membership,shortlist,spanContext,coverage,passage,passageFeatures,quantities,handover,focus,ask,dialogue,locate,summarize,compare,pair,unpack,examples:train.length}
+ return {neuralRows,neuralRead,verifyPool,sparseRank,sparseSources,sparseBoundaries,alignPool,jointPool,officePool,objectPool,sentencePool,windowPool,isolatePool,ordinalPool,tallyPool,namedPool,reasonPool,calendarPool,atlasPool,duoPool,subjectPool,mentionPool,junctionPool,quantityPool,reroutePool,compactPool,anchorPool,copulaPool,proposalPool,bridgePool,seriesPool,islandPool,groundedPool,orderPool,trimPool,periodPool,nearbyListPool,tailPool,infixPool,actorPool,regionPool,explainPool,variantPool,wholePool,resizePool,enclosedPool,aliasPool,relativePool,lexicalPool,slotPool,cardinalPool,votePool,meansPool,topicPool,supportFeatures,kinSpans,edgePool,leadFeatures,longPool,countPool,recoveryPool,shortPool,listPool,personSpans,locationPool,datePool,glossCandidates,neighborFeatures,phrasePool,roleFeatures,sequenceScores,retrievalFeatures,membership,shortlist,spanContext,coverage,passage,passageFeatures,quantities,handover,focus,ask,dialogue,locate,summarize,compare,pair,unpack,examples:train.length}
 })();
 if(typeof module!=='undefined')module.exports=AzadReader;
