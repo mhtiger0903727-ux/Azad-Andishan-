@@ -13,7 +13,7 @@ const topics=new Map([
  ['فضا',['Earth seasons axial tilt','why seasons occur']],
  ['اندازه‌گیری',['SI base units','international system units definitions']]
 ])
-const allowed=['openstax.org','mathsisfun.com','khanacademy.org','nasa.gov','nist.gov','usgs.gov','noaa.gov','loc.gov','britannica.com']
+const allowed=['openstax.org','mathsisfun.com','khanacademy.org','nasa.gov','nist.gov','usgs.gov','noaa.gov','loc.gov','britannica.com','medlineplus.gov','genome.gov']
 const limits=Object.freeze({searches:2,results:4,reads:4,maxBytes:24000,intervalMs:1000})
 function domain(raw){
  try{
@@ -29,13 +29,16 @@ function plan(k=knowledge,educationalFailures=[]){
 }
 function normalize(s){return s.normalize('NFKC').replace(/[ىي]/g,'ی').replace(/ك/g,'ک').replace(/[\s‌]+/g,' ').trim()}
 function stage(records,known=[]){
- const seen=new Set(known.map(r=>normalize(r.answer)))
+ const seen=new Set(known.filter(r=>typeof r.answer==='string').map(r=>normalize(r.answer)))
+ const ids=new Set(known.map(r=>r.id).filter(Boolean))
  return records.map(r=>{
   const reason=[]
   if(typeof r.answer!=='string'||!r.answer.trim()||r.answer.length>400)reason.push('invalid-summary')
   const key=typeof r.answer==='string'?normalize(r.answer):''
   if(seen.has(key))reason.push('duplicate-summary')
   if(key)seen.add(key)
+  if(r.id&&ids.has(r.id))reason.push('duplicate-id')
+  if(r.id)ids.add(r.id)
   const sources=Array.isArray(r.sources)?r.sources:[]
   if(sources.length>4||sources.some(s=>!domain(s?.url)))reason.push('invalid-source')
   if(new Set(sources.map(s=>domain(s?.url)).filter(Boolean)).size<2)reason.push('insufficient-independent-sources')

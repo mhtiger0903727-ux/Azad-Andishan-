@@ -1,7 +1,7 @@
 const assert=require('node:assert/strict')
 const k=require('../ai/knowledge.js')
 const {session}=require('../ai/workshop.js')
-assert.equal(k.size,13)
+assert.equal(k.size,19)
 const cases=[
  ['منظومه شمسی چند سیاره دارد؟','planets-count'],
  ['نام سیاره های منظومه شمسی چیست؟','planets-order'],
@@ -15,7 +15,13 @@ const cases=[
  ['صورت و مخرج در کسر چه چیزی را نشان می‌دهند؟','fraction-parts'],
  ['کسرهای هم‌ارز چگونه ساخته می‌شوند؟','equal-fractions'],
  ['تعریف نسبت در ریاضی چیست؟','ratio-meaning'],
- ['مفهوم تناسب چیست؟','proportion-meaning']
+ ['مفهوم تناسب چیست؟','proportion-meaning'],
+ ['نقش سلول در بدن چیست؟','cell-basics'],
+ ['غشای سلول چه کاری می‌کند؟','cell-membrane'],
+ ['هستهٔ سلول چه نقشی دارد؟','cell-nucleus'],
+ ['ریبوزوم ها چه کاری انجام می دهند؟','cell-ribosome'],
+ ['وظیفه میتوکندری چیست؟','cell-mitochondria'],
+ ['تعریف سیتوپلاسم چیست؟','cell-cytoplasm']
 ]
 // One extra form is checked after normalization, not an exact stored question.
 for(const [q,id] of cases){
@@ -25,14 +31,17 @@ for(const [q,id] of cases){
 }
 assert.equal(k.lookup('صورت کسر چیست؟')?.id,'fraction-parts')
 assert.equal(k.lookup('مخرج کسر چیست؟')?.id,'fraction-parts')
+assert.equal(k.lookup('هسته سلول و میتوکندری چیست؟'),null)
+assert.ok(k.lookup('یاخته چیست؟')?.answer.includes('سلول'))
+assert.ok(k.lookup('غشای پلاسمایی چیه؟')?.answer.includes('بیرون'))
 assert.equal(k.lookup('پایتخت کشور فرانسه کجاست؟'),null)
 assert.equal(k.lookup('واحد جرم و زمان چیست؟'),null)
 assert.equal(k.lookup('واحد جرم چیست و چرا کیلوگرم نیست؟'),null)
-assert.equal(k.nextStudy().topic,'زیست‌شناسی')
-for(const [q] of cases.slice(-5)){
+assert.equal(k.nextStudy().topic,'تاریخ')
+for(const [q] of cases.slice(-11)){
  const h=k.lookup(q)
  assert.equal(h.confidence,'cross-checked')
- assert.equal(new Set(h.sources.map(s=>new URL(s.url).hostname)).size,2)
+ assert.ok(new Set(h.sources.map(s=>new URL(s.url).hostname)).size>=2)
 }
 assert.equal(k.nextStudy().status,'needs-source-verification')
 assert.equal(k.inventory().reduce((a,b)=>a+b.count,0),k.size)

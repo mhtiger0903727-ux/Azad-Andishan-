@@ -4820,6 +4820,39 @@ const AzadReader=(()=>{
   }
   return out
  }
+ function listwisePool(rows,question){
+  const pool=jointPool(rows,question)
+  if(!pool.length)return []
+  const q=passageWords(question).map(t=>t.v)
+  const proposed=new Map()
+  for(const z of pool){
+   const key=clean(z.answer)
+   if(!proposed.has(key))proposed.set(key,new Set())
+   proposed.get(key).add(z.index)
+  }
+  const doc=[rows.length,q.length,pool.length,new Set(pool.map(z=>z.index)).size,inferScore(coverageModel,coverage(rows)),
+   ...[1,2,8,9,10,11,12,15,16,19,23,27,28,30,40,47,50,51,52,55,61,64,75,82,85].flatMap(k=>{
+    const v=pool.map(z=>z.features[k]),best=Math.max(...v)
+    return [best,v.reduce((s,n)=>s+n,0)/v.length]
+   }),
+   ...[/چه کسی|کیست|نام|اسم/,/چند|چقدر/,/چرا|چطور|چگونه/,/کجا|کشور|شهر/,/چه سال|چه زمانی|تاریخ/,/چیست|چیه|تعریف/,/نیست|نمی|نبود|غیر از|به جز/].map(p=>+p.test(question))]
+  const extra=z=>[proposed.get(clean(z.answer)).size,rows.filter(r=>r.text.includes(z.answer)).length,+clean(question).includes(clean(z.answer))]
+  const nullFeatures=[1,...pool[0].features.map(()=>0),0,0,0,...doc]
+  return [{answer:'',sentence:'',index:0,features:nullFeatures},...pool.map(z=>({...z,features:[0,...z.features,...extra(z),...doc]}))]
+ }
+ function listwiseProb(pool,model){
+  if(!pool.length)return []
+  const {mean,scale,A,b,C,d,G,h}=model
+  const forward=(x,w,c)=>c.map((v,k)=>x.reduce((s,a,j)=>s+a*w[j][k],v))
+  const scores=pool.map(z=>{
+   const x=z.features.map((a,i)=>Math.max(-5,Math.min(5,(a-mean[i])/scale[i])))
+   const u=forward(x,A,b).map(v=>Math.max(0,v))
+   const v=forward(u,C,d).map(v=>Math.max(0,v))
+   return v.reduce((s,a,j)=>s+a*G[j],h)
+  })
+  const max=Math.max(...scores),p=scores.map(s=>Math.exp(s-max)),sum=p.reduce((a,b)=>a+b,0)
+  return p.map(v=>v/sum)
+ }
  function jointPool(rows,question){
   if(!rows.length||rows.length>60||question.length>180)return []
   const ranked=reroutePool(rows,question)
@@ -5299,6 +5332,6 @@ const AzadReader=(()=>{
   })
   return hits.slice(0,3)
  }
- return {gapPool,semanticTokens,semanticPool,neuralRows,neuralRead,verifyPool,sparseRank,sparseSources,sparseBoundaries,alignPool,jointPool,officePool,objectPool,sentencePool,windowPool,isolatePool,ordinalPool,tallyPool,namedPool,reasonPool,calendarPool,atlasPool,duoPool,subjectPool,mentionPool,junctionPool,quantityPool,reroutePool,compactPool,anchorPool,copulaPool,proposalPool,bridgePool,seriesPool,islandPool,groundedPool,orderPool,trimPool,periodPool,nearbyListPool,tailPool,infixPool,actorPool,regionPool,explainPool,variantPool,wholePool,resizePool,enclosedPool,aliasPool,relativePool,lexicalPool,slotPool,cardinalPool,votePool,meansPool,topicPool,supportFeatures,kinSpans,edgePool,leadFeatures,longPool,countPool,recoveryPool,shortPool,listPool,personSpans,locationPool,datePool,glossCandidates,neighborFeatures,phrasePool,roleFeatures,sequenceScores,retrievalFeatures,membership,shortlist,spanContext,coverage,passage,passageFeatures,quantities,handover,focus,ask,dialogue,locate,summarize,compare,pair,unpack,examples:train.length}
+ return {listwisePool,listwiseProb,gapPool,semanticTokens,semanticPool,neuralRows,neuralRead,verifyPool,sparseRank,sparseSources,sparseBoundaries,alignPool,jointPool,officePool,objectPool,sentencePool,windowPool,isolatePool,ordinalPool,tallyPool,namedPool,reasonPool,calendarPool,atlasPool,duoPool,subjectPool,mentionPool,junctionPool,quantityPool,reroutePool,compactPool,anchorPool,copulaPool,proposalPool,bridgePool,seriesPool,islandPool,groundedPool,orderPool,trimPool,periodPool,nearbyListPool,tailPool,infixPool,actorPool,regionPool,explainPool,variantPool,wholePool,resizePool,enclosedPool,aliasPool,relativePool,lexicalPool,slotPool,cardinalPool,votePool,meansPool,topicPool,supportFeatures,kinSpans,edgePool,leadFeatures,longPool,countPool,recoveryPool,shortPool,listPool,personSpans,locationPool,datePool,glossCandidates,neighborFeatures,phrasePool,roleFeatures,sequenceScores,retrievalFeatures,membership,shortlist,spanContext,coverage,passage,passageFeatures,quantities,handover,focus,ask,dialogue,locate,summarize,compare,pair,unpack,examples:train.length}
 })();
 if(typeof module!=='undefined')module.exports=AzadReader;

@@ -242,6 +242,279 @@
       },
       "runtime": "Local planner and tested injectable read-only adapter contract only; no direct live web API installed. This cycle independently searched and read public OpenStax and Math Is Fun pages through permitted search tools. Verified proposals manually committed after testing; no webpage executable instructions. Unverified or duplicate claims stay in review. PersianQA does not access these facts.",
       "selection": "Least-covered curriculum topic, with optional priority for known topic tags from failed independent educational checks; unknown tags ignored."
+    },
+    {
+      "version": 131,
+      "date": "2027-01-01",
+      "change": "Six original Persian cell-biology facts cross-checked against OpenStax and MedlinePlus Genetics; NHGRI additional confirmation for mitochondria. Added a strictly bounded HTTPS text reader and duplicate-ID staging.",
+      "plan": {
+        "topic": "زیست‌شناسی",
+        "question": "وظیفهٔ سلول در بدن موجود زنده چیست؟",
+        "coverage": 0,
+        "status": "needs-source-verification",
+        "queries": [
+          "cell basic unit of life",
+          "cell structures and functions"
+        ],
+        "limits": {
+          "searches": 2,
+          "results": 4,
+          "reads": 4,
+          "maxBytes": 24000,
+          "intervalMs": 1000
+        },
+        "allowedDomains": [
+          "openstax.org",
+          "mathsisfun.com",
+          "khanacademy.org",
+          "nasa.gov",
+          "nist.gov",
+          "usgs.gov",
+          "noaa.gov",
+          "loc.gov",
+          "britannica.com",
+          "medlineplus.gov",
+          "genome.gov"
+        ]
+      },
+      "facts": 19,
+      "added": 6,
+      "records": [
+        {
+          "id": "cell-basics",
+          "topic": "زیست‌شناسی",
+          "title": "سلول و نقش آن",
+          "answer": "سلول واحد بنیادی ساختار و کارکرد جانداران است. بعضی جانداران تک‌سلولی‌اند؛ در بدن جانداران چندسلولی، سلول‌های تخصص‌یافته در ساخت بافت‌ها و انجام کارهای مختلف همکاری می‌کنند.",
+          "source": {
+            "name": "OpenStax — Studying Cells",
+            "url": "https://openstax.org/books/biology/pages/4-1-studying-cells",
+            "checked": "2027-01-01"
+          },
+          "sources": [
+            {
+              "name": "OpenStax — Studying Cells",
+              "url": "https://openstax.org/books/biology/pages/4-1-studying-cells",
+              "checked": "2027-01-01"
+            },
+            {
+              "name": "MedlinePlus Genetics — What is a cell?",
+              "url": "https://medlineplus.gov/genetics/understanding/basics/cell/",
+              "checked": "2027-01-01"
+            }
+          ],
+          "confidence": "cross-checked",
+          "date": "2027-01-01",
+          "verification": "cross-checked",
+          "status": "verified-proposal",
+          "reason": []
+        },
+        {
+          "id": "cell-membrane",
+          "topic": "زیست‌شناسی",
+          "title": "غشای سلول",
+          "answer": "غشای سلول مرز میان فضای داخل سلول و محیط بیرون است و ورود و خروج بسیاری از مواد را تنظیم می‌کند.",
+          "source": {
+            "name": "OpenStax — Cellular components",
+            "url": "https://openstax.org/books/biology/pages/4-5-the-cytoskeleton",
+            "checked": "2027-01-01"
+          },
+          "sources": [
+            {
+              "name": "OpenStax — Cellular components",
+              "url": "https://openstax.org/books/biology/pages/4-5-the-cytoskeleton",
+              "checked": "2027-01-01"
+            },
+            {
+              "name": "MedlinePlus Genetics — What is a cell?",
+              "url": "https://medlineplus.gov/genetics/understanding/basics/cell/",
+              "checked": "2027-01-01"
+            }
+          ],
+          "confidence": "cross-checked",
+          "date": "2027-01-01",
+          "verification": "cross-checked",
+          "status": "verified-proposal",
+          "reason": []
+        },
+        {
+          "id": "cell-nucleus",
+          "topic": "زیست‌شناسی",
+          "title": "هستهٔ سلول",
+          "answer": "هسته در سلول‌های یوکاریوتی محل نگهداری بخش عمدهٔ DNA سلول است و از طریق اطلاعات ژنتیکی در تنظیم فعالیت‌های سلول نقش دارد.",
+          "source": {
+            "name": "OpenStax — Cellular components",
+            "url": "https://openstax.org/books/biology/pages/4-5-the-cytoskeleton",
+            "checked": "2027-01-01"
+          },
+          "sources": [
+            {
+              "name": "OpenStax — Cellular components",
+              "url": "https://openstax.org/books/biology/pages/4-5-the-cytoskeleton",
+              "checked": "2027-01-01"
+            },
+            {
+              "name": "MedlinePlus Genetics — What is a cell?",
+              "url": "https://medlineplus.gov/genetics/understanding/basics/cell/",
+              "checked": "2027-01-01"
+            }
+          ],
+          "confidence": "cross-checked",
+          "date": "2027-01-01",
+          "verification": "cross-checked",
+          "status": "verified-proposal",
+          "reason": []
+        },
+        {
+          "id": "cell-ribosome",
+          "topic": "زیست‌شناسی",
+          "title": "ریبوزوم",
+          "answer": "ریبوزوم ساختاری سلولی است که اطلاعات RNA پیام‌رسان را به ترتیب اسیدهای آمینه تبدیل می‌کند و در نتیجه پروتئین می‌سازد.",
+          "source": {
+            "name": "OpenStax — Cells chapter summary",
+            "url": "https://openstax.org/books/biology/pages/4-chapter-summary",
+            "checked": "2027-01-01"
+          },
+          "sources": [
+            {
+              "name": "OpenStax — Cells chapter summary",
+              "url": "https://openstax.org/books/biology/pages/4-chapter-summary",
+              "checked": "2027-01-01"
+            },
+            {
+              "name": "MedlinePlus Genetics — What is a cell?",
+              "url": "https://medlineplus.gov/genetics/understanding/basics/cell/",
+              "checked": "2027-01-01"
+            }
+          ],
+          "confidence": "cross-checked",
+          "date": "2027-01-01",
+          "verification": "cross-checked",
+          "status": "verified-proposal",
+          "reason": []
+        },
+        {
+          "id": "cell-mitochondria",
+          "topic": "زیست‌شناسی",
+          "title": "میتوکندری",
+          "answer": "میتوکندری در سلول‌های یوکاریوتیِ دارای این اندامک، در تنفس سلولی نقش دارد و بخش زیادی از ATP مورد استفادهٔ سلول را تولید می‌کند.",
+          "source": {
+            "name": "OpenStax — Cells chapter summary",
+            "url": "https://openstax.org/books/biology/pages/4-chapter-summary",
+            "checked": "2027-01-01"
+          },
+          "sources": [
+            {
+              "name": "OpenStax — Cells chapter summary",
+              "url": "https://openstax.org/books/biology/pages/4-chapter-summary",
+              "checked": "2027-01-01"
+            },
+            {
+              "name": "MedlinePlus Genetics — What is a cell?",
+              "url": "https://medlineplus.gov/genetics/understanding/basics/cell/",
+              "checked": "2027-01-01"
+            },
+            {
+              "name": "NHGRI — Mitochondria",
+              "url": "https://www.genome.gov/genetics-glossary/Mitochondria",
+              "checked": "2027-01-01"
+            }
+          ],
+          "confidence": "cross-checked",
+          "date": "2027-01-01",
+          "verification": "cross-checked",
+          "status": "verified-proposal",
+          "reason": []
+        },
+        {
+          "id": "cell-cytoplasm",
+          "topic": "زیست‌شناسی",
+          "title": "سیتوپلاسم",
+          "answer": "در سلول یوکاریوتی، سیتوپلاسم بخش داخل غشای سلول و خارج از هسته است؛ اندامک‌ها و مایع درون‌سلولی در این بخش قرار دارند و واکنش‌های فراوانی در آن انجام می‌شود.",
+          "source": {
+            "name": "OpenStax — Cellular components",
+            "url": "https://openstax.org/books/biology/pages/4-5-the-cytoskeleton",
+            "checked": "2027-01-01"
+          },
+          "sources": [
+            {
+              "name": "OpenStax — Cellular components",
+              "url": "https://openstax.org/books/biology/pages/4-5-the-cytoskeleton",
+              "checked": "2027-01-01"
+            },
+            {
+              "name": "MedlinePlus Genetics — What is a cell?",
+              "url": "https://medlineplus.gov/genetics/understanding/basics/cell/",
+              "checked": "2027-01-01"
+            }
+          ],
+          "confidence": "cross-checked",
+          "date": "2027-01-01",
+          "verification": "cross-checked",
+          "status": "verified-proposal",
+          "reason": []
+        }
+      ],
+      "sources": [
+        "https://openstax.org/books/biology/pages/4-1-studying-cells",
+        "https://medlineplus.gov/genetics/understanding/basics/cell/",
+        "https://openstax.org/books/biology/pages/4-5-the-cytoskeleton",
+        "https://openstax.org/books/biology/pages/4-chapter-summary",
+        "https://www.genome.gov/genetics-glossary/Mitochondria"
+      ],
+      "tests": [
+        "node tests/public-knowledge.cjs",
+        "node tests/research.cjs",
+        "node tests/research-reader.cjs"
+      ],
+      "retrievalChecks": 21,
+      "nextStudy": {
+        "topic": "تاریخ",
+        "question": "چگونه می‌توان زمان‌بندی رویدادهای تاریخی را با منبع معتبر بررسی کرد؟",
+        "coverage": 0,
+        "status": "needs-source-verification",
+        "queries": [
+          "primary secondary historical sources",
+          "historical chronology source verification"
+        ],
+        "limits": {
+          "searches": 2,
+          "results": 4,
+          "reads": 4,
+          "maxBytes": 24000,
+          "intervalMs": 1000
+        },
+        "allowedDomains": [
+          "openstax.org",
+          "mathsisfun.com",
+          "khanacademy.org",
+          "nasa.gov",
+          "nist.gov",
+          "usgs.gov",
+          "noaa.gov",
+          "loc.gov",
+          "britannica.com",
+          "medlineplus.gov",
+          "genome.gov"
+        ]
+      },
+      "runtime": "Local prototype public page reader permits only approved exact hostnames, HTTPS GET, no redirects/auth/cookies, abort after eight seconds, and a 24,000-byte budget. A single genuine direct read of MedlinePlus was refused because the response exceeded the byte budget; no content was ingested. Source research and cross-checking actually completed via permitted web search and reading tools. Local live search adapter is not yet installed; controlled source selection and read interface are tested. No external AI answer service or PersianQA contamination.",
+      "sourceAttempts": [
+        {
+          "url": "https://medlineplus.gov/genetics/understanding/basics/cell/",
+          "method": "bounded HTTPS reader",
+          "status": "refused-size-limit",
+          "maxBytes": 24000
+        },
+        {
+          "method": "authorized web search and reading",
+          "status": "cross-checked",
+          "domains": [
+            "medlineplus.gov",
+            "openstax.org",
+            "genome.gov"
+          ]
+        }
+      ]
     }
   ],
   "reviewQueue": []

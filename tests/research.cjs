@@ -10,6 +10,8 @@ const sample={answer:'این یک خلاصهٔ نمونه است.',date:'2027-01
 assert.equal(stage([sample])[0].status,'verified-proposal')
 assert.equal(stage([sample,sample])[1].status,'review')
 assert.equal(stage([sample],[sample])[0].status,'review')
+assert.ok(stage([{...sample,id:'example',answer:'خلاصهٔ تازه'}],[{...sample,id:'example'}])[0].reason.includes('duplicate-id'))
+assert.equal(domain('https://medlineplus.gov/genetics/understanding/basics/cell/'),'medlineplus.gov')
 assert.equal(stage([{...sample,sources:[{url:'https://openstax.org/a'},{url:'https://www.openstax.org/b'}]}])[0].status,'review')
 assert.equal(stage([{...sample,verification:'unverified'}])[0].status,'review')
 ;(async()=>{

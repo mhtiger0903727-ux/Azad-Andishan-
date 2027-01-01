@@ -3,6 +3,12 @@
 const AzadKnowledge=(()=>{
  const checked='2027-01-01'
  const sources={
+  cellOS:{name:'OpenStax — Studying Cells',url:'https://openstax.org/books/biology/pages/4-1-studying-cells'},
+  cellPartsOS:{name:'OpenStax — Cellular components',url:'https://openstax.org/books/biology/pages/4-5-the-cytoskeleton'},
+  cellSummaryOS:{name:'OpenStax — Cells chapter summary',url:'https://openstax.org/books/biology/pages/4-chapter-summary'},
+  cellMitoGenome:{name:'NHGRI — Mitochondria',url:'https://www.genome.gov/genetics-glossary/Mitochondria'},
+  cellNLM:{name:'MedlinePlus Genetics — What is a cell?',url:'https://medlineplus.gov/genetics/understanding/basics/cell/'},
+
   fractionOS:{name:'OpenStax — Visualize Fractions',url:'https://openstax.org/books/prealgebra-2e/pages/4-1-visualize-fractions'},
   fractionMF:{name:'Math Is Fun — Fractions',url:'https://www.mathsisfun.com/fractions.html'},
   equalMF:{name:'Math Is Fun — Equivalent Fractions',url:'https://www.mathsisfun.com/equivalent_fractions.html'},
@@ -16,6 +22,13 @@ const AzadKnowledge=(()=>{
   usgs:{name:'USGS — بارش و چرخهٔ آب',url:'https://www.usgs.gov/water-science-school/science/precipitation-and-water-cycle'}
  }
  const entries=[
+  {id:'cell-basics',topic:'زیست‌شناسی',title:'سلول و نقش آن',answer:'سلول واحد بنیادی ساختار و کارکرد جانداران است. بعضی جانداران تک‌سلولی‌اند؛ در بدن جانداران چندسلولی، سلول‌های تخصص‌یافته در ساخت بافت‌ها و انجام کارهای مختلف همکاری می‌کنند.',source:'cellOS',sources:['cellOS','cellNLM'],checked:'2027-01-01',groups:[['سلول چیست','سلول چیه','سلول یعنی','تعریف سلول','مفهوم سلول','وظیفه سلول','وظیفه ی سلول','نقش سلول','کار سلول','یاخته چیست']]},
+  {id:'cell-membrane',topic:'زیست‌شناسی',title:'غشای سلول',answer:'غشای سلول مرز میان فضای داخل سلول و محیط بیرون است و ورود و خروج بسیاری از مواد را تنظیم می‌کند.',source:'cellPartsOS',sources:['cellPartsOS','cellNLM'],checked:'2027-01-01',groups:[['غشای سلول','غشای یاخته','غشا سلول','غشای پلاسمایی','غشای سلولی'],['چیست','چیه','کار','کاربرد','وظیفه','نقش','نقشی','چیکار','چه کاری','یعنی']]},
+  {id:'cell-nucleus',topic:'زیست‌شناسی',title:'هستهٔ سلول',answer:'هسته در سلول‌های یوکاریوتی محل نگهداری بخش عمدهٔ DNA سلول است و از طریق اطلاعات ژنتیکی در تنظیم فعالیت‌های سلول نقش دارد.',source:'cellPartsOS',sources:['cellPartsOS','cellNLM'],checked:'2027-01-01',groups:[['هسته سلول','هسته ی سلول','هسته یاخته','هسته ی یاخته','هسته در سلول'],['چیست','چیه','کار','وظیفه','نقش','نقشی','چیکار','چه کاری','یعنی']]},
+  {id:'cell-ribosome',topic:'زیست‌شناسی',title:'ریبوزوم',answer:'ریبوزوم ساختاری سلولی است که اطلاعات RNA پیام‌رسان را به ترتیب اسیدهای آمینه تبدیل می‌کند و در نتیجه پروتئین می‌سازد.',source:'cellSummaryOS',sources:['cellSummaryOS','cellNLM'],checked:'2027-01-01',groups:[['ریبوزوم','ریبوزوم ها','ریبوزوم های'],['چیست','چیه','کار','وظیفه','نقش','نقشی','چیکار','چه کاری','یعنی','می سازند']]},
+  {id:'cell-mitochondria',topic:'زیست‌شناسی',title:'میتوکندری',answer:'میتوکندری در سلول‌های یوکاریوتیِ دارای این اندامک، در تنفس سلولی نقش دارد و بخش زیادی از ATP مورد استفادهٔ سلول را تولید می‌کند.',source:'cellSummaryOS',sources:['cellSummaryOS','cellNLM','cellMitoGenome'],checked:'2027-01-01',groups:[['میتوکندری','میتوکندری ها'],['چیست','چیه','کار','وظیفه','نقش','نقشی','چیکار','چه کاری','یعنی']]},
+  {id:'cell-cytoplasm',topic:'زیست‌شناسی',title:'سیتوپلاسم',answer:'در سلول یوکاریوتی، سیتوپلاسم بخش داخل غشای سلول و خارج از هسته است؛ اندامک‌ها و مایع درون‌سلولی در این بخش قرار دارند و واکنش‌های فراوانی در آن انجام می‌شود.',source:'cellPartsOS',sources:['cellPartsOS','cellNLM'],checked:'2027-01-01',groups:[['سیتوپلاسم','سیتو پلاسم'],['چیست','چیه','کار','وظیفه','نقش','نقشی','چیکار','چه کاری','یعنی']]},
+
   {id:'fraction-meaning',topic:'ریاضی',title:'کسر',answer:'کسر a/b با مخرج غیرصفر، حاصل تقسیم a بر b است. برای نمونه، ۳/۵ می‌تواند سه قسمت از پنج قسمت مساوی یک کل را نشان دهد.',source:'fractionOS',sources:['fractionOS','fractionMF'],groups:[['کسر چیست','کسر چیه','کسر یعنی','تعریف کسر','مفهوم کسر']]},
   {id:'fraction-parts',topic:'ریاضی',title:'صورت و مخرج کسر',answer:'صورت عدد بالای خط کسر و مخرج عدد پایین آن است. در نمایش قسمت‌های مساوی یک کل، مخرج تعداد همهٔ قسمت‌ها و صورت تعداد قسمت‌های در نظر گرفته‌شده است.',source:'fractionOS',sources:['fractionOS','fractionMF'],groups:[['صورت','مخرج'],['کسر'],['یعنی','چیست','چیه','چه مفهومی','نشان','تعریف']]},
   {id:'equal-fractions',topic:'ریاضی',title:'کسرهای مساوی',answer:'کسرهای هم‌ارز مقدار یکسانی دارند. ضرب صورت و مخرج در یک عدد غیرصفر، مقدار کسر را عوض نمی‌کند؛ مثلاً ۲/۳ و ۶/۹ برابرند.',source:'fractionOS',sources:['fractionOS','equalMF'],groups:[['کسرهای هم ارز','کسرهای معادل','کسرهای مساوی','کسرهای برابر','کسر هم ارز','کسر مساوی','کسر معادل'],['چیست','چیه','یعنی','چگونه','چطور','تعریف']]},
@@ -45,9 +58,10 @@ const AzadKnowledge=(()=>{
   const q=norm(question)
   const hits=entries.filter(e=>e.groups.every(group=>group.some(w=>q.includes(norm(w)))))
    .filter(e=>e.id!=='fraction-meaning'||!['صورت','مخرج'].some(w=>q.includes(norm(w))))
+   .filter(e=>e.id!=='cell-basics'||!['غشا','غشای','هسته','ریبوزوم','میتوکندری','سیتوپلاسم'].some(w=>q.includes(norm(w))))
   if(hits.length!==1)return null
-  const {id,topic,title,answer,source,sources:refs}=hits[0]
-  const verified=(refs||[source]).map(key=>({...sources[key],checked}))
+  const {id,topic,title,answer,source,sources:refs,checked:entryDate}=hits[0]
+  const verified=(refs||[source]).map(key=>({...sources[key],checked:entryDate||checked}))
   return {id,topic,title,answer,source:verified[0],sources:verified,confidence:refs?'cross-checked':'single-source'}
  }
  function nextStudy(educationalFailures=[]){
