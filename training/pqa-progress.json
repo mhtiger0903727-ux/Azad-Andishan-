@@ -1,5 +1,5 @@
 {
-  "version": 111,
+  "version": 112,
   "status": "development",
   "targetExact": 586,
   "history": [
@@ -4927,6 +4927,95 @@
       "decision": "Reject on development. 30 candidate sets contained the answer across 788 questions. Three extra direct responses with no exact gain reduced exact precision from 113/137 to 113/140. Retain prior inference and expose duoPool for replay only.",
       "testsPassed": 81,
       "cache": "azad-offline-v111"
+    },
+    {
+      "version": 112,
+      "baseCommit": "96396ca14d11e959b1c03b96a36a725c078855b8",
+      "date": "2027-01-01",
+      "dataset": "sajjjadayobi/PersianQA@ba4806eb7894b1e78e214e16e7e717840c129450",
+      "experiment": "Rank location spans using document frequency of contextual place cues from the first 780 articles, region scores and sentence scores. Require explicit birthplace evidence, first name equality and at most one surname substitution without a competing exact spelling.",
+      "trainingRows": 17434,
+      "devArticles": 121,
+      "sklearn": "1.8.0",
+      "replay": [
+        "node training/pqa-atlas.cjs pqa_train.json spans.txt",
+        "python training/pqa-phrases.py spans.txt > model.json"
+      ],
+      "lexiconSHA256": "461274af858bc1f950c1e1cc28fac3eed13e23c2a47656b70b8dd71e82b759a7",
+      "modelSHA256": "8fcef390e6fe8704d7d3c60850f9fc6b307a8b5f10d51d196f04bd1b21d1542f",
+      "developmentBaseline": {
+        "n": 1208,
+        "positive": 846,
+        "cited": 392,
+        "exact": 113,
+        "abstain": 361,
+        "attempt": 708,
+        "uncertain": 570,
+        "unanswerableClues": 152,
+        "direct": 137,
+        "falseDirect": 0,
+        "directF1": 0.14673798835428742,
+        "suggestions": 49,
+        "suggestedExact": 2,
+        "suggestedOnMissing": 9,
+        "suggestionF1": 0.017881869427171414
+      },
+      "developmentCandidate": {
+        "n": 1208,
+        "positive": 846,
+        "cited": 393,
+        "exact": 114,
+        "abstain": 361,
+        "attempt": 709,
+        "uncertain": 570,
+        "unanswerableClues": 152,
+        "direct": 138,
+        "falseDirect": 0,
+        "directF1": 0.14792002145121413,
+        "suggestions": 49,
+        "suggestedExact": 2,
+        "suggestedOnMissing": 9,
+        "suggestionF1": 0.017881869427171414
+      },
+      "developmentRetained": {
+        "n": 1208,
+        "positive": 846,
+        "cited": 393,
+        "exact": 114,
+        "abstain": 361,
+        "attempt": 709,
+        "uncertain": 570,
+        "unanswerableClues": 152,
+        "direct": 138,
+        "falseDirect": 0,
+        "directF1": 0.14792002145121413,
+        "suggestions": 49,
+        "suggestedExact": 2,
+        "suggestedOnMissing": 9,
+        "suggestionF1": 0.017881869427171414
+      },
+      "candidateRule": " function atlasAnswer(rows,question,result){\n  if(result?.suggestion||rows.length>60||question.length>120||!/\u0645\u062a\u0648\u0644\u062f|\u062a\u0648\u0644\u062f|\u0632\u0627\u062f\u0647|\u062f\u0646\u06cc\u0627 [\u0627\u0622]\u0645\u062f/.test(question))return result\n  if(!/\u06a9\u062c\u0627|\u0686\u0647 \u0634\u0647\u0631|\u06a9\u062f\u0627\u0645 \u0634\u0647\u0631/.test(question)||/\u0633\u0627\u0644|\u0632\u0645\u0627\u0646|\u062a\u0627\u0631\u06cc\u062e|\u0646\u06cc\u0633\u062a|\u0646\u0634\u062f|\u067e\u062f\u0631|\u0645\u0627\u062f\u0631|\u0641\u0631\u0632\u0646\u062f| \u0648 /.test(question))return result\n  const pool=atlasPool(rows,question,atlasLexicon)\n  for(const z of pool)z.value=inferScore(atlasModel,z.features)\n  pool.sort((a,b)=>b.value-a.value)\n  const best=pool[0]\n  if(!best||best.value<.4||best.value-(pool[1]?.value||0)<.2)return result\n  const {answer,index,sentence}=best\n  const name=passageWords(question).map(t=>t.v)\n  const seq=rows[index-1].seq\n  if(name.length<4||name[0]!==seq[0]||name[1].length<4||name[1].length!==seq[1]?.length)return result\n  if([...name[1]].filter((c,i)=>c!==seq[1][i]).length>1)return result\n  if(name[1]!==seq[1]&&rows.some(r=>r.set.has(name[1])))return result\n  if(!sentence.includes(' \u062f\u0631 '+answer+' \u0645\u062a\u0648\u0644\u062f \u0634\u062f')||/\u0646\u0634\u062f|\u0634\u0627\u06cc\u062f|\u0627\u062d\u062a\u0645\u0627\u0644|\u067e\u062f\u0631|\u0645\u0627\u062f\u0631|\u0641\u0631\u0632\u0646\u062f/.test(sentence))return result\n  return {answer,index,sentence,score:best.value}\n }\n",
+      "candidateInsertion": "Define atlasLexicon from spans.txt.lex.json and atlasModel from model.json. Insert rule before passage. Before Revise evidence only call atlasAnswer when !baseline && !short && !result?.answer.",
+      "retained": {
+        "n": 930,
+        "positive": 651,
+        "cited": 410,
+        "exact": 26,
+        "abstain": 276,
+        "attempt": 672,
+        "uncertain": 617,
+        "unanswerableClues": 152,
+        "direct": 45,
+        "falseDirect": 1,
+        "directF1": 0.05306732771300772,
+        "suggestions": 74,
+        "suggestedExact": 18,
+        "suggestedOnMissing": 9,
+        "suggestionF1": 0.04907353697676279
+      },
+      "decision": "Keep for development 113 to 114 exact and 392 to 393 cited with no extra falseDirect. No change on final assessment. Similar names remain a possible ambiguity.",
+      "testsPassed": 82,
+      "cache": "azad-offline-v112"
     }
   ]
 }
