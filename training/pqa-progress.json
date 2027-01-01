@@ -1,5 +1,5 @@
 {
-  "version": 114,
+  "version": 115,
   "status": "development",
   "targetExact": 586,
   "history": [
@@ -5192,6 +5192,94 @@
       "decision": "Keep for development exact 116 to 117, direct 140 to 142, no additional falseDirect. One of the two extra responses was inexact. Official metrics unchanged.",
       "testsPassed": 84,
       "cache": "azad-offline-v114"
+    },
+    {
+      "version": 115,
+      "baseCommit": "bcaebbed01d62d0b7036ebe6d819b998194d58d1",
+      "date": "2027-01-01",
+      "dataset": "sajjjadayobi/PersianQA@ba4806eb7894b1e78e214e16e7e717840c129450",
+      "experiment": "Rank list boundaries following naming cues after mapping conversational kinship terms. Require matching article subject, explicit relation, coordinated names, score >= 0.1 and lead >= 0.05.",
+      "trainingRows": 17870,
+      "devArticles": 121,
+      "sklearn": "1.8.0",
+      "replay": [
+        "node training/pqa-named.cjs pqa_train.json spans.txt",
+        "python training/pqa-phrases.py spans.txt > model.json"
+      ],
+      "modelSHA256": "15587e5317b856112d86fd5e9bd2c23e82442f952eb40ec9e3844429db900de8",
+      "developmentBaseline": {
+        "n": 1208,
+        "positive": 846,
+        "cited": 394,
+        "exact": 117,
+        "abstain": 361,
+        "attempt": 710,
+        "uncertain": 567,
+        "unanswerableClues": 152,
+        "direct": 142,
+        "falseDirect": 0,
+        "directF1": 0.1521753406001503,
+        "suggestions": 49,
+        "suggestedExact": 2,
+        "suggestedOnMissing": 9,
+        "suggestionF1": 0.017881869427171414
+      },
+      "developmentCandidate": {
+        "n": 1208,
+        "positive": 846,
+        "cited": 395,
+        "exact": 118,
+        "abstain": 361,
+        "attempt": 710,
+        "uncertain": 566,
+        "unanswerableClues": 152,
+        "direct": 143,
+        "falseDirect": 0,
+        "directF1": 0.15335737369707703,
+        "suggestions": 49,
+        "suggestedExact": 2,
+        "suggestedOnMissing": 9,
+        "suggestionF1": 0.017881869427171414
+      },
+      "developmentRetained": {
+        "n": 1208,
+        "positive": 846,
+        "cited": 395,
+        "exact": 118,
+        "abstain": 361,
+        "attempt": 710,
+        "uncertain": 566,
+        "unanswerableClues": 152,
+        "direct": 143,
+        "falseDirect": 0,
+        "directF1": 0.15335737369707703,
+        "suggestions": 49,
+        "suggestedExact": 2,
+        "suggestedOnMissing": 9,
+        "suggestionF1": 0.017881869427171414
+      },
+      "candidateRule": " function namedAnswer(rows,question,result){\n  if(result?.suggestion||rows.length>60||question.length>120)return result\n  const m=clean(question).trim().match(/^(?:\u0627\u0633\u0645|\u0646\u0627\u0645) (\u062f\u0627\u062f\u0627\u0634|\u0628\u0631\u0627\u062f\u0631|\u062e\u0648\u0627\u0647\u0631|\u0622\u0628\u062c\u06cc|\u0627\u0628\u062c\u06cc|\u0641\u0631\u0632\u0646\u062f) ?\u0647\u0627\u06cc (.+?) (?:\u0686\u06cc\u0647|\u0686\u06cc\u0633\u062a|\u06a9\u062f\u0627\u0645\u0646\u062f|\u0686\u0647 \u06a9\u0633\u0627\u0646\u06cc \u0647\u0633\u062a\u0646\u062f)[\u061f?]?$/)\n  if(!m)return result\n  const owner=passageWords(m[2]).map(t=>t.v)\n  if(owner.length<2||!owner.every((w,i)=>w===rows[0]?.seq[i]))return result\n  const role=m[1].replace(/^\u062f\u0627\u062f\u0627\u0634$/,'\u0628\u0631\u0627\u062f\u0631').replace(/^(\u0622\u0628\u062c\u06cc|\u0627\u0628\u062c\u06cc)$/,'\u062e\u0648\u0627\u0647\u0631')\n  const pool=namedPool(rows,question).filter(z=>z.features[21]&&z.features[13]&&z.sentence.includes(role))\n  for(const z of pool)z.value=inferScore(namedModel,z.features)\n  pool.sort((a,b)=>b.value-a.value)\n  const best=pool[0]\n  if(!best||best.value<.1||best.value-(pool[1]?.value||0)<.05||!best.features[20]||!best.features[16])return result\n  const {answer,index,sentence}=best\n  if(!sentence.includes('\u0628\u0647 \u0646\u0627\u0645')||/\u0646\u062f\u0627\u0631\u062f|\u0646\u062f\u0627\u0634\u062a|\u0634\u0627\u06cc\u062f|\u0627\u062d\u062a\u0645\u0627\u0644/.test(sentence))return result\n  return {answer,index,sentence,score:best.value}\n }\n",
+      "candidateInsertion": "Define namedModel from model.json and insert rule before passage. Before Revise evidence only call namedAnswer when !baseline && !short && !result?.answer.",
+      "retained": {
+        "n": 930,
+        "positive": 651,
+        "cited": 410,
+        "exact": 26,
+        "abstain": 276,
+        "attempt": 672,
+        "uncertain": 617,
+        "unanswerableClues": 152,
+        "direct": 45,
+        "falseDirect": 1,
+        "directF1": 0.05306732771300772,
+        "suggestions": 74,
+        "suggestedExact": 18,
+        "suggestedOnMissing": 9,
+        "suggestionF1": 0.04907353697676279
+      },
+      "decision": "Keep for one additional exact development answer (117 to 118), citations 394 to 395, no additional falseDirect. No change on final assessment. Limited evidence of generalization.",
+      "testsPassed": 85,
+      "cache": "azad-offline-v115"
     }
   ]
 }
