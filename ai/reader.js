@@ -4842,6 +4842,101 @@ const AzadReader=(()=>{
   }
   return out
  }
+ const formHashSize=8192
+ function answerForm(text){
+  const words=passageWords(text).map(t=>t.v),n=words.length
+  const length=n<=1?0:n===2?1:n===3?2:n===4?3:n<=7?4:n<=12?5:n<=24?6:7
+  const count=/^(?:[۰-۹٠-٩0-9]|یک(?: |$)|دو(?: |$)|سه(?: |$)|چهار(?: |$)|پنج(?: |$)|شش(?: |$)|هفت(?: |$)|هشت(?: |$)|نه(?: |$)|ده(?: |$))/.test(text)
+  const shape=count&&n<=7?0:/[،؛]/.test(text)||words.filter(w=>w==='و').length>=2?1:
+   words.some(w=>/^(است|هستند|بود|بودند|شد|شدند|کرد|کردند|دارد|دارند|میشود|میباشد|شدهاست|میگردد)$/.test(w)||/اند$/.test(w)&&w.length>4)||n>=16?2:3
+  return {length,shape}
+ }
+ function questionFormFeatures(question){
+  const q=passageWords(question).map(t=>t.v)
+  const f=new Set(),add=s=>{
+   let h=2166136261
+   for(let i=0;i<s.length;i++)h=Math.imul(h^s.charCodeAt(i),16777619)
+   f.add((h>>>0)%formHashSize)
+  }
+  add('bias')
+  add('qlen='+Math.min(16,q.length))
+  const shape=w=>/^\d+$/.test(w)?'num':stop.has(w)?'stop':w.length<=3?'short':'content'
+  for(const [i,w] of q.entries()){
+   if(w.length>50)continue
+   const pos=i<3?'first'+i:i>=q.length-3?'last'+(q.length-i):'mid'
+   add('word='+w);add(pos+'='+w);add(pos+'shape='+shape(w))
+   if(i)add('bigram='+q[i-1]+'_'+w)
+   if(w.length>=3){add('prefix='+w.slice(0,3));add('suffix='+w.slice(-3))}
+   const marked='^'+w+'$'
+   for(let j=0;j+3<=marked.length;j++)add('char3='+marked.slice(j,j+3))
+  }
+  return [...f].sort((a,b)=>a-b)
+ }
+ const formDecoded=new WeakMap()
+ function formPrior(question,model){
+  if(!formDecoded.has(model))formDecoded.set(model,model.map(m=>{
+   const bytes=atob(m.weights),weights=new Int16Array(bytes.length/2)
+   for(let j=0;j<weights.length;j++)weights[j]=bytes.charCodeAt(j*2)|(bytes.charCodeAt(j*2+1)<<8)
+   return {...m,weights}
+  }))
+  const ids=questionFormFeatures(question)
+  return formDecoded.get(model).map(m=>{
+   const logits=m.bias.map((b,k)=>b+m.scale*ids.reduce((s,j)=>s+m.weights[k*formHashSize+j],0))
+   const max=Math.max(...logits),p=logits.map(v=>Math.exp(v-max)),sum=p.reduce((a,b)=>a+b,0)
+   return p.map(v=>v/sum)
+  })
+ }
+ function formPool(rows,question,model){
+  if(!rows.length||rows.length>60||question.length>180||!model)return []
+  const [lengthPrior,shapePrior]=formPrior(question,model)
+  const rankPrior=(p,k)=>p.filter((v,i)=>i!==k&&v>p[k]).length
+  const ranked=reroutePool(rows,question)
+  for(const z of ranked)z.score=inferScore(rerouteModel,z.features)
+  ranked.sort((a,b)=>b.score-a.score)
+  const q=passageWords(question).map(t=>t.v),keys=new Set(q.filter(w=>w.length>1&&!stop.has(w)))
+  const out=[]
+  for(const [rank,z] of ranked.slice(0,2).entries()){
+   const row=rows[z.index-1],{text,tokens,seq}=row,n=seq.length
+   if(n<2||n>90)continue
+   const {bounds}=shortlist(row),a=sequenceScores(row,question),b=sequenceScores(row,question,true)
+   const byLength=Array.from({length:8},()=>[]),candidates=new Map()
+   const add=(i,j,reason)=>{const key=i+':'+j;if(!candidates.has(key))candidates.set(key,{i,j,flags:[0,0,0]});candidates.get(key).flags[reason]=1}
+   const bucket=len=>len<=4?len-1:len<=7?4:len<=12?5:len<=24?6:7
+   for(let i=0;i<n;i++)for(let j=i;j<Math.min(n,i+46);j++){
+    const len=j-i+1,k=bucket(len)
+    const value=Math.sqrt(bounds[i][0]*bounds[j][1])+.65*Math.sqrt(a[i][0]*a[j][1]*b[i][0]*b[j][1])
+    byLength[k].push({i,j,value})
+   }
+   for(const group of byLength){
+    group.sort((u,v)=>v.value-u.value)
+    for(const c of group.slice(0,7))add(c.i,c.j,0)
+   }
+   add(0,n-1,2)
+   const votes=new Map()
+   for(const v of votePool(rows,question,z,15)){
+    const start=text.indexOf(v.answer)
+    if(start<0||start!==text.lastIndexOf(v.answer))continue
+    const i=tokens.findIndex(t=>t.start===start),j=tokens.findIndex(t=>t.end===start+v.answer.length)
+    if(i<0||j<i)continue
+    add(i,j,1);votes.set(i+':'+j,v.features)
+   }
+   for(const c of candidates.values()){
+    const {i,j,flags}=c,len=j-i+1,answer=text.slice(tokens[i].start,tokens[j].end)
+    const {length:k,shape:l}=answerForm(answer),left=seq.slice(0,i),right=seq.slice(j+1),span=seq.slice(i,j+1)
+    const hit=ws=>ws.filter(w=>keys.has(w)).length
+    const v=votes.get(i+':'+j)||[0,0,0,16,16,16,0,0,0,0]
+    const score=Math.sqrt(bounds[i][0]*bounds[j][1])
+    out.push({answer,sentence:text,index:z.index,features:[rank,z.score,z.score-ranked[0].score,n,i,len,n-j-1,keys.size,
+     hit(left),hit(right),hit(span),hit(left.slice(-6)),hit(right.slice(0,6)),...flags,
+     k,l,lengthPrior[k],shapePrior[l],rankPrior(lengthPrior,k),rankPrior(shapePrior,l),...lengthPrior,...shapePrior,
+     score,bounds[i][0],bounds[j][1],a[i][0],a[j][1],b[i][0],b[j][1],
+     a.slice(i,j+1).reduce((s,x)=>s+x[2],0)/len,b.slice(i,j+1).reduce((s,x)=>s+x[2],0)/len,
+     inferScore(forests[3],row.span(i,j)),...v.slice(0,10),+/[،؛]/.test(answer),+clean(question).includes(clean(answer)),
+     ...row.boundary(i),...row.boundary(j),...z.features.slice(-21)]})
+   }
+  }
+  return out
+ }
  function translationPool(rows,question,lexicon){
   if(!rows.length||rows.length>60||question.length>180||!lexicon)return []
   const norm=w=>w.replace(/[أإآ]/g,'ا').replace(/[ۀة]/g,'ه').replace(/[\u064b-\u065f]/g,'').replace(/‌/g,'').toLowerCase()
@@ -5418,6 +5513,6 @@ const AzadReader=(()=>{
   })
   return hits.slice(0,3)
  }
- return {translationPool,listwisePool,listwiseProb,gapPool,semanticTokens,semanticPool,neuralRows,neuralRead,verifyPool,sparseRank,sparseSources,sparseBoundaries,alignPool,jointPool,officePool,objectPool,sentencePool,windowPool,isolatePool,ordinalPool,tallyPool,namedPool,reasonPool,calendarPool,atlasPool,duoPool,subjectPool,mentionPool,junctionPool,quantityPool,reroutePool,compactPool,anchorPool,copulaPool,proposalPool,bridgePool,seriesPool,islandPool,groundedPool,orderPool,trimPool,periodPool,nearbyListPool,tailPool,infixPool,actorPool,regionPool,explainPool,variantPool,wholePool,resizePool,enclosedPool,aliasPool,relativePool,lexicalPool,slotPool,cardinalPool,votePool,meansPool,topicPool,supportFeatures,kinSpans,edgePool,leadFeatures,longPool,countPool,recoveryPool,shortPool,listPool,personSpans,locationPool,datePool,glossCandidates,neighborFeatures,phrasePool,roleFeatures,sequenceScores,retrievalFeatures,membership,shortlist,spanContext,coverage,passage,passageFeatures,quantities,handover,focus,ask,dialogue,locate,summarize,compare,pair,unpack,examples:train.length}
+ return {answerForm,questionFormFeatures,formPrior,formPool,translationPool,listwisePool,listwiseProb,gapPool,semanticTokens,semanticPool,neuralRows,neuralRead,verifyPool,sparseRank,sparseSources,sparseBoundaries,alignPool,jointPool,officePool,objectPool,sentencePool,windowPool,isolatePool,ordinalPool,tallyPool,namedPool,reasonPool,calendarPool,atlasPool,duoPool,subjectPool,mentionPool,junctionPool,quantityPool,reroutePool,compactPool,anchorPool,copulaPool,proposalPool,bridgePool,seriesPool,islandPool,groundedPool,orderPool,trimPool,periodPool,nearbyListPool,tailPool,infixPool,actorPool,regionPool,explainPool,variantPool,wholePool,resizePool,enclosedPool,aliasPool,relativePool,lexicalPool,slotPool,cardinalPool,votePool,meansPool,topicPool,supportFeatures,kinSpans,edgePool,leadFeatures,longPool,countPool,recoveryPool,shortPool,listPool,personSpans,locationPool,datePool,glossCandidates,neighborFeatures,phrasePool,roleFeatures,sequenceScores,retrievalFeatures,membership,shortlist,spanContext,coverage,passage,passageFeatures,quantities,handover,focus,ask,dialogue,locate,summarize,compare,pair,unpack,examples:train.length}
 })();
 if(typeof module!=='undefined')module.exports=AzadReader;

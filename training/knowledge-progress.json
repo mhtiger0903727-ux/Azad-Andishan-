@@ -793,6 +793,315 @@
         }
       ],
       "runtime": "One actual local HTTPS read succeeded at 5,193 bytes; three other permitted direct reads failed under the existing limits. Independent Harvard Library and National Archives evidence was read through authorized web search tools. Source URLs supplied to the local bounded adapter were search-result receipts, not an installed live search API. No automatic claim promotion, private data, or connection to PersianQA."
+    },
+    {
+      "version": 133,
+      "date": "2027-01-02",
+      "change": "Five original Persian geographic-coordinate concepts with independent NOAA and National Geographic Education evidence, plus a USGS technical reference. Added a structurally validated URL-only search receipt bridge, binding authorized search results to the locally selected topic and queries; preserves source audit and never promotes page text.",
+      "plan": {
+        "topic": "جغرافیا",
+        "question": "عرض و طول جغرافیایی چگونه تعریف می‌شوند؟",
+        "coverage": 0,
+        "status": "needs-source-verification",
+        "queries": [
+          "latitude longitude definition",
+          "geographic coordinates explanation"
+        ],
+        "limits": {
+          "searches": 2,
+          "results": 4,
+          "reads": 4,
+          "maxBytes": 24000,
+          "intervalMs": 1000
+        },
+        "allowedDomains": [
+          "openstax.org",
+          "mathsisfun.com",
+          "khanacademy.org",
+          "nasa.gov",
+          "nist.gov",
+          "usgs.gov",
+          "noaa.gov",
+          "loc.gov",
+          "britannica.com",
+          "medlineplus.gov",
+          "genome.gov",
+          "archives.gov",
+          "guides.library.harvard.edu",
+          "guides.library.cornell.edu",
+          "education.nationalgeographic.org"
+        ]
+      },
+      "facts": 29,
+      "added": 5,
+      "records": [
+        {
+          "id": "geo-coordinates",
+          "topic": "جغرافیا",
+          "title": "مختصات جغرافیایی",
+          "answer": "برای مشخص کردن موقعیت نقطه‌ای روی زمین، معمولاً دو مختصات زاویه‌ای به کار می‌رود: عرض جغرافیایی برای جهت شمال یا جنوب نسبت به استوا و طول جغرافیایی برای جهت شرق یا غرب نسبت به نصف‌النهار مبدأ. مثلاً ۳۰ درجه شمالی و ۵۰ درجه شرقی یک جفت مختصات است.",
+          "source": {
+            "name": "National Geographic Education — Latitude and longitude",
+            "url": "https://education.nationalgeographic.org/resource/mapmaker-latitude-longitude/",
+            "checked": "2027-01-02"
+          },
+          "sources": [
+            {
+              "name": "National Geographic Education — Latitude and longitude",
+              "url": "https://education.nationalgeographic.org/resource/mapmaker-latitude-longitude/",
+              "checked": "2027-01-02"
+            },
+            {
+              "name": "NOAA Ocean Service — Latitude",
+              "url": "https://oceanservice.noaa.gov/facts/latitude.html",
+              "checked": "2027-01-02"
+            },
+            {
+              "name": "NOAA Ocean Service — Longitude",
+              "url": "https://oceanservice.noaa.gov/facts/longitude.html",
+              "checked": "2027-01-02"
+            },
+            {
+              "name": "USGS — Geographic point location systems, section 2.1",
+              "url": "https://pubs.usgs.gov/circ/1983/0878b/report.pdf",
+              "checked": "2027-01-02"
+            }
+          ],
+          "confidence": "cross-checked",
+          "date": "2027-01-02",
+          "verification": "cross-checked",
+          "status": "verified-proposal",
+          "reason": []
+        },
+        {
+          "id": "geo-latitude",
+          "topic": "جغرافیا",
+          "title": "عرض جغرافیایی",
+          "answer": "عرض جغرافیایی زاویهٔ موقعیت یک نقطه در شمال یا جنوب استوا است. مقدار آن از صفر درجه در استوا تا ۹۰ درجه در هر قطب تغییر می‌کند.",
+          "source": {
+            "name": "NOAA Ocean Service — Latitude",
+            "url": "https://oceanservice.noaa.gov/facts/latitude.html",
+            "checked": "2027-01-02"
+          },
+          "sources": [
+            {
+              "name": "NOAA Ocean Service — Latitude",
+              "url": "https://oceanservice.noaa.gov/facts/latitude.html",
+              "checked": "2027-01-02"
+            },
+            {
+              "name": "National Geographic Education — Latitude",
+              "url": "https://education.nationalgeographic.org/resource/latitude/",
+              "checked": "2027-01-02"
+            }
+          ],
+          "confidence": "cross-checked",
+          "date": "2027-01-02",
+          "verification": "cross-checked",
+          "status": "verified-proposal",
+          "reason": []
+        },
+        {
+          "id": "geo-longitude",
+          "topic": "جغرافیا",
+          "title": "طول جغرافیایی",
+          "answer": "طول جغرافیایی زاویهٔ موقعیت یک نقطه در شرق یا غرب نصف‌النهار مبدأ است و تا ۱۸۰ درجه در هر جهت بیان می‌شود.",
+          "source": {
+            "name": "NOAA Ocean Service — Longitude",
+            "url": "https://oceanservice.noaa.gov/facts/longitude.html",
+            "checked": "2027-01-02"
+          },
+          "sources": [
+            {
+              "name": "NOAA Ocean Service — Longitude",
+              "url": "https://oceanservice.noaa.gov/facts/longitude.html",
+              "checked": "2027-01-02"
+            },
+            {
+              "name": "National Geographic Education — Latitude and longitude",
+              "url": "https://education.nationalgeographic.org/resource/mapmaker-latitude-longitude/",
+              "checked": "2027-01-02"
+            },
+            {
+              "name": "USGS — Geographic point location systems, section 2.1",
+              "url": "https://pubs.usgs.gov/circ/1983/0878b/report.pdf",
+              "checked": "2027-01-02"
+            }
+          ],
+          "confidence": "cross-checked",
+          "date": "2027-01-02",
+          "verification": "cross-checked",
+          "status": "verified-proposal",
+          "reason": []
+        },
+        {
+          "id": "geo-equator",
+          "topic": "جغرافیا",
+          "title": "خط استوا",
+          "answer": "استوا خط فرضی پیرامون زمین در عرض جغرافیایی صفر درجه است و زمین را به نیمکرهٔ شمالی و جنوبی تقسیم می‌کند.",
+          "source": {
+            "name": "NOAA Ocean Service — Latitude",
+            "url": "https://oceanservice.noaa.gov/facts/latitude.html",
+            "checked": "2027-01-02"
+          },
+          "sources": [
+            {
+              "name": "NOAA Ocean Service — Latitude",
+              "url": "https://oceanservice.noaa.gov/facts/latitude.html",
+              "checked": "2027-01-02"
+            },
+            {
+              "name": "National Geographic Education — Equator",
+              "url": "https://education.nationalgeographic.org/resource/equator/",
+              "checked": "2027-01-02"
+            }
+          ],
+          "confidence": "cross-checked",
+          "date": "2027-01-02",
+          "verification": "cross-checked",
+          "status": "verified-proposal",
+          "reason": []
+        },
+        {
+          "id": "geo-prime-meridian",
+          "topic": "جغرافیا",
+          "title": "نصف‌النهار مبدأ",
+          "answer": "نصف‌النهار مبدأ خط مرجع طول جغرافیایی صفر درجه است. نصف‌النهارها از قطب شمال تا قطب جنوب امتداد دارند؛ مرجع صفر به تعیین طول شرقی و غربی کمک می‌کند.",
+          "source": {
+            "name": "NOAA Ocean Service — Longitude",
+            "url": "https://oceanservice.noaa.gov/facts/longitude.html",
+            "checked": "2027-01-02"
+          },
+          "sources": [
+            {
+              "name": "NOAA Ocean Service — Longitude",
+              "url": "https://oceanservice.noaa.gov/facts/longitude.html",
+              "checked": "2027-01-02"
+            },
+            {
+              "name": "National Geographic Education — Latitude and longitude",
+              "url": "https://education.nationalgeographic.org/resource/mapmaker-latitude-longitude/",
+              "checked": "2027-01-02"
+            }
+          ],
+          "confidence": "cross-checked",
+          "date": "2027-01-02",
+          "verification": "cross-checked",
+          "status": "verified-proposal",
+          "reason": []
+        }
+      ],
+      "sources": [
+        "https://education.nationalgeographic.org/resource/mapmaker-latitude-longitude/",
+        "https://oceanservice.noaa.gov/facts/latitude.html",
+        "https://oceanservice.noaa.gov/facts/longitude.html",
+        "https://pubs.usgs.gov/circ/1983/0878b/report.pdf",
+        "https://education.nationalgeographic.org/resource/latitude/",
+        "https://education.nationalgeographic.org/resource/equator/"
+      ],
+      "tests": [
+        "node tests/public-knowledge.cjs",
+        "node tests/research.cjs",
+        "node tests/research-reader.cjs",
+        "node tests/research-receipt.cjs"
+      ],
+      "retrievalChecks": 33,
+      "nextStudy": {
+        "topic": "فناوری",
+        "question": "تفاوت حافظه و پردازنده در رایانه چیست؟",
+        "coverage": 0,
+        "status": "needs-source-verification",
+        "queries": [
+          "computer memory processor difference",
+          "CPU RAM storage functions"
+        ],
+        "limits": {
+          "searches": 2,
+          "results": 4,
+          "reads": 4,
+          "maxBytes": 24000,
+          "intervalMs": 1000
+        },
+        "allowedDomains": [
+          "openstax.org",
+          "mathsisfun.com",
+          "khanacademy.org",
+          "nasa.gov",
+          "nist.gov",
+          "usgs.gov",
+          "noaa.gov",
+          "loc.gov",
+          "britannica.com",
+          "medlineplus.gov",
+          "genome.gov",
+          "archives.gov",
+          "guides.library.harvard.edu",
+          "guides.library.cornell.edu",
+          "education.nationalgeographic.org"
+        ]
+      },
+      "sourceAttempts": [
+        {
+          "topic": "جغرافیا",
+          "receipt": {
+            "topic": "جغرافیا",
+            "queries": [
+              {
+                "query": "latitude longitude definition",
+                "urls": [
+                  "https://oceanservice.noaa.gov/facts/latitude.html",
+                  "https://oceanservice.noaa.gov/facts/longitude.html"
+                ],
+                "rejected": 0
+              },
+              {
+                "query": "geographic coordinates explanation",
+                "urls": [
+                  "https://education.nationalgeographic.org/resource/mapmaker-latitude-longitude/",
+                  "https://education.nationalgeographic.org/resource/equator/"
+                ],
+                "rejected": 0
+              }
+            ]
+          },
+          "pages": [],
+          "attempts": [
+            {
+              "operation": "search",
+              "query": "latitude longitude definition",
+              "status": "completed",
+              "accepted": 2
+            },
+            {
+              "operation": "search",
+              "query": "geographic coordinates explanation",
+              "status": "completed",
+              "accepted": 2
+            },
+            {
+              "operation": "read",
+              "url": "https://education.nationalgeographic.org/resource/equator/",
+              "status": "failed"
+            },
+            {
+              "operation": "read",
+              "url": "https://oceanservice.noaa.gov/facts/latitude.html",
+              "status": "failed"
+            },
+            {
+              "operation": "read",
+              "url": "https://education.nationalgeographic.org/resource/mapmaker-latitude-longitude/",
+              "status": "failed"
+            },
+            {
+              "operation": "read",
+              "url": "https://oceanservice.noaa.gov/facts/longitude.html",
+              "status": "failed"
+            }
+          ]
+        }
+      ],
+      "runtime": "Real local bounded read attempted on four approved URLs returned by authorized web search; no page was accepted by the direct local reader in this cycle. The two independent institutions were actually read and cross-checked through the authorized web tool. The receipt bridge is not a live search API. No unrestricted network, private data, automatic fact promotion, or connection to PersianQA."
     }
   ],
   "reviewQueue": []

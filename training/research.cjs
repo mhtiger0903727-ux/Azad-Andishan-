@@ -13,7 +13,7 @@ const topics=new Map([
  ['فضا',['Earth seasons axial tilt','why seasons occur']],
  ['اندازه‌گیری',['SI base units','international system units definitions']]
 ])
-const allowed=['openstax.org','mathsisfun.com','khanacademy.org','nasa.gov','nist.gov','usgs.gov','noaa.gov','loc.gov','britannica.com','medlineplus.gov','genome.gov','archives.gov','guides.library.harvard.edu','guides.library.cornell.edu']
+const allowed=['openstax.org','mathsisfun.com','khanacademy.org','nasa.gov','nist.gov','usgs.gov','noaa.gov','loc.gov','britannica.com','medlineplus.gov','genome.gov','archives.gov','guides.library.harvard.edu','guides.library.cornell.edu','education.nationalgeographic.org']
 const limits=Object.freeze({searches:2,results:4,reads:4,maxBytes:24000,intervalMs:1000})
 function domain(raw){
  try{

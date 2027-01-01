@@ -3,6 +3,13 @@
 const AzadKnowledge=(()=>{
  const checked='2027-01-01'
  const sources={
+  geoLatNOAA:{name:'NOAA Ocean Service — Latitude',url:'https://oceanservice.noaa.gov/facts/latitude.html'},
+  geoLonNOAA:{name:'NOAA Ocean Service — Longitude',url:'https://oceanservice.noaa.gov/facts/longitude.html'},
+  geoLatNG:{name:'National Geographic Education — Latitude',url:'https://education.nationalgeographic.org/resource/latitude/'},
+  geoMapNG:{name:'National Geographic Education — Latitude and longitude',url:'https://education.nationalgeographic.org/resource/mapmaker-latitude-longitude/'},
+  geoEquatorNG:{name:'National Geographic Education — Equator',url:'https://education.nationalgeographic.org/resource/equator/'},
+  geoUSGS:{name:'USGS — Geographic point location systems, section 2.1',url:'https://pubs.usgs.gov/circ/1983/0878b/report.pdf'},
+
   historyHarvardPrimary:{name:'Harvard Library — Primary sources',url:'https://guides.library.harvard.edu/HistSciInfo/primary'},
   historyHarvardSecondary:{name:'Harvard Library — Secondary sources',url:'https://guides.library.harvard.edu/histsciinfo/secondary'},
   historyCornell:{name:'Cornell University Library — Types of sources',url:'https://guides.library.cornell.edu/citations_and_sources/types_of_sources'},
@@ -30,6 +37,12 @@ const AzadKnowledge=(()=>{
   usgs:{name:'USGS — بارش و چرخهٔ آب',url:'https://www.usgs.gov/water-science-school/science/precipitation-and-water-cycle'}
  }
  const entries=[
+  {id:'geo-coordinates',topic:'جغرافیا',title:'مختصات جغرافیایی',answer:'برای مشخص کردن موقعیت نقطه‌ای روی زمین، معمولاً دو مختصات زاویه‌ای به کار می‌رود: عرض جغرافیایی برای جهت شمال یا جنوب نسبت به استوا و طول جغرافیایی برای جهت شرق یا غرب نسبت به نصف‌النهار مبدأ. مثلاً ۳۰ درجه شمالی و ۵۰ درجه شرقی یک جفت مختصات است.',source:'geoMapNG',sources:['geoMapNG','geoLatNOAA','geoLonNOAA','geoUSGS'],checked:'2027-01-02',groups:[['مختصات جغرافیایی','عرض و طول جغرافیایی','طول و عرض جغرافیایی','عرض جغرافیایی و طول جغرافیایی','طول جغرافیایی و عرض جغرافیایی'],['چیست','چیستند','چیه','تعریف','چگونه','چطور','چه هستند','چه مفهومی','معنی','یعنی']]},
+  {id:'geo-latitude',topic:'جغرافیا',title:'عرض جغرافیایی',answer:'عرض جغرافیایی زاویهٔ موقعیت یک نقطه در شمال یا جنوب استوا است. مقدار آن از صفر درجه در استوا تا ۹۰ درجه در هر قطب تغییر می‌کند.',source:'geoLatNOAA',sources:['geoLatNOAA','geoLatNG'],checked:'2027-01-02',groups:[['عرض جغرافیایی','عرض جغرافیایی زمین'],['چیست','چیه','تعریف','چگونه','چطور','چه مفهومی','معنی','یعنی']]},
+  {id:'geo-longitude',topic:'جغرافیا',title:'طول جغرافیایی',answer:'طول جغرافیایی زاویهٔ موقعیت یک نقطه در شرق یا غرب نصف‌النهار مبدأ است و تا ۱۸۰ درجه در هر جهت بیان می‌شود.',source:'geoLonNOAA',sources:['geoLonNOAA','geoMapNG','geoUSGS'],checked:'2027-01-02',groups:[['طول جغرافیایی','طول جغرافیایی زمین'],['چیست','چیه','تعریف','چگونه','چطور','چه مفهومی','معنی','یعنی']]},
+  {id:'geo-equator',topic:'جغرافیا',title:'خط استوا',answer:'استوا خط فرضی پیرامون زمین در عرض جغرافیایی صفر درجه است و زمین را به نیمکرهٔ شمالی و جنوبی تقسیم می‌کند.',source:'geoLatNOAA',sources:['geoLatNOAA','geoEquatorNG'],checked:'2027-01-02',groups:[['خط استوا','استوا','دایره استوا'],['چیست','چیه','تعریف','یعنی','چه مفهومی','کجاست']]},
+  {id:'geo-prime-meridian',topic:'جغرافیا',title:'نصف‌النهار مبدأ',answer:'نصف‌النهار مبدأ خط مرجع طول جغرافیایی صفر درجه است. نصف‌النهارها از قطب شمال تا قطب جنوب امتداد دارند؛ مرجع صفر به تعیین طول شرقی و غربی کمک می‌کند.',source:'geoLonNOAA',sources:['geoLonNOAA','geoMapNG'],checked:'2027-01-02',groups:[['نصف النهار مبدا','نصف النهار مبدأ','نصفالنهار مبدا','نصفالنهار مبدأ','نصف النهار صفر','نصف النهار مرجع'],['چیست','چیه','تعریف','یعنی','چه مفهومی','کجاست']]},
+
   {id:'history-primary',topic:'تاریخ',title:'منبع دست اول تاریخی',answer:'منبع دست اول برای پرسش پژوهشیِ تاریخی شواهد مستقیم فراهم می‌کند؛ مانند نامه، عکس یا یادداشت شاهد یک رویداد. خاطراتی که شاهد مدتی بعد نوشته است نیز می‌تواند منبع دست اول باشد.',source:'historyHarvardPrimary',sources:['historyHarvardPrimary','historyRawNARA'],checked:'2027-01-02',groups:[['منبع دست اول','منابع دست اول','منبع اولیه','منابع اولیه','منبع نخستین'],['چیست','چیستند','چیه','یعنی','تعریف','مثال','چه هستند']]},
   {id:'history-secondary',topic:'تاریخ',title:'منبع دست دوم تاریخی',answer:'منبع دست دوم گزارش یا تحلیلی است که با استفاده از شواهد و منابع پیشین به توضیح رویداد می‌پردازد، مثل بسیاری از کتاب‌ها و مقاله‌های پژوهشی تاریخ.',source:'historyHarvardSecondary',sources:['historyHarvardSecondary','historyCornell'],checked:'2027-01-02',groups:[['منبع دست دوم','منابع دست دوم','منبع ثانویه','منابع ثانویه'],['چیست','چیستند','چیه','یعنی','تعریف','مثال','چه هستند']]},
   {id:'history-document',topic:'تاریخ',title:'بررسی سند تاریخی',answer:'برای بررسی یک سند تاریخی، ابتدا نوع سند و نشانه‌های آن، نویسنده، تاریخ ایجاد و مخاطب را معلوم کن. سپس مضمون، منظور نویسنده و شواهد متن را در شرایط تاریخی زمان ایجاد بررسی کن.',source:'historyNARA',sources:['historyNARA','historyLOC'],checked:'2027-01-02',groups:[['سند تاریخی','اسناد تاریخی','مدرک تاریخی'],['تحلیل','بررسی','اعتبار','ارزیابی'],['چگونه','چطور','چیست','چه چیز','چجوری','چه نکاتی']]},
@@ -73,6 +86,7 @@ const AzadKnowledge=(()=>{
   const hits=entries.filter(e=>e.groups.every(group=>group.some(w=>q.includes(norm(w)))))
    .filter(e=>e.id!=='fraction-meaning'||!['صورت','مخرج'].some(w=>q.includes(norm(w))))
    .filter(e=>e.id!=='cell-basics'||!['غشا','غشای','هسته','ریبوزوم','میتوکندری','سیتوپلاسم'].some(w=>q.includes(norm(w))))
+   .filter(e=>!['geo-latitude','geo-longitude'].includes(e.id)||!(q.includes(norm('عرض'))&&q.includes(norm('طول'))))
   if(hits.length!==1)return null
   const {id,topic,title,answer,source,sources:refs,checked:entryDate}=hits[0]
   const verified=(refs||[source]).map(key=>({...sources[key],checked:entryDate||checked}))

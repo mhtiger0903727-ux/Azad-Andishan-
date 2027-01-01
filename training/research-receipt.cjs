@@ -1,0 +1,31 @@
+// Explicit bridge from an authorized public search provider to bounded local reading.
+// The program itself chooses the curriculum topic and query strings; a receipt
+// carries URLs only. It has no credentials, arbitrary query input, or live search API.
+const {plan,domain,limits,collectReport}=require('./research.cjs')
+const {readPublicPage}=require('./research-reader.cjs')
+function receipt(p,raw){
+ if(!raw||raw.topic!==p.topic||!Array.isArray(raw.queries)||raw.queries.length!==p.queries.length)throw Error('Receipt does not match local curriculum plan')
+ const queries=raw.queries.map((r,i)=>{
+  if(r.query!==p.queries[i]||!Array.isArray(r.urls)||r.urls.length>limits.results)throw Error('Invalid query receipt')
+  const seen=new Set(),urls=[]
+  for(const u of r.urls)if(domain(u)&&!seen.has(u)){seen.add(u);urls.push(u)}
+  return {query:r.query,urls,rejected:r.urls.length-urls.length}
+ })
+ return {topic:p.topic,queries}
+}
+async function runReceipt(raw,p=plan(),reader=readPublicPage){
+ const checked=receipt(p,raw),map=new Map(checked.queries.map(x=>[x.query,x.urls]))
+ const report=await collectReport(p,{search:async q=>map.get(q)||[],read:reader})
+ return {...report,receipt:checked}
+}
+function reportSummary(report){
+ return {topic:report.topic,receipt:report.receipt,
+  pages:report.pages.map(x=>({url:x.url,bytes:Buffer.byteLength(x.text),status:'unverified'})),
+  attempts:report.attempts}
+}
+module.exports={receipt,runReceipt,reportSummary}
+if(require.main===module){
+ const input=JSON.parse(require('node:fs').readFileSync(process.argv[2]))
+ runReceipt(input).then(r=>console.log(JSON.stringify(reportSummary(r),null,2)))
+ .catch(e=>{console.error(e.message);process.exitCode=1})
+}
