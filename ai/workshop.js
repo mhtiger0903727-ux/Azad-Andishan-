@@ -257,7 +257,7 @@ const Workshop=(()=>{
     const ask=request.match(/^(?:دانشنامه|دانش عمومی)[:：]\s*(.+)$/s)
     if(ask){
      const hit=publicKnowledge.lookup(ask[1])
-     return {text:hit?hit.answer+'\nمنبع: '+hit.source.name+'\n'+hit.source.url:'در دانشنامهٔ محلی هنوز پاسخ تأییدشده‌ای برای این سؤال ندارم.',choices:[],options:[],operation:'knowledge'}
+     return {text:hit?hit.answer+'\nمنابع: '+hit.sources.map(s=>s.name+'\n'+s.url).join('\n'):'در دانشنامهٔ محلی هنوز پاسخ تأییدشده‌ای برای این سؤال ندارم.',choices:[],options:[],operation:'knowledge'}
     }
     if(/^(موضوع یادگیری بعدی|پیشنهاد یادگیری)[؟?!]*$/.test(text)){
      const plan=publicKnowledge.nextStudy()

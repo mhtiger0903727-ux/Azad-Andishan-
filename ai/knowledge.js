@@ -3,12 +3,25 @@
 const AzadKnowledge=(()=>{
  const checked='2027-01-01'
  const sources={
+  fractionOS:{name:'OpenStax — Visualize Fractions',url:'https://openstax.org/books/prealgebra-2e/pages/4-1-visualize-fractions'},
+  fractionMF:{name:'Math Is Fun — Fractions',url:'https://www.mathsisfun.com/fractions.html'},
+  equalMF:{name:'Math Is Fun — Equivalent Fractions',url:'https://www.mathsisfun.com/equivalent_fractions.html'},
+  ratioOS:{name:'OpenStax — Ratios and Rate',url:'https://openstax.org/books/prealgebra/pages/5-6-ratios-and-rate'},
+  ratioMF:{name:'Math Is Fun — Ratio',url:'https://www.mathsisfun.com/definitions/ratio.html'},
+  proportionOS:{name:'OpenStax — Key Concepts',url:'https://openstax.org/books/prealgebra/pages/6-key-concepts'},
+  proportionMF:{name:'Math Is Fun — Proportions',url:'https://www.mathsisfun.com/algebra/proportions.html'},
   nasa:{name:'ناسا — دربارهٔ سیاره‌ها',url:'https://science.nasa.gov/solar-system/planets/'},
   nist:{name:'NIST — تعریف یکاهای پایهٔ SI',url:'https://www.nist.gov/si-redefinition/definitions-si-base-units'},
   si:{name:'NIST — سامانهٔ SI',url:'https://www.nist.gov/si-redefinition'},
   usgs:{name:'USGS — بارش و چرخهٔ آب',url:'https://www.usgs.gov/water-science-school/science/precipitation-and-water-cycle'}
  }
  const entries=[
+  {id:'fraction-meaning',topic:'ریاضی',title:'کسر',answer:'کسر a/b با مخرج غیرصفر، حاصل تقسیم a بر b است. برای نمونه، ۳/۵ می‌تواند سه قسمت از پنج قسمت مساوی یک کل را نشان دهد.',source:'fractionOS',sources:['fractionOS','fractionMF'],groups:[['کسر چیست','کسر چیه','کسر یعنی','تعریف کسر','مفهوم کسر']]},
+  {id:'fraction-parts',topic:'ریاضی',title:'صورت و مخرج کسر',answer:'صورت عدد بالای خط کسر و مخرج عدد پایین آن است. در نمایش قسمت‌های مساوی یک کل، مخرج تعداد همهٔ قسمت‌ها و صورت تعداد قسمت‌های در نظر گرفته‌شده است.',source:'fractionOS',sources:['fractionOS','fractionMF'],groups:[['صورت','مخرج'],['کسر'],['یعنی','چیست','چیه','چه مفهومی','نشان','تعریف']]},
+  {id:'equal-fractions',topic:'ریاضی',title:'کسرهای مساوی',answer:'کسرهای هم‌ارز مقدار یکسانی دارند. ضرب صورت و مخرج در یک عدد غیرصفر، مقدار کسر را عوض نمی‌کند؛ مثلاً ۲/۳ و ۶/۹ برابرند.',source:'fractionOS',sources:['fractionOS','equalMF'],groups:[['کسرهای هم ارز','کسرهای معادل','کسرهای مساوی','کسرهای برابر','کسر هم ارز','کسر مساوی','کسر معادل'],['چیست','چیه','یعنی','چگونه','چطور','تعریف']]},
+  {id:'ratio-meaning',topic:'ریاضی',title:'نسبت',answer:'نسبت رابطهٔ دو مقدار را از راه تقسیم بیان می‌کند؛ مثلاً نسبت ۴ به ۷ را می‌توان ۴:۷ نوشت.',source:'ratioOS',sources:['ratioOS','ratioMF'],groups:[['نسبت چیست','نسبت چیه','نسبت یعنی','تعریف نسبت','مفهوم نسبت'],['ریاضی','مقدار','عدد','نسبت']]},
+  {id:'proportion-meaning',topic:'ریاضی',title:'تناسب',answer:'تناسب یعنی برابری دو نسبت، مانند ۴/۵ = ۸/۱۰ که هر دو مخرج غیرصفرند.',source:'proportionOS',sources:['proportionOS','proportionMF'],groups:[['تناسب چیست','تناسب چیه','تناسب یعنی','تعریف تناسب','مفهوم تناسب']]},
+
   {id:'planets-count',topic:'فضا',title:'تعداد سیاره‌های منظومهٔ شمسی',answer:'منظومهٔ شمسی هشت سیاره دارد.',source:'nasa',groups:[['سیاره','سیارات','سیاره ها','سیاره های'],['تعداد','چند','چندتا','شمار'],['منظومه شمسی','منظومه خورشیدی']]},
   {id:'planets-order',topic:'فضا',title:'نام سیاره‌های منظومهٔ شمسی',answer:'به ترتیب فاصله از خورشید: عطارد، زهره، زمین، مریخ، مشتری، زحل، اورانوس و نپتون.',source:'nasa',groups:[['سیاره','سیارات','سیاره ها','سیاره های'],['نام','اسم','فهرست','کدام'],['منظومه شمسی','منظومه خورشیدی']]},
   {id:'si-count',topic:'اندازه‌گیری',title:'تعداد یکاهای پایهٔ SI',answer:'سامانهٔ بین‌المللی یکاها (SI) هفت یکای پایه دارد.',source:'si',groups:[['si','اس ای','اس آی','سامانه بین المللی'],['پایه'],['چند','تعداد','شمار']]},
@@ -31,13 +44,18 @@ const AzadKnowledge=(()=>{
   if(typeof question!=='string'||question.length>300||/نیست|نمی|نبود|استثنا|غیر از|به جز/.test(question))return null
   const q=norm(question)
   const hits=entries.filter(e=>e.groups.every(group=>group.some(w=>q.includes(norm(w)))))
+   .filter(e=>e.id!=='fraction-meaning'||!['صورت','مخرج'].some(w=>q.includes(norm(w))))
   if(hits.length!==1)return null
-  const {id,topic,title,answer,source}=hits[0]
-  return {id,topic,title,answer,source:{...sources[source],checked}}
+  const {id,topic,title,answer,source,sources:refs}=hits[0]
+  const verified=(refs||[source]).map(key=>({...sources[key],checked}))
+  return {id,topic,title,answer,source:verified[0],sources:verified,confidence:refs?'cross-checked':'single-source'}
  }
- function nextStudy(){
-  const ranked=topics.map(([topic,question],index)=>({topic,question,index,coverage:entries.filter(e=>e.topic===topic).length}))
-   .sort((a,b)=>a.coverage-b.coverage||a.index-b.index)
+ function nextStudy(educationalFailures=[]){
+  // Only curriculum-topic tags from independent educational checks may affect
+  // ordering; never copy private/user questions or PersianQA into research.
+  const failures=new Set(Array.isArray(educationalFailures)?educationalFailures:[])
+  const ranked=topics.map(([topic,question],index)=>({topic,question,index,coverage:entries.filter(e=>e.topic===topic).length,failed:failures.has(topic)}))
+   .sort((a,b)=>Number(b.failed)-Number(a.failed)||a.coverage-b.coverage||a.index-b.index)
   const {topic,question,coverage}=ranked[0]
   return {topic,question,coverage,status:'needs-source-verification'}
  }

@@ -1,5 +1,5 @@
 {
-  "version": 129,
+  "version": 130,
   "status": "development",
   "targetExact": 586,
   "history": [
@@ -6537,6 +6537,94 @@
       "vectorSHA256": "5773941a2cddbc848e0803261e02010dbcfaefd6182997e99802569f6c920e81",
       "embeddingVocabulary": 7000,
       "embeddingDimensions": 40
+    },
+    {
+      "version": 130,
+      "baseCommit": "f508c0645450dff2b98d269bc8e55796f2c66d2f",
+      "date": "2027-01-01",
+      "dataset": "sajjjadayobi/PersianQA@ba4806eb7894b1e78e214e16e7e717840c129450",
+      "experiment": "Question-gap substitution and weighted directional sequence alignment for candidate spans in the top two retrieved sentences; HGB trained only on first 780 articles.",
+      "trainingRows": 447066,
+      "devArticles": 121,
+      "sklearn": "1.8.0",
+      "replay": [
+        "node training/pqa-gap.cjs pqa_train.json spans.txt",
+        "python training/pqa-phrases.py spans.txt > model.json"
+      ],
+      "modelSHA256": "29a62f76023cc268023843cfa4cfebf8833ca08ade96c4b26712126d34e59ae9",
+      "developmentBaseline": {
+        "n": 1208,
+        "positive": 846,
+        "cited": 399,
+        "exact": 123,
+        "abstain": 361,
+        "attempt": 714,
+        "uncertain": 565,
+        "unanswerableClues": 152,
+        "direct": 148,
+        "falseDirect": 0,
+        "directF1": 0.15926753918171058,
+        "suggestions": 49,
+        "suggestedExact": 2,
+        "suggestedOnMissing": 9,
+        "suggestionF1": 0.017881869427171414
+      },
+      "developmentCandidate": {
+        "n": 1208,
+        "positive": 846,
+        "cited": 399,
+        "exact": 124,
+        "abstain": 353,
+        "attempt": 714,
+        "uncertain": 527,
+        "unanswerableClues": 152,
+        "direct": 186,
+        "falseDirect": 8,
+        "directF1": 0.16834406335887564,
+        "suggestions": 49,
+        "suggestedExact": 2,
+        "suggestedOnMissing": 9,
+        "suggestionF1": 0.017881869427171414
+      },
+      "developmentRetained": {
+        "n": 1208,
+        "positive": 846,
+        "cited": 399,
+        "exact": 123,
+        "abstain": 361,
+        "attempt": 714,
+        "uncertain": 565,
+        "unanswerableClues": 152,
+        "direct": 148,
+        "falseDirect": 0,
+        "directF1": 0.15926753918171058,
+        "suggestions": 49,
+        "suggestedExact": 2,
+        "suggestedOnMissing": 9,
+        "suggestionF1": 0.017881869427171414
+      },
+      "candidateRule": " function gapAnswer(rows,question,result){\n  if(result?.suggestion||result?.unknown||rows.length>60||question.length>180||/\u0646\u06cc\u0633\u062a|\u0646\u0645\u06cc|\u0646\u0628\u0648\u062f|\u0646\u0634\u062f|\u0628\u0647 \u062c\u0632|\u063a\u06cc\u0631 \u0627\u0632/.test(clean(question)))return result\n  const pool=gapPool(rows,question)\n  for(const z of pool)z.value=inferScore(gapModel,z.features)\n  pool.sort((a,b)=>b.value-a.value)\n  const best=pool[0]\n  if(!best||best.value<.3||best.value-(pool[1]?.value||0)<.08||result?.sentence&&best.index!==result.index)return result\n  return {answer:best.answer,index:best.index,sentence:best.sentence,score:best.value}\n }\n",
+      "candidateInsertion": "Define gapModel from model.json and gapAnswer before passage; before Revise evidence only call gapAnswer when !baseline && !short && !result?.answer.",
+      "retained": {
+        "n": 930,
+        "positive": 651,
+        "cited": 410,
+        "exact": 26,
+        "abstain": 276,
+        "attempt": 672,
+        "uncertain": 617,
+        "unanswerableClues": 152,
+        "direct": 45,
+        "falseDirect": 1,
+        "directF1": 0.05306732771300772,
+        "suggestions": 74,
+        "suggestedExact": 18,
+        "suggestedOnMissing": 9,
+        "suggestionF1": 0.04907353697676279
+      },
+      "decision": "Candidate improved development exact by one but added eight falseDirect (0 to 8), so rejected on development. Retained prior passage QA inference; official test used only to verify retained model. Independently added five cross-checked math facts and bounded research planning/validation.",
+      "testsPassed": 102,
+      "cache": "azad-offline-v130"
     }
   ]
 }

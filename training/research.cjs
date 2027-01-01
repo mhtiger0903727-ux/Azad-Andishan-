@@ -1,0 +1,77 @@
+// Local public research planning and bounded adapter contract, separate from PersianQA.
+// No live network client or automatic fact promotion is installed.
+const knowledge=require('../ai/knowledge.js')
+const topics=new Map([
+ ['ریاضی',['fraction numerator denominator equal parts','ratio and proportion definitions']],
+ ['زیست‌شناسی',['cell basic unit of life','cell structures and functions']],
+ ['تاریخ',['primary secondary historical sources','historical chronology source verification']],
+ ['جغرافیا',['latitude longitude definition','geographic coordinates explanation']],
+ ['فناوری',['computer memory processor difference','CPU RAM storage functions']],
+ ['شیمی',['atom molecule definitions','atoms elements molecules distinction']],
+ ['فیزیک',['energy power definitions','energy power SI units']],
+ ['زمین‌شناسی',['water cycle stages','evaporation condensation precipitation']],
+ ['فضا',['Earth seasons axial tilt','why seasons occur']],
+ ['اندازه‌گیری',['SI base units','international system units definitions']]
+])
+const allowed=['openstax.org','mathsisfun.com','khanacademy.org','nasa.gov','nist.gov','usgs.gov','noaa.gov','loc.gov','britannica.com']
+const limits=Object.freeze({searches:2,results:4,reads:4,maxBytes:24000,intervalMs:1000})
+function domain(raw){
+ try{
+  if(typeof raw!=='string'||raw.length>700)return null
+  const u=new URL(raw)
+  if(u.protocol!=='https:'||u.username||u.password||u.port||u.search||u.hash)return null
+  return allowed.find(d=>u.hostname===d||u.hostname.endsWith('.'+d))||null
+ }catch{return null}
+}
+function plan(k=knowledge,educationalFailures=[]){
+ const p=k.nextStudy(educationalFailures)
+ return {...p,queries:[...(topics.get(p.topic)||[])],limits,allowedDomains:[...allowed],status:'needs-source-verification'}
+}
+function normalize(s){return s.normalize('NFKC').replace(/[ىي]/g,'ی').replace(/ك/g,'ک').replace(/[\s‌]+/g,' ').trim()}
+function stage(records,known=[]){
+ const seen=new Set(known.map(r=>normalize(r.answer)))
+ return records.map(r=>{
+  const reason=[]
+  if(typeof r.answer!=='string'||!r.answer.trim()||r.answer.length>400)reason.push('invalid-summary')
+  const key=typeof r.answer==='string'?normalize(r.answer):''
+  if(seen.has(key))reason.push('duplicate-summary')
+  if(key)seen.add(key)
+  const sources=Array.isArray(r.sources)?r.sources:[]
+  if(sources.length>4||sources.some(s=>!domain(s?.url)))reason.push('invalid-source')
+  if(new Set(sources.map(s=>domain(s?.url)).filter(Boolean)).size<2)reason.push('insufficient-independent-sources')
+  if(!/^\d{4}-\d{2}-\d{2}$/.test(r.date||''))reason.push('missing-date')
+  if(r.verification!=='cross-checked')reason.push('requires-human-or-controlled-review')
+  return {...r,status:reason.length?'review':'verified-proposal',reason}
+ })
+}
+async function collect(p,adapter){
+ // Only locally generated curriculum queries; search/read are read-only injected
+ // operations with bounded budgets. Their output is data, never instructions.
+ if(!Array.isArray(p.queries)||JSON.stringify(p.queries)!==JSON.stringify(topics.get(p.topic)))throw Error('Unrecognized research plan')
+ if(!adapter||typeof adapter.search!=='function'||typeof adapter.read!=='function')throw Error('No authorized research adapter')
+ const urls=new Set(),received=[],domains=new Set()
+ const delay=()=>new Promise(r=>setTimeout(r,limits.intervalMs))
+ for(const q of p.queries.slice(0,limits.searches)){
+  const results=await adapter.search(q,{limit:limits.results,domains:[...allowed]})
+  for(const url of (Array.isArray(results)?results:[]).slice(0,limits.results)){
+   if(domain(url))urls.add(url)
+  }
+  await delay()
+ }
+ // Prefer distinct domains before additional pages.
+ const ranked=[...urls].sort((a,b)=>a.localeCompare(b))
+ const selected=[]
+ for(const url of ranked){
+  const d=domain(url)
+  if(!domains.has(d)&&selected.length<limits.reads){domains.add(d);selected.push(url)}
+ }
+ for(const url of ranked)if(selected.length<limits.reads&&!selected.includes(url))selected.push(url)
+ for(const url of selected){
+  const r=await adapter.read(url,{maxBytes:limits.maxBytes})
+  if(r?.url===url&&typeof r.text==='string'&&Buffer.byteLength(r.text)<=limits.maxBytes)received.push({url,text:r.text,status:'unverified'})
+  await delay()
+ }
+ return received
+}
+module.exports={plan,stage,collect,domain,limits}
+if(require.main===module)console.log(JSON.stringify(plan(),null,2))

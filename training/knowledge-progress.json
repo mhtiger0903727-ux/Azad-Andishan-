@@ -21,6 +21,228 @@
         "status": "needs-source-verification"
       },
       "runtime": "Local static facts and topic planner; research and verification remain in controlled scheduled development cycles."
+    },
+    {
+      "version": 130,
+      "date": "2027-01-01",
+      "change": "Five original Persian mathematical summaries verified against independent public math education sites; bounded local query planner, source validation, duplicate detection and review staging.",
+      "plan": {
+        "topic": "ریاضی",
+        "question": "مفهوم کسر و نسبت چیست؟",
+        "coverage": 0,
+        "status": "needs-source-verification",
+        "queries": [
+          "fraction numerator denominator equal parts",
+          "ratio and proportion definitions"
+        ],
+        "limits": {
+          "searches": 2,
+          "results": 4,
+          "reads": 4,
+          "maxBytes": 24000,
+          "intervalMs": 1000
+        },
+        "allowedDomains": [
+          "openstax.org",
+          "mathsisfun.com",
+          "khanacademy.org",
+          "nasa.gov",
+          "nist.gov",
+          "usgs.gov",
+          "noaa.gov",
+          "loc.gov",
+          "britannica.com"
+        ]
+      },
+      "facts": 13,
+      "added": 5,
+      "records": [
+        {
+          "id": "fraction-meaning",
+          "topic": "ریاضی",
+          "title": "کسر",
+          "answer": "کسر a/b با مخرج غیرصفر، حاصل تقسیم a بر b است. برای نمونه، ۳/۵ می‌تواند سه قسمت از پنج قسمت مساوی یک کل را نشان دهد.",
+          "source": {
+            "name": "OpenStax — Visualize Fractions",
+            "url": "https://openstax.org/books/prealgebra-2e/pages/4-1-visualize-fractions",
+            "checked": "2027-01-01"
+          },
+          "sources": [
+            {
+              "name": "OpenStax — Visualize Fractions",
+              "url": "https://openstax.org/books/prealgebra-2e/pages/4-1-visualize-fractions",
+              "checked": "2027-01-01"
+            },
+            {
+              "name": "Math Is Fun — Fractions",
+              "url": "https://www.mathsisfun.com/fractions.html",
+              "checked": "2027-01-01"
+            }
+          ],
+          "confidence": "cross-checked",
+          "date": "2027-01-01",
+          "verification": "cross-checked",
+          "status": "verified-proposal",
+          "reason": []
+        },
+        {
+          "id": "fraction-parts",
+          "topic": "ریاضی",
+          "title": "صورت و مخرج کسر",
+          "answer": "صورت عدد بالای خط کسر و مخرج عدد پایین آن است. در نمایش قسمت‌های مساوی یک کل، مخرج تعداد همهٔ قسمت‌ها و صورت تعداد قسمت‌های در نظر گرفته‌شده است.",
+          "source": {
+            "name": "OpenStax — Visualize Fractions",
+            "url": "https://openstax.org/books/prealgebra-2e/pages/4-1-visualize-fractions",
+            "checked": "2027-01-01"
+          },
+          "sources": [
+            {
+              "name": "OpenStax — Visualize Fractions",
+              "url": "https://openstax.org/books/prealgebra-2e/pages/4-1-visualize-fractions",
+              "checked": "2027-01-01"
+            },
+            {
+              "name": "Math Is Fun — Fractions",
+              "url": "https://www.mathsisfun.com/fractions.html",
+              "checked": "2027-01-01"
+            }
+          ],
+          "confidence": "cross-checked",
+          "date": "2027-01-01",
+          "verification": "cross-checked",
+          "status": "verified-proposal",
+          "reason": []
+        },
+        {
+          "id": "equal-fractions",
+          "topic": "ریاضی",
+          "title": "کسرهای مساوی",
+          "answer": "کسرهای هم‌ارز مقدار یکسانی دارند. ضرب صورت و مخرج در یک عدد غیرصفر، مقدار کسر را عوض نمی‌کند؛ مثلاً ۲/۳ و ۶/۹ برابرند.",
+          "source": {
+            "name": "OpenStax — Visualize Fractions",
+            "url": "https://openstax.org/books/prealgebra-2e/pages/4-1-visualize-fractions",
+            "checked": "2027-01-01"
+          },
+          "sources": [
+            {
+              "name": "OpenStax — Visualize Fractions",
+              "url": "https://openstax.org/books/prealgebra-2e/pages/4-1-visualize-fractions",
+              "checked": "2027-01-01"
+            },
+            {
+              "name": "Math Is Fun — Equivalent Fractions",
+              "url": "https://www.mathsisfun.com/equivalent_fractions.html",
+              "checked": "2027-01-01"
+            }
+          ],
+          "confidence": "cross-checked",
+          "date": "2027-01-01",
+          "verification": "cross-checked",
+          "status": "verified-proposal",
+          "reason": []
+        },
+        {
+          "id": "ratio-meaning",
+          "topic": "ریاضی",
+          "title": "نسبت",
+          "answer": "نسبت رابطهٔ دو مقدار را از راه تقسیم بیان می‌کند؛ مثلاً نسبت ۴ به ۷ را می‌توان ۴:۷ نوشت.",
+          "source": {
+            "name": "OpenStax — Ratios and Rate",
+            "url": "https://openstax.org/books/prealgebra/pages/5-6-ratios-and-rate",
+            "checked": "2027-01-01"
+          },
+          "sources": [
+            {
+              "name": "OpenStax — Ratios and Rate",
+              "url": "https://openstax.org/books/prealgebra/pages/5-6-ratios-and-rate",
+              "checked": "2027-01-01"
+            },
+            {
+              "name": "Math Is Fun — Ratio",
+              "url": "https://www.mathsisfun.com/definitions/ratio.html",
+              "checked": "2027-01-01"
+            }
+          ],
+          "confidence": "cross-checked",
+          "date": "2027-01-01",
+          "verification": "cross-checked",
+          "status": "verified-proposal",
+          "reason": []
+        },
+        {
+          "id": "proportion-meaning",
+          "topic": "ریاضی",
+          "title": "تناسب",
+          "answer": "تناسب یعنی برابری دو نسبت، مانند ۴/۵ = ۸/۱۰ که هر دو مخرج غیرصفرند.",
+          "source": {
+            "name": "OpenStax — Key Concepts",
+            "url": "https://openstax.org/books/prealgebra/pages/6-key-concepts",
+            "checked": "2027-01-01"
+          },
+          "sources": [
+            {
+              "name": "OpenStax — Key Concepts",
+              "url": "https://openstax.org/books/prealgebra/pages/6-key-concepts",
+              "checked": "2027-01-01"
+            },
+            {
+              "name": "Math Is Fun — Proportions",
+              "url": "https://www.mathsisfun.com/algebra/proportions.html",
+              "checked": "2027-01-01"
+            }
+          ],
+          "confidence": "cross-checked",
+          "date": "2027-01-01",
+          "verification": "cross-checked",
+          "status": "verified-proposal",
+          "reason": []
+        }
+      ],
+      "sources": [
+        "https://openstax.org/books/prealgebra-2e/pages/4-1-visualize-fractions",
+        "https://www.mathsisfun.com/fractions.html",
+        "https://www.mathsisfun.com/equivalent_fractions.html",
+        "https://openstax.org/books/prealgebra/pages/5-6-ratios-and-rate",
+        "https://www.mathsisfun.com/definitions/ratio.html",
+        "https://openstax.org/books/prealgebra/pages/6-key-concepts",
+        "https://www.mathsisfun.com/algebra/proportions.html"
+      ],
+      "tests": [
+        "node tests/public-knowledge.cjs",
+        "node tests/research.cjs"
+      ],
+      "retrievalChecks": 15,
+      "nextStudy": {
+        "topic": "زیست‌شناسی",
+        "question": "وظیفهٔ سلول در بدن موجود زنده چیست؟",
+        "coverage": 0,
+        "status": "needs-source-verification",
+        "queries": [
+          "cell basic unit of life",
+          "cell structures and functions"
+        ],
+        "limits": {
+          "searches": 2,
+          "results": 4,
+          "reads": 4,
+          "maxBytes": 24000,
+          "intervalMs": 1000
+        },
+        "allowedDomains": [
+          "openstax.org",
+          "mathsisfun.com",
+          "khanacademy.org",
+          "nasa.gov",
+          "nist.gov",
+          "usgs.gov",
+          "noaa.gov",
+          "loc.gov",
+          "britannica.com"
+        ]
+      },
+      "runtime": "Local planner and tested injectable read-only adapter contract only; no direct live web API installed. This cycle independently searched and read public OpenStax and Math Is Fun pages through permitted search tools. Verified proposals manually committed after testing; no webpage executable instructions. Unverified or duplicate claims stay in review. PersianQA does not access these facts.",
+      "selection": "Least-covered curriculum topic, with optional priority for known topic tags from failed independent educational checks; unknown tags ignored."
     }
-  ]
+  ],
+  "reviewQueue": []
 }
