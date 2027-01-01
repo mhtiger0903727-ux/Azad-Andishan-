@@ -3919,6 +3919,64 @@ const AzadReader=(()=>{
   }
   return pool
  }
+ // Soft token alignment: compare inflected or misspelled question words,
+ // and score ordered alignment separately from isolated lexical overlap.
+ function alignPool(rows,question){
+  if(!rows.length||rows.length>100||question.length>180)return []
+  const base=reroutePool(rows,question)
+  const norm=w=>w.replace(/[أإآ]/g,'ا').replace(/[ۀة]/g,'ه').replace(/ؤ/g,'و').replace(/ئ/g,'ی').replace(/‌/g,'')
+  const q=passageWords(question).map(t=>norm(t.v)).filter(w=>w.length>1&&!stop.has(w)&&!/^(چه|کدام|چند|کجا|چرا|چیست|چیه|چگونه|چطور|کیست|کیه|چقدر|کسی|چیزی)$/.test(w))
+  if(!q.length||q.length>24)return []
+  const all=[...new Set(rows.flatMap(r=>r.seq.map(norm)))]
+  const similarity=(a,b)=>{
+   if(a===b)return 1
+   if(Math.min(a.length,b.length)<3||Math.abs(a.length-b.length)>3||!/^[آ-ی]+$/.test(a+b))return 0
+   let i=0,j=0
+   while(i<Math.min(a.length,b.length)&&a[i]===b[i])i++
+   while(j<Math.min(a.length,b.length)&&a[a.length-j-1]===b[b.length-j-1])j++
+   if(i+j>=Math.min(a.length,b.length)&&Math.min(a.length,b.length)>=4)return .78
+   if(i+j>=Math.max(a.length,b.length)-1&&Math.min(a.length,b.length)>=5)return .7
+   return 0
+  }
+  const maps=q.map(w=>new Map(all.map(v=>[v,similarity(w,v)]).filter(z=>z[1])))
+  const doc=q.map((_,k)=>rows.filter(r=>r.seq.some(w=>maps[k].has(norm(w)))).length)
+  const weight=doc.map(f=>1/Math.sqrt(Math.max(1,f)))
+  const total=weight.reduce((a,b)=>a+b,0)||1
+  const stats=rows.map(({seq},i)=>{
+   const words=seq.map(norm),grid=maps.map(m=>words.map(w=>m.get(w)||0))
+   const maxima=grid.map(col=>col.reduce((a,b)=>Math.max(a,b),0))
+   const weighted=maxima.reduce((s,v,k)=>s+v*weight[k],0)
+   let dp=new Float64Array(words.length+1),local=0
+   for(let k=0;k<q.length;k++){
+    const next=new Float64Array(words.length+1)
+    for(let j=1;j<=words.length;j++){
+     next[j]=Math.max(next[j-1],dp[j],dp[j-1]+grid[k][j-1]*weight[k])
+    }
+    dp=next
+   }
+   for(let j=0;j<words.length;j++){
+    const window=grid.map(col=>col.slice(j,j+8).reduce((a,b)=>Math.max(a,b),0))
+    local=Math.max(local,window.reduce((a,b,k)=>a+b*weight[k],0))
+   }
+   const matched=maxima.filter(Boolean).length
+   const exact=maxima.filter(v=>v===1).length
+   const weak=matched-exact
+   const unique=maxima.reduce((a,v,k)=>a+(doc[k]===1?v:0),0)
+   const hitAt=grid.map((col,k)=>col.indexOf(maxima[k]))
+   let proximity=0,pairs=0
+   for(let k=1;k<q.length;k++)if(maxima[k]&&maxima[k-1]){
+    proximity+=Math.min(20,Math.abs(hitAt[k]-hitAt[k-1]));pairs++
+   }
+   return [weighted/total,dp[words.length]/total,local/total,matched/q.length,exact/q.length,weak/q.length,
+    unique,weighted/Math.sqrt(words.length||1),proximity/Math.max(1,pairs),pairs,
+    maxima[0],maxima.at(-1),Math.min(...maxima),doc.filter(x=>x===0).length,
+    inferScore(rerouteModel,base[i].features)]
+  })
+  const best=Array.from({length:15},(_,k)=>stats.map(s=>s[k]).sort((a,b)=>b-a))
+  return base.map((z,i)=>({...z,features:[...z.features,...stats[i],
+   ...stats[i].map((v,k)=>v-(v===best[k][0]?best[k][1]||0:best[k][0])),
+   ...stats[i].map((v,k)=>Math.max(stats[i-1]?.[k]||0,stats[i+1]?.[k]||0))]}))
+ }
  function reroutePool(rows,question){
   const features=retrievalFeatures(rows,question)
   const q=passageWords(question).map(t=>t.v).filter(w=>w.length>1&&!stop.has(w))
@@ -4917,6 +4975,6 @@ const AzadReader=(()=>{
   })
   return hits.slice(0,3)
  }
- return {jointPool,officePool,objectPool,sentencePool,windowPool,isolatePool,ordinalPool,tallyPool,namedPool,reasonPool,calendarPool,atlasPool,duoPool,subjectPool,mentionPool,junctionPool,quantityPool,reroutePool,compactPool,anchorPool,copulaPool,proposalPool,bridgePool,seriesPool,islandPool,groundedPool,orderPool,trimPool,periodPool,nearbyListPool,tailPool,infixPool,actorPool,regionPool,explainPool,variantPool,wholePool,resizePool,enclosedPool,aliasPool,relativePool,lexicalPool,slotPool,cardinalPool,votePool,meansPool,topicPool,supportFeatures,kinSpans,edgePool,leadFeatures,longPool,countPool,recoveryPool,shortPool,listPool,personSpans,locationPool,datePool,glossCandidates,neighborFeatures,phrasePool,roleFeatures,sequenceScores,retrievalFeatures,membership,shortlist,spanContext,coverage,passage,passageFeatures,quantities,handover,focus,ask,dialogue,locate,summarize,compare,pair,unpack,examples:train.length}
+ return {alignPool,jointPool,officePool,objectPool,sentencePool,windowPool,isolatePool,ordinalPool,tallyPool,namedPool,reasonPool,calendarPool,atlasPool,duoPool,subjectPool,mentionPool,junctionPool,quantityPool,reroutePool,compactPool,anchorPool,copulaPool,proposalPool,bridgePool,seriesPool,islandPool,groundedPool,orderPool,trimPool,periodPool,nearbyListPool,tailPool,infixPool,actorPool,regionPool,explainPool,variantPool,wholePool,resizePool,enclosedPool,aliasPool,relativePool,lexicalPool,slotPool,cardinalPool,votePool,meansPool,topicPool,supportFeatures,kinSpans,edgePool,leadFeatures,longPool,countPool,recoveryPool,shortPool,listPool,personSpans,locationPool,datePool,glossCandidates,neighborFeatures,phrasePool,roleFeatures,sequenceScores,retrievalFeatures,membership,shortlist,spanContext,coverage,passage,passageFeatures,quantities,handover,focus,ask,dialogue,locate,summarize,compare,pair,unpack,examples:train.length}
 })();
 if(typeof module!=='undefined')module.exports=AzadReader;

@@ -1,5 +1,5 @@
 {
-  "version": 123,
+  "version": 124,
   "status": "development",
   "targetExact": 586,
   "history": [
@@ -5984,6 +5984,94 @@
       "decision": "Rejected on development only: 123 exact unchanged, falseDirect increased from 0 to 1. Retained v122 inference; added reproducible pool, training script and regression test. Official test used exclusively to verify retained model.",
       "testsPassed": 93,
       "cache": "azad-offline-v123"
+    },
+    {
+      "version": 124,
+      "baseCommit": "fbcaa6a26cd187348c0c3d1c26ef66479f5cc677",
+      "date": "2027-01-01",
+      "dataset": "sajjjadayobi/PersianQA@ba4806eb7894b1e78e214e16e7e717840c129450",
+      "experiment": "Train sentence reranker with fuzzy character prefix/suffix matches, document-specific token weight, monotonic dynamic alignment and local window coverage. Held-out development top sentence reference inclusion improved 451 to 457 of 846 positives (11 recovered, 5 lost), including 65 unanswerable among 367 high confidence offers. Check via node training/pqa-align-check.cjs pqa_train.json model.json. Both gates (score .50, margin .15; score .35, margin .05) left all end-to-end development metrics unchanged.",
+      "trainingRows": 68034,
+      "devArticles": 121,
+      "sklearn": "1.8.0",
+      "replay": [
+        "node training/pqa-align.cjs pqa_train.json spans.txt",
+        "python training/pqa-phrases.py spans.txt > model.json"
+      ],
+      "modelSHA256": "9019042d878e3a91ed88b581e43a83c1ebd7839dbe7ccab93600b772e2b9817c",
+      "developmentBaseline": {
+        "n": 1208,
+        "positive": 846,
+        "cited": 399,
+        "exact": 123,
+        "abstain": 361,
+        "attempt": 714,
+        "uncertain": 565,
+        "unanswerableClues": 152,
+        "direct": 148,
+        "falseDirect": 0,
+        "directF1": 0.15926753918171058,
+        "suggestions": 49,
+        "suggestedExact": 2,
+        "suggestedOnMissing": 9,
+        "suggestionF1": 0.017881869427171414
+      },
+      "developmentCandidate": {
+        "n": 1208,
+        "positive": 846,
+        "cited": 399,
+        "exact": 123,
+        "abstain": 361,
+        "attempt": 714,
+        "uncertain": 565,
+        "unanswerableClues": 152,
+        "direct": 148,
+        "falseDirect": 0,
+        "directF1": 0.15926753918171058,
+        "suggestions": 49,
+        "suggestedExact": 2,
+        "suggestedOnMissing": 9,
+        "suggestionF1": 0.017881869427171414
+      },
+      "developmentRetained": {
+        "n": 1208,
+        "positive": 846,
+        "cited": 399,
+        "exact": 123,
+        "abstain": 361,
+        "attempt": 714,
+        "uncertain": 565,
+        "unanswerableClues": 152,
+        "direct": 148,
+        "falseDirect": 0,
+        "directF1": 0.15926753918171058,
+        "suggestions": 49,
+        "suggestedExact": 2,
+        "suggestedOnMissing": 9,
+        "suggestionF1": 0.017881869427171414
+      },
+      "candidateRule": " function alignAnswer(rows,question,result){\n  if(result?.suggestion||rows.length>100||question.length>180||/\u0646\u06cc\u0633\u062a|\u0646\u0645\u06cc|\u0646\u0628\u0648\u062f|\u0646\u0634\u062f|\u0628\u0647 \u062c\u0632|\u063a\u06cc\u0631 \u0627\u0632/.test(clean(question)))return result\n  const pool=alignPool(rows,question)\n  for(const z of pool)z.value=inferScore(alignModel,z.features)\n  pool.sort((a,b)=>b.value-a.value)\n  const best=pool[0]\n  if(!best||best.index===result?.index||best.value<.35||best.value-(pool[1]?.value||0)<.05)return result\n  const source={answer:'',sentence:best.sentence,index:best.index,score:best.value}\n  for(const extract of [sequenceAnswer,rankedName,supportedAnswer,slotAnswer,lexicalAnswer,relativeAnswer,aliasAnswer,enclosedAnswer,explainAnswer,regionAnswer,actorAnswer,tailAnswer,seriesAnswer]){\n   const hit=extract(rows,question,source)\n   if(hit?.answer&&hit.index===best.index&&best.sentence.includes(hit.answer))return hit\n  }\n  return result\n }\n",
+      "candidateInsertion": "Define alignModel from model.json and insert rule before passage. Before Revise evidence only call alignAnswer when !baseline && !short && !result?.answer. Alternative stricter gate score .50 and margin .15.",
+      "retained": {
+        "n": 930,
+        "positive": 651,
+        "cited": 410,
+        "exact": 26,
+        "abstain": 276,
+        "attempt": 672,
+        "uncertain": 617,
+        "unanswerableClues": 152,
+        "direct": 45,
+        "falseDirect": 1,
+        "directF1": 0.05306732771300772,
+        "suggestions": 74,
+        "suggestedExact": 18,
+        "suggestedOnMissing": 9,
+        "suggestionF1": 0.04907353697676279
+      },
+      "decision": "Rejected for deployment because there was no gain in direct exact or F1 on development. Retain v123 inference; add reproducible alignment features, training and diagnostic scripts, regression test. Official test used exclusively to verify retained model.",
+      "testsPassed": 94,
+      "cache": "azad-offline-v124"
     }
   ]
 }
