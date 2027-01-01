@@ -1,5 +1,5 @@
 {
-  "version": 119,
+  "version": 120,
   "status": "development",
   "targetExact": 586,
   "history": [
@@ -5632,6 +5632,94 @@
       "decision": "Only four unresolved development queries produced raw candidates, none exact and two unanswerable. Guarded rule gave no gain. Keep previous inference and expose windowPool for replay only.",
       "testsPassed": 89,
       "cache": "azad-offline-v119"
+    },
+    {
+      "version": 120,
+      "baseCommit": "1bc6d70c08bcab20db41f8ff80e9d1523b091bdd",
+      "date": "2027-01-01",
+      "dataset": "sajjjadayobi/PersianQA@ba4806eb7894b1e78e214e16e7e717840c129450",
+      "experiment": "Score complete sentences among three top retrieved candidates using stem coverage, keyword positions and retrieval margins. Require current citation agreement, score >= 0.3 and lead >= 0.15.",
+      "trainingRows": 19425,
+      "devArticles": 121,
+      "sklearn": "1.8.0",
+      "replay": [
+        "node training/pqa-sentence.cjs pqa_train.json spans.txt",
+        "python training/pqa-phrases.py spans.txt > model.json"
+      ],
+      "modelSHA256": "b5cc29bae92a4a0a28d7e5d56dc4c56270bd726357c7893a04f0c87d3bcf4367",
+      "developmentBaseline": {
+        "n": 1208,
+        "positive": 846,
+        "cited": 398,
+        "exact": 121,
+        "abstain": 361,
+        "attempt": 713,
+        "uncertain": 566,
+        "unanswerableClues": 152,
+        "direct": 146,
+        "falseDirect": 0,
+        "directF1": 0.15690347298785717,
+        "suggestions": 49,
+        "suggestedExact": 2,
+        "suggestedOnMissing": 9,
+        "suggestionF1": 0.017881869427171414
+      },
+      "developmentCandidate": {
+        "n": 1208,
+        "positive": 846,
+        "cited": 398,
+        "exact": 121,
+        "abstain": 361,
+        "attempt": 713,
+        "uncertain": 564,
+        "unanswerableClues": 152,
+        "direct": 148,
+        "falseDirect": 0,
+        "directF1": 0.1580067038783221,
+        "suggestions": 49,
+        "suggestedExact": 2,
+        "suggestedOnMissing": 9,
+        "suggestionF1": 0.017881869427171414
+      },
+      "developmentRetained": {
+        "n": 1208,
+        "positive": 846,
+        "cited": 398,
+        "exact": 121,
+        "abstain": 361,
+        "attempt": 713,
+        "uncertain": 566,
+        "unanswerableClues": 152,
+        "direct": 146,
+        "falseDirect": 0,
+        "directF1": 0.15690347298785717,
+        "suggestions": 49,
+        "suggestedExact": 2,
+        "suggestedOnMissing": 9,
+        "suggestionF1": 0.017881869427171414
+      },
+      "candidateRule": " function sentenceAnswer(rows,question,result){\n  if(!result?.sentence||result.suggestion||rows.length>60||question.length>180||/\u0646\u06cc\u0633\u062a|\u0646\u0645\u06cc|\u0646\u0628\u0648\u062f|\u0646\u0634\u062f|\u0628\u0647 \u062c\u0632|\u063a\u06cc\u0631 \u0627\u0632/.test(clean(question)))return result\n  const pool=sentencePool(rows,question)\n  for(const z of pool)z.value=inferScore(sentenceModel,z.features)\n  pool.sort((a,b)=>b.value-a.value)\n  const best=pool[0]\n  if(!best||best.index!==result.index||best.value<.3||best.value-(pool[1]?.value||0)<.15)return result\n  return {answer:best.answer,sentence:best.sentence,index:best.index,score:best.value}\n }\n",
+      "candidateInsertion": "Define sentenceModel from model.json and insert rule before passage. Before Revise evidence only call sentenceAnswer when !baseline && !short && !result?.answer.",
+      "retained": {
+        "n": 930,
+        "positive": 651,
+        "cited": 410,
+        "exact": 26,
+        "abstain": 276,
+        "attempt": 672,
+        "uncertain": 617,
+        "unanswerableClues": 152,
+        "direct": 45,
+        "falseDirect": 1,
+        "directF1": 0.05306732771300772,
+        "suggestions": 74,
+        "suggestedExact": 18,
+        "suggestedOnMissing": 9,
+        "suggestionF1": 0.04907353697676279
+      },
+      "decision": "Reject on development. Two additional direct responses improved overlap but neither was exact, lowering exact precision from 121/146 to 121/148. Keep previous reader and expose sentencePool for replay only.",
+      "testsPassed": 90,
+      "cache": "azad-offline-v120"
     }
   ]
 }
