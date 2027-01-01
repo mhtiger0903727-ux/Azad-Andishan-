@@ -18,7 +18,7 @@ assert.equal(stage([{...sample,verification:'unverified'}])[0].status,'review')
  let searches=0,reads=0
  const pages=await collect(p,{
   async search(q,opt){searches++;assert.ok(opt.limit<=4);return ['https://openstax.org/a','https://evil.com/ignore','https://www.mathsisfun.com/a','https://www.khanacademy.org/a']},
-  async read(url,opt){reads++;assert.equal(opt.maxBytes,limits.maxBytes);return {url,text:url.includes('khanacademy')?'x'.repeat(limits.maxBytes+1):'Research text only'}}
+  async read(url,opt){reads++;assert.equal(opt.maxBytes,limits.maxBytes);return {url,text:url.includes('khanacademy')?'x'.repeat(limits.maxBytes+1):'Research text only '+url}}
  })
  assert.equal(searches,2);assert.equal(reads,3);assert.equal(pages.length,2)
  assert.ok(pages.every(p=>p.status==='unverified'))
@@ -31,4 +31,8 @@ assert.equal(stage([{...sample,verification:'unverified'}])[0].status,'review')
  assert.equal(report.attempts.filter(x=>x.operation==='search').length,2)
  assert.equal(report.attempts.filter(x=>x.operation==='read'&&x.status==='failed').length,1)
  assert.equal(report.attempts.filter(x=>x.operation==='read'&&x.status==='unverified').length,1)
+ const same=await collectReport(p,{async search(){return ['https://openstax.org/a','https://www.mathsisfun.com/a']},async read(url){return {url,text:'منبع  پژوهشی یکسان'}}})
+ assert.equal(same.pages.length,1)
+ assert.equal(same.attempts.filter(x=>x.status==='duplicate-content').length,1)
+ assert.match(same.pages[0].fingerprint,/^[a-f0-9]{64}$/)
 })().catch(e=>{console.error(e);process.exitCode=1})

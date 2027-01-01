@@ -20,7 +20,7 @@ async function runReceipt(raw,p=plan(),reader=readPublicPage){
 }
 function reportSummary(report){
  return {topic:report.topic,receipt:report.receipt,
-  pages:report.pages.map(x=>({url:x.url,bytes:Buffer.byteLength(x.text),status:'unverified'})),
+  pages:report.pages.map(x=>({url:x.url,bytes:Buffer.byteLength(x.text),status:'unverified',fingerprint:x.fingerprint})),
   attempts:report.attempts}
 }
 module.exports={receipt,runReceipt,reportSummary}

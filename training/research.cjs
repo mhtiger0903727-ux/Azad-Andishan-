@@ -1,6 +1,7 @@
 // Local public research planning and bounded adapter contract, separate from PersianQA.
 // No live network client or automatic fact promotion is installed.
 const knowledge=require('../ai/knowledge.js')
+const {createHash}=require('node:crypto')
 const topics=new Map([
  ['ریاضی',['fraction numerator denominator equal parts','ratio and proportion definitions']],
  ['زیست‌شناسی',['cell basic unit of life','cell structures and functions']],
@@ -13,7 +14,7 @@ const topics=new Map([
  ['فضا',['Earth seasons axial tilt','why seasons occur']],
  ['اندازه‌گیری',['SI base units','international system units definitions']]
 ])
-const allowed=['openstax.org','mathsisfun.com','khanacademy.org','nasa.gov','nist.gov','usgs.gov','noaa.gov','loc.gov','britannica.com','medlineplus.gov','genome.gov','archives.gov','guides.library.harvard.edu','guides.library.cornell.edu','education.nationalgeographic.org']
+const allowed=['openstax.org','mathsisfun.com','khanacademy.org','nasa.gov','nist.gov','usgs.gov','noaa.gov','loc.gov','britannica.com','medlineplus.gov','genome.gov','archives.gov','guides.library.harvard.edu','guides.library.cornell.edu','education.nationalgeographic.org','courses.grainger.illinois.edu','kb.wisc.edu']
 const limits=Object.freeze({searches:2,results:4,reads:4,maxBytes:24000,intervalMs:1000})
 function domain(raw){
  try{
@@ -52,7 +53,7 @@ async function collectReport(p,adapter){
  // operations with bounded budgets. Their output is data, never instructions.
  if(!Array.isArray(p.queries)||JSON.stringify(p.queries)!==JSON.stringify(topics.get(p.topic)))throw Error('Unrecognized research plan')
  if(!adapter||typeof adapter.search!=='function'||typeof adapter.read!=='function')throw Error('No authorized research adapter')
- const urls=new Set(),received=[],domains=new Set(),attempts=[]
+ const urls=new Set(),received=[],domains=new Set(),attempts=[],fingerprints=new Set()
  const delay=()=>new Promise(r=>setTimeout(r,limits.intervalMs))
  for(const q of p.queries.slice(0,limits.searches)){
   try{
@@ -77,8 +78,15 @@ async function collectReport(p,adapter){
   try{
    const r=await adapter.read(url,{maxBytes:limits.maxBytes})
    if(r?.url===url&&typeof r.text==='string'&&Buffer.byteLength(r.text)<=limits.maxBytes){
-    received.push({url,text:r.text,status:'unverified'})
-    attempts.push({operation:'read',url,status:'unverified'})
+    const normalized=normalize(r.text)
+    if(!normalized){attempts.push({operation:'read',url,status:'rejected'});await delay();continue}
+    const fingerprint=createHash('sha256').update(normalized).digest('hex')
+    if(fingerprints.has(fingerprint)){attempts.push({operation:'read',url,status:'duplicate-content',fingerprint})}
+    else{
+     fingerprints.add(fingerprint)
+     received.push({url,text:r.text,status:'unverified',fingerprint})
+     attempts.push({operation:'read',url,status:'unverified',fingerprint})
+    }
    }else attempts.push({operation:'read',url,status:'rejected'})
   }catch{
    attempts.push({operation:'read',url,status:'failed'})

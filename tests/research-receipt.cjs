@@ -10,7 +10,7 @@ assert.throws(()=>receipt(p,{...raw,queries:[{query:'user private text',urls:[]}
 assert.throws(()=>receipt(p,{...raw,queries:[{query:p.queries[0],urls:Array(limits.results+1).fill('https://oceanservice.noaa.gov/a')},raw.queries[1]]}))
 ;(async()=>{
  let reads=0
- const r=await runReceipt(raw,p,async(url,opt)=>{reads++;assert.equal(opt.maxBytes,limits.maxBytes);return {url,text:'unverified source text'}})
+ const r=await runReceipt(raw,p,async(url,opt)=>{reads++;assert.equal(opt.maxBytes,limits.maxBytes);return {url,text:'unverified source text '+url}})
  assert.equal(reads,2)
  assert.equal(r.pages.length,2)
  const summary=reportSummary(r)

@@ -3,6 +3,8 @@
 const AzadKnowledge=(()=>{
  const checked='2027-01-01'
  const sources={
+  techIllinois:{name:'University of Illinois — Computer components and architecture',url:'https://courses.grainger.illinois.edu/cs102/sp2026/text/architecture.html'},
+  techWisconsin:{name:'University of Wisconsin–Madison — Basic Computer Hardware Guide',url:'https://kb.wisc.edu/65254'},
   geoLatNOAA:{name:'NOAA Ocean Service — Latitude',url:'https://oceanservice.noaa.gov/facts/latitude.html'},
   geoLonNOAA:{name:'NOAA Ocean Service — Longitude',url:'https://oceanservice.noaa.gov/facts/longitude.html'},
   geoLatNG:{name:'National Geographic Education — Latitude',url:'https://education.nationalgeographic.org/resource/latitude/'},
@@ -37,6 +39,12 @@ const AzadKnowledge=(()=>{
   usgs:{name:'USGS — بارش و چرخهٔ آب',url:'https://www.usgs.gov/water-science-school/science/precipitation-and-water-cycle'}
  }
  const entries=[
+  {id:'tech-cpu-memory',topic:'فناوری',title:'تفاوت حافظه و پردازنده',answer:'پردازنده دستورهای برنامه را اجرا می‌کند و عملیات حسابی و منطقی انجام می‌دهد؛ حافظهٔ اصلی (RAM) داده‌ها و دستورهای مورد نیاز برنامه‌های در حال اجرا را در دسترس پردازنده قرار می‌دهد.',source:'techIllinois',sources:['techIllinois','techWisconsin'],checked:'2027-01-02',groups:[['پردازنده','سی پی یو','cpu'],['حافظه','رم','ram'],['تفاوت','فرق','مقایسه']]},
+  {id:'tech-cpu',topic:'فناوری',title:'پردازندهٔ مرکزی',answer:'پردازندهٔ مرکزی یا CPU وظیفهٔ اجرای دستورهای برنامه را دارد. بخش کنترل اجرای دستورها را هماهنگ می‌کند و بخش حساب و منطق محاسبه و مقایسه را انجام می‌دهد.',source:'techIllinois',sources:['techIllinois','techWisconsin'],checked:'2027-01-02',groups:[['پردازنده','سی پی یو','cpu'],['چیست','چیه','وظیفه','کار','چه می کند','چه کاری','تعریف']]},
+  {id:'tech-ram',topic:'فناوری',title:'حافظهٔ اصلی (RAM)',answer:'RAM حافظهٔ سریع و موقت برای اطلاعات و دستورهای برنامه‌های فعال است. اطلاعات حافظهٔ اصلی معمول رایانه پس از قطع برق یا خاموش شدن باقی نمی‌ماند.',source:'techWisconsin',sources:['techWisconsin','techIllinois'],checked:'2027-01-02',groups:[['رم','ram','حافظه اصلی','حافظه موقت'],['چیست','چیه','وظیفه','کار','چه کاری','تعریف','خاموش','برق']]},
+  {id:'tech-storage',topic:'فناوری',title:'ذخیره‌سازی ماندگار',answer:'دستگاه ذخیره‌سازی مانند دیسک سخت یا SSD فایل‌ها و برنامه‌ها را برای استفادهٔ بعدی نگه می‌دارد. برخلاف RAM معمولی، برای حفظ فایل ذخیره‌شده نیازی به روشن ماندن کامپیوتر ندارد.',source:'techIllinois',sources:['techIllinois','techWisconsin'],checked:'2027-01-02',groups:[['ذخیره سازی','ذخیرهسازی','حافظه دائمی','حافظه ماندگار','دستگاه ذخیره'],['چیست','چیه','وظیفه','تعریف','چه کاری','خاموش']]},
+  {id:'tech-ssd-hdd',topic:'فناوری',title:'تفاوت SSD و HDD',answer:'دیسک سخت (HDD) از صفحه‌های گردان مغناطیسی برای ذخیرهٔ داده استفاده می‌کند. SSD داده را در تراشه‌های حافظهٔ فلش نگه می‌دارد و قطعهٔ مکانیکی گردان برای خواندن و نوشتن ندارد.',source:'techIllinois',sources:['techIllinois','techWisconsin'],checked:'2027-01-02',groups:[['ssd','اس اس دی','دیسک حالت جامد'],['hdd','دیسک سخت','هارد دیسک'],['تفاوت','فرق','مقایسه']]},
+
   {id:'geo-coordinates',topic:'جغرافیا',title:'مختصات جغرافیایی',answer:'برای مشخص کردن موقعیت نقطه‌ای روی زمین، معمولاً دو مختصات زاویه‌ای به کار می‌رود: عرض جغرافیایی برای جهت شمال یا جنوب نسبت به استوا و طول جغرافیایی برای جهت شرق یا غرب نسبت به نصف‌النهار مبدأ. مثلاً ۳۰ درجه شمالی و ۵۰ درجه شرقی یک جفت مختصات است.',source:'geoMapNG',sources:['geoMapNG','geoLatNOAA','geoLonNOAA','geoUSGS'],checked:'2027-01-02',groups:[['مختصات جغرافیایی','عرض و طول جغرافیایی','طول و عرض جغرافیایی','عرض جغرافیایی و طول جغرافیایی','طول جغرافیایی و عرض جغرافیایی'],['چیست','چیستند','چیه','تعریف','چگونه','چطور','چه هستند','چه مفهومی','معنی','یعنی']]},
   {id:'geo-latitude',topic:'جغرافیا',title:'عرض جغرافیایی',answer:'عرض جغرافیایی زاویهٔ موقعیت یک نقطه در شمال یا جنوب استوا است. مقدار آن از صفر درجه در استوا تا ۹۰ درجه در هر قطب تغییر می‌کند.',source:'geoLatNOAA',sources:['geoLatNOAA','geoLatNG'],checked:'2027-01-02',groups:[['عرض جغرافیایی','عرض جغرافیایی زمین'],['چیست','چیه','تعریف','چگونه','چطور','چه مفهومی','معنی','یعنی']]},
   {id:'geo-longitude',topic:'جغرافیا',title:'طول جغرافیایی',answer:'طول جغرافیایی زاویهٔ موقعیت یک نقطه در شرق یا غرب نصف‌النهار مبدأ است و تا ۱۸۰ درجه در هر جهت بیان می‌شود.',source:'geoLonNOAA',sources:['geoLonNOAA','geoMapNG','geoUSGS'],checked:'2027-01-02',groups:[['طول جغرافیایی','طول جغرافیایی زمین'],['چیست','چیه','تعریف','چگونه','چطور','چه مفهومی','معنی','یعنی']]},
@@ -86,6 +94,10 @@ const AzadKnowledge=(()=>{
   const hits=entries.filter(e=>e.groups.every(group=>group.some(w=>q.includes(norm(w)))))
    .filter(e=>e.id!=='fraction-meaning'||!['صورت','مخرج'].some(w=>q.includes(norm(w))))
    .filter(e=>e.id!=='cell-basics'||!['غشا','غشای','هسته','ریبوزوم','میتوکندری','سیتوپلاسم'].some(w=>q.includes(norm(w))))
+   .filter(e=>!['tech-cpu','tech-ram'].includes(e.id)||!(
+    ['پردازنده','سی پی یو','cpu'].some(w=>q.includes(norm(w)))&&
+    ['حافظه','رم','ram'].some(w=>q.includes(norm(w)))&&
+    ['تفاوت','فرق','مقایسه'].some(w=>q.includes(norm(w)))))
    .filter(e=>!['geo-latitude','geo-longitude'].includes(e.id)||!(q.includes(norm('عرض'))&&q.includes(norm('طول'))))
   if(hits.length!==1)return null
   const {id,topic,title,answer,source,sources:refs,checked:entryDate}=hits[0]

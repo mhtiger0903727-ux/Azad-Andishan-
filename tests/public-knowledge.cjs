@@ -1,7 +1,7 @@
 const assert=require('node:assert/strict')
 const k=require('../ai/knowledge.js')
 const {session}=require('../ai/workshop.js')
-assert.equal(k.size,29)
+assert.equal(k.size,34)
 const cases=[
  ['منظومه شمسی چند سیاره دارد؟','planets-count'],
  ['نام سیاره های منظومه شمسی چیست؟','planets-order'],
@@ -31,13 +31,18 @@ const cases=[
  ['عرض جغرافیایی چیست؟','geo-latitude'],
  ['طول جغرافیایی یعنی چه؟','geo-longitude'],
  ['خط استوا چیه؟','geo-equator'],
- ['نصف‌النهار مبدأ چیست؟','geo-prime-meridian']
+ ['نصف‌النهار مبدأ چیست؟','geo-prime-meridian'],
+ ['تفاوت حافظه و پردازنده در رایانه چیست؟','tech-cpu-memory'],
+ ['وظیفه پردازنده چیست؟','tech-cpu'],
+ ['رم چه کاری دارد؟','tech-ram'],
+ ['ذخیره‌سازی ماندگار چیست؟','tech-storage'],
+ ['فرق SSD و HDD چیست؟','tech-ssd-hdd']
 ]
 // One extra form is checked after normalization, not an exact stored question.
 for(const [q,id] of cases){
  const h=k.lookup(q)
  assert.equal(h?.id,id,q)
- assert.ok(h.source.url.startsWith('https://')&&h.source.checked===(/^(history|geo)-/.test(id)?'2027-01-02':'2027-01-01'))
+ assert.ok(h.source.url.startsWith('https://')&&h.source.checked===(/^(history|geo|tech)-/.test(id)?'2027-01-02':'2027-01-01'))
 }
 assert.equal(k.lookup('صورت کسر چیست؟')?.id,'fraction-parts')
 assert.equal(k.lookup('مخرج کسر چیست؟')?.id,'fraction-parts')
@@ -48,11 +53,15 @@ assert.equal(k.lookup('منابع دست اول و منابع دست دوم چی
 assert.ok(k.lookup('مختصات جغرافیایی چیست؟')?.answer.includes('عرض'))
 assert.equal(k.lookup('طول جغرافیایی و عرض جغرافیایی چیست؟')?.id,'geo-coordinates')
 assert.ok(k.lookup('منبع اولیه چیه؟')?.answer.includes('مستقیم'))
+assert.equal(k.lookup('فرق CPU و RAM در کامپیوتر چیه؟')?.id,'tech-cpu-memory')
+assert.ok(k.lookup('RAM چیست؟')?.answer.includes('موقت'))
+assert.ok(k.lookup('حافظه دائمی چیست؟')?.answer.includes('فایل'))
+assert.equal(k.lookup('پردازنده و رم چیستند؟'),null)
 assert.equal(k.lookup('پایتخت کشور فرانسه کجاست؟'),null)
 assert.equal(k.lookup('واحد جرم و زمان چیست؟'),null)
 assert.equal(k.lookup('واحد جرم چیست و چرا کیلوگرم نیست؟'),null)
-assert.equal(k.nextStudy().topic,'فناوری')
-for(const [q] of cases.slice(-21)){
+assert.equal(k.nextStudy().topic,'شیمی')
+for(const [q] of cases.slice(-26)){
  const h=k.lookup(q)
  assert.equal(h.confidence,'cross-checked')
  assert.ok(new Set(h.sources.map(s=>new URL(s.url).hostname)).size>=2)

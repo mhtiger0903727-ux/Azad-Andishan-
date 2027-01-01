@@ -1102,6 +1102,290 @@
         }
       ],
       "runtime": "Real local bounded read attempted on four approved URLs returned by authorized web search; no page was accepted by the direct local reader in this cycle. The two independent institutions were actually read and cross-checked through the authorized web tool. The receipt bridge is not a live search API. No unrestricted network, private data, automatic fact promotion, or connection to PersianQA."
+    },
+    {
+      "version": 134,
+      "date": "2027-01-02",
+      "change": "Five independent, locally retrievable facts on CPU, RAM, persistent storage, SSD and HDD; content hash deduplication in the research adapter.",
+      "plan": {
+        "topic": "فناوری",
+        "question": "تفاوت حافظه و پردازنده در رایانه چیست؟",
+        "coverage": 0,
+        "status": "needs-source-verification",
+        "queries": [
+          "computer memory processor difference",
+          "CPU RAM storage functions"
+        ],
+        "limits": {
+          "searches": 2,
+          "results": 4,
+          "reads": 4,
+          "maxBytes": 24000,
+          "intervalMs": 1000
+        },
+        "allowedDomains": [
+          "openstax.org",
+          "mathsisfun.com",
+          "khanacademy.org",
+          "nasa.gov",
+          "nist.gov",
+          "usgs.gov",
+          "noaa.gov",
+          "loc.gov",
+          "britannica.com",
+          "medlineplus.gov",
+          "genome.gov",
+          "archives.gov",
+          "guides.library.harvard.edu",
+          "guides.library.cornell.edu",
+          "education.nationalgeographic.org",
+          "courses.grainger.illinois.edu",
+          "kb.wisc.edu"
+        ]
+      },
+      "facts": 34,
+      "added": 5,
+      "records": [
+        {
+          "id": "tech-cpu-memory",
+          "topic": "فناوری",
+          "title": "تفاوت حافظه و پردازنده",
+          "answer": "پردازنده دستورهای برنامه را اجرا می‌کند و عملیات حسابی و منطقی انجام می‌دهد؛ حافظهٔ اصلی (RAM) داده‌ها و دستورهای مورد نیاز برنامه‌های در حال اجرا را در دسترس پردازنده قرار می‌دهد.",
+          "source": {
+            "name": "University of Illinois — Computer components and architecture",
+            "url": "https://courses.grainger.illinois.edu/cs102/sp2026/text/architecture.html",
+            "checked": "2027-01-02"
+          },
+          "sources": [
+            {
+              "name": "University of Illinois — Computer components and architecture",
+              "url": "https://courses.grainger.illinois.edu/cs102/sp2026/text/architecture.html",
+              "checked": "2027-01-02"
+            },
+            {
+              "name": "University of Wisconsin–Madison — Basic Computer Hardware Guide",
+              "url": "https://kb.wisc.edu/65254",
+              "checked": "2027-01-02"
+            }
+          ],
+          "confidence": "cross-checked",
+          "date": "2027-01-02",
+          "verification": "cross-checked",
+          "status": "verified-proposal",
+          "reason": []
+        },
+        {
+          "id": "tech-cpu",
+          "topic": "فناوری",
+          "title": "پردازندهٔ مرکزی",
+          "answer": "پردازندهٔ مرکزی یا CPU وظیفهٔ اجرای دستورهای برنامه را دارد. بخش کنترل اجرای دستورها را هماهنگ می‌کند و بخش حساب و منطق محاسبه و مقایسه را انجام می‌دهد.",
+          "source": {
+            "name": "University of Illinois — Computer components and architecture",
+            "url": "https://courses.grainger.illinois.edu/cs102/sp2026/text/architecture.html",
+            "checked": "2027-01-02"
+          },
+          "sources": [
+            {
+              "name": "University of Illinois — Computer components and architecture",
+              "url": "https://courses.grainger.illinois.edu/cs102/sp2026/text/architecture.html",
+              "checked": "2027-01-02"
+            },
+            {
+              "name": "University of Wisconsin–Madison — Basic Computer Hardware Guide",
+              "url": "https://kb.wisc.edu/65254",
+              "checked": "2027-01-02"
+            }
+          ],
+          "confidence": "cross-checked",
+          "date": "2027-01-02",
+          "verification": "cross-checked",
+          "status": "verified-proposal",
+          "reason": []
+        },
+        {
+          "id": "tech-ram",
+          "topic": "فناوری",
+          "title": "حافظهٔ اصلی (RAM)",
+          "answer": "RAM حافظهٔ سریع و موقت برای اطلاعات و دستورهای برنامه‌های فعال است. اطلاعات حافظهٔ اصلی معمول رایانه پس از قطع برق یا خاموش شدن باقی نمی‌ماند.",
+          "source": {
+            "name": "University of Wisconsin–Madison — Basic Computer Hardware Guide",
+            "url": "https://kb.wisc.edu/65254",
+            "checked": "2027-01-02"
+          },
+          "sources": [
+            {
+              "name": "University of Wisconsin–Madison — Basic Computer Hardware Guide",
+              "url": "https://kb.wisc.edu/65254",
+              "checked": "2027-01-02"
+            },
+            {
+              "name": "University of Illinois — Computer components and architecture",
+              "url": "https://courses.grainger.illinois.edu/cs102/sp2026/text/architecture.html",
+              "checked": "2027-01-02"
+            }
+          ],
+          "confidence": "cross-checked",
+          "date": "2027-01-02",
+          "verification": "cross-checked",
+          "status": "verified-proposal",
+          "reason": []
+        },
+        {
+          "id": "tech-storage",
+          "topic": "فناوری",
+          "title": "ذخیره‌سازی ماندگار",
+          "answer": "دستگاه ذخیره‌سازی مانند دیسک سخت یا SSD فایل‌ها و برنامه‌ها را برای استفادهٔ بعدی نگه می‌دارد. برخلاف RAM معمولی، برای حفظ فایل ذخیره‌شده نیازی به روشن ماندن کامپیوتر ندارد.",
+          "source": {
+            "name": "University of Illinois — Computer components and architecture",
+            "url": "https://courses.grainger.illinois.edu/cs102/sp2026/text/architecture.html",
+            "checked": "2027-01-02"
+          },
+          "sources": [
+            {
+              "name": "University of Illinois — Computer components and architecture",
+              "url": "https://courses.grainger.illinois.edu/cs102/sp2026/text/architecture.html",
+              "checked": "2027-01-02"
+            },
+            {
+              "name": "University of Wisconsin–Madison — Basic Computer Hardware Guide",
+              "url": "https://kb.wisc.edu/65254",
+              "checked": "2027-01-02"
+            }
+          ],
+          "confidence": "cross-checked",
+          "date": "2027-01-02",
+          "verification": "cross-checked",
+          "status": "verified-proposal",
+          "reason": []
+        },
+        {
+          "id": "tech-ssd-hdd",
+          "topic": "فناوری",
+          "title": "تفاوت SSD و HDD",
+          "answer": "دیسک سخت (HDD) از صفحه‌های گردان مغناطیسی برای ذخیرهٔ داده استفاده می‌کند. SSD داده را در تراشه‌های حافظهٔ فلش نگه می‌دارد و قطعهٔ مکانیکی گردان برای خواندن و نوشتن ندارد.",
+          "source": {
+            "name": "University of Illinois — Computer components and architecture",
+            "url": "https://courses.grainger.illinois.edu/cs102/sp2026/text/architecture.html",
+            "checked": "2027-01-02"
+          },
+          "sources": [
+            {
+              "name": "University of Illinois — Computer components and architecture",
+              "url": "https://courses.grainger.illinois.edu/cs102/sp2026/text/architecture.html",
+              "checked": "2027-01-02"
+            },
+            {
+              "name": "University of Wisconsin–Madison — Basic Computer Hardware Guide",
+              "url": "https://kb.wisc.edu/65254",
+              "checked": "2027-01-02"
+            }
+          ],
+          "confidence": "cross-checked",
+          "date": "2027-01-02",
+          "verification": "cross-checked",
+          "status": "verified-proposal",
+          "reason": []
+        }
+      ],
+      "sources": [
+        "https://courses.grainger.illinois.edu/cs102/sp2026/text/architecture.html",
+        "https://kb.wisc.edu/65254"
+      ],
+      "tests": [
+        "node tests/public-knowledge.cjs",
+        "node tests/research.cjs",
+        "node tests/research-reader.cjs",
+        "node tests/research-receipt.cjs"
+      ],
+      "retrievalChecks": 8,
+      "nextStudy": {
+        "topic": "شیمی",
+        "question": "اتم و مولکول چه تفاوتی دارند؟",
+        "coverage": 0,
+        "status": "needs-source-verification",
+        "queries": [
+          "atom molecule definitions",
+          "atoms elements molecules distinction"
+        ],
+        "limits": {
+          "searches": 2,
+          "results": 4,
+          "reads": 4,
+          "maxBytes": 24000,
+          "intervalMs": 1000
+        },
+        "allowedDomains": [
+          "openstax.org",
+          "mathsisfun.com",
+          "khanacademy.org",
+          "nasa.gov",
+          "nist.gov",
+          "usgs.gov",
+          "noaa.gov",
+          "loc.gov",
+          "britannica.com",
+          "medlineplus.gov",
+          "genome.gov",
+          "archives.gov",
+          "guides.library.harvard.edu",
+          "guides.library.cornell.edu",
+          "education.nationalgeographic.org",
+          "courses.grainger.illinois.edu",
+          "kb.wisc.edu"
+        ]
+      },
+      "sourceAttempts": [
+        {
+          "topic": "فناوری",
+          "receipt": {
+            "topic": "فناوری",
+            "queries": [
+              {
+                "query": "computer memory processor difference",
+                "urls": [
+                  "https://kb.wisc.edu/65254",
+                  "https://courses.grainger.illinois.edu/cs102/sp2026/text/architecture.html"
+                ],
+                "rejected": 0
+              },
+              {
+                "query": "CPU RAM storage functions",
+                "urls": [
+                  "https://courses.grainger.illinois.edu/cs102/sp2026/text/architecture.html",
+                  "https://kb.wisc.edu/65254"
+                ],
+                "rejected": 0
+              }
+            ]
+          },
+          "pages": [],
+          "attempts": [
+            {
+              "operation": "search",
+              "query": "computer memory processor difference",
+              "status": "completed",
+              "accepted": 2
+            },
+            {
+              "operation": "search",
+              "query": "CPU RAM storage functions",
+              "status": "completed",
+              "accepted": 2
+            },
+            {
+              "operation": "read",
+              "url": "https://courses.grainger.illinois.edu/cs102/sp2026/text/architecture.html",
+              "status": "failed"
+            },
+            {
+              "operation": "read",
+              "url": "https://kb.wisc.edu/65254",
+              "status": "failed"
+            }
+          ]
+        }
+      ],
+      "runtime": "Both bounded direct local reads failed. Public query results were collected using the authorized web search (including scoped queries), content read and corroborated in University of Illinois and University of Wisconsin–Madison course/support resources, and summarized independently in Persian. No source text executed or automatically promoted. New SHA-256 normalized content deduplication works with controlled test fixtures; received content remains unverified."
     }
   ],
   "reviewQueue": []

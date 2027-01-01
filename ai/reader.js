@@ -4886,6 +4886,54 @@ const AzadReader=(()=>{
    return p.map(v=>v/sum)
   })
  }
+ function repairPool(rows,question,result){
+  const row=rows[result?.index-1],original=result?.answer||result?.suggestion
+  if(!row||row.text!==result.sentence||!original||rows.length>60||question.length>180)return []
+  const {tokens,text,seq}=row,pos=text.indexOf(original),end=pos+original.length
+  if(pos<0||pos!==text.lastIndexOf(original)||seq.length>100)return []
+  const a=tokens.findIndex(t=>t.start<=pos&&pos<t.end),b=tokens.findIndex(t=>t.start<end&&end<=t.end)
+  if(a<0||b<a)return []
+  const fold=w=>w.replace(/(?:هایی|های|ها|ترین|تر|ی)$/,'').replace(/[أآإ]/g,'ا')
+  const q=passageWords(question).map(t=>t.v),keys=new Set(q.filter(w=>w.length>1&&!stop.has(w))),roots=new Set([...keys].map(fold))
+  const hit=ws=>ws.filter(w=>keys.has(w)).length
+  const rootHit=ws=>ws.filter(w=>roots.has(fold(w))).length
+  const prep=w=>/^(از|در|تا|به|با|توسط|برای|بین|بر|جهت)$/.test(w)
+  const verb=w=>/^(است|شد|بود|کرد|شدند|هستند|میشود|دارد|دارند|کردند|میباشد|شدهاست|میگردد|بودند|میگوید|میگویند)$/.test(w)
+  const flag=w=>[+keys.has(w),+roots.has(fold(w||'')),+stop.has(w),+prep(w),+verb(w),+/^(و|یا|که|را|این|آن)$/.test(w),+/^\d+$/.test(w),w?.length||0]
+  const score=sequenceScores(row,question),out=[],seen=new Set()
+  const add=(i,j,start,stopAt)=>{
+   if(start>=stopAt||start<0||stopAt>text.length||i>j)return
+   const answer=text.slice(start,stopAt)
+   if(seen.has(answer)||answer.length>500||!answer.trim())return
+   if(/[؟!\n]/.test(answer)&&answer!==original)return
+   seen.add(answer)
+   const left=seq.slice(0,i),inside=seq.slice(i,j+1),right=seq.slice(j+1)
+   const base=+(answer===original),newLength=answer.length
+   out.push({answer,sentence:text,index:result.index,features:[base,+!!result.answer,
+    i-a,j-b,start-tokens[i].start,tokens[j].end-stopAt,start-pos,stopAt-end,
+    a,b-a+1,j-i+1,i,seq.length-j-1,original.length,newLength,newLength/original.length,
+    Math.max(0,Math.min(end,stopAt)-Math.max(pos,start))/Math.max(end-pos,stopAt-start),
+    keys.size,hit(seq),hit(left),hit(inside),hit(right),rootHit(left),rootHit(inside),rootHit(right),
+    hit(left.slice(-4)),hit(right.slice(0,4)),+answer.includes('،'),+answer.includes(' و '),
+    +/[:،؛«(]\s*$/.test(text.slice(0,start)),+/^\s*[،؛.)»]/.test(text.slice(stopAt)),
+    +/^(?:از|در|به|با|برای|توسط) /.test(answer),+/ (?:است|بود|شد|هستند|دارد)$/.test(answer),
+    +/چند|چقدر|سال|زمان/.test(question),+/کجا|کشور|شهر/.test(question),
+    +/نام|اسم|چه کسی|کیست/.test(question),+/چرا|چطور|چگونه/.test(question),
+    +/چیست|چیه|تعریف/.test(question),
+    score[i][0],score[j][1],score.slice(i,j+1).reduce((s,v)=>s+v[2],0)/(j-i+1),
+    inferScore(forests[3],row.span(i,j)),...flag(seq[i-1]),...flag(seq[i]),...flag(seq[j]),...flag(seq[j+1]),
+    ...row.boundary(i),...row.boundary(j)]})
+  }
+  add(a,b,pos,end)
+  for(let i=Math.max(0,a-3);i<=Math.min(a+3,seq.length-1);i++)for(let j=Math.max(i,b-3);j<=Math.min(b+3,seq.length-1);j++){
+   const start=tokens[i].start,stopAt=tokens[j].end
+   add(i,j,start,stopAt)
+   // Attached Persian plural, indefinite and possessive markers. Never insert text.
+   const last=text.slice(tokens[j].start,stopAt),match=last.match(/(‌?(?:هایی|های|ها|مان|تان|شان|ام|ات|اش|ای|ی))$/)
+   if(match&&last.length-match[1].length>=3)add(i,j,start,stopAt-match[1].length)
+  }
+  return out
+ }
  function formPool(rows,question,model){
   if(!rows.length||rows.length>60||question.length>180||!model)return []
   const [lengthPrior,shapePrior]=formPrior(question,model)
@@ -5513,6 +5561,6 @@ const AzadReader=(()=>{
   })
   return hits.slice(0,3)
  }
- return {answerForm,questionFormFeatures,formPrior,formPool,translationPool,listwisePool,listwiseProb,gapPool,semanticTokens,semanticPool,neuralRows,neuralRead,verifyPool,sparseRank,sparseSources,sparseBoundaries,alignPool,jointPool,officePool,objectPool,sentencePool,windowPool,isolatePool,ordinalPool,tallyPool,namedPool,reasonPool,calendarPool,atlasPool,duoPool,subjectPool,mentionPool,junctionPool,quantityPool,reroutePool,compactPool,anchorPool,copulaPool,proposalPool,bridgePool,seriesPool,islandPool,groundedPool,orderPool,trimPool,periodPool,nearbyListPool,tailPool,infixPool,actorPool,regionPool,explainPool,variantPool,wholePool,resizePool,enclosedPool,aliasPool,relativePool,lexicalPool,slotPool,cardinalPool,votePool,meansPool,topicPool,supportFeatures,kinSpans,edgePool,leadFeatures,longPool,countPool,recoveryPool,shortPool,listPool,personSpans,locationPool,datePool,glossCandidates,neighborFeatures,phrasePool,roleFeatures,sequenceScores,retrievalFeatures,membership,shortlist,spanContext,coverage,passage,passageFeatures,quantities,handover,focus,ask,dialogue,locate,summarize,compare,pair,unpack,examples:train.length}
+ return {repairPool,answerForm,questionFormFeatures,formPrior,formPool,translationPool,listwisePool,listwiseProb,gapPool,semanticTokens,semanticPool,neuralRows,neuralRead,verifyPool,sparseRank,sparseSources,sparseBoundaries,alignPool,jointPool,officePool,objectPool,sentencePool,windowPool,isolatePool,ordinalPool,tallyPool,namedPool,reasonPool,calendarPool,atlasPool,duoPool,subjectPool,mentionPool,junctionPool,quantityPool,reroutePool,compactPool,anchorPool,copulaPool,proposalPool,bridgePool,seriesPool,islandPool,groundedPool,orderPool,trimPool,periodPool,nearbyListPool,tailPool,infixPool,actorPool,regionPool,explainPool,variantPool,wholePool,resizePool,enclosedPool,aliasPool,relativePool,lexicalPool,slotPool,cardinalPool,votePool,meansPool,topicPool,supportFeatures,kinSpans,edgePool,leadFeatures,longPool,countPool,recoveryPool,shortPool,listPool,personSpans,locationPool,datePool,glossCandidates,neighborFeatures,phrasePool,roleFeatures,sequenceScores,retrievalFeatures,membership,shortlist,spanContext,coverage,passage,passageFeatures,quantities,handover,focus,ask,dialogue,locate,summarize,compare,pair,unpack,examples:train.length}
 })();
 if(typeof module!=='undefined')module.exports=AzadReader;
