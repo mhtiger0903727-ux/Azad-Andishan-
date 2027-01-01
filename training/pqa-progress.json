@@ -1,5 +1,5 @@
 {
-  "version": 115,
+  "version": 116,
   "status": "development",
   "targetExact": 586,
   "history": [
@@ -5280,6 +5280,94 @@
       "decision": "Keep for one additional exact development answer (117 to 118), citations 394 to 395, no additional falseDirect. No change on final assessment. Limited evidence of generalization.",
       "testsPassed": 85,
       "cache": "azad-offline-v115"
+    },
+    {
+      "version": 116,
+      "baseCommit": "082a1ffa9b1c4a529e254d2292c54103d6e4886a",
+      "date": "2027-01-01",
+      "dataset": "sajjjadayobi/PersianQA@ba4806eb7894b1e78e214e16e7e717840c129450",
+      "experiment": "Rank number-only, number plus noun and paired counts using colloquial noun normalization and coordination features. Restrict fallback to explicit sibling pairs with owner, score >= 0.15 and margin >= 0.08.",
+      "trainingRows": 6897,
+      "devArticles": 121,
+      "sklearn": "1.8.0",
+      "replay": [
+        "node training/pqa-tally.cjs pqa_train.json spans.txt",
+        "python training/pqa-phrases.py spans.txt > model.json"
+      ],
+      "modelSHA256": "84fb55f09a4a302aa960d81cccbf53336bf5c539e8516e11f77ede9fc3bda79a",
+      "developmentBaseline": {
+        "n": 1208,
+        "positive": 846,
+        "cited": 395,
+        "exact": 118,
+        "abstain": 361,
+        "attempt": 710,
+        "uncertain": 566,
+        "unanswerableClues": 152,
+        "direct": 143,
+        "falseDirect": 0,
+        "directF1": 0.15335737369707703,
+        "suggestions": 49,
+        "suggestedExact": 2,
+        "suggestedOnMissing": 9,
+        "suggestionF1": 0.017881869427171414
+      },
+      "developmentCandidate": {
+        "n": 1208,
+        "positive": 846,
+        "cited": 396,
+        "exact": 119,
+        "abstain": 361,
+        "attempt": 711,
+        "uncertain": 566,
+        "unanswerableClues": 152,
+        "direct": 144,
+        "falseDirect": 0,
+        "directF1": 0.15453940679400374,
+        "suggestions": 49,
+        "suggestedExact": 2,
+        "suggestedOnMissing": 9,
+        "suggestionF1": 0.017881869427171414
+      },
+      "developmentRetained": {
+        "n": 1208,
+        "positive": 846,
+        "cited": 396,
+        "exact": 119,
+        "abstain": 361,
+        "attempt": 711,
+        "uncertain": 566,
+        "unanswerableClues": 152,
+        "direct": 144,
+        "falseDirect": 0,
+        "directF1": 0.15453940679400374,
+        "suggestions": 49,
+        "suggestedExact": 2,
+        "suggestedOnMissing": 9,
+        "suggestionF1": 0.017881869427171414
+      },
+      "candidateRule": " function tallyAnswer(rows,question,result){\n  if(result?.suggestion||rows.length>60||question.length>100)return result\n  const m=clean(question).trim().match(/^(.+?) \u0686\u0646\u062f ?(?:\u062a\u0627 )?(\u062f\u0627\u062f\u0627\u0634|\u0628\u0631\u0627\u062f\u0631|\u062e\u0648\u0627\u0647\u0631|\u0622\u0628\u062c\u06cc|\u0627\u0628\u062c\u06cc) (?:\u062f\u0627\u0631\u0647|\u062f\u0627\u0631\u062f|\u062f\u0627\u0634\u062a)[\u061f?]?$/)\n  if(!m)return result\n  const owner=passageWords(m[1]).map(t=>t.v).join(' ')\n  if(owner.length<3||!rows[0]?.seq.join(' ').includes(owner))return result\n  const pool=tallyPool(rows,question).filter(z=>z.features[5]&&(z.features[7]||z.features[8])&&z.features[3]<=1)\n  for(const z of pool)z.value=inferScore(tallyModel,z.features)\n  pool.sort((a,b)=>b.value-a.value)\n  const best=pool[0]\n  if(!best||best.features[3]!==1||best.value<.15||best.value-(pool[1]?.value||0)<.08)return result\n  const {answer,index,sentence}=best\n  const line=rows[index-1].seq.join(' ')\n  if(!(' '+rows[0].seq.join(' ')+' ').includes(' '+owner+' '))return result\n  if(!line.startsWith(owner+' ')&&!(index===2&&/^(\u0627\u0648|\u0648\u06cc) /.test(line)))return result\n  if(!/ (\u062e\u0648\u0627\u0647\u0631 \u0648 [^ ]+ \u0628\u0631\u0627\u062f\u0631|\u0628\u0631\u0627\u062f\u0631 \u0648 [^ ]+ \u062e\u0648\u0627\u0647\u0631) (\u062f\u0627\u0631\u062f|\u062f\u0627\u0634\u062a|\u0627\u0633\u062a)$/.test(line)||/\u0646\u062f\u0627\u0634\u062a|\u0646\u062f\u0627\u0631\u062f|\u0646\u06cc\u0633\u062a|\u0634\u0627\u06cc\u062f/.test(line))return result\n  return {answer,index,sentence,score:best.value}\n }\n",
+      "candidateInsertion": "Define tallyModel from model.json and insert rule before passage. Before Revise evidence only call tallyAnswer when !baseline && !short && !result?.answer.",
+      "retained": {
+        "n": 930,
+        "positive": 651,
+        "cited": 410,
+        "exact": 26,
+        "abstain": 276,
+        "attempt": 672,
+        "uncertain": 617,
+        "unanswerableClues": 152,
+        "direct": 45,
+        "falseDirect": 1,
+        "directF1": 0.05306732771300772,
+        "suggestions": 74,
+        "suggestedExact": 18,
+        "suggestedOnMissing": 9,
+        "suggestionF1": 0.04907353697676279
+      },
+      "decision": "Keep guarded fallback for one more exact development answer (118 to 119), citations 395 to 396 and no additional falseDirect. Final metrics unchanged. Generalization unconfirmed.",
+      "testsPassed": 86,
+      "cache": "azad-offline-v116"
     }
   ]
 }
