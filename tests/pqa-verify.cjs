@@ -1,0 +1,10 @@
+const assert=require('node:assert/strict')
+const {passageFeatures,verifyPool}=require('../ai/reader')
+const q='رنگ مدرسه چیست؟',rows=passageFeatures('درخت سبز است. رنگ مدرسه آبی است.',q)
+const zero=[0,1,Buffer.alloc(65536).toString('base64')]
+const p=verifyPool(rows,q,[zero,zero,zero])
+assert.ok(p.candidates.length>0&&p.questionFeatures.every(Number.isFinite))
+assert.ok(p.candidates.every(z=>z.sentence.includes(z.answer)&&z.features.every(Number.isFinite)))
+assert.equal(new Set(p.candidates.map(z=>z.features.length)).size,1)
+assert.ok(p.candidates.some(z=>z.answer==='آبی'))
+assert.deepEqual(verifyPool([],q,[zero,zero,zero]),{candidates:[],questionFeatures:[]})

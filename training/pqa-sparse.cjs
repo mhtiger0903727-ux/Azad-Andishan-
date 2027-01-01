@@ -5,9 +5,11 @@ const fs=require('node:fs')
 const {passageFeatures,sparseSources,sparseBoundaries}=require('../ai/reader')
 const input=JSON.parse(fs.readFileSync(process.argv[2]))
 if(input.data.length!==901)throw Error('Use pqa_train.json')
+const limit=Number(process.argv[4]||780)
+if(!Number.isInteger(limit)||limit<1||limit>780)throw Error('Invalid training cutoff')
 const fd=fs.openSync(process.argv[3],'w')
 for(const [id,article] of input.data.entries()){
- if(id>=780)break
+ if(id>=limit)break
  let serial=0
  for(const p of article.paragraphs)for(const q of p.qas){
   serial++

@@ -4007,6 +4007,55 @@ const AzadReader=(()=>{
   }
   return pool.sort((a,b)=>b.value-a.value)
  }
+ // Combine independent lexical boundary scores and existing span proposals.
+ // The verifier is trained on articles not used by the lexical boundary heads.
+ function verifyPool(rows,question,boundaryModel){
+  if(!rows.length||rows.length>100||question.length>180)return {candidates:[],questionFeatures:[]}
+  const sources=sparseSources(rows,question)
+  const ranked=sparseRank(rows,question,boundaryModel)
+  if(!ranked.length)return {candidates:[],questionFeatures:[]}
+  const q=passageWords(question).map(t=>t.v),keys=new Set(q.filter(w=>w.length>1&&!stop.has(w)))
+  const key=z=>z.index+'\t'+z.answer
+  const sparse=new Map()
+  ranked.forEach((v,i)=>{if(!sparse.has(key(v)))sparse.set(key(v),{...v,rank:i})})
+  const map=new Map(ranked.slice(0,40).map(z=>[key(z),z]))
+  const votes=new Map()
+  for(const z of sources){
+   for(const v of votePool(rows,question,z,15)){
+    const o={...v,index:z.index,sentence:z.sentence}
+    map.set(key(o),o)
+    votes.set(key(o),o.features.slice(0,10))
+   }
+  }
+  const cover=coverage(rows)
+  const top=ranked[0],sourceScore=sources[0]?.score||0
+  const qfeatures=[...cover,rows.length,q.length,keys.size,keys.size?[...keys].filter(w=>!rows.some(r=>r.set.has(w))).length/keys.size:1,
+   sourceScore,sources[1]?.score||0,sourceScore-(sources[1]?.score||0),
+   top.value,top.a,top.b,top.c,top.value-(ranked[1]?.value??top.value),map.size,
+   inferScore(coverageModel,cover)]
+  const out=[]
+  for(const z of map.values()){
+   const row=rows[z.index-1],s=sparse.get(key(z)),v=votes.get(key(z))
+   const start=row.text.indexOf(z.answer)
+   if(start<0||start!==row.text.lastIndexOf(z.answer))continue
+   const i=row.tokens.findIndex(t=>t.start===start)
+   const j=row.tokens.findIndex(t=>t.end===start+z.answer.length)
+   if(i<0||j<i)continue
+   const inside=row.seq.slice(i,j+1),left=row.seq.slice(0,i),right=row.seq.slice(j+1)
+   const hit=words=>words.filter(w=>keys.has(w)).length
+   const before=row.text.slice(0,start),after=row.text.slice(start+z.answer.length)
+   const src=sources.find(p=>p.index===z.index)
+   const feature=[...row.x,...row.signals,...row.boundary(i),...row.boundary(j),
+    src?.score||0,sourceScore-(src?.score||0),i,j-i+1,row.seq.length-j-1,z.answer.length,
+    +!!s,s?.rank??2000,s?.value??-50,s?.a??-20,s?.b??-20,s?.c??-20,top.value-(s?.value??-50),
+    +!!v,...(v||Array(10).fill(0)),inferScore(forests[3],row.span(i,j)),
+    hit(inside),hit(left),hit(right),hit(left.slice(-4)),hit(right.slice(0,4)),
+    +/[،؛:«(]\s*$/.test(before),+/^\s*[،؛.)»]/.test(after),
+    +q.join(' ').includes(clean(z.answer)),+/\p{N}/u.test(z.answer)]
+   out.push({answer:z.answer,index:z.index,sentence:row.text,features:feature})
+  }
+  return {candidates:out,questionFeatures:qfeatures}
+ }
  function alignPool(rows,question){
   if(!rows.length||rows.length>100||question.length>180)return []
   const base=reroutePool(rows,question)
@@ -5061,6 +5110,6 @@ const AzadReader=(()=>{
   })
   return hits.slice(0,3)
  }
- return {sparseRank,sparseSources,sparseBoundaries,alignPool,jointPool,officePool,objectPool,sentencePool,windowPool,isolatePool,ordinalPool,tallyPool,namedPool,reasonPool,calendarPool,atlasPool,duoPool,subjectPool,mentionPool,junctionPool,quantityPool,reroutePool,compactPool,anchorPool,copulaPool,proposalPool,bridgePool,seriesPool,islandPool,groundedPool,orderPool,trimPool,periodPool,nearbyListPool,tailPool,infixPool,actorPool,regionPool,explainPool,variantPool,wholePool,resizePool,enclosedPool,aliasPool,relativePool,lexicalPool,slotPool,cardinalPool,votePool,meansPool,topicPool,supportFeatures,kinSpans,edgePool,leadFeatures,longPool,countPool,recoveryPool,shortPool,listPool,personSpans,locationPool,datePool,glossCandidates,neighborFeatures,phrasePool,roleFeatures,sequenceScores,retrievalFeatures,membership,shortlist,spanContext,coverage,passage,passageFeatures,quantities,handover,focus,ask,dialogue,locate,summarize,compare,pair,unpack,examples:train.length}
+ return {verifyPool,sparseRank,sparseSources,sparseBoundaries,alignPool,jointPool,officePool,objectPool,sentencePool,windowPool,isolatePool,ordinalPool,tallyPool,namedPool,reasonPool,calendarPool,atlasPool,duoPool,subjectPool,mentionPool,junctionPool,quantityPool,reroutePool,compactPool,anchorPool,copulaPool,proposalPool,bridgePool,seriesPool,islandPool,groundedPool,orderPool,trimPool,periodPool,nearbyListPool,tailPool,infixPool,actorPool,regionPool,explainPool,variantPool,wholePool,resizePool,enclosedPool,aliasPool,relativePool,lexicalPool,slotPool,cardinalPool,votePool,meansPool,topicPool,supportFeatures,kinSpans,edgePool,leadFeatures,longPool,countPool,recoveryPool,shortPool,listPool,personSpans,locationPool,datePool,glossCandidates,neighborFeatures,phrasePool,roleFeatures,sequenceScores,retrievalFeatures,membership,shortlist,spanContext,coverage,passage,passageFeatures,quantities,handover,focus,ask,dialogue,locate,summarize,compare,pair,unpack,examples:train.length}
 })();
 if(typeof module!=='undefined')module.exports=AzadReader;
