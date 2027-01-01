@@ -1,5 +1,5 @@
 {
-  "version": 122,
+  "version": 123,
   "status": "development",
   "targetExact": 586,
   "history": [
@@ -5896,6 +5896,94 @@
       "decision": "Keep guarded extraction for two more exact development answers (121 to 123), citations 398 to 399 and no additional falseDirect. Both gains from one article, generalization unconfirmed. Final metrics unchanged.",
       "testsPassed": 92,
       "cache": "azad-offline-v122"
+    },
+    {
+      "version": 123,
+      "baseCommit": "cc50618f14e5c381f0f908530cdc9200a5616752",
+      "date": "2027-01-01",
+      "dataset": "sajjjadayobi/PersianQA@ba4806eb7894b1e78e214e16e7e717840c129450",
+      "experiment": "Joint answer-span ranker across top three rerouted sentences; candidates merged from existing extraction models with question alignment, token boundary, containment and agreement features. 453/1208 development questions have an exact candidate, but only 86 top-ranked candidates are exact before confidence gating.",
+      "trainingRows": 747151,
+      "devArticles": 121,
+      "sklearn": "1.8.0",
+      "replay": [
+        "node training/pqa-joint.cjs pqa_train.json spans.txt",
+        "python training/pqa-phrases.py spans.txt > model.json"
+      ],
+      "modelSHA256": "71a9b244863410b23e6e661301cd6b90a32333d352785bec63b748d7d32afac6",
+      "developmentBaseline": {
+        "n": 1208,
+        "positive": 846,
+        "cited": 399,
+        "exact": 123,
+        "abstain": 361,
+        "attempt": 714,
+        "uncertain": 565,
+        "unanswerableClues": 152,
+        "direct": 148,
+        "falseDirect": 0,
+        "directF1": 0.15926753918171058,
+        "suggestions": 49,
+        "suggestedExact": 2,
+        "suggestedOnMissing": 9,
+        "suggestionF1": 0.017881869427171414
+      },
+      "developmentCandidate": {
+        "n": 1208,
+        "positive": 846,
+        "cited": 399,
+        "exact": 123,
+        "abstain": 360,
+        "attempt": 714,
+        "uncertain": 561,
+        "unanswerableClues": 152,
+        "direct": 152,
+        "falseDirect": 1,
+        "directF1": 0.1593640316794189,
+        "suggestions": 49,
+        "suggestedExact": 2,
+        "suggestedOnMissing": 9,
+        "suggestionF1": 0.017881869427171414
+      },
+      "developmentRetained": {
+        "n": 1208,
+        "positive": 846,
+        "cited": 399,
+        "exact": 123,
+        "abstain": 361,
+        "attempt": 714,
+        "uncertain": 565,
+        "unanswerableClues": 152,
+        "direct": 148,
+        "falseDirect": 0,
+        "directF1": 0.15926753918171058,
+        "suggestions": 49,
+        "suggestedExact": 2,
+        "suggestedOnMissing": 9,
+        "suggestionF1": 0.017881869427171414
+      },
+      "candidateRule": " function jointAnswer(rows,question,result){\n  if(result?.suggestion||rows.length>60||question.length>180||/\u0646\u06cc\u0633\u062a|\u0646\u0645\u06cc|\u0646\u0628\u0648\u062f|\u0646\u0634\u062f|\u0628\u0647 \u062c\u0632|\u063a\u06cc\u0631 \u0627\u0632/.test(clean(question)))return result\n  const pool=jointPool(rows,question)\n  for(const z of pool)z.value=inferScore(jointModel,z.features)\n  pool.sort((a,b)=>b.value-a.value)\n  const best=pool[0]\n  if(!best||best.value<.4||best.value-(pool[1]?.value||0)<.15||result?.sentence&&best.index!==result.index)return result\n  return {answer:best.answer,sentence:best.sentence,index:best.index,score:best.value}\n }\n",
+      "candidateInsertion": "Define jointModel from model.json and insert rule before passage. Before Revise evidence only call jointAnswer when !baseline && !short && !result?.answer.",
+      "retained": {
+        "n": 930,
+        "positive": 651,
+        "cited": 410,
+        "exact": 26,
+        "abstain": 276,
+        "attempt": 672,
+        "uncertain": 617,
+        "unanswerableClues": 152,
+        "direct": 45,
+        "falseDirect": 1,
+        "directF1": 0.05306732771300772,
+        "suggestions": 74,
+        "suggestedExact": 18,
+        "suggestedOnMissing": 9,
+        "suggestionF1": 0.04907353697676279
+      },
+      "decision": "Rejected on development only: 123 exact unchanged, falseDirect increased from 0 to 1. Retained v122 inference; added reproducible pool, training script and regression test. Official test used exclusively to verify retained model.",
+      "testsPassed": 93,
+      "cache": "azad-offline-v123"
     }
   ]
 }
