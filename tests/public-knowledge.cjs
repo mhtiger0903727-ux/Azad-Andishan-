@@ -1,7 +1,7 @@
 const assert=require('node:assert/strict')
 const k=require('../ai/knowledge.js')
 const {session}=require('../ai/workshop.js')
-assert.equal(k.size,76)
+assert.equal(k.size,81)
 const cases=[
  ['منظومه شمسی چند سیاره دارد؟','planets-count'],
  ['نام سیاره های منظومه شمسی چیست؟','planets-order'],

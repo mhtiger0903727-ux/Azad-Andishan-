@@ -3,6 +3,10 @@
 const AzadKnowledge=(()=>{
  const checked='2027-01-01'
  const sources={
+  networkOS:{name:'OpenStax — Introduction to Business 2e, Linking Up: Computer Networks',url:'https://openstax.org/books/introduction-business-2e/pages/13-2-linking-up-computer-networks'},
+  networkCS:{name:'OpenStax — Introduction to Computer Science, Network Design',url:'https://openstax.org/books/introduction-computer-science/pages/a-appendix-a-network-design-application-of-algorithms'},
+  networkCisco:{name:'Cisco — What is computer networking?',url:'https://www.cisco.com/site/us/en/learn/topics/networking/what-is-computer-networking.html'},
+  networkIBM:{name:'IBM — What is computer networking?',url:'https://www.ibm.com/think/topics/networking'},
   seasonsNASA:{name:'NASA Earth Observatory — An Epic View of the Seasons',url:'https://science.nasa.gov/earth/earth-observatory/an-epic-view-of-the-seasons/'},
   seasonsSpacePlace:{name:'NASA Space Place — What Causes the Seasons?',url:'https://spaceplace.nasa.gov/seasons/en/'},
   seasonsNOAA:{name:'NOAA NCEI — Meteorological Versus Astronomical Seasons',url:'https://www.ncei.noaa.gov/news/meteorological-versus-astronomical-seasons'},
@@ -155,6 +159,11 @@ const AzadKnowledge=(()=>{
   {id:'si-length',topic:'اندازه‌گیری',title:'یکای پایهٔ طول',answer:'متر (m) یکای پایهٔ طول در سامانهٔ SI است.',source:'siBIPM',sources:['siBIPM','siNIST'],checked:'2027-01-02',groups:[['طول'],['یکا','یکای','یکایی','واحد','واحدش','اندازه گیری']]},
   {id:'si-mass',topic:'اندازه‌گیری',title:'یکای پایهٔ جرم',answer:'کیلوگرم (kg) یکای پایهٔ جرم در سامانهٔ SI است.',source:'siBIPM',sources:['siBIPM','siNIST'],checked:'2027-01-02',groups:[['جرم'],['یکا','یکای','یکایی','واحد','واحدش','اندازه گیری']]},
   {id:'si-time',topic:'اندازه‌گیری',title:'یکای پایهٔ زمان',answer:'ثانیه (s) یکای پایهٔ زمان در سامانهٔ SI است.',source:'siBIPM',sources:['siBIPM','siNIST'],checked:'2027-01-02',groups:[['زمان'],['یکا','یکای','یکایی','واحد','واحدش','اندازه گیری']]},
+  {id:'tech-network',topic:'فناوری',title:'شبکهٔ رایانه‌ای',answer:'شبکهٔ رایانه‌ای مجموعه‌ای از دستگاه‌های متصل است که می‌توانند اطلاعات و منابع، مانند فایل یا چاپگر، را با یکدیگر به اشتراک بگذارند.',source:'networkOS',sources:['networkOS','networkCisco'],checked:'2027-01-02',groups:[['شبکه رایانه ای','شبکه کامپیوتری','شبکه رایانه','شبکه کامپیوتر','شبکه های رایانه ای','شبکه های کامپیوتری'],['چیست','چیستند','چیه','تعریف','یعنی','چه کاربردی','چه فایده ای']]},
+  {id:'tech-lan-wan',topic:'فناوری',title:'شبکهٔ محلی و گسترده',answer:'شبکهٔ محلی (LAN) دستگاه‌های یک محدودهٔ کوچک، مانند خانه یا مدرسه، را متصل می‌کند؛ شبکهٔ گسترده (WAN) ارتباط را میان مکان‌های جغرافیایی دورتر برقرار می‌کند.',source:'networkCisco',sources:['networkCisco','networkOS','networkIBM'],checked:'2027-01-02',groups:[['lan','شبکه محلی','شبکه موضعی'],['wan','شبکه گسترده','شبکه پهناور'],['فرق','تفاوت','تفاوتی','مقایسه','چیستند','چه هستند']]},
+  {id:'tech-router-switch',topic:'فناوری',title:'مسیریاب و سوئیچ',answer:'سوئیچ معمولاً ارتباط دستگاه‌های داخل یک شبکه را برقرار می‌کند؛ مسیریاب (روتر) بسته‌های داده را میان شبکه‌های مختلف هدایت می‌کند.',source:'networkCisco',sources:['networkCisco','networkIBM'],checked:'2027-01-02',groups:[['روتر','مسیریاب','router'],['سوئیچ','سوییچ','سویچ','switch'],['فرق','تفاوت','تفاوتی','مقایسه','چیستند','چه هستند']]},
+  {id:'tech-protocol',topic:'فناوری',title:'پروتکل ارتباطی',answer:'پروتکل ارتباطی قواعد توافق‌شده برای تبادل اطلاعات میان دستگاه‌هاست؛ برای نمونه TCP و IP از پروتکل‌های اصلی ارتباطات اینترنتی هستند.',source:'networkIBM',sources:['networkIBM','networkCS'],checked:'2027-01-02',groups:[['پروتکل','پروتکل های','پروتکلهای'],['شبکه','ارتباطی','اینترنت'],['چیست','چیستند','چیه','تعریف','یعنی','چه کاربردی']]},
+  {id:'tech-client-server',topic:'فناوری',title:'کارخواه و خدمت‌دهنده',answer:'در الگوی کارخواه-خدمت‌دهنده، کارخواه درخواست یک خدمت یا داده را می‌فرستد و خدمت‌دهنده (سرور) آن را پردازش و پاسخ مناسب را فراهم می‌کند؛ مانند مرورگر و سرور وب.',source:'networkOS',sources:['networkOS','networkIBM'],checked:'2027-01-02',groups:[['کارخواه','کلاینت','client'],['خدمت دهنده','سرور','server'],['فرق','تفاوت','تفاوتی','مقایسه','چیست','چیستند','چگونه','چه هستند','چه نقشی']]},
   {id:'light-vacuum',topic:'فیزیک',title:'سرعت نور در خلأ',answer:'سرعت نور در خلأ دقیقاً ۲۹۹٬۷۹۲٬۴۵۸ متر بر ثانیه است.',source:'nist',groups:[['نور'],['سرعت','تندی'],['خلا','خلاء','خلأ']]},
   {id:'precipitation',topic:'زمین‌شناسی',title:'بارش در چرخهٔ آب',answer:'بارش انتقال آب از ابرها به سطح زمین، برای نمونه به شکل باران، برف یا تگرگ است.',source:'usgs',sources:['usgs','waterNOAA','waterNASA'],checked:'2027-01-02',groups:[['بارش'],['چیست','چیه','یعنی','تعریف','چه چیزی']]}
  ]
@@ -212,8 +221,10 @@ const AzadKnowledge=(()=>{
   const geoNarrowed=geoSpecific.length===1?narrowed.filter(e=>e.id!=='geo-map-scale'):narrowed
   const specific=geoNarrowed.filter(e=>e.id==='earth-season-distance'||e.id==='earth-hemisphere-seasons')
   const filtered=specific.length===1?geoNarrowed.filter(e=>e.id!=='earth-seasons'):geoNarrowed
-  if(filtered.length!==1)return null
-  const {id,topic,title,answer,source,sources:refs,checked:entryDate}=filtered[0]
+  const networkSpecific=filtered.filter(e=>['tech-lan-wan','tech-router-switch','tech-protocol','tech-client-server'].includes(e.id))
+  const resolved=networkSpecific.length===1?filtered.filter(e=>e.id!=='tech-network'):filtered
+  if(resolved.length!==1)return null
+  const {id,topic,title,answer,source,sources:refs,checked:entryDate}=resolved[0]
   const verified=(refs||[source]).map(key=>({...sources[key],checked:entryDate||checked}))
   return {id,topic,title,answer,source:verified[0],sources:verified,confidence:refs?'cross-checked':'single-source'}
  }

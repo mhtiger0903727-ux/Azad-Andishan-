@@ -6,7 +6,7 @@ const hosts=new Set([
  'www.khanacademy.org','science.nasa.gov','spaceplace.nasa.gov','www.nasa.gov','www.ncei.noaa.gov','www.nist.gov','itl.nist.gov','www.bipm.org',
  'www.usgs.gov','www.noaa.gov','oceanservice.noaa.gov','www.loc.gov',
  'www.britannica.com','medlineplus.gov','www.genome.gov',
- 'www.archives.gov','blogs.loc.gov','guides.library.harvard.edu','guides.library.cornell.edu','education.nationalgeographic.org','open.lib.umn.edu','courses.grainger.illinois.edu','kb.wisc.edu','chem.libretexts.org','goldbook.iupac.org','www.eia.gov','www.energy.gov'
+ 'www.archives.gov','blogs.loc.gov','guides.library.harvard.edu','guides.library.cornell.edu','education.nationalgeographic.org','open.lib.umn.edu','courses.grainger.illinois.edu','kb.wisc.edu','chem.libretexts.org','goldbook.iupac.org','www.eia.gov','www.energy.gov','www.cisco.com','www.ibm.com'
 ])
 function plain(s){
  return s.replace(/<!--[\s\S]*?-->/g,' ')

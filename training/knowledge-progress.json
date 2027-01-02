@@ -5943,6 +5943,616 @@
         }
       ],
       "runtime": "The local curriculum generated two map-scale research queries before browsing. Four public pages from the US Geological Survey, National Geographic Education and University of Minnesota Libraries were actually read using authorized web tools. All four bounded local GET attempts failed; no local live search provider is installed. The Minnesota open textbook is CC BY-NC 4.0; only independently checked underlying facts and newly derived numerical examples were recorded in original Persian, not source prose or images. Reviewed records carry independent publisher provenance. Foundational audit 10/10; tier 2 advanced from 2/10 to 3/10. The next local choice is computer networks."
+    },
+    {
+      "version": 143,
+      "date": "2027-01-02",
+      "change": "Computer networking, LAN/WAN, router/switch, protocols and client/server: independent public factual research",
+      "plan": {
+        "topic": "فناوری",
+        "question": "شبکهٔ رایانه‌ای چیست؟",
+        "coverage": 5,
+        "expected": "tech-network",
+        "tier": 2,
+        "status": "needs-source-verification",
+        "retrievalAudit": {
+          "checked": 10,
+          "passed": 10,
+          "failures": [],
+          "targetProbe": {
+            "topic": "فناوری",
+            "question": "شبکهٔ رایانه‌ای چیست؟",
+            "expected": "tech-network",
+            "passed": false
+          }
+        },
+        "tierAudit": {
+          "checked": 10,
+          "passed": 3,
+          "failures": [
+            "زیست‌شناسی",
+            "فناوری",
+            "شیمی",
+            "فیزیک",
+            "زمین‌شناسی",
+            "فضا",
+            "اندازه‌گیری"
+          ]
+        },
+        "queries": [
+          "computer network definition",
+          "computer network devices communication"
+        ],
+        "limits": {
+          "searches": 2,
+          "results": 4,
+          "reads": 4,
+          "maxBytes": 24000,
+          "intervalMs": 1000
+        },
+        "allowedDomains": [
+          "openstax.org",
+          "mathsisfun.com",
+          "khanacademy.org",
+          "nasa.gov",
+          "nist.gov",
+          "bipm.org",
+          "usgs.gov",
+          "noaa.gov",
+          "loc.gov",
+          "britannica.com",
+          "medlineplus.gov",
+          "genome.gov",
+          "archives.gov",
+          "guides.library.harvard.edu",
+          "guides.library.cornell.edu",
+          "education.nationalgeographic.org",
+          "open.lib.umn.edu",
+          "courses.grainger.illinois.edu",
+          "kb.wisc.edu",
+          "chem.libretexts.org",
+          "goldbook.iupac.org",
+          "eia.gov",
+          "energy.gov",
+          "www.cisco.com",
+          "www.ibm.com"
+        ]
+      },
+      "facts": [
+        "tech-network",
+        "tech-lan-wan",
+        "tech-router-switch",
+        "tech-protocol",
+        "tech-client-server"
+      ],
+      "added": 5,
+      "total": 81,
+      "records": [
+        {
+          "id": "tech-network",
+          "topic": "فناوری",
+          "title": "شبکهٔ رایانه‌ای",
+          "answer": "شبکهٔ رایانه‌ای مجموعه‌ای از دستگاه‌های متصل است که می‌توانند اطلاعات و منابع، مانند فایل یا چاپگر، را با یکدیگر به اشتراک بگذارند.",
+          "source": {
+            "name": "OpenStax — Introduction to Business 2e, Linking Up: Computer Networks",
+            "url": "https://openstax.org/books/introduction-business-2e/pages/13-2-linking-up-computer-networks",
+            "checked": "2027-01-02"
+          },
+          "sources": [
+            {
+              "name": "OpenStax — Introduction to Business 2e, Linking Up: Computer Networks",
+              "url": "https://openstax.org/books/introduction-business-2e/pages/13-2-linking-up-computer-networks",
+              "checked": "2027-01-02"
+            },
+            {
+              "name": "Cisco — What is computer networking?",
+              "url": "https://www.cisco.com/site/us/en/learn/topics/networking/what-is-computer-networking.html",
+              "checked": "2027-01-02"
+            }
+          ],
+          "confidence": "cross-checked",
+          "date": "2027-01-02",
+          "verification": "cross-checked",
+          "status": "verified-proposal",
+          "reason": [],
+          "reviewedSources": [
+            {
+              "url": "https://openstax.org/books/introduction-business-2e/pages/13-2-linking-up-computer-networks",
+              "date": "2027-01-02",
+              "mode": "authorized-web",
+              "origin": "openstax.org"
+            },
+            {
+              "url": "https://www.cisco.com/site/us/en/learn/topics/networking/what-is-computer-networking.html",
+              "date": "2027-01-02",
+              "mode": "authorized-web",
+              "origin": "www.cisco.com"
+            }
+          ]
+        },
+        {
+          "id": "tech-lan-wan",
+          "topic": "فناوری",
+          "title": "شبکهٔ محلی و گسترده",
+          "answer": "شبکهٔ محلی (LAN) دستگاه‌های یک محدودهٔ کوچک، مانند خانه یا مدرسه، را متصل می‌کند؛ شبکهٔ گسترده (WAN) ارتباط را میان مکان‌های جغرافیایی دورتر برقرار می‌کند.",
+          "source": {
+            "name": "Cisco — What is computer networking?",
+            "url": "https://www.cisco.com/site/us/en/learn/topics/networking/what-is-computer-networking.html",
+            "checked": "2027-01-02"
+          },
+          "sources": [
+            {
+              "name": "Cisco — What is computer networking?",
+              "url": "https://www.cisco.com/site/us/en/learn/topics/networking/what-is-computer-networking.html",
+              "checked": "2027-01-02"
+            },
+            {
+              "name": "OpenStax — Introduction to Business 2e, Linking Up: Computer Networks",
+              "url": "https://openstax.org/books/introduction-business-2e/pages/13-2-linking-up-computer-networks",
+              "checked": "2027-01-02"
+            },
+            {
+              "name": "IBM — What is computer networking?",
+              "url": "https://www.ibm.com/think/topics/networking",
+              "checked": "2027-01-02"
+            }
+          ],
+          "confidence": "cross-checked",
+          "date": "2027-01-02",
+          "verification": "cross-checked",
+          "status": "verified-proposal",
+          "reason": [],
+          "reviewedSources": [
+            {
+              "url": "https://www.cisco.com/site/us/en/learn/topics/networking/what-is-computer-networking.html",
+              "date": "2027-01-02",
+              "mode": "authorized-web",
+              "origin": "www.cisco.com"
+            },
+            {
+              "url": "https://openstax.org/books/introduction-business-2e/pages/13-2-linking-up-computer-networks",
+              "date": "2027-01-02",
+              "mode": "authorized-web",
+              "origin": "openstax.org"
+            },
+            {
+              "url": "https://www.ibm.com/think/topics/networking",
+              "date": "2027-01-02",
+              "mode": "authorized-web",
+              "origin": "www.ibm.com"
+            }
+          ]
+        },
+        {
+          "id": "tech-router-switch",
+          "topic": "فناوری",
+          "title": "مسیریاب و سوئیچ",
+          "answer": "سوئیچ معمولاً ارتباط دستگاه‌های داخل یک شبکه را برقرار می‌کند؛ مسیریاب (روتر) بسته‌های داده را میان شبکه‌های مختلف هدایت می‌کند.",
+          "source": {
+            "name": "Cisco — What is computer networking?",
+            "url": "https://www.cisco.com/site/us/en/learn/topics/networking/what-is-computer-networking.html",
+            "checked": "2027-01-02"
+          },
+          "sources": [
+            {
+              "name": "Cisco — What is computer networking?",
+              "url": "https://www.cisco.com/site/us/en/learn/topics/networking/what-is-computer-networking.html",
+              "checked": "2027-01-02"
+            },
+            {
+              "name": "IBM — What is computer networking?",
+              "url": "https://www.ibm.com/think/topics/networking",
+              "checked": "2027-01-02"
+            }
+          ],
+          "confidence": "cross-checked",
+          "date": "2027-01-02",
+          "verification": "cross-checked",
+          "status": "verified-proposal",
+          "reason": [],
+          "reviewedSources": [
+            {
+              "url": "https://www.cisco.com/site/us/en/learn/topics/networking/what-is-computer-networking.html",
+              "date": "2027-01-02",
+              "mode": "authorized-web",
+              "origin": "www.cisco.com"
+            },
+            {
+              "url": "https://www.ibm.com/think/topics/networking",
+              "date": "2027-01-02",
+              "mode": "authorized-web",
+              "origin": "www.ibm.com"
+            }
+          ]
+        },
+        {
+          "id": "tech-protocol",
+          "topic": "فناوری",
+          "title": "پروتکل ارتباطی",
+          "answer": "پروتکل ارتباطی قواعد توافق‌شده برای تبادل اطلاعات میان دستگاه‌هاست؛ برای نمونه TCP و IP از پروتکل‌های اصلی ارتباطات اینترنتی هستند.",
+          "source": {
+            "name": "IBM — What is computer networking?",
+            "url": "https://www.ibm.com/think/topics/networking",
+            "checked": "2027-01-02"
+          },
+          "sources": [
+            {
+              "name": "IBM — What is computer networking?",
+              "url": "https://www.ibm.com/think/topics/networking",
+              "checked": "2027-01-02"
+            },
+            {
+              "name": "OpenStax — Introduction to Computer Science, Network Design",
+              "url": "https://openstax.org/books/introduction-computer-science/pages/a-appendix-a-network-design-application-of-algorithms",
+              "checked": "2027-01-02"
+            }
+          ],
+          "confidence": "cross-checked",
+          "date": "2027-01-02",
+          "verification": "cross-checked",
+          "status": "verified-proposal",
+          "reason": [],
+          "reviewedSources": [
+            {
+              "url": "https://www.ibm.com/think/topics/networking",
+              "date": "2027-01-02",
+              "mode": "authorized-web",
+              "origin": "www.ibm.com"
+            },
+            {
+              "url": "https://openstax.org/books/introduction-computer-science/pages/a-appendix-a-network-design-application-of-algorithms",
+              "date": "2027-01-02",
+              "mode": "authorized-web",
+              "origin": "openstax.org"
+            }
+          ]
+        },
+        {
+          "id": "tech-client-server",
+          "topic": "فناوری",
+          "title": "کارخواه و خدمت‌دهنده",
+          "answer": "در الگوی کارخواه-خدمت‌دهنده، کارخواه درخواست یک خدمت یا داده را می‌فرستد و خدمت‌دهنده (سرور) آن را پردازش و پاسخ مناسب را فراهم می‌کند؛ مانند مرورگر و سرور وب.",
+          "source": {
+            "name": "OpenStax — Introduction to Business 2e, Linking Up: Computer Networks",
+            "url": "https://openstax.org/books/introduction-business-2e/pages/13-2-linking-up-computer-networks",
+            "checked": "2027-01-02"
+          },
+          "sources": [
+            {
+              "name": "OpenStax — Introduction to Business 2e, Linking Up: Computer Networks",
+              "url": "https://openstax.org/books/introduction-business-2e/pages/13-2-linking-up-computer-networks",
+              "checked": "2027-01-02"
+            },
+            {
+              "name": "IBM — What is computer networking?",
+              "url": "https://www.ibm.com/think/topics/networking",
+              "checked": "2027-01-02"
+            }
+          ],
+          "confidence": "cross-checked",
+          "date": "2027-01-02",
+          "verification": "cross-checked",
+          "status": "verified-proposal",
+          "reason": [],
+          "reviewedSources": [
+            {
+              "url": "https://openstax.org/books/introduction-business-2e/pages/13-2-linking-up-computer-networks",
+              "date": "2027-01-02",
+              "mode": "authorized-web",
+              "origin": "openstax.org"
+            },
+            {
+              "url": "https://www.ibm.com/think/topics/networking",
+              "date": "2027-01-02",
+              "mode": "authorized-web",
+              "origin": "www.ibm.com"
+            }
+          ]
+        }
+      ],
+      "sources": [
+        "https://openstax.org/books/introduction-business-2e/pages/13-2-linking-up-computer-networks",
+        "https://www.ibm.com/think/topics/networking",
+        "https://www.cisco.com/site/us/en/learn/topics/networking/what-is-computer-networking.html",
+        "https://openstax.org/books/introduction-computer-science/pages/a-appendix-a-network-design-application-of-algorithms"
+      ],
+      "tests": [
+        "tests/knowledge-network.cjs",
+        "tests/public-knowledge.cjs",
+        "tests/research-next-tier.cjs"
+      ],
+      "retrievalChecks": [
+        {
+          "question": "شبکهٔ رایانه‌ای چیست؟",
+          "id": "tech-network",
+          "passed": true
+        },
+        {
+          "question": "فرق LAN و WAN چیه؟",
+          "id": "tech-lan-wan",
+          "passed": true
+        },
+        {
+          "question": "تفاوت سوئیچ با مسیریاب چیست؟",
+          "id": "tech-router-switch",
+          "passed": true
+        },
+        {
+          "question": "پروتکل ارتباطی یعنی چه؟",
+          "id": "tech-protocol",
+          "passed": true
+        },
+        {
+          "question": "کلاینت و سرور چه نقشی دارند؟",
+          "id": "tech-client-server",
+          "passed": true
+        }
+      ],
+      "auditBefore": {
+        "checked": 10,
+        "passed": 10,
+        "failures": [],
+        "results": [
+          {
+            "topic": "ریاضی",
+            "question": "نسبت چیست؟",
+            "expected": "ratio-meaning",
+            "passed": true
+          },
+          {
+            "topic": "زیست‌شناسی",
+            "question": "سلول چیست؟",
+            "expected": "cell-basics",
+            "passed": true
+          },
+          {
+            "topic": "تاریخ",
+            "question": "منبع دست اول چیست؟",
+            "expected": "history-primary",
+            "passed": true
+          },
+          {
+            "topic": "جغرافیا",
+            "question": "عرض و طول جغرافیایی چگونه تعریف می‌شوند؟",
+            "expected": "geo-coordinates",
+            "passed": true
+          },
+          {
+            "topic": "فناوری",
+            "question": "تفاوت حافظه و پردازنده در رایانه چیست؟",
+            "expected": "tech-cpu-memory",
+            "passed": true
+          },
+          {
+            "topic": "شیمی",
+            "question": "اتم و مولکول چه تفاوتی دارند؟",
+            "expected": "chem-atom-molecule",
+            "passed": true
+          },
+          {
+            "topic": "فیزیک",
+            "question": "انرژی و توان چه تفاوتی دارند؟",
+            "expected": "physics-energy-power",
+            "passed": true
+          },
+          {
+            "topic": "زمین‌شناسی",
+            "question": "چرخهٔ آب چه مرحله‌هایی دارد؟",
+            "expected": "water-cycle",
+            "passed": true
+          },
+          {
+            "topic": "فضا",
+            "question": "چرا زمین فصل‌های مختلف دارد؟",
+            "expected": "earth-seasons",
+            "passed": true
+          },
+          {
+            "topic": "اندازه‌گیری",
+            "question": "یکاهای پایهٔ SI چه هستند؟",
+            "expected": "si-base-units",
+            "passed": true
+          }
+        ]
+      },
+      "auditAfter": {
+        "checked": 10,
+        "passed": 10,
+        "failures": [],
+        "results": [
+          {
+            "topic": "ریاضی",
+            "question": "نسبت چیست؟",
+            "expected": "ratio-meaning",
+            "passed": true
+          },
+          {
+            "topic": "زیست‌شناسی",
+            "question": "سلول چیست؟",
+            "expected": "cell-basics",
+            "passed": true
+          },
+          {
+            "topic": "تاریخ",
+            "question": "منبع دست اول چیست؟",
+            "expected": "history-primary",
+            "passed": true
+          },
+          {
+            "topic": "جغرافیا",
+            "question": "عرض و طول جغرافیایی چگونه تعریف می‌شوند؟",
+            "expected": "geo-coordinates",
+            "passed": true
+          },
+          {
+            "topic": "فناوری",
+            "question": "تفاوت حافظه و پردازنده در رایانه چیست؟",
+            "expected": "tech-cpu-memory",
+            "passed": true
+          },
+          {
+            "topic": "شیمی",
+            "question": "اتم و مولکول چه تفاوتی دارند؟",
+            "expected": "chem-atom-molecule",
+            "passed": true
+          },
+          {
+            "topic": "فیزیک",
+            "question": "انرژی و توان چه تفاوتی دارند؟",
+            "expected": "physics-energy-power",
+            "passed": true
+          },
+          {
+            "topic": "زمین‌شناسی",
+            "question": "چرخهٔ آب چه مرحله‌هایی دارد؟",
+            "expected": "water-cycle",
+            "passed": true
+          },
+          {
+            "topic": "فضا",
+            "question": "چرا زمین فصل‌های مختلف دارد؟",
+            "expected": "earth-seasons",
+            "passed": true
+          },
+          {
+            "topic": "اندازه‌گیری",
+            "question": "یکاهای پایهٔ SI چه هستند؟",
+            "expected": "si-base-units",
+            "passed": true
+          }
+        ]
+      },
+      "nextStudy": {
+        "topic": "شیمی",
+        "question": "پیوند شیمیایی چیست؟",
+        "coverage": 5,
+        "expected": "chem-bond",
+        "tier": 2,
+        "status": "needs-source-verification",
+        "retrievalAudit": {
+          "checked": 10,
+          "passed": 10,
+          "failures": [],
+          "targetProbe": {
+            "topic": "شیمی",
+            "question": "پیوند شیمیایی چیست؟",
+            "expected": "chem-bond",
+            "passed": false
+          }
+        },
+        "tierAudit": {
+          "checked": 10,
+          "passed": 4,
+          "failures": [
+            "زیست‌شناسی",
+            "شیمی",
+            "فیزیک",
+            "زمین‌شناسی",
+            "فضا",
+            "اندازه‌گیری"
+          ]
+        },
+        "queries": [
+          "chemical bond definition",
+          "chemical bonding ionic covalent"
+        ],
+        "limits": {
+          "searches": 2,
+          "results": 4,
+          "reads": 4,
+          "maxBytes": 24000,
+          "intervalMs": 1000
+        },
+        "allowedDomains": [
+          "openstax.org",
+          "mathsisfun.com",
+          "khanacademy.org",
+          "nasa.gov",
+          "nist.gov",
+          "bipm.org",
+          "usgs.gov",
+          "noaa.gov",
+          "loc.gov",
+          "britannica.com",
+          "medlineplus.gov",
+          "genome.gov",
+          "archives.gov",
+          "guides.library.harvard.edu",
+          "guides.library.cornell.edu",
+          "education.nationalgeographic.org",
+          "open.lib.umn.edu",
+          "courses.grainger.illinois.edu",
+          "kb.wisc.edu",
+          "chem.libretexts.org",
+          "goldbook.iupac.org",
+          "eia.gov",
+          "energy.gov",
+          "www.cisco.com",
+          "www.ibm.com"
+        ]
+      },
+      "sourceAttempts": [
+        {
+          "topic": "فناوری",
+          "receipt": {
+            "topic": "فناوری",
+            "queries": [
+              {
+                "query": "computer network definition",
+                "urls": [
+                  "https://openstax.org/books/introduction-business-2e/pages/13-2-linking-up-computer-networks",
+                  "https://www.ibm.com/think/topics/networking"
+                ],
+                "rejected": 0
+              },
+              {
+                "query": "computer network devices communication",
+                "urls": [
+                  "https://www.cisco.com/site/us/en/learn/topics/networking/what-is-computer-networking.html",
+                  "https://openstax.org/books/introduction-computer-science/pages/a-appendix-a-network-design-application-of-algorithms"
+                ],
+                "rejected": 0
+              }
+            ]
+          },
+          "pages": [],
+          "attempts": [
+            {
+              "operation": "search",
+              "query": "computer network definition",
+              "status": "completed",
+              "accepted": 2
+            },
+            {
+              "operation": "search",
+              "query": "computer network devices communication",
+              "status": "completed",
+              "accepted": 2
+            },
+            {
+              "operation": "read",
+              "url": "https://openstax.org/books/introduction-business-2e/pages/13-2-linking-up-computer-networks",
+              "status": "failed"
+            },
+            {
+              "operation": "read",
+              "url": "https://www.cisco.com/site/us/en/learn/topics/networking/what-is-computer-networking.html",
+              "status": "failed"
+            },
+            {
+              "operation": "read",
+              "url": "https://www.ibm.com/think/topics/networking",
+              "status": "failed"
+            },
+            {
+              "operation": "read",
+              "url": "https://openstax.org/books/introduction-computer-science/pages/a-appendix-a-network-design-application-of-algorithms",
+              "status": "failed"
+            }
+          ]
+        }
+      ],
+      "runtime": "The local curriculum selected computer networking and generated its two search queries before browsing. Four public pages from OpenStax, Cisco and IBM were read via authorized web tools. All four bounded local GET attempts failed; no local live search provider is installed. Cisco and IBM exact public hosts were added to the scoped reader; no unrestricted access, login, permission or network changes. Only independently checked common factual concepts were paraphrased in Persian, with publisher provenance and retrieval checks. Foundational audit 10/10; tier 2 advanced from 3/10 to 4/10. Next local topic: chemical bonding."
     }
   ],
   "reviewQueue": []
