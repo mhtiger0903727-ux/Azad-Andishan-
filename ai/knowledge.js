@@ -3,6 +3,9 @@
 const AzadKnowledge=(()=>{
  const checked='2027-01-01'
  const sources={
+  waterNOAA:{name:'NOAA — The water cycle',url:'https://www.noaa.gov/education/resource-collections/freshwater/water-cycle'},
+  waterNASA:{name:'NASA Science — What Is the Water Cycle?',url:'https://science.nasa.gov/kids/earth/what-is-the-water-cycle/'},
+  waterInfiltrationUSGS:{name:'USGS — Infiltration and the Water Cycle',url:'https://www.usgs.gov/water-science-school/science/infiltration-and-water-cycle'},
   physicsPowerOS:{name:'OpenStax – College Physics, Power',url:'https://openstax.org/books/college-physics/pages/7-7-power'},
   physicsEnergyOS:{name:'OpenStax – Chemistry, Energy Basics',url:'https://openstax.org/books/chemistry/pages/5-1-energy-basics'},
   physicsNREL:{name:'NREL – Energy Basics, slides 3–4',url:'https://www.energy.gov/sites/default/files/2019/04/f62/Jimenez-NREL-Energy%20Basics-20190424.pdf'},
@@ -49,6 +52,12 @@ const AzadKnowledge=(()=>{
   usgs:{name:'USGS — بارش و چرخهٔ آب',url:'https://www.usgs.gov/water-science-school/science/precipitation-and-water-cycle'}
  }
  const entries=[
+  {id:'water-cycle',topic:'زمین‌شناسی',title:'چرخهٔ آب',answer:'آب پیوسته میان سطح زمین، جو و زیرزمین جابه‌جا می‌شود. از آب‌های سطحی تبخیر می‌شود، بخار با چگالش به قطره‌های ابر تبدیل می‌شود، بارش آب را به زمین بازمی‌گرداند و آب از راه رواناب یا نفوذ حرکت می‌کند. تعرق گیاهان نیز آب را به جو می‌رساند.',source:'waterNOAA',sources:['waterNOAA','waterNASA'],checked:'2027-01-02',groups:[['چرخه آب','چرخهٔ آب','چرخه هیدرولوژیک','چرخه آبی'],['مرحله','مرحله هایی','مرحله های','مراحل','مرحله‌هایی','چیست','چیه','تعریف','چگونه','چطور','یعنی']]},
+  {id:'water-evaporation',topic:'زمین‌شناسی',title:'تبخیر آب',answer:'تبخیر تغییر حالت آب مایع به بخار است. انرژی لازم می‌تواند از تابش خورشید یا محیط تأمین شود و آب از سطح دریاها، رودها و خاک به جو منتقل شود.',source:'waterNOAA',sources:['waterNOAA','waterNASA'],checked:'2027-01-02',groups:[['تبخیر'],['چیست','چیه','یعنی','تعریف','چگونه','چطور']]},
+  {id:'water-condensation',topic:'زمین‌شناسی',title:'چگالش بخار آب',answer:'چگالش تبدیل بخار آب به آب مایع است. با سرد شدن هوای مرطوب، قطره‌های ریز آب می‌توانند تشکیل شوند؛ ابر و شبنم از نمودهای آن هستند.',source:'waterNOAA',sources:['waterNOAA','waterNASA'],checked:'2027-01-02',groups:[['چگالش','میعان','تراکم بخار آب'],['چیست','چیه','یعنی','تعریف','چگونه','چطور']]},
+  {id:'water-transpiration',topic:'زمین‌شناسی',title:'تعرق گیاهان',answer:'تعرق فرایندی است که طی آن آب جذب‌شده از خاک، بیشتر از راه برگ گیاه به صورت بخار وارد هوا می‌شود. این فرایند یکی از مسیرهای بازگشت آب به جو است.',source:'waterNOAA',sources:['waterNOAA','waterNASA'],checked:'2027-01-02',groups:[['تعرق'],['گیاه','گیاهان','برگ'],['چیست','چیه','یعنی','تعریف','چگونه','چطور']]},
+  {id:'water-runoff',topic:'زمین‌شناسی',title:'رواناب سطحی',answer:'رواناب به بخشی از آب گفته می‌شود که بر سطح زمین جاری می‌شود و می‌تواند به جویبارها، رودها و دریاچه‌ها برسد. هرچه نفوذ آب در خاک کمتر باشد، امکان تشکیل رواناب بیشتر می‌شود.',source:'waterNOAA',sources:['waterNOAA','waterInfiltrationUSGS'],checked:'2027-01-02',groups:[['رواناب','روان اب','روان آب'],['چیست','چیه','یعنی','تعریف','چگونه','چطور']]},
+  {id:'water-infiltration',topic:'زمین‌شناسی',title:'نفوذ آب در زمین',answer:'نفوذ یعنی عبور آب از سطح زمین به داخل خاک یا سنگ. بخشی از این آب در خاک می‌ماند و بخشی می‌تواند به عمق بیشتر برسد و ذخایر آب زیرزمینی را تغذیه کند.',source:'waterInfiltrationUSGS',sources:['waterInfiltrationUSGS','waterNOAA'],checked:'2027-01-02',groups:[['نفوذ آب','نفوذ باران','نفوذ بارش'],['خاک','زمین','زیرزمین','زیرزمینی','سنگ'],['چیست','چیه','یعنی','تعریف','چگونه','چطور']]},
   {id:'physics-energy-power',topic:'فیزیک',title:'تفاوت انرژی و توان',answer:'انرژی مقدار توانایی انجام کار یا انتقال گرما را بیان می‌کند؛ توان سرعت انجام کار یا انتقال انرژی در زمان است. مثلاً انتقال ۱۰۰ ژول در ۱۰ ثانیه، توان متوسط ۱۰ وات دارد.',source:'physicsPowerOS',sources:['physicsPowerOS','physicsNREL','physicsNIST'],checked:'2027-01-02',groups:[['انرژی'],['توان'],['تفاوت','تفاوتی','فرق','مقایسه']]},
   {id:'physics-energy',topic:'فیزیک',title:'انرژی',answer:'در فیزیک انرژی کمیتی است که در انجام کار و انتقال گرما نقش دارد؛ می‌تواند در شکل‌هایی مانند انرژی جنبشی، پتانسیل و شیمیایی ذخیره یا منتقل شود. یکای SI آن ژول است.',source:'physicsEnergyOS',sources:['physicsEnergyOS','physicsNREL','physicsNIST'],checked:'2027-01-02',groups:[['انرژی'],['چیست','چیه','تعریف','یعنی']]},
   {id:'physics-power',topic:'فیزیک',title:'توان',answer:'توان متوسط برابر مقدار انرژی منتقل‌شده تقسیم بر مدت انتقال است (P=E/t). هر وات برابر انتقال یک ژول انرژی در یک ثانیه است. توان لحظه‌ای نرخ انتقال انرژی در یک لحظه را نشان می‌دهد.',source:'physicsPowerOS',sources:['physicsPowerOS','physicsNREL','physicsNIST'],checked:'2027-01-02',groups:[['توان','توان متوسط','توان فیزیکی'],['چیست','چیه','تعریف','فرمول','محاسبه','چگونه','چطور']]},
@@ -99,7 +108,7 @@ const AzadKnowledge=(()=>{
   {id:'si-mass',topic:'اندازه‌گیری',title:'یکای پایهٔ جرم',answer:'کیلوگرم (kg) یکای پایهٔ جرم در سامانهٔ SI است.',source:'nist',groups:[['جرم'],['یکا','یکای','یکایی','واحد','واحدش','اندازه گیری']]},
   {id:'si-time',topic:'اندازه‌گیری',title:'یکای پایهٔ زمان',answer:'ثانیه (s) یکای پایهٔ زمان در سامانهٔ SI است.',source:'nist',groups:[['زمان'],['یکا','یکای','یکایی','واحد','واحدش','اندازه گیری']]},
   {id:'light-vacuum',topic:'فیزیک',title:'سرعت نور در خلأ',answer:'سرعت نور در خلأ دقیقاً ۲۹۹٬۷۹۲٬۴۵۸ متر بر ثانیه است.',source:'nist',groups:[['نور'],['سرعت','تندی'],['خلا','خلاء','خلأ']]},
-  {id:'precipitation',topic:'زمین‌شناسی',title:'بارش در چرخهٔ آب',answer:'بارش انتقال آب از ابرها به سطح زمین، برای نمونه به شکل باران، برف یا تگرگ است.',source:'usgs',groups:[['بارش'],['چیست','چیه','یعنی','تعریف','چه چیزی']]}
+  {id:'precipitation',topic:'زمین‌شناسی',title:'بارش در چرخهٔ آب',answer:'بارش انتقال آب از ابرها به سطح زمین، برای نمونه به شکل باران، برف یا تگرگ است.',source:'usgs',sources:['usgs','waterNOAA','waterNASA'],checked:'2027-01-02',groups:[['بارش'],['چیست','چیه','یعنی','تعریف','چه چیزی']]}
  ]
  const topics=[
   ['ریاضی','مفهوم کسر و نسبت چیست؟'],['زیست‌شناسی','وظیفهٔ سلول در بدن موجود زنده چیست؟'],

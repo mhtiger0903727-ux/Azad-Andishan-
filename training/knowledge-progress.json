@@ -2204,6 +2204,675 @@
         }
       ],
       "runtime": "All four direct bounded local read attempts failed. OpenStax Physics/Chemistry, NREL Energy Basics slides 3–4, NIST SI Table 3, EIA Measuring Electricity were actually accessed using authorized web search and cross-checked. BIPM SI Brochure 9th edition derived-units table corroborated the official J and W definitions. Original Persian factual summaries only. Educational audit checks ten fixed public prompts locally; its six-to-seven passed probes determine the next topic independently of PersianQA."
+    },
+    {
+      "version": 137,
+      "date": "2027-01-02",
+      "change": "Six new independent facts about the water cycle and one existing precipitation fact upgraded with independent corroboration. Bind a proposed claim to matching search receipt and explicit controlled review; unmatched, stale or single-source claims remain pending.",
+      "plan": {
+        "topic": "زمین‌شناسی",
+        "question": "چرخهٔ آب چه مرحله‌هایی دارد؟",
+        "coverage": 1,
+        "status": "needs-source-verification",
+        "retrievalAudit": {
+          "checked": 10,
+          "passed": 7,
+          "failures": [
+            "زمین‌شناسی",
+            "فضا",
+            "اندازه‌گیری"
+          ],
+          "targetProbe": {
+            "topic": "زمین‌شناسی",
+            "question": "چرخهٔ آب چه مرحله‌هایی دارد؟",
+            "expected": "water-cycle",
+            "passed": false
+          }
+        },
+        "queries": [
+          "water cycle stages",
+          "evaporation condensation precipitation"
+        ],
+        "limits": {
+          "searches": 2,
+          "results": 4,
+          "reads": 4,
+          "maxBytes": 24000,
+          "intervalMs": 1000
+        },
+        "allowedDomains": [
+          "openstax.org",
+          "mathsisfun.com",
+          "khanacademy.org",
+          "nasa.gov",
+          "nist.gov",
+          "usgs.gov",
+          "noaa.gov",
+          "loc.gov",
+          "britannica.com",
+          "medlineplus.gov",
+          "genome.gov",
+          "archives.gov",
+          "guides.library.harvard.edu",
+          "guides.library.cornell.edu",
+          "education.nationalgeographic.org",
+          "courses.grainger.illinois.edu",
+          "kb.wisc.edu",
+          "chem.libretexts.org",
+          "goldbook.iupac.org",
+          "eia.gov",
+          "energy.gov"
+        ]
+      },
+      "facts": [
+        "water-cycle",
+        "water-evaporation",
+        "water-condensation",
+        "water-transpiration",
+        "water-runoff",
+        "water-infiltration",
+        "precipitation"
+      ],
+      "added": 6,
+      "updated": 1,
+      "total": 50,
+      "records": [
+        {
+          "id": "water-cycle",
+          "topic": "زمین‌شناسی",
+          "title": "چرخهٔ آب",
+          "answer": "آب پیوسته میان سطح زمین، جو و زیرزمین جابه‌جا می‌شود. از آب‌های سطحی تبخیر می‌شود، بخار با چگالش به قطره‌های ابر تبدیل می‌شود، بارش آب را به زمین بازمی‌گرداند و آب از راه رواناب یا نفوذ حرکت می‌کند. تعرق گیاهان نیز آب را به جو می‌رساند.",
+          "source": {
+            "name": "NOAA — The water cycle",
+            "url": "https://www.noaa.gov/education/resource-collections/freshwater/water-cycle",
+            "checked": "2027-01-02"
+          },
+          "sources": [
+            {
+              "name": "NOAA — The water cycle",
+              "url": "https://www.noaa.gov/education/resource-collections/freshwater/water-cycle",
+              "checked": "2027-01-02"
+            },
+            {
+              "name": "NASA Science — What Is the Water Cycle?",
+              "url": "https://science.nasa.gov/kids/earth/what-is-the-water-cycle/",
+              "checked": "2027-01-02"
+            }
+          ],
+          "confidence": "cross-checked",
+          "date": "2027-01-02",
+          "verification": "cross-checked",
+          "status": "verified-proposal",
+          "reason": [],
+          "reviewedSources": [
+            {
+              "url": "https://www.noaa.gov/education/resource-collections/freshwater/water-cycle",
+              "date": "2027-01-02",
+              "mode": "authorized-web"
+            },
+            {
+              "url": "https://science.nasa.gov/kids/earth/what-is-the-water-cycle/",
+              "date": "2027-01-02",
+              "mode": "authorized-web"
+            }
+          ]
+        },
+        {
+          "id": "water-evaporation",
+          "topic": "زمین‌شناسی",
+          "title": "تبخیر آب",
+          "answer": "تبخیر تغییر حالت آب مایع به بخار است. انرژی لازم می‌تواند از تابش خورشید یا محیط تأمین شود و آب از سطح دریاها، رودها و خاک به جو منتقل شود.",
+          "source": {
+            "name": "NOAA — The water cycle",
+            "url": "https://www.noaa.gov/education/resource-collections/freshwater/water-cycle",
+            "checked": "2027-01-02"
+          },
+          "sources": [
+            {
+              "name": "NOAA — The water cycle",
+              "url": "https://www.noaa.gov/education/resource-collections/freshwater/water-cycle",
+              "checked": "2027-01-02"
+            },
+            {
+              "name": "NASA Science — What Is the Water Cycle?",
+              "url": "https://science.nasa.gov/kids/earth/what-is-the-water-cycle/",
+              "checked": "2027-01-02"
+            }
+          ],
+          "confidence": "cross-checked",
+          "date": "2027-01-02",
+          "verification": "cross-checked",
+          "status": "verified-proposal",
+          "reason": [],
+          "reviewedSources": [
+            {
+              "url": "https://www.noaa.gov/education/resource-collections/freshwater/water-cycle",
+              "date": "2027-01-02",
+              "mode": "authorized-web"
+            },
+            {
+              "url": "https://science.nasa.gov/kids/earth/what-is-the-water-cycle/",
+              "date": "2027-01-02",
+              "mode": "authorized-web"
+            }
+          ]
+        },
+        {
+          "id": "water-condensation",
+          "topic": "زمین‌شناسی",
+          "title": "چگالش بخار آب",
+          "answer": "چگالش تبدیل بخار آب به آب مایع است. با سرد شدن هوای مرطوب، قطره‌های ریز آب می‌توانند تشکیل شوند؛ ابر و شبنم از نمودهای آن هستند.",
+          "source": {
+            "name": "NOAA — The water cycle",
+            "url": "https://www.noaa.gov/education/resource-collections/freshwater/water-cycle",
+            "checked": "2027-01-02"
+          },
+          "sources": [
+            {
+              "name": "NOAA — The water cycle",
+              "url": "https://www.noaa.gov/education/resource-collections/freshwater/water-cycle",
+              "checked": "2027-01-02"
+            },
+            {
+              "name": "NASA Science — What Is the Water Cycle?",
+              "url": "https://science.nasa.gov/kids/earth/what-is-the-water-cycle/",
+              "checked": "2027-01-02"
+            }
+          ],
+          "confidence": "cross-checked",
+          "date": "2027-01-02",
+          "verification": "cross-checked",
+          "status": "verified-proposal",
+          "reason": [],
+          "reviewedSources": [
+            {
+              "url": "https://www.noaa.gov/education/resource-collections/freshwater/water-cycle",
+              "date": "2027-01-02",
+              "mode": "authorized-web"
+            },
+            {
+              "url": "https://science.nasa.gov/kids/earth/what-is-the-water-cycle/",
+              "date": "2027-01-02",
+              "mode": "authorized-web"
+            }
+          ]
+        },
+        {
+          "id": "water-transpiration",
+          "topic": "زمین‌شناسی",
+          "title": "تعرق گیاهان",
+          "answer": "تعرق فرایندی است که طی آن آب جذب‌شده از خاک، بیشتر از راه برگ گیاه به صورت بخار وارد هوا می‌شود. این فرایند یکی از مسیرهای بازگشت آب به جو است.",
+          "source": {
+            "name": "NOAA — The water cycle",
+            "url": "https://www.noaa.gov/education/resource-collections/freshwater/water-cycle",
+            "checked": "2027-01-02"
+          },
+          "sources": [
+            {
+              "name": "NOAA — The water cycle",
+              "url": "https://www.noaa.gov/education/resource-collections/freshwater/water-cycle",
+              "checked": "2027-01-02"
+            },
+            {
+              "name": "NASA Science — What Is the Water Cycle?",
+              "url": "https://science.nasa.gov/kids/earth/what-is-the-water-cycle/",
+              "checked": "2027-01-02"
+            }
+          ],
+          "confidence": "cross-checked",
+          "date": "2027-01-02",
+          "verification": "cross-checked",
+          "status": "verified-proposal",
+          "reason": [],
+          "reviewedSources": [
+            {
+              "url": "https://www.noaa.gov/education/resource-collections/freshwater/water-cycle",
+              "date": "2027-01-02",
+              "mode": "authorized-web"
+            },
+            {
+              "url": "https://science.nasa.gov/kids/earth/what-is-the-water-cycle/",
+              "date": "2027-01-02",
+              "mode": "authorized-web"
+            }
+          ]
+        },
+        {
+          "id": "water-runoff",
+          "topic": "زمین‌شناسی",
+          "title": "رواناب سطحی",
+          "answer": "رواناب به بخشی از آب گفته می‌شود که بر سطح زمین جاری می‌شود و می‌تواند به جویبارها، رودها و دریاچه‌ها برسد. هرچه نفوذ آب در خاک کمتر باشد، امکان تشکیل رواناب بیشتر می‌شود.",
+          "source": {
+            "name": "NOAA — The water cycle",
+            "url": "https://www.noaa.gov/education/resource-collections/freshwater/water-cycle",
+            "checked": "2027-01-02"
+          },
+          "sources": [
+            {
+              "name": "NOAA — The water cycle",
+              "url": "https://www.noaa.gov/education/resource-collections/freshwater/water-cycle",
+              "checked": "2027-01-02"
+            },
+            {
+              "name": "USGS — Infiltration and the Water Cycle",
+              "url": "https://www.usgs.gov/water-science-school/science/infiltration-and-water-cycle",
+              "checked": "2027-01-02"
+            }
+          ],
+          "confidence": "cross-checked",
+          "date": "2027-01-02",
+          "verification": "cross-checked",
+          "status": "verified-proposal",
+          "reason": [],
+          "reviewedSources": [
+            {
+              "url": "https://www.noaa.gov/education/resource-collections/freshwater/water-cycle",
+              "date": "2027-01-02",
+              "mode": "authorized-web"
+            },
+            {
+              "url": "https://www.usgs.gov/water-science-school/science/infiltration-and-water-cycle",
+              "date": "2027-01-02",
+              "mode": "authorized-web"
+            }
+          ]
+        },
+        {
+          "id": "water-infiltration",
+          "topic": "زمین‌شناسی",
+          "title": "نفوذ آب در زمین",
+          "answer": "نفوذ یعنی عبور آب از سطح زمین به داخل خاک یا سنگ. بخشی از این آب در خاک می‌ماند و بخشی می‌تواند به عمق بیشتر برسد و ذخایر آب زیرزمینی را تغذیه کند.",
+          "source": {
+            "name": "USGS — Infiltration and the Water Cycle",
+            "url": "https://www.usgs.gov/water-science-school/science/infiltration-and-water-cycle",
+            "checked": "2027-01-02"
+          },
+          "sources": [
+            {
+              "name": "USGS — Infiltration and the Water Cycle",
+              "url": "https://www.usgs.gov/water-science-school/science/infiltration-and-water-cycle",
+              "checked": "2027-01-02"
+            },
+            {
+              "name": "NOAA — The water cycle",
+              "url": "https://www.noaa.gov/education/resource-collections/freshwater/water-cycle",
+              "checked": "2027-01-02"
+            }
+          ],
+          "confidence": "cross-checked",
+          "date": "2027-01-02",
+          "verification": "cross-checked",
+          "status": "verified-proposal",
+          "reason": [],
+          "reviewedSources": [
+            {
+              "url": "https://www.usgs.gov/water-science-school/science/infiltration-and-water-cycle",
+              "date": "2027-01-02",
+              "mode": "authorized-web"
+            },
+            {
+              "url": "https://www.noaa.gov/education/resource-collections/freshwater/water-cycle",
+              "date": "2027-01-02",
+              "mode": "authorized-web"
+            }
+          ]
+        },
+        {
+          "id": "precipitation",
+          "topic": "زمین‌شناسی",
+          "title": "بارش در چرخهٔ آب",
+          "answer": "بارش انتقال آب از ابرها به سطح زمین، برای نمونه به شکل باران، برف یا تگرگ است.",
+          "source": {
+            "name": "USGS — بارش و چرخهٔ آب",
+            "url": "https://www.usgs.gov/water-science-school/science/precipitation-and-water-cycle",
+            "checked": "2027-01-02"
+          },
+          "sources": [
+            {
+              "name": "USGS — بارش و چرخهٔ آب",
+              "url": "https://www.usgs.gov/water-science-school/science/precipitation-and-water-cycle",
+              "checked": "2027-01-02"
+            },
+            {
+              "name": "NOAA — The water cycle",
+              "url": "https://www.noaa.gov/education/resource-collections/freshwater/water-cycle",
+              "checked": "2027-01-02"
+            },
+            {
+              "name": "NASA Science — What Is the Water Cycle?",
+              "url": "https://science.nasa.gov/kids/earth/what-is-the-water-cycle/",
+              "checked": "2027-01-02"
+            }
+          ],
+          "confidence": "cross-checked",
+          "date": "2027-01-02",
+          "verification": "cross-checked",
+          "status": "verified-proposal",
+          "reason": [],
+          "reviewedSources": [
+            {
+              "url": "https://www.usgs.gov/water-science-school/science/precipitation-and-water-cycle",
+              "date": "2027-01-02",
+              "mode": "authorized-web"
+            },
+            {
+              "url": "https://www.noaa.gov/education/resource-collections/freshwater/water-cycle",
+              "date": "2027-01-02",
+              "mode": "authorized-web"
+            },
+            {
+              "url": "https://science.nasa.gov/kids/earth/what-is-the-water-cycle/",
+              "date": "2027-01-02",
+              "mode": "authorized-web"
+            }
+          ]
+        }
+      ],
+      "sources": [
+        "https://www.noaa.gov/education/resource-collections/freshwater/water-cycle",
+        "https://science.nasa.gov/kids/earth/what-is-the-water-cycle/",
+        "https://www.usgs.gov/water-science-school/science/precipitation-and-water-cycle",
+        "https://www.usgs.gov/water-science-school/science/infiltration-and-water-cycle"
+      ],
+      "tests": [
+        "tests/public-knowledge.cjs",
+        "tests/knowledge-audit.cjs",
+        "tests/research-reviewed.cjs"
+      ],
+      "retrievalChecks": [
+        {
+          "question": "چرخهٔ آب چه مرحله‌هایی دارد؟",
+          "id": "water-cycle",
+          "passed": true
+        },
+        {
+          "question": "تبخیر چگونه رخ می‌دهد؟",
+          "id": "water-evaporation",
+          "passed": true
+        },
+        {
+          "question": "میعان چیست؟",
+          "id": "water-condensation",
+          "passed": true
+        },
+        {
+          "question": "تعرق گیاهان چگونه انجام می‌شود؟",
+          "id": "water-transpiration",
+          "passed": true
+        },
+        {
+          "question": "رواناب یعنی چه؟",
+          "id": "water-runoff",
+          "passed": true
+        },
+        {
+          "question": "نفوذ آب در خاک چگونه اتفاق می‌افتد؟",
+          "id": "water-infiltration",
+          "passed": true
+        },
+        {
+          "question": "بارش چیست؟",
+          "id": "precipitation",
+          "passed": true
+        }
+      ],
+      "auditBefore": {
+        "checked": 10,
+        "passed": 7,
+        "failures": [
+          "زمین‌شناسی",
+          "فضا",
+          "اندازه‌گیری"
+        ],
+        "results": [
+          {
+            "topic": "ریاضی",
+            "question": "نسبت چیست؟",
+            "expected": "ratio-meaning",
+            "passed": true
+          },
+          {
+            "topic": "زیست‌شناسی",
+            "question": "سلول چیست؟",
+            "expected": "cell-basics",
+            "passed": true
+          },
+          {
+            "topic": "تاریخ",
+            "question": "منبع دست اول چیست؟",
+            "expected": "history-primary",
+            "passed": true
+          },
+          {
+            "topic": "جغرافیا",
+            "question": "عرض و طول جغرافیایی چگونه تعریف می‌شوند؟",
+            "expected": "geo-coordinates",
+            "passed": true
+          },
+          {
+            "topic": "فناوری",
+            "question": "تفاوت حافظه و پردازنده در رایانه چیست؟",
+            "expected": "tech-cpu-memory",
+            "passed": true
+          },
+          {
+            "topic": "شیمی",
+            "question": "اتم و مولکول چه تفاوتی دارند؟",
+            "expected": "chem-atom-molecule",
+            "passed": true
+          },
+          {
+            "topic": "فیزیک",
+            "question": "انرژی و توان چه تفاوتی دارند؟",
+            "expected": "physics-energy-power",
+            "passed": true
+          },
+          {
+            "topic": "زمین‌شناسی",
+            "question": "چرخهٔ آب چه مرحله‌هایی دارد؟",
+            "expected": "water-cycle",
+            "passed": false
+          },
+          {
+            "topic": "فضا",
+            "question": "چرا زمین فصل‌های مختلف دارد؟",
+            "expected": "earth-seasons",
+            "passed": false
+          },
+          {
+            "topic": "اندازه‌گیری",
+            "question": "یکاهای پایهٔ SI چه هستند؟",
+            "expected": "si-base-units",
+            "passed": false
+          }
+        ]
+      },
+      "auditAfter": {
+        "checked": 10,
+        "passed": 8,
+        "failures": [
+          "فضا",
+          "اندازه‌گیری"
+        ],
+        "results": [
+          {
+            "topic": "ریاضی",
+            "question": "نسبت چیست؟",
+            "expected": "ratio-meaning",
+            "passed": true
+          },
+          {
+            "topic": "زیست‌شناسی",
+            "question": "سلول چیست؟",
+            "expected": "cell-basics",
+            "passed": true
+          },
+          {
+            "topic": "تاریخ",
+            "question": "منبع دست اول چیست؟",
+            "expected": "history-primary",
+            "passed": true
+          },
+          {
+            "topic": "جغرافیا",
+            "question": "عرض و طول جغرافیایی چگونه تعریف می‌شوند؟",
+            "expected": "geo-coordinates",
+            "passed": true
+          },
+          {
+            "topic": "فناوری",
+            "question": "تفاوت حافظه و پردازنده در رایانه چیست؟",
+            "expected": "tech-cpu-memory",
+            "passed": true
+          },
+          {
+            "topic": "شیمی",
+            "question": "اتم و مولکول چه تفاوتی دارند؟",
+            "expected": "chem-atom-molecule",
+            "passed": true
+          },
+          {
+            "topic": "فیزیک",
+            "question": "انرژی و توان چه تفاوتی دارند؟",
+            "expected": "physics-energy-power",
+            "passed": true
+          },
+          {
+            "topic": "زمین‌شناسی",
+            "question": "چرخهٔ آب چه مرحله‌هایی دارد؟",
+            "expected": "water-cycle",
+            "passed": true
+          },
+          {
+            "topic": "فضا",
+            "question": "چرا زمین فصل‌های مختلف دارد؟",
+            "expected": "earth-seasons",
+            "passed": false
+          },
+          {
+            "topic": "اندازه‌گیری",
+            "question": "یکاهای پایهٔ SI چه هستند؟",
+            "expected": "si-base-units",
+            "passed": false
+          }
+        ]
+      },
+      "nextStudy": {
+        "topic": "فضا",
+        "question": "چرا زمین فصل‌های مختلف دارد؟",
+        "coverage": 2,
+        "status": "needs-source-verification",
+        "retrievalAudit": {
+          "checked": 10,
+          "passed": 8,
+          "failures": [
+            "فضا",
+            "اندازه‌گیری"
+          ],
+          "targetProbe": {
+            "topic": "فضا",
+            "question": "چرا زمین فصل‌های مختلف دارد؟",
+            "expected": "earth-seasons",
+            "passed": false
+          }
+        },
+        "queries": [
+          "Earth seasons axial tilt",
+          "why seasons occur"
+        ],
+        "limits": {
+          "searches": 2,
+          "results": 4,
+          "reads": 4,
+          "maxBytes": 24000,
+          "intervalMs": 1000
+        },
+        "allowedDomains": [
+          "openstax.org",
+          "mathsisfun.com",
+          "khanacademy.org",
+          "nasa.gov",
+          "nist.gov",
+          "usgs.gov",
+          "noaa.gov",
+          "loc.gov",
+          "britannica.com",
+          "medlineplus.gov",
+          "genome.gov",
+          "archives.gov",
+          "guides.library.harvard.edu",
+          "guides.library.cornell.edu",
+          "education.nationalgeographic.org",
+          "courses.grainger.illinois.edu",
+          "kb.wisc.edu",
+          "chem.libretexts.org",
+          "goldbook.iupac.org",
+          "eia.gov",
+          "energy.gov"
+        ]
+      },
+      "sourceAttempts": [
+        {
+          "topic": "زمین‌شناسی",
+          "receipt": {
+            "topic": "زمین‌شناسی",
+            "queries": [
+              {
+                "query": "water cycle stages",
+                "urls": [
+                  "https://www.noaa.gov/education/resource-collections/freshwater/water-cycle",
+                  "https://science.nasa.gov/kids/earth/what-is-the-water-cycle/"
+                ],
+                "rejected": 0
+              },
+              {
+                "query": "evaporation condensation precipitation",
+                "urls": [
+                  "https://www.usgs.gov/water-science-school/science/precipitation-and-water-cycle",
+                  "https://www.usgs.gov/water-science-school/science/infiltration-and-water-cycle"
+                ],
+                "rejected": 0
+              }
+            ]
+          },
+          "pages": [],
+          "attempts": [
+            {
+              "operation": "search",
+              "query": "water cycle stages",
+              "status": "completed",
+              "accepted": 2
+            },
+            {
+              "operation": "search",
+              "query": "evaporation condensation precipitation",
+              "status": "completed",
+              "accepted": 2
+            },
+            {
+              "operation": "read",
+              "url": "https://science.nasa.gov/kids/earth/what-is-the-water-cycle/",
+              "status": "failed"
+            },
+            {
+              "operation": "read",
+              "url": "https://www.noaa.gov/education/resource-collections/freshwater/water-cycle",
+              "status": "failed"
+            },
+            {
+              "operation": "read",
+              "url": "https://www.usgs.gov/water-science-school/science/infiltration-and-water-cycle",
+              "status": "failed"
+            },
+            {
+              "operation": "read",
+              "url": "https://www.usgs.gov/water-science-school/science/precipitation-and-water-cycle",
+              "status": "failed"
+            }
+          ]
+        }
+      ],
+      "runtime": "The local curriculum generated the geology topic, question and two search queries. An authorized web search read NASA Science, NOAA and two USGS Water Science School pages; the bounded local direct-reader receipt attempted all four distinct URLs, but network/response access failed. Factual original Persian paraphrases were cross-checked from the inspected independent government sources; source links only, no copied articles or images. Controlled-review attestations bind each source to this round receipt; the program cannot automatically approve web page claims. No PersianQA information was used."
     }
   ],
   "reviewQueue": []

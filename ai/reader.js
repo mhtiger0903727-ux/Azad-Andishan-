@@ -4185,6 +4185,70 @@ const AzadReader=(()=>{
   const spanProbability=model.lengthBias&&pool.length?1/pool.reduce((sum,z)=>sum+Math.exp(z.value-pool[0].value),0):undefined
   return {candidates:pool,nullScore:logits[0][0]+logits[0][1],answerability:1/(1+Math.exp(-logits[0][3])),...(spanProbability!==undefined?{spanProbability}:{})}
  }
+ // A second-stage model learns exact candidate validity and question answerability
+ // from articles withheld from the structured pointer's parameter updates.
+ function structuredVerifierPool(rows,question,result,pointer){
+  if(!rows.length||rows.length>60||question.length>180||result?.answer||result?.unknown||/نیست|نمی|نبود|نشد|به جز|غیر از/.test(clean(question)))return {candidates:[],questionFeatures:[]}
+  const pred=attentionRead(rows,question,pointer),all=pred.candidates
+  if(!all.length||!Number.isFinite(pred.spanProbability))return {candidates:[],questionFeatures:[]}
+  const top=all[0],mass=new Map(),lengthBest=new Map(),sentenceBest=new Map(),key=z=>z.index+'\t'+z.answer
+  let entropy=0
+  for(const [rank,z] of all.entries()){
+   const p=pred.spanProbability*Math.exp(z.value-top.value),n=passageWords(z.answer).length
+   mass.set(z.index,(mass.get(z.index)||0)+p)
+   if(p>0)entropy-=p*Math.log(p)
+   const bucket=n<=4?n:n<=8?5:n<=12?6:7
+   if(!lengthBest.has(bucket))lengthBest.set(bucket,[])
+   if(lengthBest.get(bucket).length<3)lengthBest.get(bucket).push(rank)
+   if(!sentenceBest.has(z.index))sentenceBest.set(z.index,rank)
+  }
+  const qs=passageWords(question).map(t=>t.v),keys=new Set(qs.filter(w=>w.length>1&&!stop.has(w)))
+  const qf=[pred.answerability,pred.spanProbability,pred.nullScore,top.value,top.value-(all[1]?.value??top.value),entropy,
+   mass.size,Math.max(...mass.values()),mass.get(result?.index)||0,+!!result?.sentence,+!!result?.suggestion,
+   +(result?.index===top.index),rows.length,qs.length,keys.size,all.length,
+   keys.size?[...keys].filter(w=>!rows.some(r=>r.set.has(w))).length/keys.size:1,
+   ...coverage(rows)]
+  const selected=new Set([...Array(Math.min(24,all.length)).keys(),...[...lengthBest.values()].flat(),...sentenceBest.values()])
+  // Add a few alternatives in the already selected evidence, not just global leaders.
+  let added=0
+  if(result?.sentence)for(const [i,z] of all.entries())if(z.index===result.index){selected.add(i);if(++added>=8)break}
+  const seen=new Set(),candidates=[]
+  const hit=ws=>ws.reduce((s,w)=>s+Number(keys.has(w)),0)
+  for(const rank of [...selected].sort((a,b)=>a-b)){
+   const z=all[rank],k=key(z),row=rows[z.index-1]
+   if(seen.has(k)||!row||result?.sentence&&z.index!==result.index)continue
+   seen.add(k)
+   const start=row.text.indexOf(z.answer)
+   if(start<0||start!==row.text.lastIndexOf(z.answer))continue
+   const i=row.tokens.findIndex(t=>t.start===start),j=row.tokens.findIndex(t=>t.end===start+z.answer.length)
+   if(i<0||j<i)continue
+   const left=row.seq.slice(0,i),inside=row.seq.slice(i,j+1),right=row.seq.slice(j+1)
+   const different=all.find(w=>w.index!==z.index)
+   const disjoint=all.find(w=>w.index===z.index&&!w.answer.includes(z.answer)&&!z.answer.includes(w.answer))
+   const longer=all.find(w=>w.index===z.index&&w.answer!==z.answer&&w.answer.includes(z.answer))
+   const shorter=all.find(w=>w.index===z.index&&w.answer!==z.answer&&z.answer.includes(w.answer))
+   const delta=w=>w?z.value-w.value:20
+   const shape=answerForm(z.answer)
+   const p=pred.spanProbability*Math.exp(z.value-top.value)
+   const f=[rank,Math.log1p(rank),z.value,top.value-z.value,p,mass.get(z.index)||0,
+    delta(different),delta(disjoint),delta(longer),delta(shorter),i,j-i+1,right.length,z.answer.length,shape.length,shape.shape,
+    hit(left),hit(inside),hit(right),hit(left.slice(-4)),hit(right.slice(0,4)),
+    +clean(question).includes(clean(z.answer)),+(result?.suggestion===z.answer),
+    +(result?.suggestion||'').includes(z.answer),+!!result?.suggestion&&+z.answer.includes(result.suggestion),
+    rows.filter(r=>r.text.includes(z.answer)).length,+/[،؛:«(]\s*$/.test(row.text.slice(0,start)),+/^\s*[،؛.)»]/.test(row.text.slice(start+z.answer.length)),
+    ...row.x,...row.signals,...row.boundary(i),...row.boundary(j),inferScore(forests[3],row.span(i,j)),...qf]
+   if(f.every(Number.isFinite))candidates.push({...z,features:f})
+  }
+  return {candidates,questionFeatures:qf}
+ }
+ function structuredVerifierRank(pool,model){
+  if(!pool.candidates.length)return {candidates:[],answerability:0}
+  const answerability=inferScore(model[1],pool.questionFeatures)
+  const candidates=pool.candidates.map(z=>({...z,probability:inferScore(model[0],z.features)})).sort((a,b)=>b.probability-a.probability)
+  const best=candidates[0],margin=best.probability-(candidates[1]?.probability||0)
+  const riskFeatures=[best.probability,answerability,margin,candidates.length,...best.features]
+  return {candidates,answerability,margin,...(model.length>=4?{exactCert:inferScore(model[2],riskFeatures),missingRisk:inferScore(model[3],riskFeatures)}:{})}
+ }
  const neuralDecoded=new WeakMap()
  function neuralRead(rows,question,model){
   const entries=neuralRows(rows,question)
@@ -5628,6 +5692,6 @@ const AzadReader=(()=>{
   })
   return hits.slice(0,3)
  }
- return {attentionInput,attentionRead,repairPool,answerForm,questionFormFeatures,formPrior,formPool,translationPool,listwisePool,listwiseProb,gapPool,semanticTokens,semanticPool,neuralRows,neuralRead,verifyPool,sparseRank,sparseSources,sparseBoundaries,alignPool,jointPool,officePool,objectPool,sentencePool,windowPool,isolatePool,ordinalPool,tallyPool,namedPool,reasonPool,calendarPool,atlasPool,duoPool,subjectPool,mentionPool,junctionPool,quantityPool,reroutePool,compactPool,anchorPool,copulaPool,proposalPool,bridgePool,seriesPool,islandPool,groundedPool,orderPool,trimPool,periodPool,nearbyListPool,tailPool,infixPool,actorPool,regionPool,explainPool,variantPool,wholePool,resizePool,enclosedPool,aliasPool,relativePool,lexicalPool,slotPool,cardinalPool,votePool,meansPool,topicPool,supportFeatures,kinSpans,edgePool,leadFeatures,longPool,countPool,recoveryPool,shortPool,listPool,personSpans,locationPool,datePool,glossCandidates,neighborFeatures,phrasePool,roleFeatures,sequenceScores,retrievalFeatures,membership,shortlist,spanContext,coverage,passage,passageFeatures,quantities,handover,focus,ask,dialogue,locate,summarize,compare,pair,unpack,examples:train.length}
+ return {structuredVerifierPool,structuredVerifierRank,attentionInput,attentionRead,repairPool,answerForm,questionFormFeatures,formPrior,formPool,translationPool,listwisePool,listwiseProb,gapPool,semanticTokens,semanticPool,neuralRows,neuralRead,verifyPool,sparseRank,sparseSources,sparseBoundaries,alignPool,jointPool,officePool,objectPool,sentencePool,windowPool,isolatePool,ordinalPool,tallyPool,namedPool,reasonPool,calendarPool,atlasPool,duoPool,subjectPool,mentionPool,junctionPool,quantityPool,reroutePool,compactPool,anchorPool,copulaPool,proposalPool,bridgePool,seriesPool,islandPool,groundedPool,orderPool,trimPool,periodPool,nearbyListPool,tailPool,infixPool,actorPool,regionPool,explainPool,variantPool,wholePool,resizePool,enclosedPool,aliasPool,relativePool,lexicalPool,slotPool,cardinalPool,votePool,meansPool,topicPool,supportFeatures,kinSpans,edgePool,leadFeatures,longPool,countPool,recoveryPool,shortPool,listPool,personSpans,locationPool,datePool,glossCandidates,neighborFeatures,phrasePool,roleFeatures,sequenceScores,retrievalFeatures,membership,shortlist,spanContext,coverage,passage,passageFeatures,quantities,handover,focus,ask,dialogue,locate,summarize,compare,pair,unpack,examples:train.length}
 })();
 if(typeof module!=='undefined')module.exports=AzadReader;

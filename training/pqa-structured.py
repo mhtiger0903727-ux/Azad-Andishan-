@@ -1,6 +1,8 @@
 """Structured joint-span attention reader, trained from scratch using NumPy.
 Usage: python training/pqa-structured.py examples.jsonl model.json
-Only articles 0..779 fit parameters; 780..900 select epoch by joint span loss. No null class in the span softmax.
+By default articles 0..779 fit parameters; 780..900 select epoch by joint span loss.
+Optional arguments: [epochs [fitEnd [validationEnd]]]. For an independent
+verifier use 600 780 so neither stage fits on development. No null class in the span softmax.
 """
 import base64,json,os,sys
 os.environ['OPENBLAS_NUM_THREADS']='2'
@@ -14,7 +16,10 @@ for line in open(sys.argv[1]):
     assert 0<=a<901 and len(query)<=32 and len(query)>0
     idx,ids,x=zip(*entries)
     data.append((a,np.array(idx,'i'),np.array(ids,'i'),np.array(x,'f'),np.array(query,'i'),lo,hi,positive))
-fit=np.array([i for i,t in enumerate(data) if t[0]<780]);dev=np.array([i for i,t in enumerate(data) if t[0]>=780])
+fitEnd=int(sys.argv[4]) if len(sys.argv)>4 else 780
+validationEnd=int(sys.argv[5]) if len(sys.argv)>5 else 901
+assert 1<=fitEnd<=780 and fitEnd<validationEnd<=901
+fit=np.array([i for i,t in enumerate(data) if t[0]<fitEnd]);dev=np.array([i for i,t in enumerate(data) if fitEnd<=t[0]<validationEnd])
 assert len(fit)>1000 and len(dev)>100
 fitx=np.concatenate([data[i][3] for i in fit])
 mu=fitx.mean(0);scale=np.maximum(fitx.std(0),.1)
