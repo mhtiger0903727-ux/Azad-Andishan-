@@ -5322,6 +5322,627 @@
         }
       ],
       "runtime": "The local curriculum generated both historical-context queries. Authorized public web search and actual source reads checked four pages from Library of Congress (two), National Archives (public-domain worksheet) and Harvard Library. All four bounded local GET attempts failed; no local live search provider is installed. Claims were accepted only after independent authorized web review and staged with provenance; no raw page text was installed. Foundational audit 10/10; tier 2 advanced from 1/10 to 2/10. The next local choice is map scale."
+    },
+    {
+      "version": 142,
+      "date": "2027-01-02",
+      "change": "Five independently verified original Persian knowledge entries: map-scale definition, forms of cartographic scale, distance conversion, large vs small scale and scale-bar behavior. Added only the public educational host open.lib.umn.edu to the research domain and exact-host allowlists; all prior request bounds remain unchanged.",
+      "plan": {
+        "topic": "جغرافیا",
+        "question": "مقیاس نقشه چیست؟",
+        "coverage": 5,
+        "expected": "geo-map-scale",
+        "tier": 2,
+        "status": "needs-source-verification",
+        "retrievalAudit": {
+          "checked": 10,
+          "passed": 10,
+          "failures": [],
+          "targetProbe": {
+            "topic": "جغرافیا",
+            "question": "مقیاس نقشه چیست؟",
+            "expected": "geo-map-scale",
+            "passed": false
+          }
+        },
+        "tierAudit": {
+          "checked": 10,
+          "passed": 2,
+          "failures": [
+            "زیست‌شناسی",
+            "جغرافیا",
+            "فناوری",
+            "شیمی",
+            "فیزیک",
+            "زمین‌شناسی",
+            "فضا",
+            "اندازه‌گیری"
+          ]
+        },
+        "queries": [
+          "map scale definition ratio",
+          "map scale distance geography"
+        ],
+        "limits": {
+          "searches": 2,
+          "results": 4,
+          "reads": 4,
+          "maxBytes": 24000,
+          "intervalMs": 1000
+        },
+        "allowedDomains": [
+          "openstax.org",
+          "mathsisfun.com",
+          "khanacademy.org",
+          "nasa.gov",
+          "nist.gov",
+          "bipm.org",
+          "usgs.gov",
+          "noaa.gov",
+          "loc.gov",
+          "britannica.com",
+          "medlineplus.gov",
+          "genome.gov",
+          "archives.gov",
+          "guides.library.harvard.edu",
+          "guides.library.cornell.edu",
+          "education.nationalgeographic.org",
+          "open.lib.umn.edu",
+          "courses.grainger.illinois.edu",
+          "kb.wisc.edu",
+          "chem.libretexts.org",
+          "goldbook.iupac.org",
+          "eia.gov",
+          "energy.gov"
+        ]
+      },
+      "facts": [
+        "geo-map-scale",
+        "geo-scale-types",
+        "geo-scale-distance",
+        "geo-large-small-scale",
+        "geo-scale-bar"
+      ],
+      "added": 5,
+      "total": 76,
+      "records": [
+        {
+          "id": "geo-map-scale",
+          "topic": "جغرافیا",
+          "title": "مقیاس نقشه",
+          "answer": "مقیاس نقشه نسبت فاصلهٔ روی نقشه به فاصلهٔ متناظر آن روی زمین است. برای مثال، در مقیاس ۱ به ۲۰٬۰۰۰، هر سانتی‌متر روی نقشه معادل ۲۰۰ متر روی زمین است. مقیاس به خواندن فاصله‌ها و درک میزان کوچک‌نمایی کمک می‌کند.",
+          "source": {
+            "name": "University of Minnesota Libraries — Mapping, Society, and Technology, §3.1",
+            "url": "https://open.lib.umn.edu/mapping1e/chapter/3-scale-and-projections/",
+            "checked": "2027-01-02"
+          },
+          "sources": [
+            {
+              "name": "University of Minnesota Libraries — Mapping, Society, and Technology, §3.1",
+              "url": "https://open.lib.umn.edu/mapping1e/chapter/3-scale-and-projections/",
+              "checked": "2027-01-02"
+            },
+            {
+              "name": "US Geological Survey — Finding Your Way With Map and Compass",
+              "url": "https://www.usgs.gov/educational-resources/finding-your-way-map-and-compass",
+              "checked": "2027-01-02"
+            },
+            {
+              "name": "National Geographic Education — Map Scale",
+              "url": "https://education.nationalgeographic.org/resource/map-scale/",
+              "checked": "2027-01-02"
+            }
+          ],
+          "confidence": "cross-checked",
+          "date": "2027-01-02",
+          "verification": "cross-checked",
+          "status": "verified-proposal",
+          "reason": [],
+          "reviewedSources": [
+            {
+              "url": "https://open.lib.umn.edu/mapping1e/chapter/3-scale-and-projections/",
+              "date": "2027-01-02",
+              "mode": "authorized-web",
+              "origin": "open.lib.umn.edu"
+            },
+            {
+              "url": "https://www.usgs.gov/educational-resources/finding-your-way-map-and-compass",
+              "date": "2027-01-02",
+              "mode": "authorized-web",
+              "origin": "usgs.gov"
+            },
+            {
+              "url": "https://education.nationalgeographic.org/resource/map-scale/",
+              "date": "2027-01-02",
+              "mode": "authorized-web",
+              "origin": "education.nationalgeographic.org"
+            }
+          ]
+        },
+        {
+          "id": "geo-scale-types",
+          "topic": "جغرافیا",
+          "title": "شیوه‌های نمایش مقیاس نقشه",
+          "answer": "سه نمایش رایج مقیاس عبارت‌اند از نسبت عددی مانند ۱:۲۵٬۰۰۰، توضیح نوشتاری مانند هر سانتی‌متر برابر ۲۵۰ متر، و خط یا نوار درجه‌بندی‌شده‌ای که فاصله‌های زمینی را نشان می‌دهد. هر سه می‌توانند یک مقیاس یکسان را بیان کنند.",
+          "source": {
+            "name": "University of Minnesota Libraries — Mapping, Society, and Technology, §3.1",
+            "url": "https://open.lib.umn.edu/mapping1e/chapter/3-scale-and-projections/",
+            "checked": "2027-01-02"
+          },
+          "sources": [
+            {
+              "name": "University of Minnesota Libraries — Mapping, Society, and Technology, §3.1",
+              "url": "https://open.lib.umn.edu/mapping1e/chapter/3-scale-and-projections/",
+              "checked": "2027-01-02"
+            },
+            {
+              "name": "National Geographic Education — Map Scale",
+              "url": "https://education.nationalgeographic.org/resource/map-scale/",
+              "checked": "2027-01-02"
+            }
+          ],
+          "confidence": "cross-checked",
+          "date": "2027-01-02",
+          "verification": "cross-checked",
+          "status": "verified-proposal",
+          "reason": [],
+          "reviewedSources": [
+            {
+              "url": "https://open.lib.umn.edu/mapping1e/chapter/3-scale-and-projections/",
+              "date": "2027-01-02",
+              "mode": "authorized-web",
+              "origin": "open.lib.umn.edu"
+            },
+            {
+              "url": "https://education.nationalgeographic.org/resource/map-scale/",
+              "date": "2027-01-02",
+              "mode": "authorized-web",
+              "origin": "education.nationalgeographic.org"
+            }
+          ]
+        },
+        {
+          "id": "geo-scale-distance",
+          "topic": "جغرافیا",
+          "title": "محاسبهٔ فاصله با مقیاس عددی",
+          "answer": "برای مقیاس ۱ به n، طول روی نقشه را در n ضرب کن تا فاصلهٔ متناظر با همان واحد به دست آید؛ سپس واحد را تبدیل کن. مثلاً ۳ سانتی‌متر در مقیاس ۱ به ۴۰٬۰۰۰ برابر ۱۲۰٬۰۰۰ سانتی‌متر یا ۱٫۲ کیلومتر است.",
+          "source": {
+            "name": "US Geological Survey — Finding Your Way With Map and Compass",
+            "url": "https://www.usgs.gov/educational-resources/finding-your-way-map-and-compass",
+            "checked": "2027-01-02"
+          },
+          "sources": [
+            {
+              "name": "US Geological Survey — Finding Your Way With Map and Compass",
+              "url": "https://www.usgs.gov/educational-resources/finding-your-way-map-and-compass",
+              "checked": "2027-01-02"
+            },
+            {
+              "name": "University of Minnesota Libraries — Mapping, Society, and Technology, §3.1",
+              "url": "https://open.lib.umn.edu/mapping1e/chapter/3-scale-and-projections/",
+              "checked": "2027-01-02"
+            },
+            {
+              "name": "National Geographic Education — Measuring Distances on a Map",
+              "url": "https://education.nationalgeographic.org/resource/measuring-distances-on-a-map/",
+              "checked": "2027-01-02"
+            }
+          ],
+          "confidence": "cross-checked",
+          "date": "2027-01-02",
+          "verification": "cross-checked",
+          "status": "verified-proposal",
+          "reason": [],
+          "reviewedSources": [
+            {
+              "url": "https://www.usgs.gov/educational-resources/finding-your-way-map-and-compass",
+              "date": "2027-01-02",
+              "mode": "authorized-web",
+              "origin": "usgs.gov"
+            },
+            {
+              "url": "https://open.lib.umn.edu/mapping1e/chapter/3-scale-and-projections/",
+              "date": "2027-01-02",
+              "mode": "authorized-web",
+              "origin": "open.lib.umn.edu"
+            },
+            {
+              "url": "https://education.nationalgeographic.org/resource/measuring-distances-on-a-map/",
+              "date": "2027-01-02",
+              "mode": "authorized-web",
+              "origin": "education.nationalgeographic.org"
+            }
+          ]
+        },
+        {
+          "id": "geo-large-small-scale",
+          "topic": "جغرافیا",
+          "title": "مقیاس بزرگ و کوچک نقشه",
+          "answer": "در نقشه‌های هم‌اندازه، مقیاس بزرگ‌تر معمولاً محدودهٔ کوچک‌تر و جزئیات بیشتر را نشان می‌دهد. در نسبت ۱ به n، کوچک‌تر بودن n یعنی مقیاس بزرگ‌تر؛ مثلاً ۱:۵٬۰۰۰ از ۱:۱۰۰٬۰۰۰ بزرگ‌تر است.",
+          "source": {
+            "name": "University of Minnesota Libraries — Mapping, Society, and Technology, §3.1",
+            "url": "https://open.lib.umn.edu/mapping1e/chapter/3-scale-and-projections/",
+            "checked": "2027-01-02"
+          },
+          "sources": [
+            {
+              "name": "University of Minnesota Libraries — Mapping, Society, and Technology, §3.1",
+              "url": "https://open.lib.umn.edu/mapping1e/chapter/3-scale-and-projections/",
+              "checked": "2027-01-02"
+            },
+            {
+              "name": "National Geographic Education — Map Scale",
+              "url": "https://education.nationalgeographic.org/resource/map-scale/",
+              "checked": "2027-01-02"
+            }
+          ],
+          "confidence": "cross-checked",
+          "date": "2027-01-02",
+          "verification": "cross-checked",
+          "status": "verified-proposal",
+          "reason": [],
+          "reviewedSources": [
+            {
+              "url": "https://open.lib.umn.edu/mapping1e/chapter/3-scale-and-projections/",
+              "date": "2027-01-02",
+              "mode": "authorized-web",
+              "origin": "open.lib.umn.edu"
+            },
+            {
+              "url": "https://education.nationalgeographic.org/resource/map-scale/",
+              "date": "2027-01-02",
+              "mode": "authorized-web",
+              "origin": "education.nationalgeographic.org"
+            }
+          ]
+        },
+        {
+          "id": "geo-scale-bar",
+          "topic": "جغرافیا",
+          "title": "نوار مقیاس نقشه",
+          "answer": "نوار مقیاس خطی درجه‌بندی‌شده است که طول قسمت‌های آن نمایندهٔ فاصله‌های زمینی مشخص است. هنگام بزرگ یا کوچک کردن یکنواخت نقشه، اگر نوار همراه نقشه تغییر اندازه دهد، هنوز برای اندازه‌گیری معتبر است؛ نسبت عددی چاپ‌شده باید دوباره محاسبه شود.",
+          "source": {
+            "name": "University of Minnesota Libraries — Mapping, Society, and Technology, §3.1",
+            "url": "https://open.lib.umn.edu/mapping1e/chapter/3-scale-and-projections/",
+            "checked": "2027-01-02"
+          },
+          "sources": [
+            {
+              "name": "University of Minnesota Libraries — Mapping, Society, and Technology, §3.1",
+              "url": "https://open.lib.umn.edu/mapping1e/chapter/3-scale-and-projections/",
+              "checked": "2027-01-02"
+            },
+            {
+              "name": "National Geographic Education — Map Scale",
+              "url": "https://education.nationalgeographic.org/resource/map-scale/",
+              "checked": "2027-01-02"
+            }
+          ],
+          "confidence": "cross-checked",
+          "date": "2027-01-02",
+          "verification": "cross-checked",
+          "status": "verified-proposal",
+          "reason": [],
+          "reviewedSources": [
+            {
+              "url": "https://open.lib.umn.edu/mapping1e/chapter/3-scale-and-projections/",
+              "date": "2027-01-02",
+              "mode": "authorized-web",
+              "origin": "open.lib.umn.edu"
+            },
+            {
+              "url": "https://education.nationalgeographic.org/resource/map-scale/",
+              "date": "2027-01-02",
+              "mode": "authorized-web",
+              "origin": "education.nationalgeographic.org"
+            }
+          ]
+        }
+      ],
+      "sources": [
+        "https://www.usgs.gov/educational-resources/finding-your-way-map-and-compass",
+        "https://education.nationalgeographic.org/resource/map-scale/",
+        "https://open.lib.umn.edu/mapping1e/chapter/3-scale-and-projections/",
+        "https://education.nationalgeographic.org/resource/measuring-distances-on-a-map/"
+      ],
+      "tests": [
+        "tests/public-knowledge.cjs",
+        "tests/knowledge-map-scale.cjs",
+        "tests/knowledge-audit.cjs",
+        "tests/research-next-tier.cjs",
+        "tests/research-reader.cjs"
+      ],
+      "retrievalChecks": [
+        {
+          "question": "مقیاس نقشه چیست؟",
+          "id": "geo-map-scale",
+          "passed": true
+        },
+        {
+          "question": "انواع مقیاس نقشه چیستند؟",
+          "id": "geo-scale-types",
+          "passed": true
+        },
+        {
+          "question": "چگونه فاصله واقعی را با مقیاس نقشه محاسبه کنیم؟",
+          "id": "geo-scale-distance",
+          "passed": true
+        },
+        {
+          "question": "تفاوت مقیاس بزرگ و مقیاس کوچک نقشه چیست؟",
+          "id": "geo-large-small-scale",
+          "passed": true
+        },
+        {
+          "question": "نوار مقیاس در نقشه چه کاربردی دارد؟",
+          "id": "geo-scale-bar",
+          "passed": true
+        }
+      ],
+      "auditBefore": {
+        "checked": 10,
+        "passed": 10,
+        "failures": [],
+        "results": [
+          {
+            "topic": "ریاضی",
+            "question": "نسبت چیست؟",
+            "expected": "ratio-meaning",
+            "passed": true
+          },
+          {
+            "topic": "زیست‌شناسی",
+            "question": "سلول چیست؟",
+            "expected": "cell-basics",
+            "passed": true
+          },
+          {
+            "topic": "تاریخ",
+            "question": "منبع دست اول چیست؟",
+            "expected": "history-primary",
+            "passed": true
+          },
+          {
+            "topic": "جغرافیا",
+            "question": "عرض و طول جغرافیایی چگونه تعریف می‌شوند؟",
+            "expected": "geo-coordinates",
+            "passed": true
+          },
+          {
+            "topic": "فناوری",
+            "question": "تفاوت حافظه و پردازنده در رایانه چیست؟",
+            "expected": "tech-cpu-memory",
+            "passed": true
+          },
+          {
+            "topic": "شیمی",
+            "question": "اتم و مولکول چه تفاوتی دارند؟",
+            "expected": "chem-atom-molecule",
+            "passed": true
+          },
+          {
+            "topic": "فیزیک",
+            "question": "انرژی و توان چه تفاوتی دارند؟",
+            "expected": "physics-energy-power",
+            "passed": true
+          },
+          {
+            "topic": "زمین‌شناسی",
+            "question": "چرخهٔ آب چه مرحله‌هایی دارد؟",
+            "expected": "water-cycle",
+            "passed": true
+          },
+          {
+            "topic": "فضا",
+            "question": "چرا زمین فصل‌های مختلف دارد؟",
+            "expected": "earth-seasons",
+            "passed": true
+          },
+          {
+            "topic": "اندازه‌گیری",
+            "question": "یکاهای پایهٔ SI چه هستند؟",
+            "expected": "si-base-units",
+            "passed": true
+          }
+        ]
+      },
+      "auditAfter": {
+        "checked": 10,
+        "passed": 10,
+        "failures": [],
+        "results": [
+          {
+            "topic": "ریاضی",
+            "question": "نسبت چیست؟",
+            "expected": "ratio-meaning",
+            "passed": true
+          },
+          {
+            "topic": "زیست‌شناسی",
+            "question": "سلول چیست؟",
+            "expected": "cell-basics",
+            "passed": true
+          },
+          {
+            "topic": "تاریخ",
+            "question": "منبع دست اول چیست؟",
+            "expected": "history-primary",
+            "passed": true
+          },
+          {
+            "topic": "جغرافیا",
+            "question": "عرض و طول جغرافیایی چگونه تعریف می‌شوند؟",
+            "expected": "geo-coordinates",
+            "passed": true
+          },
+          {
+            "topic": "فناوری",
+            "question": "تفاوت حافظه و پردازنده در رایانه چیست؟",
+            "expected": "tech-cpu-memory",
+            "passed": true
+          },
+          {
+            "topic": "شیمی",
+            "question": "اتم و مولکول چه تفاوتی دارند؟",
+            "expected": "chem-atom-molecule",
+            "passed": true
+          },
+          {
+            "topic": "فیزیک",
+            "question": "انرژی و توان چه تفاوتی دارند؟",
+            "expected": "physics-energy-power",
+            "passed": true
+          },
+          {
+            "topic": "زمین‌شناسی",
+            "question": "چرخهٔ آب چه مرحله‌هایی دارد؟",
+            "expected": "water-cycle",
+            "passed": true
+          },
+          {
+            "topic": "فضا",
+            "question": "چرا زمین فصل‌های مختلف دارد؟",
+            "expected": "earth-seasons",
+            "passed": true
+          },
+          {
+            "topic": "اندازه‌گیری",
+            "question": "یکاهای پایهٔ SI چه هستند؟",
+            "expected": "si-base-units",
+            "passed": true
+          }
+        ]
+      },
+      "nextStudy": {
+        "topic": "فناوری",
+        "question": "شبکهٔ رایانه‌ای چیست؟",
+        "coverage": 5,
+        "expected": "tech-network",
+        "tier": 2,
+        "status": "needs-source-verification",
+        "retrievalAudit": {
+          "checked": 10,
+          "passed": 10,
+          "failures": [],
+          "targetProbe": {
+            "topic": "فناوری",
+            "question": "شبکهٔ رایانه‌ای چیست؟",
+            "expected": "tech-network",
+            "passed": false
+          }
+        },
+        "tierAudit": {
+          "checked": 10,
+          "passed": 3,
+          "failures": [
+            "زیست‌شناسی",
+            "فناوری",
+            "شیمی",
+            "فیزیک",
+            "زمین‌شناسی",
+            "فضا",
+            "اندازه‌گیری"
+          ]
+        },
+        "queries": [
+          "computer network definition",
+          "computer network devices communication"
+        ],
+        "limits": {
+          "searches": 2,
+          "results": 4,
+          "reads": 4,
+          "maxBytes": 24000,
+          "intervalMs": 1000
+        },
+        "allowedDomains": [
+          "openstax.org",
+          "mathsisfun.com",
+          "khanacademy.org",
+          "nasa.gov",
+          "nist.gov",
+          "bipm.org",
+          "usgs.gov",
+          "noaa.gov",
+          "loc.gov",
+          "britannica.com",
+          "medlineplus.gov",
+          "genome.gov",
+          "archives.gov",
+          "guides.library.harvard.edu",
+          "guides.library.cornell.edu",
+          "education.nationalgeographic.org",
+          "open.lib.umn.edu",
+          "courses.grainger.illinois.edu",
+          "kb.wisc.edu",
+          "chem.libretexts.org",
+          "goldbook.iupac.org",
+          "eia.gov",
+          "energy.gov"
+        ]
+      },
+      "sourceAttempts": [
+        {
+          "topic": "جغرافیا",
+          "receipt": {
+            "topic": "جغرافیا",
+            "queries": [
+              {
+                "query": "map scale definition ratio",
+                "urls": [
+                  "https://www.usgs.gov/educational-resources/finding-your-way-map-and-compass",
+                  "https://education.nationalgeographic.org/resource/map-scale/"
+                ],
+                "rejected": 0
+              },
+              {
+                "query": "map scale distance geography",
+                "urls": [
+                  "https://open.lib.umn.edu/mapping1e/chapter/3-scale-and-projections/",
+                  "https://education.nationalgeographic.org/resource/measuring-distances-on-a-map/"
+                ],
+                "rejected": 0
+              }
+            ]
+          },
+          "pages": [],
+          "attempts": [
+            {
+              "operation": "search",
+              "query": "map scale definition ratio",
+              "status": "completed",
+              "accepted": 2
+            },
+            {
+              "operation": "search",
+              "query": "map scale distance geography",
+              "status": "completed",
+              "accepted": 2
+            },
+            {
+              "operation": "read",
+              "url": "https://education.nationalgeographic.org/resource/map-scale/",
+              "status": "failed"
+            },
+            {
+              "operation": "read",
+              "url": "https://open.lib.umn.edu/mapping1e/chapter/3-scale-and-projections/",
+              "status": "failed"
+            },
+            {
+              "operation": "read",
+              "url": "https://www.usgs.gov/educational-resources/finding-your-way-map-and-compass",
+              "status": "failed"
+            },
+            {
+              "operation": "read",
+              "url": "https://education.nationalgeographic.org/resource/measuring-distances-on-a-map/",
+              "status": "failed"
+            }
+          ]
+        }
+      ],
+      "runtime": "The local curriculum generated two map-scale research queries before browsing. Four public pages from the US Geological Survey, National Geographic Education and University of Minnesota Libraries were actually read using authorized web tools. All four bounded local GET attempts failed; no local live search provider is installed. The Minnesota open textbook is CC BY-NC 4.0; only independently checked underlying facts and newly derived numerical examples were recorded in original Persian, not source prose or images. Reviewed records carry independent publisher provenance. Foundational audit 10/10; tier 2 advanced from 2/10 to 3/10. The next local choice is computer networks."
     }
   ],
   "reviewQueue": []

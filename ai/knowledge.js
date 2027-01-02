@@ -29,6 +29,11 @@ const AzadKnowledge=(()=>{
   geoEquatorNG:{name:'National Geographic Education — Equator',url:'https://education.nationalgeographic.org/resource/equator/'},
   geoUSGS:{name:'USGS — Geographic point location systems, section 2.1',url:'https://pubs.usgs.gov/circ/1983/0878b/report.pdf'},
 
+  geoScaleUSGS:{name:'US Geological Survey — Finding Your Way With Map and Compass',url:'https://www.usgs.gov/educational-resources/finding-your-way-map-and-compass'},
+  geoScaleNG:{name:'National Geographic Education — Map Scale',url:'https://education.nationalgeographic.org/resource/map-scale/'},
+  geoScaleUMN:{name:'University of Minnesota Libraries — Mapping, Society, and Technology, §3.1',url:'https://open.lib.umn.edu/mapping1e/chapter/3-scale-and-projections/'},
+  geoDistanceNG:{name:'National Geographic Education — Measuring Distances on a Map',url:'https://education.nationalgeographic.org/resource/measuring-distances-on-a-map/'},
+
   historyHarvardPrimary:{name:'Harvard Library — Primary sources',url:'https://guides.library.harvard.edu/HistSciInfo/primary'},
   historyHarvardSecondary:{name:'Harvard Library — Secondary sources',url:'https://guides.library.harvard.edu/histsciinfo/secondary'},
   historyCornell:{name:'Cornell University Library — Types of sources',url:'https://guides.library.cornell.edu/citations_and_sources/types_of_sources'},
@@ -101,6 +106,12 @@ const AzadKnowledge=(()=>{
   {id:'geo-longitude',topic:'جغرافیا',title:'طول جغرافیایی',answer:'طول جغرافیایی زاویهٔ موقعیت یک نقطه در شرق یا غرب نصف‌النهار مبدأ است و تا ۱۸۰ درجه در هر جهت بیان می‌شود.',source:'geoLonNOAA',sources:['geoLonNOAA','geoMapNG','geoUSGS'],checked:'2027-01-02',groups:[['طول جغرافیایی','طول جغرافیایی زمین'],['چیست','چیه','تعریف','چگونه','چطور','چه مفهومی','معنی','یعنی']]},
   {id:'geo-equator',topic:'جغرافیا',title:'خط استوا',answer:'استوا خط فرضی پیرامون زمین در عرض جغرافیایی صفر درجه است و زمین را به نیمکرهٔ شمالی و جنوبی تقسیم می‌کند.',source:'geoLatNOAA',sources:['geoLatNOAA','geoEquatorNG'],checked:'2027-01-02',groups:[['خط استوا','استوا','دایره استوا'],['چیست','چیه','تعریف','یعنی','چه مفهومی','کجاست']]},
   {id:'geo-prime-meridian',topic:'جغرافیا',title:'نصف‌النهار مبدأ',answer:'نصف‌النهار مبدأ خط مرجع طول جغرافیایی صفر درجه است. نصف‌النهارها از قطب شمال تا قطب جنوب امتداد دارند؛ مرجع صفر به تعیین طول شرقی و غربی کمک می‌کند.',source:'geoLonNOAA',sources:['geoLonNOAA','geoMapNG'],checked:'2027-01-02',groups:[['نصف النهار مبدا','نصف النهار مبدأ','نصفالنهار مبدا','نصفالنهار مبدأ','نصف النهار صفر','نصف النهار مرجع'],['چیست','چیه','تعریف','یعنی','چه مفهومی','کجاست']]},
+
+  {id:'geo-map-scale',topic:'جغرافیا',title:'مقیاس نقشه',answer:'مقیاس نقشه نسبت فاصلهٔ روی نقشه به فاصلهٔ متناظر آن روی زمین است. برای مثال، در مقیاس ۱ به ۲۰٬۰۰۰، هر سانتی‌متر روی نقشه معادل ۲۰۰ متر روی زمین است. مقیاس به خواندن فاصله‌ها و درک میزان کوچک‌نمایی کمک می‌کند.',source:'geoScaleUMN',sources:['geoScaleUMN','geoScaleUSGS','geoScaleNG'],checked:'2027-01-02',groups:[['مقیاس نقشه','مقیاس یک نقشه','مقیاس جغرافیایی'],['چیست','چیه','تعریف','یعنی','چه مفهومی','چه کاربردی','چه معنایی']]},
+  {id:'geo-scale-types',topic:'جغرافیا',title:'شیوه‌های نمایش مقیاس نقشه',answer:'سه نمایش رایج مقیاس عبارت‌اند از نسبت عددی مانند ۱:۲۵٬۰۰۰، توضیح نوشتاری مانند هر سانتی‌متر برابر ۲۵۰ متر، و خط یا نوار درجه‌بندی‌شده‌ای که فاصله‌های زمینی را نشان می‌دهد. هر سه می‌توانند یک مقیاس یکسان را بیان کنند.',source:'geoScaleUMN',sources:['geoScaleUMN','geoScaleNG'],checked:'2027-01-02',groups:[['انواع مقیاس','شیوه های نمایش مقیاس','روش های نمایش مقیاس','شکل های مقیاس'],['نقشه','جغرافیا'],['چیست','چیستند','چه هستند','چه نوع','چند نوع','چگونه','معرفی']]},
+  {id:'geo-scale-distance',topic:'جغرافیا',title:'محاسبهٔ فاصله با مقیاس عددی',answer:'برای مقیاس ۱ به n، طول روی نقشه را در n ضرب کن تا فاصلهٔ متناظر با همان واحد به دست آید؛ سپس واحد را تبدیل کن. مثلاً ۳ سانتی‌متر در مقیاس ۱ به ۴۰٬۰۰۰ برابر ۱۲۰٬۰۰۰ سانتی‌متر یا ۱٫۲ کیلومتر است.',source:'geoScaleUSGS',sources:['geoScaleUSGS','geoScaleUMN','geoDistanceNG'],checked:'2027-01-02',groups:[['مقیاس','مقیاس عددی','مقیاس نقشه'],['فاصله واقعی','فاصله ی واقعی','فاصله زمینی','فاصله روی زمین','مسافت واقعی'],['چگونه','چطور','محاسبه','به دست','فرمول']]},
+  {id:'geo-large-small-scale',topic:'جغرافیا',title:'مقیاس بزرگ و کوچک نقشه',answer:'در نقشه‌های هم‌اندازه، مقیاس بزرگ‌تر معمولاً محدودهٔ کوچک‌تر و جزئیات بیشتر را نشان می‌دهد. در نسبت ۱ به n، کوچک‌تر بودن n یعنی مقیاس بزرگ‌تر؛ مثلاً ۱:۵٬۰۰۰ از ۱:۱۰۰٬۰۰۰ بزرگ‌تر است.',source:'geoScaleUMN',sources:['geoScaleUMN','geoScaleNG'],checked:'2027-01-02',groups:[['مقیاس بزرگ','بزرگ مقیاس'],['مقیاس کوچک','کوچک مقیاس'],['نقشه','جغرافیا'],['تفاوت','فرق','مقایسه','چگونه','چیست','چه فرقی']]},
+  {id:'geo-scale-bar',topic:'جغرافیا',title:'نوار مقیاس نقشه',answer:'نوار مقیاس خطی درجه‌بندی‌شده است که طول قسمت‌های آن نمایندهٔ فاصله‌های زمینی مشخص است. هنگام بزرگ یا کوچک کردن یکنواخت نقشه، اگر نوار همراه نقشه تغییر اندازه دهد، هنوز برای اندازه‌گیری معتبر است؛ نسبت عددی چاپ‌شده باید دوباره محاسبه شود.',source:'geoScaleUMN',sources:['geoScaleUMN','geoScaleNG'],checked:'2027-01-02',groups:[['نوار مقیاس','خط مقیاس','مقیاس خطی','مقیاس گرافیکی','مقیاس ترسیمی'],['نقشه','جغرافیا'],['چیست','چیه','چگونه','چطور','کاربرد','چه کاری','چرا','چه مزیتی','چه کاربردی']]},
 
   {id:'history-primary',topic:'تاریخ',title:'منبع دست اول تاریخی',answer:'منبع دست اول برای پرسش پژوهشیِ تاریخی شواهد مستقیم فراهم می‌کند؛ مانند نامه، عکس یا یادداشت شاهد یک رویداد. خاطراتی که شاهد مدتی بعد نوشته است نیز می‌تواند منبع دست اول باشد.',source:'historyHarvardPrimary',sources:['historyHarvardPrimary','historyRawNARA'],checked:'2027-01-02',groups:[['منبع دست اول','منابع دست اول','منبع اولیه','منابع اولیه','منبع نخستین'],['چیست','چیستند','چیه','یعنی','تعریف','مثال','چه هستند']]},
   {id:'history-secondary',topic:'تاریخ',title:'منبع دست دوم تاریخی',answer:'منبع دست دوم گزارش یا تحلیلی است که با استفاده از شواهد و منابع پیشین به توضیح رویداد می‌پردازد، مثل بسیاری از کتاب‌ها و مقاله‌های پژوهشی تاریخ.',source:'historyHarvardSecondary',sources:['historyHarvardSecondary','historyCornell'],checked:'2027-01-02',groups:[['منبع دست دوم','منابع دست دوم','منبع ثانویه','منابع ثانویه'],['چیست','چیستند','چیه','یعنی','تعریف','مثال','چه هستند']]},
@@ -197,8 +208,10 @@ const AzadKnowledge=(()=>{
    .filter(e=>!['geo-latitude','geo-longitude'].includes(e.id)||!(q.includes(norm('عرض'))&&q.includes(norm('طول'))))
   const historySpecific=hits.filter(e=>['history-context','history-context-clues','history-source-purpose','history-annotation'].includes(e.id))
   const narrowed=historySpecific.length===1?hits.filter(e=>e.id!=='history-document'):hits
-  const specific=narrowed.filter(e=>e.id==='earth-season-distance'||e.id==='earth-hemisphere-seasons')
-  const filtered=specific.length===1?narrowed.filter(e=>e.id!=='earth-seasons'):narrowed
+  const geoSpecific=narrowed.filter(e=>['geo-scale-types','geo-scale-distance','geo-large-small-scale','geo-scale-bar'].includes(e.id))
+  const geoNarrowed=geoSpecific.length===1?narrowed.filter(e=>e.id!=='geo-map-scale'):narrowed
+  const specific=geoNarrowed.filter(e=>e.id==='earth-season-distance'||e.id==='earth-hemisphere-seasons')
+  const filtered=specific.length===1?geoNarrowed.filter(e=>e.id!=='earth-seasons'):geoNarrowed
   if(filtered.length!==1)return null
   const {id,topic,title,answer,source,sources:refs,checked:entryDate}=filtered[0]
   const verified=(refs||[source]).map(key=>({...sources[key],checked:entryDate||checked}))

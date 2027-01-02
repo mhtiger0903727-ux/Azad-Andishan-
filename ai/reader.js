@@ -4237,6 +4237,62 @@ const AzadReader=(()=>{
   if(!a)return null
   return [a.prob,a.prob-(b?.prob||0),Math.log1p(ranked.length),...a.features.slice(0,34)]
  }
+ // v142: distinguish semantically stable answer spans from accidental lexical
+ // matches by rescoring a meaning-preserving Persian question variant and
+ // two counterfactual questions with a single supported focus word removed.
+ // Perturbation scores are features only; no altered question is answered.
+ function contrastViews(rows,question){
+  const rules=[[/چه کسی/, 'چه شخصی'],[/چه شخصی/,'چه کسی'],[/چگونه/,'چطور'],[/چطور/,'چگونه'],
+   [/چه زمانی/,'چه موقع'],[/چه موقع/,'چه زمانی'],[/چه مقدار/,'چه میزان'],[/چه میزان/,'چه مقدار'],
+   [/چه تعداد/,'چند'],[/کجاست/,'در کجا قرار دارد'],[/چیستند/,'چه چیزهایی هستند'],[/چیست/,'چه چیزی است']]
+  let positive=question
+  for(const [re,to] of rules)if(re.test(question)){positive=question.replace(re,to);break}
+  if(positive===question)positive=question.replace(/(^|\s)(?:است|می‌باشد|می باشد)(?=[؟? ]*$)/,'$1هست')
+  const candidates=passageWords(question).map(t=>({...t,df:rows.filter(r=>r.set.has(t.v)).length}))
+   .filter(t=>t.df>0&&t.v.length>=3&&!stop.has(t.v)&&! /^(کدام|چند|کسی|شخصی|زمانی|موقع|مقدار|میزان|تعداد|چیست|کجاست|است|بود|شد|دارد|هست|نام|سال|چطور|چگونه)$/.test(t.v))
+  candidates.sort((a,b)=>a.df-b.df||b.v.length-a.v.length||a.start-b.start)
+  const mask=t=>t?(question.slice(0,t.start)+' '+question.slice(t.end)).replace(/\s+/g,' ').trim():question
+  return [positive===question?null:positive,candidates.length>=2?mask(candidates[0]):null,candidates.length>=2?mask(candidates.at(-1)):null]
+ }
+ function contrastPool(raw,rows,question,result){
+  if(!result?.sentence||result.answer||result.unknown||rows[result.index-1]?.text!==result.sentence||raw.length<300||rows.length<2||rows.length>100||question.length>180||/نیست|نمی|نبود|نشد|به جز|غیر از/.test(clean(question)))return []
+  const base=latticePool(rows,question,result)
+  if(!base.length)return []
+  const views=contrastViews(rows,question),key=z=>z.index+':'+z.i+':'+z.j
+  const get=q=>{
+   if(!q||q===question||q.length>180)return null
+   const other=passageFeatures(raw,q)
+   if(other.length!==rows.length||other.some((r,i)=>r.text!==rows[i].text))return null
+   const p=rivalRead(other,q,rivalModel140)
+   if(!p.candidates.length)return null
+   const map=new Map(),best=new Map()
+   for(const [i,z] of p.candidates.entries()){
+    if(!best.has(z.index))best.set(z.index,z.value)
+    map.set(key(z),{z,rank:i})
+   }
+   return {p,map,best}
+  }
+  const scores=views.map(get)
+  if(!scores.some(Boolean))return []
+  return base.map(z=>{
+   const f=z.features.slice()
+   for(const v of scores){
+    const hit=v?.map.get(key(z)),t=v?.p.candidates[0]
+    f.push(+!!v,+!!hit,hit?hit.z.value-v.p.nullValue:-10,hit?hit.z.value-t.value:-10,
+     hit?hit.z.value-v.best.get(z.index):-10,hit?Math.log1p(hit.rank):10,
+     hit?hit.z.value-z.value:0,+!!t&&+(t.index===z.index),+!!t&&+(key(t)===key(z)))
+   }
+   return {...z,features:f}
+  })
+ }
+ function contrastRank(pool,model){
+  return pool.map(z=>({...z,prob:inferScore(model,z.features)})).sort((a,b)=>b.prob-a.prob)
+ }
+ function contrastConfidence(ranked){
+  const [a,b]=ranked
+  if(!a)return null
+  return [a.prob,a.prob-(b?.prob||0),Math.log1p(ranked.length),...a.features.slice(0,34),...a.features.slice(198)]
+ }
  function sparseSources(rows,question){
   if(!rows.length||rows.length>100||question.length>180)return []
   const ranked=reroutePool(rows,question)
@@ -5955,6 +6011,6 @@ const AzadReader=(()=>{
   })
   return hits.slice(0,3)
  }
- return {latticePool,latticeRank,latticeConfidence,rivalInput,rivalRead,rivalConfidence,editPool,editRank,editConfidence,structuredVerifierPool,structuredVerifierRank,attentionInput,attentionRead,repairPool,answerForm,questionFormFeatures,formPrior,formPool,translationPool,listwisePool,listwiseProb,gapPool,semanticTokens,semanticPool,neuralRows,neuralRead,verifyPool,sparseRank,sparseSources,sparseBoundaries,alignPool,jointPool,officePool,objectPool,sentencePool,windowPool,isolatePool,ordinalPool,tallyPool,namedPool,reasonPool,calendarPool,atlasPool,duoPool,subjectPool,mentionPool,junctionPool,quantityPool,reroutePool,compactPool,anchorPool,copulaPool,proposalPool,bridgePool,seriesPool,islandPool,groundedPool,orderPool,trimPool,periodPool,nearbyListPool,tailPool,infixPool,actorPool,regionPool,explainPool,variantPool,wholePool,resizePool,enclosedPool,aliasPool,relativePool,lexicalPool,slotPool,cardinalPool,votePool,meansPool,topicPool,supportFeatures,kinSpans,edgePool,leadFeatures,longPool,countPool,recoveryPool,shortPool,listPool,personSpans,locationPool,datePool,glossCandidates,neighborFeatures,phrasePool,roleFeatures,sequenceScores,retrievalFeatures,membership,shortlist,spanContext,coverage,passage,passageFeatures,quantities,handover,focus,ask,dialogue,locate,summarize,compare,pair,unpack,examples:train.length}
+ return {contrastViews,contrastPool,contrastRank,contrastConfidence,latticePool,latticeRank,latticeConfidence,rivalInput,rivalRead,rivalConfidence,editPool,editRank,editConfidence,structuredVerifierPool,structuredVerifierRank,attentionInput,attentionRead,repairPool,answerForm,questionFormFeatures,formPrior,formPool,translationPool,listwisePool,listwiseProb,gapPool,semanticTokens,semanticPool,neuralRows,neuralRead,verifyPool,sparseRank,sparseSources,sparseBoundaries,alignPool,jointPool,officePool,objectPool,sentencePool,windowPool,isolatePool,ordinalPool,tallyPool,namedPool,reasonPool,calendarPool,atlasPool,duoPool,subjectPool,mentionPool,junctionPool,quantityPool,reroutePool,compactPool,anchorPool,copulaPool,proposalPool,bridgePool,seriesPool,islandPool,groundedPool,orderPool,trimPool,periodPool,nearbyListPool,tailPool,infixPool,actorPool,regionPool,explainPool,variantPool,wholePool,resizePool,enclosedPool,aliasPool,relativePool,lexicalPool,slotPool,cardinalPool,votePool,meansPool,topicPool,supportFeatures,kinSpans,edgePool,leadFeatures,longPool,countPool,recoveryPool,shortPool,listPool,personSpans,locationPool,datePool,glossCandidates,neighborFeatures,phrasePool,roleFeatures,sequenceScores,retrievalFeatures,membership,shortlist,spanContext,coverage,passage,passageFeatures,quantities,handover,focus,ask,dialogue,locate,summarize,compare,pair,unpack,examples:train.length}
 })();
 if(typeof module!=='undefined')module.exports=AzadReader;
