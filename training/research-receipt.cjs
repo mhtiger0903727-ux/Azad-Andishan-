@@ -47,7 +47,12 @@ function stageReviewed(p,report,records,known=[],reviews=[]){
  const proof=new Map()
  for(const x of (Array.isArray(reviews)?reviews:[]).slice(0,limits.reads)){
   if(!selected.has(x?.url)||!domain(x.url)||!/^\d{4}-\d{2}-\d{2}$/.test(x.date||''))continue
-  if(x.mode==='authorized-web'||x.mode==='local-review'&&local.has(x.url))proof.set(x.url,{url:x.url,date:x.date,mode:x.mode})
+  // The actual provenance can differ from the hosting website (e.g. a
+  // republished agency article). Only a recognized public origin is accepted;
+  // distinct hosts carrying the same source do not count as corroboration.
+  const sourceDomain=domain(x.url),origin=x.origin===undefined?sourceDomain:x.origin
+  if(typeof origin!=='string'||domain('https://'+origin+'/')!==origin)continue
+  if(x.mode==='authorized-web'||x.mode==='local-review'&&local.has(x.url))proof.set(x.url,{url:x.url,date:x.date,mode:x.mode,origin})
  }
  return stage(records,known).map(r=>{
   const reason=[...r.reason]
@@ -56,6 +61,7 @@ function stageReviewed(p,report,records,known=[],reviews=[]){
   const matched=sources.map(s=>proof.get(s?.url)).filter(x=>x&&x.date===r.date)
   if(sources.some(s=>!selected.has(s?.url)))reason.push('source-outside-receipt')
   if(matched.length!==sources.length||new Set(matched.map(x=>domain(x.url))).size<2)reason.push('missing-controlled-review')
+  if(new Set(matched.map(x=>x.origin)).size<2)reason.push('insufficient-independent-origins')
   return {...r,reviewedSources:matched,reason:[...new Set(reason)],status:reason.length?'review':'verified-proposal'}
  })
 }

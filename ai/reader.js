@@ -4167,21 +4167,42 @@ const AzadReader=(()=>{
    const x=t.features.map((v,k)=>Math.max(-5,Math.min(5,(v-mean[k])/scale[k]))).concat(e,context,e.map((v,i)=>v*context[i]))
    return project(x,A,b.slice()).map(v=>Math.max(0,v))
   })
-  const logits=entries.map((t,i)=>{
+  const contextual=entries.map((t,i)=>{
    const mid=d.slice()
    for(let k=-1;k<=1;k++)if(entries[i+k]?.index===t.index)project(hidden[i+k],C,mid,(k+1)*b.length)
-   return project(mid.map(v=>Math.max(0,v)),G,h.slice())
+   return mid.map(v=>Math.max(0,v))
   })
+  const logits=contextual.map(v=>project(v,G,h.slice()))
+  // Optional joint null/span reader. Its pooled evidence and endpoint
+  // compatibility are absent from earlier pointer model formats.
+  const joint=Array.isArray(model.pairStart)&&Array.isArray(model.nullWeights)
+  const pairDim=joint?model.pairStart[0].length:0
+  const ps=joint?contextual.map(v=>project(v,model.pairStart,Array(pairDim).fill(0))):null
+  const pe=joint?contextual.map(v=>project(v,model.pairEnd,Array(pairDim).fill(0))):null
   const pool=[]
   for(let i=1;i<entries.length;i++){
    let inside=0
    for(let j=i;j<Math.min(entries.length,i+20)&&entries[j].index===entries[i].index;j++){
     inside+=logits[j][2]
     const row=rows[entries[i].index-1]
-    pool.push({answer:row.text.slice(entries[i].start,entries[j].end),index:entries[i].index,sentence:row.text,value:logits[i][0]+logits[j][1]+.15*inside/(j-i+1)+(model.lengthBias?.[j-i]||0)})
+    const compatibility=joint?ps[i].reduce((r,v,k)=>r+v*pe[j][k],0)/Math.sqrt(pairDim):0
+    pool.push({answer:row.text.slice(entries[i].start,entries[j].end),index:entries[i].index,sentence:row.text,value:logits[i][0]+logits[j][1]+.15*inside/(j-i+1)+(model.lengthBias?.[j-i]||0)+compatibility})
    }
   }
   pool.sort((a,b)=>b.value-a.value)
+  if(joint){
+   const evidence=contextual.slice(1),m=contextual[0].length
+   const mean=Array(m).fill(0),max=Array(m).fill(-Infinity)
+   for(const v of evidence)for(let k=0;k<m;k++){mean[k]+=v[k]/evidence.length;max[k]=Math.max(max[k],v[k])}
+   const pooled=contextual[0].concat(mean,max)
+   const nlog=pooled.reduce((r,v,k)=>r+v*model.nullWeights[k],model.nullBias)
+   const alog=pooled.reduce((r,v,k)=>r+v*model.answerWeights[k],model.answerBias)
+   const top=Math.max(nlog,pool[0]?.value??-Infinity)
+   const nprob=Math.exp(nlog-top),den=nprob+pool.reduce((r,z)=>r+Math.exp(z.value-top),0)
+   return {candidates:pool,nullScore:nlog,nullProbability:nprob/den,
+    spanProbability:pool.length?Math.exp(pool[0].value-top)/den:0,
+    answerability:1/(1+Math.exp(-alog))}
+  }
   const spanProbability=model.lengthBias&&pool.length?1/pool.reduce((sum,z)=>sum+Math.exp(z.value-pool[0].value),0):undefined
   return {candidates:pool,nullScore:logits[0][0]+logits[0][1],answerability:1/(1+Math.exp(-logits[0][3])),...(spanProbability!==undefined?{spanProbability}:{})}
  }

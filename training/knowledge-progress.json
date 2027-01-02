@@ -2873,6 +2873,609 @@
         }
       ],
       "runtime": "The local curriculum generated the geology topic, question and two search queries. An authorized web search read NASA Science, NOAA and two USGS Water Science School pages; the bounded local direct-reader receipt attempted all four distinct URLs, but network/response access failed. Factual original Persian paraphrases were cross-checked from the inspected independent government sources; source links only, no copied articles or images. Controlled-review attestations bind each source to this round receipt; the program cannot automatically approve web page claims. No PersianQA information was used."
+    },
+    {
+      "version": 138,
+      "date": "2027-01-02",
+      "change": "Five independent factual summaries about Earth seasons, opposite hemispheres, distance misconception, equinoxes and solstices. Provenance review now checks actual originating publisher, not just distinct hostnames.",
+      "plan": {
+        "topic": "فضا",
+        "question": "چرا زمین فصل‌های مختلف دارد؟",
+        "coverage": 2,
+        "status": "needs-source-verification",
+        "retrievalAudit": {
+          "checked": 10,
+          "passed": 8,
+          "failures": [
+            "فضا",
+            "اندازه‌گیری"
+          ],
+          "targetProbe": {
+            "topic": "فضا",
+            "question": "چرا زمین فصل‌های مختلف دارد؟",
+            "expected": "earth-seasons",
+            "passed": false
+          }
+        },
+        "queries": [
+          "Earth seasons axial tilt",
+          "why seasons occur"
+        ],
+        "limits": {
+          "searches": 2,
+          "results": 4,
+          "reads": 4,
+          "maxBytes": 24000,
+          "intervalMs": 1000
+        },
+        "allowedDomains": [
+          "openstax.org",
+          "mathsisfun.com",
+          "khanacademy.org",
+          "nasa.gov",
+          "nist.gov",
+          "usgs.gov",
+          "noaa.gov",
+          "loc.gov",
+          "britannica.com",
+          "medlineplus.gov",
+          "genome.gov",
+          "archives.gov",
+          "guides.library.harvard.edu",
+          "guides.library.cornell.edu",
+          "education.nationalgeographic.org",
+          "courses.grainger.illinois.edu",
+          "kb.wisc.edu",
+          "chem.libretexts.org",
+          "goldbook.iupac.org",
+          "eia.gov",
+          "energy.gov"
+        ]
+      },
+      "facts": [
+        "earth-seasons",
+        "earth-hemisphere-seasons",
+        "earth-season-distance",
+        "earth-equinox",
+        "earth-solstice"
+      ],
+      "added": 5,
+      "total": 55,
+      "records": [
+        {
+          "id": "earth-seasons",
+          "topic": "فضا",
+          "title": "علت ایجاد فصل‌های زمین",
+          "answer": "فصل‌ها عمدتاً بر اثر کجی محور چرخش زمین و گردش سالانهٔ آن به دور خورشید پدید می‌آیند. در طول سال زاویهٔ تابش خورشید و مدت روشنایی روز در هر نیم‌کره تغییر می‌کند؛ تابش مستقیم‌تر و روزهای بلندتر معمولاً با تابستان همراه‌اند.",
+          "source": {
+            "name": "NASA Earth Observatory — An Epic View of the Seasons",
+            "url": "https://science.nasa.gov/earth/earth-observatory/an-epic-view-of-the-seasons/",
+            "checked": "2027-01-02"
+          },
+          "sources": [
+            {
+              "name": "NASA Earth Observatory — An Epic View of the Seasons",
+              "url": "https://science.nasa.gov/earth/earth-observatory/an-epic-view-of-the-seasons/",
+              "checked": "2027-01-02"
+            },
+            {
+              "name": "National Geographic Education — Earth-Sun Relationships",
+              "url": "https://education.nationalgeographic.org/resource/resource-library-earth-sun-relationships/",
+              "checked": "2027-01-02"
+            },
+            {
+              "name": "NOAA NCEI — Meteorological Versus Astronomical Seasons",
+              "url": "https://www.ncei.noaa.gov/news/meteorological-versus-astronomical-seasons",
+              "checked": "2027-01-02"
+            }
+          ],
+          "confidence": "cross-checked",
+          "date": "2027-01-02",
+          "verification": "cross-checked",
+          "status": "verified-proposal",
+          "reason": [],
+          "reviewedSources": [
+            {
+              "url": "https://science.nasa.gov/earth/earth-observatory/an-epic-view-of-the-seasons/",
+              "date": "2027-01-02",
+              "mode": "authorized-web",
+              "origin": "nasa.gov"
+            },
+            {
+              "url": "https://education.nationalgeographic.org/resource/resource-library-earth-sun-relationships/",
+              "date": "2027-01-02",
+              "mode": "authorized-web",
+              "origin": "education.nationalgeographic.org"
+            },
+            {
+              "url": "https://www.ncei.noaa.gov/news/meteorological-versus-astronomical-seasons",
+              "date": "2027-01-02",
+              "mode": "authorized-web",
+              "origin": "noaa.gov"
+            }
+          ]
+        },
+        {
+          "id": "earth-hemisphere-seasons",
+          "topic": "فضا",
+          "title": "فصل‌های مخالف دو نیم‌کره",
+          "answer": "فصل‌های نجومی دو نیم‌کرهٔ زمین برعکس هم‌اند. حدود ژوئن (خرداد و تیر)، شمال به سمت خورشید متمایل است و تابستان شمال و زمستان جنوب آغاز می‌شود؛ حدود دسامبر این وضعیت برعکس می‌شود.",
+          "source": {
+            "name": "NASA Earth Observatory — An Epic View of the Seasons",
+            "url": "https://science.nasa.gov/earth/earth-observatory/an-epic-view-of-the-seasons/",
+            "checked": "2027-01-02"
+          },
+          "sources": [
+            {
+              "name": "NASA Earth Observatory — An Epic View of the Seasons",
+              "url": "https://science.nasa.gov/earth/earth-observatory/an-epic-view-of-the-seasons/",
+              "checked": "2027-01-02"
+            },
+            {
+              "name": "National Geographic Education — Earth-Sun Relationships",
+              "url": "https://education.nationalgeographic.org/resource/resource-library-earth-sun-relationships/",
+              "checked": "2027-01-02"
+            },
+            {
+              "name": "NOAA NCEI — Meteorological Versus Astronomical Seasons",
+              "url": "https://www.ncei.noaa.gov/news/meteorological-versus-astronomical-seasons",
+              "checked": "2027-01-02"
+            }
+          ],
+          "confidence": "cross-checked",
+          "date": "2027-01-02",
+          "verification": "cross-checked",
+          "status": "verified-proposal",
+          "reason": [],
+          "reviewedSources": [
+            {
+              "url": "https://science.nasa.gov/earth/earth-observatory/an-epic-view-of-the-seasons/",
+              "date": "2027-01-02",
+              "mode": "authorized-web",
+              "origin": "nasa.gov"
+            },
+            {
+              "url": "https://education.nationalgeographic.org/resource/resource-library-earth-sun-relationships/",
+              "date": "2027-01-02",
+              "mode": "authorized-web",
+              "origin": "education.nationalgeographic.org"
+            },
+            {
+              "url": "https://www.ncei.noaa.gov/news/meteorological-versus-astronomical-seasons",
+              "date": "2027-01-02",
+              "mode": "authorized-web",
+              "origin": "noaa.gov"
+            }
+          ]
+        },
+        {
+          "id": "earth-season-distance",
+          "topic": "فضا",
+          "title": "فاصلهٔ زمین از خورشید و فصل‌ها",
+          "answer": "تغییر فاصلهٔ زمین از خورشید علت اصلی فصل‌ها نیست؛ عامل اصلی کجی محور زمین است. برای نمونه در نیم‌کرهٔ شمالی، زمین در بخشی از زمستان به خورشید نزدیک‌تر و در بخشی از تابستان دورتر است.",
+          "source": {
+            "name": "NASA Space Place — What Causes the Seasons?",
+            "url": "https://spaceplace.nasa.gov/seasons/en/",
+            "checked": "2027-01-02"
+          },
+          "sources": [
+            {
+              "name": "NASA Space Place — What Causes the Seasons?",
+              "url": "https://spaceplace.nasa.gov/seasons/en/",
+              "checked": "2027-01-02"
+            },
+            {
+              "name": "National Geographic Education — Earth-Sun Relationships",
+              "url": "https://education.nationalgeographic.org/resource/resource-library-earth-sun-relationships/",
+              "checked": "2027-01-02"
+            }
+          ],
+          "confidence": "cross-checked",
+          "date": "2027-01-02",
+          "verification": "cross-checked",
+          "status": "verified-proposal",
+          "reason": [],
+          "reviewedSources": [
+            {
+              "url": "https://spaceplace.nasa.gov/seasons/en/",
+              "date": "2027-01-02",
+              "mode": "authorized-web",
+              "origin": "nasa.gov"
+            },
+            {
+              "url": "https://education.nationalgeographic.org/resource/resource-library-earth-sun-relationships/",
+              "date": "2027-01-02",
+              "mode": "authorized-web",
+              "origin": "education.nationalgeographic.org"
+            }
+          ]
+        },
+        {
+          "id": "earth-equinox",
+          "topic": "فضا",
+          "title": "اعتدال بهاری و پاییزی",
+          "answer": "در دو اعتدال سال، خورشید بر فراز استوای زمین قرار می‌گیرد و طول روز و شب در بیشتر نقاط زمین تقریباً برابر است. اعتدال‌های مارس و سپتامبر آغاز فصل‌های بهار و پاییز نجومی‌اند، با ترتیب معکوس در دو نیم‌کره.",
+          "source": {
+            "name": "NASA Earth Observatory — An Epic View of the Seasons",
+            "url": "https://science.nasa.gov/earth/earth-observatory/an-epic-view-of-the-seasons/",
+            "checked": "2027-01-02"
+          },
+          "sources": [
+            {
+              "name": "NASA Earth Observatory — An Epic View of the Seasons",
+              "url": "https://science.nasa.gov/earth/earth-observatory/an-epic-view-of-the-seasons/",
+              "checked": "2027-01-02"
+            },
+            {
+              "name": "NOAA NCEI — Meteorological Versus Astronomical Seasons",
+              "url": "https://www.ncei.noaa.gov/news/meteorological-versus-astronomical-seasons",
+              "checked": "2027-01-02"
+            }
+          ],
+          "confidence": "cross-checked",
+          "date": "2027-01-02",
+          "verification": "cross-checked",
+          "status": "verified-proposal",
+          "reason": [],
+          "reviewedSources": [
+            {
+              "url": "https://science.nasa.gov/earth/earth-observatory/an-epic-view-of-the-seasons/",
+              "date": "2027-01-02",
+              "mode": "authorized-web",
+              "origin": "nasa.gov"
+            },
+            {
+              "url": "https://www.ncei.noaa.gov/news/meteorological-versus-astronomical-seasons",
+              "date": "2027-01-02",
+              "mode": "authorized-web",
+              "origin": "noaa.gov"
+            }
+          ]
+        },
+        {
+          "id": "earth-solstice",
+          "topic": "فضا",
+          "title": "انقلاب تابستانی و زمستانی",
+          "answer": "انقلاب‌های نجومی حدود ژوئن و دسامبر رخ می‌دهند؛ در این زمان‌ها یکی از نیم‌کره‌ها بیشترین تمایل رو به خورشید را دارد. در نیم‌کرهٔ شمالی، انقلاب ژوئن بلندترین روز و انقلاب دسامبر کوتاه‌ترین روز سال را رقم می‌زند؛ در جنوب برعکس است.",
+          "source": {
+            "name": "NASA Earth Observatory — An Epic View of the Seasons",
+            "url": "https://science.nasa.gov/earth/earth-observatory/an-epic-view-of-the-seasons/",
+            "checked": "2027-01-02"
+          },
+          "sources": [
+            {
+              "name": "NASA Earth Observatory — An Epic View of the Seasons",
+              "url": "https://science.nasa.gov/earth/earth-observatory/an-epic-view-of-the-seasons/",
+              "checked": "2027-01-02"
+            },
+            {
+              "name": "NOAA NCEI — Meteorological Versus Astronomical Seasons",
+              "url": "https://www.ncei.noaa.gov/news/meteorological-versus-astronomical-seasons",
+              "checked": "2027-01-02"
+            }
+          ],
+          "confidence": "cross-checked",
+          "date": "2027-01-02",
+          "verification": "cross-checked",
+          "status": "verified-proposal",
+          "reason": [],
+          "reviewedSources": [
+            {
+              "url": "https://science.nasa.gov/earth/earth-observatory/an-epic-view-of-the-seasons/",
+              "date": "2027-01-02",
+              "mode": "authorized-web",
+              "origin": "nasa.gov"
+            },
+            {
+              "url": "https://www.ncei.noaa.gov/news/meteorological-versus-astronomical-seasons",
+              "date": "2027-01-02",
+              "mode": "authorized-web",
+              "origin": "noaa.gov"
+            }
+          ]
+        }
+      ],
+      "sources": [
+        "https://science.nasa.gov/earth/earth-observatory/an-epic-view-of-the-seasons/",
+        "https://spaceplace.nasa.gov/seasons/en/",
+        "https://www.ncei.noaa.gov/news/meteorological-versus-astronomical-seasons",
+        "https://education.nationalgeographic.org/resource/resource-library-earth-sun-relationships/"
+      ],
+      "tests": [
+        "tests/public-knowledge.cjs",
+        "tests/knowledge-audit.cjs",
+        "tests/research-reviewed.cjs",
+        "tests/research-reader.cjs"
+      ],
+      "retrievalChecks": [
+        {
+          "question": "چرا زمین فصل‌های مختلف دارد؟",
+          "id": "earth-seasons",
+          "passed": true
+        },
+        {
+          "question": "تفاوت فصل های نیم کره شمالی و جنوبی چیست؟",
+          "id": "earth-hemisphere-seasons",
+          "passed": true
+        },
+        {
+          "question": "آیا فاصله زمین از خورشید باعث فصل ها می شود؟",
+          "id": "earth-season-distance",
+          "passed": true
+        },
+        {
+          "question": "اعتدال بهاری چیست؟",
+          "id": "earth-equinox",
+          "passed": true
+        },
+        {
+          "question": "انقلاب تابستانی یعنی چه؟",
+          "id": "earth-solstice",
+          "passed": true
+        }
+      ],
+      "auditBefore": {
+        "checked": 10,
+        "passed": 8,
+        "failures": [
+          "فضا",
+          "اندازه‌گیری"
+        ],
+        "results": [
+          {
+            "topic": "ریاضی",
+            "question": "نسبت چیست؟",
+            "expected": "ratio-meaning",
+            "passed": true
+          },
+          {
+            "topic": "زیست‌شناسی",
+            "question": "سلول چیست؟",
+            "expected": "cell-basics",
+            "passed": true
+          },
+          {
+            "topic": "تاریخ",
+            "question": "منبع دست اول چیست؟",
+            "expected": "history-primary",
+            "passed": true
+          },
+          {
+            "topic": "جغرافیا",
+            "question": "عرض و طول جغرافیایی چگونه تعریف می‌شوند؟",
+            "expected": "geo-coordinates",
+            "passed": true
+          },
+          {
+            "topic": "فناوری",
+            "question": "تفاوت حافظه و پردازنده در رایانه چیست؟",
+            "expected": "tech-cpu-memory",
+            "passed": true
+          },
+          {
+            "topic": "شیمی",
+            "question": "اتم و مولکول چه تفاوتی دارند؟",
+            "expected": "chem-atom-molecule",
+            "passed": true
+          },
+          {
+            "topic": "فیزیک",
+            "question": "انرژی و توان چه تفاوتی دارند؟",
+            "expected": "physics-energy-power",
+            "passed": true
+          },
+          {
+            "topic": "زمین‌شناسی",
+            "question": "چرخهٔ آب چه مرحله‌هایی دارد؟",
+            "expected": "water-cycle",
+            "passed": true
+          },
+          {
+            "topic": "فضا",
+            "question": "چرا زمین فصل‌های مختلف دارد؟",
+            "expected": "earth-seasons",
+            "passed": false
+          },
+          {
+            "topic": "اندازه‌گیری",
+            "question": "یکاهای پایهٔ SI چه هستند؟",
+            "expected": "si-base-units",
+            "passed": false
+          }
+        ]
+      },
+      "auditAfter": {
+        "checked": 10,
+        "passed": 9,
+        "failures": [
+          "اندازه‌گیری"
+        ],
+        "results": [
+          {
+            "topic": "ریاضی",
+            "question": "نسبت چیست؟",
+            "expected": "ratio-meaning",
+            "passed": true
+          },
+          {
+            "topic": "زیست‌شناسی",
+            "question": "سلول چیست؟",
+            "expected": "cell-basics",
+            "passed": true
+          },
+          {
+            "topic": "تاریخ",
+            "question": "منبع دست اول چیست؟",
+            "expected": "history-primary",
+            "passed": true
+          },
+          {
+            "topic": "جغرافیا",
+            "question": "عرض و طول جغرافیایی چگونه تعریف می‌شوند؟",
+            "expected": "geo-coordinates",
+            "passed": true
+          },
+          {
+            "topic": "فناوری",
+            "question": "تفاوت حافظه و پردازنده در رایانه چیست؟",
+            "expected": "tech-cpu-memory",
+            "passed": true
+          },
+          {
+            "topic": "شیمی",
+            "question": "اتم و مولکول چه تفاوتی دارند؟",
+            "expected": "chem-atom-molecule",
+            "passed": true
+          },
+          {
+            "topic": "فیزیک",
+            "question": "انرژی و توان چه تفاوتی دارند؟",
+            "expected": "physics-energy-power",
+            "passed": true
+          },
+          {
+            "topic": "زمین‌شناسی",
+            "question": "چرخهٔ آب چه مرحله‌هایی دارد؟",
+            "expected": "water-cycle",
+            "passed": true
+          },
+          {
+            "topic": "فضا",
+            "question": "چرا زمین فصل‌های مختلف دارد؟",
+            "expected": "earth-seasons",
+            "passed": true
+          },
+          {
+            "topic": "اندازه‌گیری",
+            "question": "یکاهای پایهٔ SI چه هستند؟",
+            "expected": "si-base-units",
+            "passed": false
+          }
+        ]
+      },
+      "nextStudy": {
+        "topic": "اندازه‌گیری",
+        "question": "یکاهای پایهٔ SI چه هستند؟",
+        "coverage": 4,
+        "status": "needs-source-verification",
+        "retrievalAudit": {
+          "checked": 10,
+          "passed": 9,
+          "failures": [
+            "اندازه‌گیری"
+          ],
+          "targetProbe": {
+            "topic": "اندازه‌گیری",
+            "question": "یکاهای پایهٔ SI چه هستند؟",
+            "expected": "si-base-units",
+            "passed": false
+          }
+        },
+        "queries": [
+          "SI base units",
+          "international system units definitions"
+        ],
+        "limits": {
+          "searches": 2,
+          "results": 4,
+          "reads": 4,
+          "maxBytes": 24000,
+          "intervalMs": 1000
+        },
+        "allowedDomains": [
+          "openstax.org",
+          "mathsisfun.com",
+          "khanacademy.org",
+          "nasa.gov",
+          "nist.gov",
+          "usgs.gov",
+          "noaa.gov",
+          "loc.gov",
+          "britannica.com",
+          "medlineplus.gov",
+          "genome.gov",
+          "archives.gov",
+          "guides.library.harvard.edu",
+          "guides.library.cornell.edu",
+          "education.nationalgeographic.org",
+          "courses.grainger.illinois.edu",
+          "kb.wisc.edu",
+          "chem.libretexts.org",
+          "goldbook.iupac.org",
+          "eia.gov",
+          "energy.gov"
+        ]
+      },
+      "sourceAttempts": [
+        {
+          "topic": "فضا",
+          "receipt": {
+            "topic": "فضا",
+            "queries": [
+              {
+                "query": "Earth seasons axial tilt",
+                "urls": [
+                  "https://science.nasa.gov/earth/earth-observatory/an-epic-view-of-the-seasons/",
+                  "https://spaceplace.nasa.gov/seasons/en/"
+                ],
+                "rejected": 0
+              },
+              {
+                "query": "why seasons occur",
+                "urls": [
+                  "https://www.ncei.noaa.gov/news/meteorological-versus-astronomical-seasons",
+                  "https://education.nationalgeographic.org/resource/resource-library-earth-sun-relationships/"
+                ],
+                "rejected": 0
+              }
+            ]
+          },
+          "pages": [
+            {
+              "url": "https://spaceplace.nasa.gov/seasons/en/",
+              "bytes": 4319,
+              "status": "unverified",
+              "fingerprint": "afa3f7a40d40b903cbb8857ff22c24153ea9f3a4d17157693ac1860155f0bf7b"
+            }
+          ],
+          "attempts": [
+            {
+              "operation": "search",
+              "query": "Earth seasons axial tilt",
+              "status": "completed",
+              "accepted": 2
+            },
+            {
+              "operation": "search",
+              "query": "why seasons occur",
+              "status": "completed",
+              "accepted": 2
+            },
+            {
+              "operation": "read",
+              "url": "https://education.nationalgeographic.org/resource/resource-library-earth-sun-relationships/",
+              "status": "failed"
+            },
+            {
+              "operation": "read",
+              "url": "https://science.nasa.gov/earth/earth-observatory/an-epic-view-of-the-seasons/",
+              "status": "failed"
+            },
+            {
+              "operation": "read",
+              "url": "https://www.ncei.noaa.gov/news/meteorological-versus-astronomical-seasons",
+              "status": "failed"
+            },
+            {
+              "operation": "read",
+              "url": "https://spaceplace.nasa.gov/seasons/en/",
+              "status": "unverified",
+              "fingerprint": "afa3f7a40d40b903cbb8857ff22c24153ea9f3a4d17157693ac1860155f0bf7b"
+            }
+          ]
+        }
+      ],
+      "runtime": "Local curriculum generated the space topic and both queries. Authorized public web search inspected NASA Earth Observatory and Space Place, NOAA NCEI, and National Geographic Education. The bounded local program attempted four URLs and successfully read the Space Place page (4319 bytes of text, hash recorded); three others failed. Retrieved content remained unverified until controlled cross-check. NOAA NESDIS resource was recognized as a NASA-authored republication and was not counted as an independent publisher or added to the receipt. Original factual Persian paraphrases were separately checked; no copied articles or images. No PersianQA data used."
     }
   ],
   "reviewQueue": []

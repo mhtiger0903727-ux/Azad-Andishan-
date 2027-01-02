@@ -13,3 +13,8 @@ assert.ok(stageReviewed(p,r,[record],[],reviews.map(x=>({...x,mode:'local-review
 assert.equal(stageReviewed(p,{...r,pages:[{url:a,status:'unverified',fingerprint:'a'.repeat(64)},{url:b,status:'unverified',fingerprint:'b'.repeat(64)}]},[record],[],reviews.map(x=>({...x,mode:'local-review'})))[0].status,'verified-proposal')
 assert.ok(stageReviewed(p,r,[record],[],reviews.map(x=>({...x,date:'2027-01-01'})))[0].reason.includes('missing-controlled-review'))
 assert.ok(stageReviewed(p,r,[record],[record],reviews)[0].reason.includes('duplicate-id'))
+
+// Two approved hostnames carrying the same underlying publisher are one source.
+assert.ok(stageReviewed(p,r,[record],[],reviews.map(x=>({...x,origin:'nasa.gov'})))[0].reason.includes('insufficient-independent-origins'))
+assert.ok(stageReviewed(p,r,[record],[],[{...reviews[0],origin:'unapproved.example'},reviews[1]])[0].reason.includes('missing-controlled-review'))
+assert.equal(stageReviewed(p,r,[record],[],[{...reviews[0],origin:'nasa.gov'},{...reviews[1],origin:'noaa.gov'}])[0].status,'verified-proposal')

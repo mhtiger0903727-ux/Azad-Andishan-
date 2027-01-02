@@ -1,7 +1,7 @@
 const assert=require('node:assert/strict')
 const k=require('../ai/knowledge.js')
 const {session}=require('../ai/workshop.js')
-assert.equal(k.size,50)
+assert.equal(k.size,55)
 const cases=[
  ['منظومه شمسی چند سیاره دارد؟','planets-count'],
  ['نام سیاره های منظومه شمسی چیست؟','planets-order'],
@@ -52,13 +52,18 @@ const cases=[
  ['میعان چیست؟','water-condensation'],
  ['تعرق گیاهان به چه معناست و چگونه انجام می‌شود؟','water-transpiration'],
  ['رواناب یعنی چه؟','water-runoff'],
- ['نفوذ آب در خاک چگونه اتفاق می‌افتد؟','water-infiltration']
+ ['نفوذ آب در خاک چگونه اتفاق می‌افتد؟','water-infiltration'],
+ ['چرا زمین فصل‌های مختلف دارد؟','earth-seasons'],
+ ['تفاوت فصل های نیم کره شمالی و جنوبی چیست؟','earth-hemisphere-seasons'],
+ ['آیا فاصله زمین از خورشید باعث فصل ها می شود؟','earth-season-distance'],
+ ['اعتدال بهاری چیست؟','earth-equinox'],
+ ['انقلاب تابستانی یعنی چه؟','earth-solstice']
 ]
 // One extra form is checked after normalization, not an exact stored question.
 for(const [q,id] of cases){
  const h=k.lookup(q)
  assert.equal(h?.id,id,q)
- assert.ok(h.source.url.startsWith('https://')&&h.source.checked===((/^(history|geo|tech|chem|physics|water)-/.test(id)||id==='precipitation')?'2027-01-02':'2027-01-01'))
+ assert.ok(h.source.url.startsWith('https://')&&h.source.checked===((/^(history|geo|tech|chem|physics|water|earth)-/.test(id)||id==='precipitation')?'2027-01-02':'2027-01-01'))
 }
 assert.equal(k.lookup('صورت کسر چیست؟')?.id,'fraction-parts')
 assert.equal(k.lookup('مخرج کسر چیست؟')?.id,'fraction-parts')
@@ -84,7 +89,10 @@ assert.equal(k.lookup('انرژی و توان چیست؟'),null)
 assert.equal(k.lookup('پایتخت کشور فرانسه کجاست؟'),null)
 assert.equal(k.lookup('واحد جرم و زمان چیست؟'),null)
 assert.equal(k.lookup('واحد جرم چیست و چرا کیلوگرم نیست؟'),null)
-assert.equal(k.nextStudy().topic,'فضا')
+assert.equal(k.nextStudy().topic,'اندازه‌گیری')
+assert.ok(k.lookup('علت پیدایش فصل های سال چیست؟')?.answer.includes('محور'))
+assert.ok(k.lookup('چرا فاصله زمین از خورشید علت فصل هاست؟')?.answer.includes('علت اصلی فصل‌ها نیست'))
+assert.equal(k.lookup('اعتدال و انقلاب تابستانی چیست؟'),null)
 assert.equal(k.lookup('تبخیر و چگالش چیستند؟'),null)
 assert.ok(k.lookup('چرخه آب چگونه است؟')?.answer.includes('رواناب'))
 assert.ok(k.lookup('نفوذ آب در زمین چیست؟')?.answer.includes('زیرزمینی'))

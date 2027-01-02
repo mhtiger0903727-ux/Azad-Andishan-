@@ -3,6 +3,10 @@
 const AzadKnowledge=(()=>{
  const checked='2027-01-01'
  const sources={
+  seasonsNASA:{name:'NASA Earth Observatory — An Epic View of the Seasons',url:'https://science.nasa.gov/earth/earth-observatory/an-epic-view-of-the-seasons/'},
+  seasonsSpacePlace:{name:'NASA Space Place — What Causes the Seasons?',url:'https://spaceplace.nasa.gov/seasons/en/'},
+  seasonsNOAA:{name:'NOAA NCEI — Meteorological Versus Astronomical Seasons',url:'https://www.ncei.noaa.gov/news/meteorological-versus-astronomical-seasons'},
+  seasonsNG:{name:'National Geographic Education — Earth-Sun Relationships',url:'https://education.nationalgeographic.org/resource/resource-library-earth-sun-relationships/'},
   waterNOAA:{name:'NOAA — The water cycle',url:'https://www.noaa.gov/education/resource-collections/freshwater/water-cycle'},
   waterNASA:{name:'NASA Science — What Is the Water Cycle?',url:'https://science.nasa.gov/kids/earth/what-is-the-water-cycle/'},
   waterInfiltrationUSGS:{name:'USGS — Infiltration and the Water Cycle',url:'https://www.usgs.gov/water-science-school/science/infiltration-and-water-cycle'},
@@ -52,6 +56,11 @@ const AzadKnowledge=(()=>{
   usgs:{name:'USGS — بارش و چرخهٔ آب',url:'https://www.usgs.gov/water-science-school/science/precipitation-and-water-cycle'}
  }
  const entries=[
+  {id:'earth-seasons',topic:'فضا',title:'علت ایجاد فصل‌های زمین',answer:'فصل‌ها عمدتاً بر اثر کجی محور چرخش زمین و گردش سالانهٔ آن به دور خورشید پدید می‌آیند. در طول سال زاویهٔ تابش خورشید و مدت روشنایی روز در هر نیم‌کره تغییر می‌کند؛ تابش مستقیم‌تر و روزهای بلندتر معمولاً با تابستان همراه‌اند.',source:'seasonsNASA',sources:['seasonsNASA','seasonsNG','seasonsNOAA'],checked:'2027-01-02',groups:[['فصل','فصل ها','فصل های','فصل‌های','فصول','فصلهای'],['زمین','سال'],['چرا','علت','دلیل','چگونه','چطور','به وجود','پیدایش','ایجاد']]},
+  {id:'earth-hemisphere-seasons',topic:'فضا',title:'فصل‌های مخالف دو نیم‌کره',answer:'فصل‌های نجومی دو نیم‌کرهٔ زمین برعکس هم‌اند. حدود ژوئن (خرداد و تیر)، شمال به سمت خورشید متمایل است و تابستان شمال و زمستان جنوب آغاز می‌شود؛ حدود دسامبر این وضعیت برعکس می‌شود.',source:'seasonsNASA',sources:['seasonsNASA','seasonsNG','seasonsNOAA'],checked:'2027-01-02',groups:[['نیمکره','نیم کره','نیم کره ها','نیم کره های','نیمکره های'],['شمالی','جنوبی','شمال','جنوب'],['فصل','فصل ها','فصل های','فصل‌ها','تابستان','زمستان'],['تفاوت','فرق','چرا','چگونه','چه','برعکس','مخالف','عکس']]},
+  {id:'earth-season-distance',topic:'فضا',title:'فاصلهٔ زمین از خورشید و فصل‌ها',answer:'تغییر فاصلهٔ زمین از خورشید علت اصلی فصل‌ها نیست؛ عامل اصلی کجی محور زمین است. برای نمونه در نیم‌کرهٔ شمالی، زمین در بخشی از زمستان به خورشید نزدیک‌تر و در بخشی از تابستان دورتر است.',source:'seasonsSpacePlace',sources:['seasonsSpacePlace','seasonsNG'],checked:'2027-01-02',groups:[['فاصله','نزدیکی','نزدیک','دوری','دور'],['زمین'],['خورشید'],['فصل','فصل ها','فصل های','تابستان','زمستان']]},
+  {id:'earth-equinox',topic:'فضا',title:'اعتدال بهاری و پاییزی',answer:'در دو اعتدال سال، خورشید بر فراز استوای زمین قرار می‌گیرد و طول روز و شب در بیشتر نقاط زمین تقریباً برابر است. اعتدال‌های مارس و سپتامبر آغاز فصل‌های بهار و پاییز نجومی‌اند، با ترتیب معکوس در دو نیم‌کره.',source:'seasonsNASA',sources:['seasonsNASA','seasonsNOAA'],checked:'2027-01-02',groups:[['اعتدال','اعتدالین','اعتدال بهاری','اعتدال پاییزی','برابری شب و روز'],['چیست','چیه','تعریف','یعنی','چه زمانی','چه','چگونه']]},
+  {id:'earth-solstice',topic:'فضا',title:'انقلاب تابستانی و زمستانی',answer:'انقلاب‌های نجومی حدود ژوئن و دسامبر رخ می‌دهند؛ در این زمان‌ها یکی از نیم‌کره‌ها بیشترین تمایل رو به خورشید را دارد. در نیم‌کرهٔ شمالی، انقلاب ژوئن بلندترین روز و انقلاب دسامبر کوتاه‌ترین روز سال را رقم می‌زند؛ در جنوب برعکس است.',source:'seasonsNASA',sources:['seasonsNASA','seasonsNOAA'],checked:'2027-01-02',groups:[['انقلاب تابستانی','انقلاب زمستانی','انقلاب های نجومی','انقلاب نجومی','انقلابین','انقلاب ها'],['چیست','چیستند','چیه','تعریف','یعنی','چه زمانی','چه','چگونه']]},
   {id:'water-cycle',topic:'زمین‌شناسی',title:'چرخهٔ آب',answer:'آب پیوسته میان سطح زمین، جو و زیرزمین جابه‌جا می‌شود. از آب‌های سطحی تبخیر می‌شود، بخار با چگالش به قطره‌های ابر تبدیل می‌شود، بارش آب را به زمین بازمی‌گرداند و آب از راه رواناب یا نفوذ حرکت می‌کند. تعرق گیاهان نیز آب را به جو می‌رساند.',source:'waterNOAA',sources:['waterNOAA','waterNASA'],checked:'2027-01-02',groups:[['چرخه آب','چرخهٔ آب','چرخه هیدرولوژیک','چرخه آبی'],['مرحله','مرحله هایی','مرحله های','مراحل','مرحله‌هایی','چیست','چیه','تعریف','چگونه','چطور','یعنی']]},
   {id:'water-evaporation',topic:'زمین‌شناسی',title:'تبخیر آب',answer:'تبخیر تغییر حالت آب مایع به بخار است. انرژی لازم می‌تواند از تابش خورشید یا محیط تأمین شود و آب از سطح دریاها، رودها و خاک به جو منتقل شود.',source:'waterNOAA',sources:['waterNOAA','waterNASA'],checked:'2027-01-02',groups:[['تبخیر'],['چیست','چیه','یعنی','تعریف','چگونه','چطور']]},
   {id:'water-condensation',topic:'زمین‌شناسی',title:'چگالش بخار آب',answer:'چگالش تبدیل بخار آب به آب مایع است. با سرد شدن هوای مرطوب، قطره‌های ریز آب می‌توانند تشکیل شوند؛ ابر و شبنم از نمودهای آن هستند.',source:'waterNOAA',sources:['waterNOAA','waterNASA'],checked:'2027-01-02',groups:[['چگالش','میعان','تراکم بخار آب'],['چیست','چیه','یعنی','تعریف','چگونه','چطور']]},
@@ -137,8 +146,10 @@ const AzadKnowledge=(()=>{
     ['حافظه','رم','ram'].some(w=>q.includes(norm(w)))&&
     ['تفاوت','تفاوتی','فرق','مقایسه'].some(w=>q.includes(norm(w)))))
    .filter(e=>!['geo-latitude','geo-longitude'].includes(e.id)||!(q.includes(norm('عرض'))&&q.includes(norm('طول'))))
-  if(hits.length!==1)return null
-  const {id,topic,title,answer,source,sources:refs,checked:entryDate}=hits[0]
+  const specific=hits.filter(e=>e.id==='earth-season-distance'||e.id==='earth-hemisphere-seasons')
+  const filtered=specific.length===1?hits.filter(e=>e.id!=='earth-seasons'):hits
+  if(filtered.length!==1)return null
+  const {id,topic,title,answer,source,sources:refs,checked:entryDate}=filtered[0]
   const verified=(refs||[source]).map(key=>({...sources[key],checked:entryDate||checked}))
   return {id,topic,title,answer,source:verified[0],sources:verified,confidence:refs?'cross-checked':'single-source'}
  }
