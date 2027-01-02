@@ -29,7 +29,9 @@ function plan(k=knowledge,educationalFailures){
  const report=audit(k)
  const p=k.nextStudy(educationalFailures===undefined?report.failures:educationalFailures)
  const followup=knowledge.studyOptions().find(x=>x.topic===p.topic&&x.question===p.question&&p.tier===2)
- return {...p,retrievalAudit:{checked:report.checked,passed:report.passed,failures:report.failures,targetProbe:report.results.find(x=>x.topic===p.topic)},queries:[...(followup?.queries||topics.get(p.topic)||[])],limits,allowedDomains:[...allowed],status:'needs-source-verification'}
+ const tierResults=knowledge.studyOptions().map(x=>({topic:x.topic,question:x.question,expected:x.expected,passed:k.lookup(x.question)?.id===x.expected}))
+ const targetProbe=followup?tierResults.find(x=>x.expected===followup.expected):report.results.find(x=>x.topic===p.topic)
+ return {...p,retrievalAudit:{checked:report.checked,passed:report.passed,failures:report.failures,targetProbe},tierAudit:{checked:tierResults.length,passed:tierResults.filter(x=>x.passed).length,failures:tierResults.filter(x=>!x.passed).map(x=>x.topic)},queries:[...(followup?.queries||topics.get(p.topic)||[])],limits,allowedDomains:[...allowed],status:'needs-source-verification'}
 }
 function normalize(s){return s.normalize('NFKC').replace(/[ىي]/g,'ی').replace(/ك/g,'ک').replace(/[\s‌]+/g,' ').trim()}
 function stage(records,known=[]){

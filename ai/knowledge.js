@@ -43,6 +43,10 @@ const AzadKnowledge=(()=>{
   cellMitoGenome:{name:'NHGRI — Mitochondria',url:'https://www.genome.gov/genetics-glossary/Mitochondria'},
   cellNLM:{name:'MedlinePlus Genetics — What is a cell?',url:'https://medlineplus.gov/genetics/understanding/basics/cell/'},
 
+  meanOS:{name:'OpenStax — Prealgebra, Key Terms',url:'https://openstax.org/books/prealgebra/pages/5-key-terms'},
+  meanDataOS:{name:'OpenStax — Principles of Data Science, Measures of Center',url:'https://openstax.org/books/principles-data-science/pages/3-1-measures-of-center'},
+  meanMF:{name:'Math Is Fun — Average',url:'https://www.mathsisfun.com/definitions/average.html'},
+  meanNIST:{name:'NIST — Engineering Statistics Handbook, Measures of Location',url:'https://itl.nist.gov/div898/handbook/eda/section3/eda351.htm'},
   fractionOS:{name:'OpenStax — Visualize Fractions',url:'https://openstax.org/books/prealgebra-2e/pages/4-1-visualize-fractions'},
   fractionMF:{name:'Math Is Fun — Fractions',url:'https://www.mathsisfun.com/fractions.html'},
   equalMF:{name:'Math Is Fun — Equivalent Fractions',url:'https://www.mathsisfun.com/equivalent_fractions.html'},
@@ -106,6 +110,12 @@ const AzadKnowledge=(()=>{
   {id:'cell-mitochondria',topic:'زیست‌شناسی',title:'میتوکندری',answer:'میتوکندری در سلول‌های یوکاریوتیِ دارای این اندامک، در تنفس سلولی نقش دارد و بخش زیادی از ATP مورد استفادهٔ سلول را تولید می‌کند.',source:'cellSummaryOS',sources:['cellSummaryOS','cellNLM','cellMitoGenome'],checked:'2027-01-01',groups:[['میتوکندری','میتوکندری ها'],['چیست','چیه','کار','وظیفه','نقش','نقشی','چیکار','چه کاری','یعنی']]},
   {id:'cell-cytoplasm',topic:'زیست‌شناسی',title:'سیتوپلاسم',answer:'در سلول یوکاریوتی، سیتوپلاسم بخش داخل غشای سلول و خارج از هسته است؛ اندامک‌ها و مایع درون‌سلولی در این بخش قرار دارند و واکنش‌های فراوانی در آن انجام می‌شود.',source:'cellPartsOS',sources:['cellPartsOS','cellNLM'],checked:'2027-01-01',groups:[['سیتوپلاسم','سیتو پلاسم'],['چیست','چیه','کار','وظیفه','نقش','نقشی','چیکار','چه کاری','یعنی']]},
 
+  {id:'math-arithmetic-mean',topic:'ریاضی',title:'میانگین حسابی',answer:'برای میانگین حسابی یک مجموعهٔ غیرتهی از اعداد، مجموع اعداد را بر تعدادشان تقسیم می\u200cکنیم. مثلاً میانگین ۴، ۸ و ۱۲ برابر ۲۴÷۳ یعنی ۸ است.',source:'meanOS',sources:["meanOS", "meanMF", "meanNIST"],checked:'2027-01-02',groups:[["میانگین حسابی", "میانگین اعداد", "میانگین داده ها", "میانگین"], ["چیست", "چیه", "تعریف", "تعریفی", "یعنی", "فرمول", "چگونه", "چطور", "محاسبه"]]},
+  {id:'math-median',topic:'ریاضی',title:'میانهٔ آماری',answer:'داده\u200cها را از کوچک به بزرگ مرتب می\u200cکنیم. اگر تعدادشان فرد باشد، مقدار وسط میانه است؛ اگر زوج باشد، میانگین حسابی دو مقدار وسط را می\u200cگیریم. مثلاً میانهٔ ۱، ۳، ۵ و ۹ برابر ۴ است.',source:'meanDataOS',sources:["meanDataOS", "meanNIST"],checked:'2027-01-02',groups:[["میانه", "میانه آماری"], ["چیست", "چیه", "تعریف", "یعنی", "فرمول", "چگونه", "چطور", "محاسبه"]]},
+  {id:'math-mode',topic:'ریاضی',title:'نما در آمار',answer:'نما یا مد، مقداری است که بیشترین بار در داده\u200cها رخ می\u200cدهد. ممکن است چند مقدار بیشترین فراوانی یکسان داشته باشند. مثلاً در ۲، ۲، ۶ و ۸، نما ۲ است.',source:'meanOS',sources:["meanOS", "meanNIST"],checked:'2027-01-02',groups:[["نما", "مد", "نمای آماری", "مد آماری"], ["آمار", "اماری", "آماری", "فراوانی", "داده", "داده ها"], ["چیست", "چیه", "تعریف", "یعنی", "چگونه", "چطور", "محاسبه"]]},
+  {id:'math-mean-median',topic:'ریاضی',title:'تفاوت میانگین و میانه',answer:'میانگین حسابی از جمع همهٔ مقادیر و تقسیم بر تعداد به دست می\u200cآید؛ میانه به ترتیب داده\u200cها و مقدار یا دو مقدار وسط وابسته است. برای مثال در ۱، ۲ و ۱۲ میانگین ۵ و میانه ۲ است.',source:'meanDataOS',sources:["meanDataOS", "meanNIST"],checked:'2027-01-02',groups:[["میانگین"], ["میانه"], ["تفاوت", "فرق", "تفاوتی", "مقایسه"]]},
+  {id:'math-mean-outlier',topic:'ریاضی',title:'اثر دادهٔ پرت بر میانگین',answer:'یک مقدار بسیار بزرگ یا کوچک می\u200cتواند میانگین حسابی را جابه\u200cجا کند. مثال: میانگین ۲، ۳ و ۴ برابر ۳ است؛ اگر ۴ به ۱۰۰ تبدیل شود، میانگین ۳۵ می\u200cشود ولی میانه همچنان ۳ است.',source:'meanDataOS',sources:["meanDataOS", "meanNIST"],checked:'2027-01-02',groups:[["میانگین"], ["داده پرت", "مقدار پرت", "مقادیر پرت", "داده های پرت", "عدد پرت", "مقدار دورافتاده"], ["اثر", "تاثیر", "تأثیر", "چرا", "چگونه", "چطور", "چه"]]},
+  {id:'math-mean-sum',topic:'ریاضی',title:'رابطهٔ میانگین، مجموع و تعداد',answer:'از تعریف میانگین نتیجه می\u200cشود که مجموع اعداد برابر میانگین حسابی ضرب در تعداد آن\u200cهاست. مثلاً اگر میانگین ۵ عدد برابر ۷ باشد، مجموع آن\u200cها ۳۵ خواهد بود.',source:'meanOS',sources:["meanOS", "meanNIST"],checked:'2027-01-02',groups:[["میانگین"], ["مجموع", "جمع"], ["تعداد", "چگونه", "چطور", "رابطه", "فرمول"]]},
   {id:'fraction-meaning',topic:'ریاضی',title:'کسر',answer:'کسر a/b با مخرج غیرصفر، حاصل تقسیم a بر b است. برای نمونه، ۳/۵ می‌تواند سه قسمت از پنج قسمت مساوی یک کل را نشان دهد.',source:'fractionOS',sources:['fractionOS','fractionMF'],groups:[['کسر چیست','کسر چیه','کسر یعنی','تعریف کسر','مفهوم کسر']]},
   {id:'fraction-parts',topic:'ریاضی',title:'صورت و مخرج کسر',answer:'صورت عدد بالای خط کسر و مخرج عدد پایین آن است. در نمایش قسمت‌های مساوی یک کل، مخرج تعداد همهٔ قسمت‌ها و صورت تعداد قسمت‌های در نظر گرفته‌شده است.',source:'fractionOS',sources:['fractionOS','fractionMF'],groups:[['صورت','مخرج'],['کسر'],['یعنی','چیست','چیه','چه مفهومی','نشان','تعریف']]},
   {id:'equal-fractions',topic:'ریاضی',title:'کسرهای مساوی',answer:'کسرهای هم‌ارز مقدار یکسانی دارند. ضرب صورت و مخرج در یک عدد غیرصفر، مقدار کسر را عوض نمی‌کند؛ مثلاً ۲/۳ و ۶/۹ برابرند.',source:'fractionOS',sources:['fractionOS','equalMF'],groups:[['کسرهای هم ارز','کسرهای معادل','کسرهای مساوی','کسرهای برابر','کسر هم ارز','کسر مساوی','کسر معادل'],['چیست','چیه','یعنی','چگونه','چطور','تعریف']]},
@@ -154,7 +164,12 @@ const AzadKnowledge=(()=>{
  function lookup(question){
   if(typeof question!=='string'||question.length>300||/نیست|نمی|نبود|استثنا|غیر از|به جز/.test(question))return null
   const q=norm(question)
+  const sumIntent=['رابطه مجموع','رابطه جمع','مجموع اعداد را','جمع اعداد را','مجموع داده ها را','مجموع را','جمع را'].some(w=>q.includes(norm(w)))||q.startsWith(norm('مجموع'))||q.startsWith(norm('جمع'))
   const hits=entries.filter(e=>e.groups.every(group=>group.some(w=>q.includes(norm(w)))))
+   .filter(e=>!['math-arithmetic-mean','math-median'].includes(e.id)||!(
+    q.includes(norm('میانگین'))&&q.includes(norm('میانه'))&&['تفاوت','تفاوتی','فرق','مقایسه'].some(w=>q.includes(norm(w)))))
+   .filter(e=>e.id!=='math-arithmetic-mean'||!['پرت','دورافتاده'].some(w=>q.includes(norm(w)))&&!sumIntent)
+   .filter(e=>e.id!=='math-mean-sum'||sumIntent)
    .filter(e=>e.id!=='si-base-units'||!['چند','تعداد','شمار'].some(w=>q.includes(norm(w))))
    .filter(e=>e.id!=='fraction-meaning'||!['صورت','مخرج'].some(w=>q.includes(norm(w))))
    .filter(e=>e.id!=='cell-basics'||!['غشا','غشای','هسته','ریبوزوم','میتوکندری','سیتوپلاسم'].some(w=>q.includes(norm(w))))

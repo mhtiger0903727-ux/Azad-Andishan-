@@ -4101,6 +4101,665 @@
         }
       ],
       "runtime": "The local curriculum generated the SI topic and two search queries. Authorized public web search inspected the BIPM official SI base-unit table and NIST SI Units, definitions and Guide chapter 4. BIPM is the primary international standard source; NIST is a separate national metrology publisher corroborating the list, not a second independent standard authority. All four bounded local GET attempts failed; no local live search provider is installed. Original Persian factual paraphrases were stored only after controlled web review. The next tier now selects unanswered educational probes (arithmetic mean first), rather than re-researching already covered primary curriculum."
+    },
+    {
+      "version": 140,
+      "date": "2027-01-02",
+      "change": "Six original Persian statistical facts about arithmetic mean, median, mode, comparison, outliers, and the sum-count relation. The independent education planner now reports actual tier-two target probe and tier-two pass counts.",
+      "plan": {
+        "topic": "ریاضی",
+        "question": "میانگین حسابی چیست؟",
+        "coverage": 5,
+        "expected": "math-arithmetic-mean",
+        "tier": 2,
+        "status": "needs-source-verification",
+        "retrievalAudit": {
+          "checked": 10,
+          "passed": 10,
+          "failures": [],
+          "targetProbe": {
+            "topic": "ریاضی",
+            "question": "نسبت چیست؟",
+            "expected": "ratio-meaning",
+            "passed": true
+          }
+        },
+        "queries": [
+          "arithmetic mean definition formula",
+          "mean average examples arithmetic"
+        ],
+        "limits": {
+          "searches": 2,
+          "results": 4,
+          "reads": 4,
+          "maxBytes": 24000,
+          "intervalMs": 1000
+        },
+        "allowedDomains": [
+          "openstax.org",
+          "mathsisfun.com",
+          "khanacademy.org",
+          "nasa.gov",
+          "nist.gov",
+          "bipm.org",
+          "usgs.gov",
+          "noaa.gov",
+          "loc.gov",
+          "britannica.com",
+          "medlineplus.gov",
+          "genome.gov",
+          "archives.gov",
+          "guides.library.harvard.edu",
+          "guides.library.cornell.edu",
+          "education.nationalgeographic.org",
+          "courses.grainger.illinois.edu",
+          "kb.wisc.edu",
+          "chem.libretexts.org",
+          "goldbook.iupac.org",
+          "eia.gov",
+          "energy.gov"
+        ]
+      },
+      "facts": [
+        "math-arithmetic-mean",
+        "math-median",
+        "math-mode",
+        "math-mean-median",
+        "math-mean-outlier",
+        "math-mean-sum"
+      ],
+      "added": 6,
+      "total": 67,
+      "records": [
+        {
+          "id": "math-arithmetic-mean",
+          "topic": "ریاضی",
+          "title": "میانگین حسابی",
+          "answer": "برای میانگین حسابی یک مجموعهٔ غیرتهی از اعداد، مجموع اعداد را بر تعدادشان تقسیم می‌کنیم. مثلاً میانگین ۴، ۸ و ۱۲ برابر ۲۴÷۳ یعنی ۸ است.",
+          "source": {
+            "name": "OpenStax — Prealgebra, Key Terms",
+            "url": "https://openstax.org/books/prealgebra/pages/5-key-terms",
+            "checked": "2027-01-02"
+          },
+          "sources": [
+            {
+              "name": "OpenStax — Prealgebra, Key Terms",
+              "url": "https://openstax.org/books/prealgebra/pages/5-key-terms",
+              "checked": "2027-01-02"
+            },
+            {
+              "name": "Math Is Fun — Average",
+              "url": "https://www.mathsisfun.com/definitions/average.html",
+              "checked": "2027-01-02"
+            },
+            {
+              "name": "NIST — Engineering Statistics Handbook, Measures of Location",
+              "url": "https://itl.nist.gov/div898/handbook/eda/section3/eda351.htm",
+              "checked": "2027-01-02"
+            }
+          ],
+          "confidence": "cross-checked",
+          "date": "2027-01-02",
+          "verification": "cross-checked",
+          "status": "verified-proposal",
+          "reason": [],
+          "reviewedSources": [
+            {
+              "url": "https://openstax.org/books/prealgebra/pages/5-key-terms",
+              "date": "2027-01-02",
+              "mode": "authorized-web",
+              "origin": "openstax.org"
+            },
+            {
+              "url": "https://www.mathsisfun.com/definitions/average.html",
+              "date": "2027-01-02",
+              "mode": "authorized-web",
+              "origin": "mathsisfun.com"
+            },
+            {
+              "url": "https://itl.nist.gov/div898/handbook/eda/section3/eda351.htm",
+              "date": "2027-01-02",
+              "mode": "authorized-web",
+              "origin": "nist.gov"
+            }
+          ]
+        },
+        {
+          "id": "math-median",
+          "topic": "ریاضی",
+          "title": "میانهٔ آماری",
+          "answer": "داده‌ها را از کوچک به بزرگ مرتب می‌کنیم. اگر تعدادشان فرد باشد، مقدار وسط میانه است؛ اگر زوج باشد، میانگین حسابی دو مقدار وسط را می‌گیریم. مثلاً میانهٔ ۱، ۳، ۵ و ۹ برابر ۴ است.",
+          "source": {
+            "name": "OpenStax — Principles of Data Science, Measures of Center",
+            "url": "https://openstax.org/books/principles-data-science/pages/3-1-measures-of-center",
+            "checked": "2027-01-02"
+          },
+          "sources": [
+            {
+              "name": "OpenStax — Principles of Data Science, Measures of Center",
+              "url": "https://openstax.org/books/principles-data-science/pages/3-1-measures-of-center",
+              "checked": "2027-01-02"
+            },
+            {
+              "name": "NIST — Engineering Statistics Handbook, Measures of Location",
+              "url": "https://itl.nist.gov/div898/handbook/eda/section3/eda351.htm",
+              "checked": "2027-01-02"
+            }
+          ],
+          "confidence": "cross-checked",
+          "date": "2027-01-02",
+          "verification": "cross-checked",
+          "status": "verified-proposal",
+          "reason": [],
+          "reviewedSources": [
+            {
+              "url": "https://openstax.org/books/principles-data-science/pages/3-1-measures-of-center",
+              "date": "2027-01-02",
+              "mode": "authorized-web",
+              "origin": "openstax.org"
+            },
+            {
+              "url": "https://itl.nist.gov/div898/handbook/eda/section3/eda351.htm",
+              "date": "2027-01-02",
+              "mode": "authorized-web",
+              "origin": "nist.gov"
+            }
+          ]
+        },
+        {
+          "id": "math-mode",
+          "topic": "ریاضی",
+          "title": "نما در آمار",
+          "answer": "نما یا مد، مقداری است که بیشترین بار در داده‌ها رخ می‌دهد. ممکن است چند مقدار بیشترین فراوانی یکسان داشته باشند. مثلاً در ۲، ۲، ۶ و ۸، نما ۲ است.",
+          "source": {
+            "name": "OpenStax — Prealgebra, Key Terms",
+            "url": "https://openstax.org/books/prealgebra/pages/5-key-terms",
+            "checked": "2027-01-02"
+          },
+          "sources": [
+            {
+              "name": "OpenStax — Prealgebra, Key Terms",
+              "url": "https://openstax.org/books/prealgebra/pages/5-key-terms",
+              "checked": "2027-01-02"
+            },
+            {
+              "name": "NIST — Engineering Statistics Handbook, Measures of Location",
+              "url": "https://itl.nist.gov/div898/handbook/eda/section3/eda351.htm",
+              "checked": "2027-01-02"
+            }
+          ],
+          "confidence": "cross-checked",
+          "date": "2027-01-02",
+          "verification": "cross-checked",
+          "status": "verified-proposal",
+          "reason": [],
+          "reviewedSources": [
+            {
+              "url": "https://openstax.org/books/prealgebra/pages/5-key-terms",
+              "date": "2027-01-02",
+              "mode": "authorized-web",
+              "origin": "openstax.org"
+            },
+            {
+              "url": "https://itl.nist.gov/div898/handbook/eda/section3/eda351.htm",
+              "date": "2027-01-02",
+              "mode": "authorized-web",
+              "origin": "nist.gov"
+            }
+          ]
+        },
+        {
+          "id": "math-mean-median",
+          "topic": "ریاضی",
+          "title": "تفاوت میانگین و میانه",
+          "answer": "میانگین حسابی از جمع همهٔ مقادیر و تقسیم بر تعداد به دست می‌آید؛ میانه به ترتیب داده‌ها و مقدار یا دو مقدار وسط وابسته است. برای مثال در ۱، ۲ و ۱۲ میانگین ۵ و میانه ۲ است.",
+          "source": {
+            "name": "OpenStax — Principles of Data Science, Measures of Center",
+            "url": "https://openstax.org/books/principles-data-science/pages/3-1-measures-of-center",
+            "checked": "2027-01-02"
+          },
+          "sources": [
+            {
+              "name": "OpenStax — Principles of Data Science, Measures of Center",
+              "url": "https://openstax.org/books/principles-data-science/pages/3-1-measures-of-center",
+              "checked": "2027-01-02"
+            },
+            {
+              "name": "NIST — Engineering Statistics Handbook, Measures of Location",
+              "url": "https://itl.nist.gov/div898/handbook/eda/section3/eda351.htm",
+              "checked": "2027-01-02"
+            }
+          ],
+          "confidence": "cross-checked",
+          "date": "2027-01-02",
+          "verification": "cross-checked",
+          "status": "verified-proposal",
+          "reason": [],
+          "reviewedSources": [
+            {
+              "url": "https://openstax.org/books/principles-data-science/pages/3-1-measures-of-center",
+              "date": "2027-01-02",
+              "mode": "authorized-web",
+              "origin": "openstax.org"
+            },
+            {
+              "url": "https://itl.nist.gov/div898/handbook/eda/section3/eda351.htm",
+              "date": "2027-01-02",
+              "mode": "authorized-web",
+              "origin": "nist.gov"
+            }
+          ]
+        },
+        {
+          "id": "math-mean-outlier",
+          "topic": "ریاضی",
+          "title": "اثر دادهٔ پرت بر میانگین",
+          "answer": "یک مقدار بسیار بزرگ یا کوچک می‌تواند میانگین حسابی را جابه‌جا کند. مثال: میانگین ۲، ۳ و ۴ برابر ۳ است؛ اگر ۴ به ۱۰۰ تبدیل شود، میانگین ۳۵ می‌شود ولی میانه همچنان ۳ است.",
+          "source": {
+            "name": "OpenStax — Principles of Data Science, Measures of Center",
+            "url": "https://openstax.org/books/principles-data-science/pages/3-1-measures-of-center",
+            "checked": "2027-01-02"
+          },
+          "sources": [
+            {
+              "name": "OpenStax — Principles of Data Science, Measures of Center",
+              "url": "https://openstax.org/books/principles-data-science/pages/3-1-measures-of-center",
+              "checked": "2027-01-02"
+            },
+            {
+              "name": "NIST — Engineering Statistics Handbook, Measures of Location",
+              "url": "https://itl.nist.gov/div898/handbook/eda/section3/eda351.htm",
+              "checked": "2027-01-02"
+            }
+          ],
+          "confidence": "cross-checked",
+          "date": "2027-01-02",
+          "verification": "cross-checked",
+          "status": "verified-proposal",
+          "reason": [],
+          "reviewedSources": [
+            {
+              "url": "https://openstax.org/books/principles-data-science/pages/3-1-measures-of-center",
+              "date": "2027-01-02",
+              "mode": "authorized-web",
+              "origin": "openstax.org"
+            },
+            {
+              "url": "https://itl.nist.gov/div898/handbook/eda/section3/eda351.htm",
+              "date": "2027-01-02",
+              "mode": "authorized-web",
+              "origin": "nist.gov"
+            }
+          ]
+        },
+        {
+          "id": "math-mean-sum",
+          "topic": "ریاضی",
+          "title": "رابطهٔ میانگین، مجموع و تعداد",
+          "answer": "از تعریف میانگین نتیجه می‌شود که مجموع اعداد برابر میانگین حسابی ضرب در تعداد آن‌هاست. مثلاً اگر میانگین ۵ عدد برابر ۷ باشد، مجموع آن‌ها ۳۵ خواهد بود.",
+          "source": {
+            "name": "OpenStax — Prealgebra, Key Terms",
+            "url": "https://openstax.org/books/prealgebra/pages/5-key-terms",
+            "checked": "2027-01-02"
+          },
+          "sources": [
+            {
+              "name": "OpenStax — Prealgebra, Key Terms",
+              "url": "https://openstax.org/books/prealgebra/pages/5-key-terms",
+              "checked": "2027-01-02"
+            },
+            {
+              "name": "NIST — Engineering Statistics Handbook, Measures of Location",
+              "url": "https://itl.nist.gov/div898/handbook/eda/section3/eda351.htm",
+              "checked": "2027-01-02"
+            }
+          ],
+          "confidence": "cross-checked",
+          "date": "2027-01-02",
+          "verification": "cross-checked",
+          "status": "verified-proposal",
+          "reason": [],
+          "reviewedSources": [
+            {
+              "url": "https://openstax.org/books/prealgebra/pages/5-key-terms",
+              "date": "2027-01-02",
+              "mode": "authorized-web",
+              "origin": "openstax.org"
+            },
+            {
+              "url": "https://itl.nist.gov/div898/handbook/eda/section3/eda351.htm",
+              "date": "2027-01-02",
+              "mode": "authorized-web",
+              "origin": "nist.gov"
+            }
+          ]
+        }
+      ],
+      "sources": [
+        "https://openstax.org/books/prealgebra/pages/5-key-terms",
+        "https://itl.nist.gov/div898/handbook/eda/section3/eda351.htm",
+        "https://www.mathsisfun.com/definitions/average.html",
+        "https://openstax.org/books/principles-data-science/pages/3-1-measures-of-center"
+      ],
+      "tests": [
+        "tests/public-knowledge.cjs",
+        "tests/knowledge-mean.cjs",
+        "tests/knowledge-audit.cjs",
+        "tests/research-next-tier.cjs",
+        "tests/research-reader.cjs"
+      ],
+      "retrievalChecks": [
+        {
+          "question": "میانگین حسابی چیست؟",
+          "id": "math-arithmetic-mean",
+          "passed": true
+        },
+        {
+          "question": "میانه آماری چگونه محاسبه می‌شود؟",
+          "id": "math-median",
+          "passed": true
+        },
+        {
+          "question": "مد در آمار یعنی چه؟",
+          "id": "math-mode",
+          "passed": true
+        },
+        {
+          "question": "تفاوت میانگین و میانه چیست؟",
+          "id": "math-mean-median",
+          "passed": true
+        },
+        {
+          "question": "داده های پرت چه تاثیری بر میانگین دارند؟",
+          "id": "math-mean-outlier",
+          "passed": true
+        },
+        {
+          "question": "رابطه مجموع و تعداد با میانگین چیست؟",
+          "id": "math-mean-sum",
+          "passed": true
+        }
+      ],
+      "auditBefore": {
+        "checked": 10,
+        "passed": 10,
+        "failures": [],
+        "results": [
+          {
+            "topic": "ریاضی",
+            "question": "نسبت چیست؟",
+            "expected": "ratio-meaning",
+            "passed": true
+          },
+          {
+            "topic": "زیست‌شناسی",
+            "question": "سلول چیست؟",
+            "expected": "cell-basics",
+            "passed": true
+          },
+          {
+            "topic": "تاریخ",
+            "question": "منبع دست اول چیست؟",
+            "expected": "history-primary",
+            "passed": true
+          },
+          {
+            "topic": "جغرافیا",
+            "question": "عرض و طول جغرافیایی چگونه تعریف می‌شوند؟",
+            "expected": "geo-coordinates",
+            "passed": true
+          },
+          {
+            "topic": "فناوری",
+            "question": "تفاوت حافظه و پردازنده در رایانه چیست؟",
+            "expected": "tech-cpu-memory",
+            "passed": true
+          },
+          {
+            "topic": "شیمی",
+            "question": "اتم و مولکول چه تفاوتی دارند؟",
+            "expected": "chem-atom-molecule",
+            "passed": true
+          },
+          {
+            "topic": "فیزیک",
+            "question": "انرژی و توان چه تفاوتی دارند؟",
+            "expected": "physics-energy-power",
+            "passed": true
+          },
+          {
+            "topic": "زمین‌شناسی",
+            "question": "چرخهٔ آب چه مرحله‌هایی دارد؟",
+            "expected": "water-cycle",
+            "passed": true
+          },
+          {
+            "topic": "فضا",
+            "question": "چرا زمین فصل‌های مختلف دارد؟",
+            "expected": "earth-seasons",
+            "passed": true
+          },
+          {
+            "topic": "اندازه‌گیری",
+            "question": "یکاهای پایهٔ SI چه هستند؟",
+            "expected": "si-base-units",
+            "passed": true
+          }
+        ]
+      },
+      "auditAfter": {
+        "checked": 10,
+        "passed": 10,
+        "failures": [],
+        "results": [
+          {
+            "topic": "ریاضی",
+            "question": "نسبت چیست؟",
+            "expected": "ratio-meaning",
+            "passed": true
+          },
+          {
+            "topic": "زیست‌شناسی",
+            "question": "سلول چیست؟",
+            "expected": "cell-basics",
+            "passed": true
+          },
+          {
+            "topic": "تاریخ",
+            "question": "منبع دست اول چیست؟",
+            "expected": "history-primary",
+            "passed": true
+          },
+          {
+            "topic": "جغرافیا",
+            "question": "عرض و طول جغرافیایی چگونه تعریف می‌شوند؟",
+            "expected": "geo-coordinates",
+            "passed": true
+          },
+          {
+            "topic": "فناوری",
+            "question": "تفاوت حافظه و پردازنده در رایانه چیست؟",
+            "expected": "tech-cpu-memory",
+            "passed": true
+          },
+          {
+            "topic": "شیمی",
+            "question": "اتم و مولکول چه تفاوتی دارند؟",
+            "expected": "chem-atom-molecule",
+            "passed": true
+          },
+          {
+            "topic": "فیزیک",
+            "question": "انرژی و توان چه تفاوتی دارند؟",
+            "expected": "physics-energy-power",
+            "passed": true
+          },
+          {
+            "topic": "زمین‌شناسی",
+            "question": "چرخهٔ آب چه مرحله‌هایی دارد؟",
+            "expected": "water-cycle",
+            "passed": true
+          },
+          {
+            "topic": "فضا",
+            "question": "چرا زمین فصل‌های مختلف دارد؟",
+            "expected": "earth-seasons",
+            "passed": true
+          },
+          {
+            "topic": "اندازه‌گیری",
+            "question": "یکاهای پایهٔ SI چه هستند؟",
+            "expected": "si-base-units",
+            "passed": true
+          }
+        ]
+      },
+      "nextStudy": {
+        "topic": "تاریخ",
+        "question": "چرا در تاریخ باید بافت زمانی سند را بررسی کرد؟",
+        "coverage": 5,
+        "expected": "history-context",
+        "tier": 2,
+        "status": "needs-source-verification",
+        "retrievalAudit": {
+          "checked": 10,
+          "passed": 10,
+          "failures": [],
+          "targetProbe": {
+            "topic": "تاریخ",
+            "question": "چرا در تاریخ باید بافت زمانی سند را بررسی کرد؟",
+            "expected": "history-context",
+            "passed": false
+          }
+        },
+        "tierAudit": {
+          "checked": 10,
+          "passed": 1,
+          "failures": [
+            "زیست‌شناسی",
+            "تاریخ",
+            "جغرافیا",
+            "فناوری",
+            "شیمی",
+            "فیزیک",
+            "زمین‌شناسی",
+            "فضا",
+            "اندازه‌گیری"
+          ]
+        },
+        "queries": [
+          "historical context primary source analysis",
+          "contextualizing historical evidence"
+        ],
+        "limits": {
+          "searches": 2,
+          "results": 4,
+          "reads": 4,
+          "maxBytes": 24000,
+          "intervalMs": 1000
+        },
+        "allowedDomains": [
+          "openstax.org",
+          "mathsisfun.com",
+          "khanacademy.org",
+          "nasa.gov",
+          "nist.gov",
+          "bipm.org",
+          "usgs.gov",
+          "noaa.gov",
+          "loc.gov",
+          "britannica.com",
+          "medlineplus.gov",
+          "genome.gov",
+          "archives.gov",
+          "guides.library.harvard.edu",
+          "guides.library.cornell.edu",
+          "education.nationalgeographic.org",
+          "courses.grainger.illinois.edu",
+          "kb.wisc.edu",
+          "chem.libretexts.org",
+          "goldbook.iupac.org",
+          "eia.gov",
+          "energy.gov"
+        ]
+      },
+      "sourceAttempts": [
+        {
+          "topic": "ریاضی",
+          "receipt": {
+            "topic": "ریاضی",
+            "queries": [
+              {
+                "query": "arithmetic mean definition formula",
+                "urls": [
+                  "https://openstax.org/books/prealgebra/pages/5-key-terms",
+                  "https://itl.nist.gov/div898/handbook/eda/section3/eda351.htm"
+                ],
+                "rejected": 0
+              },
+              {
+                "query": "mean average examples arithmetic",
+                "urls": [
+                  "https://www.mathsisfun.com/definitions/average.html",
+                  "https://openstax.org/books/principles-data-science/pages/3-1-measures-of-center"
+                ],
+                "rejected": 0
+              }
+            ]
+          },
+          "pages": [
+            {
+              "url": "https://itl.nist.gov/div898/handbook/eda/section3/eda351.htm",
+              "bytes": 9062,
+              "status": "unverified",
+              "fingerprint": "9b641ca56b1f850e53fd8f49cf57694e8d984ce144d4409dd2625f5f0afc05d9"
+            },
+            {
+              "url": "https://www.mathsisfun.com/definitions/average.html",
+              "bytes": 615,
+              "status": "unverified",
+              "fingerprint": "4e7c21282f2d1b9b8a86248b6663bd825289c6864682e3a1a12c7311269ceab1"
+            }
+          ],
+          "attempts": [
+            {
+              "operation": "search",
+              "query": "arithmetic mean definition formula",
+              "status": "completed",
+              "accepted": 2
+            },
+            {
+              "operation": "search",
+              "query": "mean average examples arithmetic",
+              "status": "completed",
+              "accepted": 2
+            },
+            {
+              "operation": "read",
+              "url": "https://itl.nist.gov/div898/handbook/eda/section3/eda351.htm",
+              "status": "unverified",
+              "fingerprint": "9b641ca56b1f850e53fd8f49cf57694e8d984ce144d4409dd2625f5f0afc05d9"
+            },
+            {
+              "operation": "read",
+              "url": "https://openstax.org/books/prealgebra/pages/5-key-terms",
+              "status": "failed"
+            },
+            {
+              "operation": "read",
+              "url": "https://www.mathsisfun.com/definitions/average.html",
+              "status": "unverified",
+              "fingerprint": "4e7c21282f2d1b9b8a86248b6663bd825289c6864682e3a1a12c7311269ceab1"
+            },
+            {
+              "operation": "read",
+              "url": "https://openstax.org/books/principles-data-science/pages/3-1-measures-of-center",
+              "status": "failed"
+            }
+          ]
+        }
+      ],
+      "runtime": "The local curriculum generated both arithmetic-mean research queries. Actual authorized web search read OpenStax prealgebra and data science chapters, NIST Engineering Statistics Handbook, and Math Is Fun. Two bounded local GETs succeeded (NIST 9062 bytes, Math Is Fun 615 bytes, fingerprints logged), two OpenStax GETs failed. The evidence remained unverified until cross-check by the authorized web reviewer. Numerical examples are newly derived from the verified definitions; original summaries do not copy source prose. No live local search provider is installed. The second-tier coverage increased to one passing probe, and the next topic is history: contextualizing a document."
     }
   ],
   "reviewQueue": []

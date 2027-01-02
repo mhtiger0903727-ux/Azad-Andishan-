@@ -1,5 +1,5 @@
 {
-  "version": 139,
+  "version": 140,
   "status": "development",
   "targetExact": 586,
   "history": [
@@ -8205,6 +8205,273 @@
         "newTopic": "SI base and derived units",
         "nextStudy": "arithmetic mean",
         "localWebReads": "0/4 succeeded; public web review verified BIPM and NIST"
+      }
+    },
+    {
+      "version": 140,
+      "baseCommit": "995172b80583bf0c6ef0866f1a81e74958f8ab4e",
+      "date": "2027-01-02",
+      "dataset": "sajjjadayobi/PersianQA@ba4806eb7894b1e78e214e16e7e717840c129450",
+      "datasetGitBlobSHA": {
+        "train": "3a2554fe104bc536efae0571ac408a3a75e28e61",
+        "test": "0edfbd3355c879247d4fcfc49f587e548cb60b91"
+      },
+      "fixedScorerGitBlobSHA": "3c77fcba762e0e4dd603faf9d40d46f397b9f334",
+      "experiment": "A global loss-augmented structured passive-aggressive reader with averaged sparse weights, rather than sampled pairwise logistic preferences. Rank every legal span up to 24 tokens in four retrieved sentences against a learned null option. Start, end, inside-mean, length and sentence-template feature factors use a shared 65536-coordinate hashed model; the strongest wrong rival is selected over all spans and null on each training step, with higher cost for direct output on annotated unanswerable items. Train articles 0..599; choose averaged epoch and fit exactness and unanswerable-risk calibration heads on articles 600..779; select promotion gate on articles 780..900 only. Final pinned test first accessed after selected candidate passed all 118 regression scripts; no threshold or training adjustment made using the test.",
+      "fitArticles": 600,
+      "calibrationArticles": 180,
+      "devArticles": 121,
+      "trainingQuestions": 6000,
+      "trainingSupportedGoldGroups": 2924,
+      "trainingDiagnostics": {
+        "chosenEpoch": 1,
+        "nonzero": 56055,
+        "fitQuestions": 6000,
+        "fitGoldGroups": 2924,
+        "calibrationQuestions": 1800,
+        "calibrationGoldGroups": 786
+      },
+      "epochDiagnostics": [
+        {
+          "epoch": 1,
+          "updates": 5724,
+          "calibrationTopSpanExact": 64,
+          "calibrationJointExact": 8,
+          "calibrationTrueMissingNull": 528,
+          "calibrationUnsupportedNull": 990,
+          "calibrationOffers": 88
+        },
+        {
+          "epoch": 2,
+          "updates": 5617,
+          "calibrationTopSpanExact": 56,
+          "calibrationJointExact": 8,
+          "calibrationTrueMissingNull": 523,
+          "calibrationUnsupportedNull": 984,
+          "calibrationOffers": 110
+        },
+        {
+          "epoch": 3,
+          "updates": 5570,
+          "calibrationTopSpanExact": 55,
+          "calibrationJointExact": 12,
+          "calibrationTrueMissingNull": 522,
+          "calibrationUnsupportedNull": 977,
+          "calibrationOffers": 124
+        },
+        {
+          "epoch": 4,
+          "updates": 5530,
+          "calibrationTopSpanExact": 55,
+          "calibrationJointExact": 14,
+          "calibrationTrueMissingNull": 521,
+          "calibrationUnsupportedNull": 974,
+          "calibrationOffers": 128
+        },
+        {
+          "epoch": 5,
+          "updates": 5497,
+          "calibrationTopSpanExact": 53,
+          "calibrationJointExact": 17,
+          "calibrationTrueMissingNull": 521,
+          "calibrationUnsupportedNull": 972,
+          "calibrationOffers": 145
+        },
+        {
+          "epoch": 6,
+          "updates": 5461,
+          "calibrationTopSpanExact": 52,
+          "calibrationJointExact": 19,
+          "calibrationTrueMissingNull": 522,
+          "calibrationUnsupportedNull": 974,
+          "calibrationOffers": 144
+        },
+        {
+          "epoch": 7,
+          "updates": 5413,
+          "calibrationTopSpanExact": 51,
+          "calibrationJointExact": 19,
+          "calibrationTrueMissingNull": 519,
+          "calibrationUnsupportedNull": 966,
+          "calibrationOffers": 157
+        },
+        {
+          "epoch": 8,
+          "updates": 5368,
+          "calibrationTopSpanExact": 48,
+          "calibrationJointExact": 19,
+          "calibrationTrueMissingNull": 512,
+          "calibrationUnsupportedNull": 959,
+          "calibrationOffers": 171
+        }
+      ],
+      "calibrationQuestions": 1800,
+      "calibrationSupportedGoldGroups": 786,
+      "candidateCalibrationQuestions": 895,
+      "devCitationCompatibleQuestions": 493,
+      "devDiagnostics": {
+        "poolExact": 287,
+        "topExact": 12,
+        "jointExact": 0
+      },
+      "modelSHA256": "89c116a8dc40edc51e5a392ded35763b98e9c7514fcbf6d21fae7aeaf88e1af3",
+      "gateSHA256": "fdc142b37c150550dd759a231a22a511f57f26fc38ab159ad254646bcfa79c96",
+      "selectedGates": {
+        "safe": {
+          "exactThreshold": 0.4,
+          "maxRisk": 0.05,
+          "minNullMargin": -0.5,
+          "offered": 3,
+          "exact": 1,
+          "falseDirect": 0
+        },
+        "diagnostic": {
+          "exactThreshold": 0.025,
+          "maxRisk": 0.3,
+          "minNullMargin": -0.5,
+          "offered": 196,
+          "exact": 7,
+          "falseDirect": 47
+        },
+        "trial": {
+          "exactThreshold": 0.4,
+          "maxRisk": 0.05,
+          "minNullMargin": -0.5,
+          "offered": 3,
+          "exact": 1,
+          "falseDirect": 0
+        }
+      },
+      "numpy": "2.3.5",
+      "sklearn": "1.8.0",
+      "node": "24.24.0",
+      "replay": [
+        "node training/pqa-rival-base.cjs new-frozen-base-dir",
+        "export PQA_RIVAL_BASE=\"$PWD/new-frozen-base-dir\"",
+        "for i in 0 1 2 3 4 5; do node training/pqa-rival.cjs pqa_train.json rival.$i.jsonl $i 6; done",
+        "python training/pqa-rival.py model.json rival.0.jsonl rival.1.jsonl rival.2.jsonl rival.3.jsonl rival.4.jsonl rival.5.jsonl",
+        "for i in 0 1 2 3; do node training/pqa-rival-check.cjs pqa_train.json model.json check.$i.jsonl $i 4; done",
+        "python training/pqa-rival-gate.py gate.json check.0.jsonl check.1.jsonl check.2.jsonl check.3.jsonl",
+        "node training/pqa-rival-trial.cjs model.json gate.json new-trial-directory",
+        "node -e 'const fs=require(\"fs\"),d=JSON.parse(fs.readFileSync(\"pqa_train.json\"));d.data=d.data.slice(780);fs.writeFileSync(\"dev.json\",JSON.stringify(d))'",
+        "node tests/pqa-score.cjs dev.json new-trial-directory"
+      ],
+      "replayCheck": "Frozen baseline reconstructed from candidate and isolated re-insertion both byte-identical to their original saved reader.js files.",
+      "developmentBaseline": {
+        "n": 1208,
+        "positive": 846,
+        "cited": 399,
+        "exact": 124,
+        "abstain": 361,
+        "attempt": 714,
+        "uncertain": 564,
+        "unanswerableClues": 152,
+        "direct": 149,
+        "falseDirect": 0,
+        "directF1": 0.1604495722786373,
+        "suggestions": 49,
+        "suggestedExact": 2,
+        "suggestedOnMissing": 9,
+        "suggestionF1": 0.017881869427171414
+      },
+      "developmentCandidate": {
+        "n": 1208,
+        "positive": 846,
+        "cited": 399,
+        "exact": 125,
+        "abstain": 361,
+        "attempt": 714,
+        "uncertain": 561,
+        "unanswerableClues": 152,
+        "direct": 152,
+        "falseDirect": 0,
+        "directF1": 0.16241962744018182,
+        "suggestions": 46,
+        "suggestedExact": 1,
+        "suggestedOnMissing": 9,
+        "suggestionF1": 0.015911814265626892
+      },
+      "developmentRetained": {
+        "n": 1208,
+        "positive": 846,
+        "cited": 399,
+        "exact": 125,
+        "abstain": 361,
+        "attempt": 714,
+        "uncertain": 561,
+        "unanswerableClues": 152,
+        "direct": 152,
+        "falseDirect": 0,
+        "directF1": 0.16241962744018182,
+        "suggestions": 46,
+        "suggestedExact": 1,
+        "suggestedOnMissing": 9,
+        "suggestionF1": 0.015911814265626892
+      },
+      "candidateInsertion": "Activated only the development-selected gate at the final unresolved passage fallback. No prior direct answer is replaced; citation compatibility, question bounds and negation guard are enforced.",
+      "officialPrevious": {
+        "n": 930,
+        "positive": 651,
+        "cited": 410,
+        "exact": 26,
+        "abstain": 276,
+        "attempt": 672,
+        "uncertain": 617,
+        "unanswerableClues": 152,
+        "direct": 45,
+        "falseDirect": 1,
+        "directF1": 0.05306732771300772,
+        "suggestions": 74,
+        "suggestedExact": 18,
+        "suggestedOnMissing": 9,
+        "suggestionF1": 0.04907353697676279
+      },
+      "officialCandidate": {
+        "n": 930,
+        "positive": 651,
+        "cited": 410,
+        "exact": 27,
+        "abstain": 276,
+        "attempt": 672,
+        "uncertain": 616,
+        "unanswerableClues": 152,
+        "direct": 46,
+        "falseDirect": 1,
+        "directF1": 0.05460342602329958,
+        "suggestions": 73,
+        "suggestedExact": 17,
+        "suggestedOnMissing": 9,
+        "suggestionF1": 0.04753743866647093
+      },
+      "retained": {
+        "n": 930,
+        "positive": 651,
+        "cited": 410,
+        "exact": 27,
+        "abstain": 276,
+        "attempt": 672,
+        "uncertain": 616,
+        "unanswerableClues": 152,
+        "direct": 46,
+        "falseDirect": 1,
+        "directF1": 0.05460342602329958,
+        "suggestions": 73,
+        "suggestedExact": 17,
+        "suggestedOnMissing": 9,
+        "suggestionF1": 0.04753743866647093
+      },
+      "decision": "Epoch 1 gave the best top-span exactness on calibration (64 supported exact top spans; joint null-selected exact 8). Among 493 citation-compatible unresolved development items, 287 contained an exact span in the full pool, 12 ranked one first, and zero top exact spans beat the raw null score. The independently calibrated risk gate offered three answers, one exact and zero falseDirect. The fixed end-to-end development scorer improved 124 to 125 exact with zero falseDirect and all 118 regression scripts passed. The frozen candidate then improved the official exact score from 26 to 27 of 651 while preserving falseDirect 1 of 279 and 410 citation hits. Accepted without official-test tuning; target remains unmet.",
+      "testsPassed": 118,
+      "cache": "azad-offline-v140",
+      "knowledge": {
+        "separate": true,
+        "newFacts": 6,
+        "totalFacts": 67,
+        "foundationalAudit": "10/10",
+        "secondTierAudit": "1/10",
+        "newTopic": "arithmetic mean and elementary statistics",
+        "nextStudy": "historical context and source verification",
+        "localWebReads": "2/4 succeeded; all four sources verified by authorized public web review"
       }
     }
   ]

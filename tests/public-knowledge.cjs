@@ -1,7 +1,7 @@
 const assert=require('node:assert/strict')
 const k=require('../ai/knowledge.js')
 const {session}=require('../ai/workshop.js')
-assert.equal(k.size,61)
+assert.equal(k.size,67)
 const cases=[
  ['منظومه شمسی چند سیاره دارد؟','planets-count'],
  ['نام سیاره های منظومه شمسی چیست؟','planets-order'],
@@ -15,6 +15,12 @@ const cases=[
  ['واحد مقدار ماده چیست؟','si-amount'],
  ['واحد شدت نور چیست؟','si-luminous'],
  ['یکاهای مشتق چیستند؟','si-derived'],
+ ['میانگین حسابی چیست؟','math-arithmetic-mean'],
+ ['میانه آماری چگونه محاسبه می‌شود؟','math-median'],
+ ['مد در آمار یعنی چه؟','math-mode'],
+ ['تفاوت میانگین و میانه چیست؟','math-mean-median'],
+ ['داده های پرت چه تاثیری بر میانگین دارند؟','math-mean-outlier'],
+ ['رابطه مجموع و تعداد با میانگین چیست؟','math-mean-sum'],
  ['سرعت نور در خلأ چقدر است؟','light-vacuum'],
  ['بارش یعنی چه؟','precipitation'],
  ['کسر یعنی چی؟','fraction-meaning'],
@@ -69,7 +75,7 @@ const cases=[
 for(const [q,id] of cases){
  const h=k.lookup(q)
  assert.equal(h?.id,id,q)
- assert.ok(h.source.url.startsWith('https://')&&h.source.checked===((/^(history|geo|tech|chem|physics|water|earth)-/.test(id)||id==='precipitation'||id.startsWith('si-'))?'2027-01-02':'2027-01-01'))
+ assert.ok(h.source.url.startsWith('https://')&&h.source.checked===((/^(history|geo|tech|chem|physics|water|earth)-/.test(id)||id==='precipitation'||id.startsWith('si-')||id.startsWith('math-'))?'2027-01-02':'2027-01-01'))
 }
 assert.equal(k.lookup('صورت کسر چیست؟')?.id,'fraction-parts')
 assert.equal(k.lookup('مخرج کسر چیست؟')?.id,'fraction-parts')
@@ -95,8 +101,11 @@ assert.equal(k.lookup('انرژی و توان چیست؟'),null)
 assert.equal(k.lookup('پایتخت کشور فرانسه کجاست؟'),null)
 assert.equal(k.lookup('واحد جرم و زمان چیست؟'),null)
 assert.equal(k.lookup('واحد جرم چیست و چرا کیلوگرم نیست؟'),null)
-assert.equal(k.nextStudy().topic,'ریاضی')
-assert.equal(k.nextStudy().expected,'math-arithmetic-mean')
+assert.equal(k.lookup('میانگین حسابی چیست؟')?.id,'math-arithmetic-mean')
+assert.notEqual(k.nextStudy().expected,'math-arithmetic-mean')
+assert.ok(k.studyOptions().some(x=>x.expected===k.nextStudy().expected))
+assert.ok(k.lookup('میانگین حسابی چیست؟')?.answer.includes('۲۴÷۳'))
+assert.equal(k.lookup('میانگین و میانه چیستند؟'),null)
 assert.ok(k.lookup('علت پیدایش فصل های سال چیست؟')?.answer.includes('محور'))
 assert.ok(k.lookup('چرا فاصله زمین از خورشید علت فصل هاست؟')?.answer.includes('علت اصلی فصل‌ها نیست'))
 assert.equal(k.lookup('اعتدال و انقلاب تابستانی چیست؟'),null)
