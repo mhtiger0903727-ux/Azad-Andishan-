@@ -6553,6 +6553,636 @@
         }
       ],
       "runtime": "The local curriculum selected computer networking and generated its two search queries before browsing. Four public pages from OpenStax, Cisco and IBM were read via authorized web tools. All four bounded local GET attempts failed; no local live search provider is installed. Cisco and IBM exact public hosts were added to the scoped reader; no unrestricted access, login, permission or network changes. Only independently checked common factual concepts were paraphrased in Persian, with publisher provenance and retrieval checks. Foundational audit 10/10; tier 2 advanced from 3/10 to 4/10. Next local topic: chemical bonding."
+    },
+    {
+      "version": 144,
+      "date": "2027-01-02",
+      "change": "Chemical bonding, ionic and covalent bonds, idealized comparison and bond dissociation energy",
+      "plan": {
+        "topic": "شیمی",
+        "question": "پیوند شیمیایی چیست؟",
+        "coverage": 5,
+        "expected": "chem-bond",
+        "tier": 2,
+        "status": "needs-source-verification",
+        "retrievalAudit": {
+          "checked": 10,
+          "passed": 10,
+          "failures": [],
+          "targetProbe": {
+            "topic": "شیمی",
+            "question": "پیوند شیمیایی چیست؟",
+            "expected": "chem-bond",
+            "passed": false
+          }
+        },
+        "tierAudit": {
+          "checked": 10,
+          "passed": 4,
+          "failures": [
+            "زیست‌شناسی",
+            "شیمی",
+            "فیزیک",
+            "زمین‌شناسی",
+            "فضا",
+            "اندازه‌گیری"
+          ]
+        },
+        "queries": [
+          "chemical bond definition",
+          "chemical bonding ionic covalent"
+        ],
+        "limits": {
+          "searches": 2,
+          "results": 4,
+          "reads": 4,
+          "maxBytes": 24000,
+          "intervalMs": 1000
+        },
+        "allowedDomains": [
+          "openstax.org",
+          "mathsisfun.com",
+          "khanacademy.org",
+          "nasa.gov",
+          "nist.gov",
+          "bipm.org",
+          "usgs.gov",
+          "noaa.gov",
+          "loc.gov",
+          "britannica.com",
+          "medlineplus.gov",
+          "genome.gov",
+          "archives.gov",
+          "guides.library.harvard.edu",
+          "guides.library.cornell.edu",
+          "education.nationalgeographic.org",
+          "open.lib.umn.edu",
+          "courses.grainger.illinois.edu",
+          "kb.wisc.edu",
+          "chem.libretexts.org",
+          "goldbook.iupac.org",
+          "eia.gov",
+          "energy.gov",
+          "www.cisco.com",
+          "www.ibm.com"
+        ]
+      },
+      "facts": [
+        "chem-bond",
+        "chem-ionic",
+        "chem-covalent",
+        "chem-ionic-covalent",
+        "chem-bond-energy"
+      ],
+      "added": 5,
+      "total": 86,
+      "records": [
+        {
+          "id": "chem-bond",
+          "topic": "شیمی",
+          "title": "پیوند شیمیایی",
+          "answer": "پیوند شیمیایی برهم‌کنشی است که اتم‌ها یا یون‌ها را کنار هم نگه می‌دارد و معمولاً به تشکیل ساختاری پایدارتر با انرژی کمتر نسبت به ذرات جداشده می‌انجامد.",
+          "source": {
+            "name": "Chemistry LibreTexts — General Chemistry, What is a chemical bond?",
+            "url": "https://chem.libretexts.org/Bookshelves/General_Chemistry/Book:_General_Chemistry:_Principles_Patterns_and_Applications_(Averill)/08:_Ionic_versus_Covalent_Bonding/8.01:_What_is_a_Chemical_Bond",
+            "checked": "2027-01-02"
+          },
+          "sources": [
+            {
+              "name": "Chemistry LibreTexts — General Chemistry, What is a chemical bond?",
+              "url": "https://chem.libretexts.org/Bookshelves/General_Chemistry/Book:_General_Chemistry:_Principles_Patterns_and_Applications_(Averill)/08:_Ionic_versus_Covalent_Bonding/8.01:_What_is_a_Chemical_Bond",
+              "checked": "2027-01-02"
+            },
+            {
+              "name": "OpenStax — Anatomy and Physiology, Chemical Bonds",
+              "url": "https://openstax.org/books/anatomy-and-physiology/pages/2-2-chemical-bonds",
+              "checked": "2027-01-02"
+            },
+            {
+              "name": "Chemistry LibreTexts — University of Toronto, Chemical Bonds",
+              "url": "https://chem.libretexts.org/Courses/University_of_Toronto/Chemistry:_Physical_Principles/03:_Bonding_and_Intermolecular_Forces/3.02:_Chemical_Bonds",
+              "checked": "2027-01-02"
+            }
+          ],
+          "confidence": "cross-checked",
+          "date": "2027-01-02",
+          "verification": "cross-checked",
+          "status": "verified-proposal",
+          "reason": [],
+          "reviewedSources": [
+            {
+              "url": "https://chem.libretexts.org/Bookshelves/General_Chemistry/Book:_General_Chemistry:_Principles_Patterns_and_Applications_(Averill)/08:_Ionic_versus_Covalent_Bonding/8.01:_What_is_a_Chemical_Bond",
+              "date": "2027-01-02",
+              "mode": "authorized-web",
+              "origin": "chem.libretexts.org"
+            },
+            {
+              "url": "https://openstax.org/books/anatomy-and-physiology/pages/2-2-chemical-bonds",
+              "date": "2027-01-02",
+              "mode": "authorized-web",
+              "origin": "openstax.org"
+            },
+            {
+              "url": "https://chem.libretexts.org/Courses/University_of_Toronto/Chemistry:_Physical_Principles/03:_Bonding_and_Intermolecular_Forces/3.02:_Chemical_Bonds",
+              "date": "2027-01-02",
+              "mode": "authorized-web",
+              "origin": "chem.libretexts.org"
+            }
+          ]
+        },
+        {
+          "id": "chem-ionic",
+          "topic": "شیمی",
+          "title": "پیوند یونی",
+          "answer": "در پیوند یونی جاذبهٔ الکتریکی میان یون‌های مثبت و منفی آن‌ها را کنار هم نگه می‌دارد. نمونهٔ آشنا ساختار یونی سدیم کلرید (نمک خوراکی) است.",
+          "source": {
+            "name": "OpenStax — Anatomy and Physiology, Chemical Bonds",
+            "url": "https://openstax.org/books/anatomy-and-physiology/pages/2-2-chemical-bonds",
+            "checked": "2027-01-02"
+          },
+          "sources": [
+            {
+              "name": "OpenStax — Anatomy and Physiology, Chemical Bonds",
+              "url": "https://openstax.org/books/anatomy-and-physiology/pages/2-2-chemical-bonds",
+              "checked": "2027-01-02"
+            },
+            {
+              "name": "Chemistry LibreTexts — General Chemistry, What is a chemical bond?",
+              "url": "https://chem.libretexts.org/Bookshelves/General_Chemistry/Book:_General_Chemistry:_Principles_Patterns_and_Applications_(Averill)/08:_Ionic_versus_Covalent_Bonding/8.01:_What_is_a_Chemical_Bond",
+              "checked": "2027-01-02"
+            },
+            {
+              "name": "Chemistry LibreTexts — University of Toronto, Chemical Bonds",
+              "url": "https://chem.libretexts.org/Courses/University_of_Toronto/Chemistry:_Physical_Principles/03:_Bonding_and_Intermolecular_Forces/3.02:_Chemical_Bonds",
+              "checked": "2027-01-02"
+            }
+          ],
+          "confidence": "cross-checked",
+          "date": "2027-01-02",
+          "verification": "cross-checked",
+          "status": "verified-proposal",
+          "reason": [],
+          "reviewedSources": [
+            {
+              "url": "https://openstax.org/books/anatomy-and-physiology/pages/2-2-chemical-bonds",
+              "date": "2027-01-02",
+              "mode": "authorized-web",
+              "origin": "openstax.org"
+            },
+            {
+              "url": "https://chem.libretexts.org/Bookshelves/General_Chemistry/Book:_General_Chemistry:_Principles_Patterns_and_Applications_(Averill)/08:_Ionic_versus_Covalent_Bonding/8.01:_What_is_a_Chemical_Bond",
+              "date": "2027-01-02",
+              "mode": "authorized-web",
+              "origin": "chem.libretexts.org"
+            },
+            {
+              "url": "https://chem.libretexts.org/Courses/University_of_Toronto/Chemistry:_Physical_Principles/03:_Bonding_and_Intermolecular_Forces/3.02:_Chemical_Bonds",
+              "date": "2027-01-02",
+              "mode": "authorized-web",
+              "origin": "chem.libretexts.org"
+            }
+          ]
+        },
+        {
+          "id": "chem-covalent",
+          "topic": "شیمی",
+          "title": "پیوند کووالانسی",
+          "answer": "پیوند کووالانسی یا اشتراکی هنگامی شکل می‌گیرد که دو اتم در یک یا چند جفت الکترون سهیم باشند. پیوند میان دو اتم هیدروژن در H₂ نمونه‌ای از آن است.",
+          "source": {
+            "name": "OpenStax — Chemistry, Chapter 7 Summary",
+            "url": "https://openstax.org/books/chemistry/pages/7-summary",
+            "checked": "2027-01-02"
+          },
+          "sources": [
+            {
+              "name": "OpenStax — Chemistry, Chapter 7 Summary",
+              "url": "https://openstax.org/books/chemistry/pages/7-summary",
+              "checked": "2027-01-02"
+            },
+            {
+              "name": "Chemistry LibreTexts — General Chemistry, What is a chemical bond?",
+              "url": "https://chem.libretexts.org/Bookshelves/General_Chemistry/Book:_General_Chemistry:_Principles_Patterns_and_Applications_(Averill)/08:_Ionic_versus_Covalent_Bonding/8.01:_What_is_a_Chemical_Bond",
+              "checked": "2027-01-02"
+            },
+            {
+              "name": "OpenStax — Anatomy and Physiology, Chemical Bonds",
+              "url": "https://openstax.org/books/anatomy-and-physiology/pages/2-2-chemical-bonds",
+              "checked": "2027-01-02"
+            }
+          ],
+          "confidence": "cross-checked",
+          "date": "2027-01-02",
+          "verification": "cross-checked",
+          "status": "verified-proposal",
+          "reason": [],
+          "reviewedSources": [
+            {
+              "url": "https://openstax.org/books/chemistry/pages/7-summary",
+              "date": "2027-01-02",
+              "mode": "authorized-web",
+              "origin": "openstax.org"
+            },
+            {
+              "url": "https://chem.libretexts.org/Bookshelves/General_Chemistry/Book:_General_Chemistry:_Principles_Patterns_and_Applications_(Averill)/08:_Ionic_versus_Covalent_Bonding/8.01:_What_is_a_Chemical_Bond",
+              "date": "2027-01-02",
+              "mode": "authorized-web",
+              "origin": "chem.libretexts.org"
+            },
+            {
+              "url": "https://openstax.org/books/anatomy-and-physiology/pages/2-2-chemical-bonds",
+              "date": "2027-01-02",
+              "mode": "authorized-web",
+              "origin": "openstax.org"
+            }
+          ]
+        },
+        {
+          "id": "chem-ionic-covalent",
+          "topic": "شیمی",
+          "title": "مقایسهٔ پیوند یونی و کووالانسی",
+          "answer": "در الگوی یونی، یون‌هایی با بار مخالف جذب هم می‌شوند؛ در الگوی کووالانسی، اتم‌ها الکترون‌ها را به اشتراک می‌گذارند. پیوندهای واقعی می‌توانند بین این دو حالت ایدئال قرار گیرند.",
+          "source": {
+            "name": "Chemistry LibreTexts — University of Toronto, Chemical Bonds",
+            "url": "https://chem.libretexts.org/Courses/University_of_Toronto/Chemistry:_Physical_Principles/03:_Bonding_and_Intermolecular_Forces/3.02:_Chemical_Bonds",
+            "checked": "2027-01-02"
+          },
+          "sources": [
+            {
+              "name": "Chemistry LibreTexts — University of Toronto, Chemical Bonds",
+              "url": "https://chem.libretexts.org/Courses/University_of_Toronto/Chemistry:_Physical_Principles/03:_Bonding_and_Intermolecular_Forces/3.02:_Chemical_Bonds",
+              "checked": "2027-01-02"
+            },
+            {
+              "name": "OpenStax — Chemistry, Chapter 7 Summary",
+              "url": "https://openstax.org/books/chemistry/pages/7-summary",
+              "checked": "2027-01-02"
+            }
+          ],
+          "confidence": "cross-checked",
+          "date": "2027-01-02",
+          "verification": "cross-checked",
+          "status": "verified-proposal",
+          "reason": [],
+          "reviewedSources": [
+            {
+              "url": "https://chem.libretexts.org/Courses/University_of_Toronto/Chemistry:_Physical_Principles/03:_Bonding_and_Intermolecular_Forces/3.02:_Chemical_Bonds",
+              "date": "2027-01-02",
+              "mode": "authorized-web",
+              "origin": "chem.libretexts.org"
+            },
+            {
+              "url": "https://openstax.org/books/chemistry/pages/7-summary",
+              "date": "2027-01-02",
+              "mode": "authorized-web",
+              "origin": "openstax.org"
+            }
+          ]
+        },
+        {
+          "id": "chem-bond-energy",
+          "topic": "شیمی",
+          "title": "انرژی گسستن پیوند",
+          "answer": "برای جدا کردن اتم‌های دارای پیوند کووالانسی در فاز گازی باید انرژی فراهم شود. انرژی گسستن پیوند، معیاری برای مقدار انرژی لازم جهت شکستن مقدار مشخصی از آن پیوند و سنجش استحکام آن است.",
+          "source": {
+            "name": "OpenStax — Chemistry, Chapter 7 Summary",
+            "url": "https://openstax.org/books/chemistry/pages/7-summary",
+            "checked": "2027-01-02"
+          },
+          "sources": [
+            {
+              "name": "OpenStax — Chemistry, Chapter 7 Summary",
+              "url": "https://openstax.org/books/chemistry/pages/7-summary",
+              "checked": "2027-01-02"
+            },
+            {
+              "name": "Chemistry LibreTexts — General Chemistry, What is a chemical bond?",
+              "url": "https://chem.libretexts.org/Bookshelves/General_Chemistry/Book:_General_Chemistry:_Principles_Patterns_and_Applications_(Averill)/08:_Ionic_versus_Covalent_Bonding/8.01:_What_is_a_Chemical_Bond",
+              "checked": "2027-01-02"
+            }
+          ],
+          "confidence": "cross-checked",
+          "date": "2027-01-02",
+          "verification": "cross-checked",
+          "status": "verified-proposal",
+          "reason": [],
+          "reviewedSources": [
+            {
+              "url": "https://openstax.org/books/chemistry/pages/7-summary",
+              "date": "2027-01-02",
+              "mode": "authorized-web",
+              "origin": "openstax.org"
+            },
+            {
+              "url": "https://chem.libretexts.org/Bookshelves/General_Chemistry/Book:_General_Chemistry:_Principles_Patterns_and_Applications_(Averill)/08:_Ionic_versus_Covalent_Bonding/8.01:_What_is_a_Chemical_Bond",
+              "date": "2027-01-02",
+              "mode": "authorized-web",
+              "origin": "chem.libretexts.org"
+            }
+          ]
+        }
+      ],
+      "sources": [
+        "https://chem.libretexts.org/Bookshelves/General_Chemistry/Book:_General_Chemistry:_Principles_Patterns_and_Applications_(Averill)/08:_Ionic_versus_Covalent_Bonding/8.01:_What_is_a_Chemical_Bond",
+        "https://openstax.org/books/anatomy-and-physiology/pages/2-2-chemical-bonds",
+        "https://openstax.org/books/chemistry/pages/7-summary",
+        "https://chem.libretexts.org/Courses/University_of_Toronto/Chemistry:_Physical_Principles/03:_Bonding_and_Intermolecular_Forces/3.02:_Chemical_Bonds"
+      ],
+      "tests": [
+        "tests/knowledge-bonds.cjs",
+        "tests/public-knowledge.cjs",
+        "tests/research-next-tier.cjs"
+      ],
+      "retrievalChecks": [
+        {
+          "question": "پیوند شیمیایی چیست؟",
+          "id": "chem-bond",
+          "passed": true
+        },
+        {
+          "question": "پیوند یونی یعنی چه؟",
+          "id": "chem-ionic",
+          "passed": true
+        },
+        {
+          "question": "پیوند اشتراکی چگونه شکل می‌گیرد؟",
+          "id": "chem-covalent",
+          "passed": true
+        },
+        {
+          "question": "فرق پیوند یونی و کووالانسی چیست؟",
+          "id": "chem-ionic-covalent",
+          "passed": true
+        },
+        {
+          "question": "انرژی گسستن پیوند یعنی چه؟",
+          "id": "chem-bond-energy",
+          "passed": true
+        }
+      ],
+      "auditBefore": {
+        "checked": 10,
+        "passed": 10,
+        "failures": [],
+        "results": [
+          {
+            "topic": "ریاضی",
+            "question": "نسبت چیست؟",
+            "expected": "ratio-meaning",
+            "passed": true
+          },
+          {
+            "topic": "زیست‌شناسی",
+            "question": "سلول چیست؟",
+            "expected": "cell-basics",
+            "passed": true
+          },
+          {
+            "topic": "تاریخ",
+            "question": "منبع دست اول چیست؟",
+            "expected": "history-primary",
+            "passed": true
+          },
+          {
+            "topic": "جغرافیا",
+            "question": "عرض و طول جغرافیایی چگونه تعریف می‌شوند؟",
+            "expected": "geo-coordinates",
+            "passed": true
+          },
+          {
+            "topic": "فناوری",
+            "question": "تفاوت حافظه و پردازنده در رایانه چیست؟",
+            "expected": "tech-cpu-memory",
+            "passed": true
+          },
+          {
+            "topic": "شیمی",
+            "question": "اتم و مولکول چه تفاوتی دارند؟",
+            "expected": "chem-atom-molecule",
+            "passed": true
+          },
+          {
+            "topic": "فیزیک",
+            "question": "انرژی و توان چه تفاوتی دارند؟",
+            "expected": "physics-energy-power",
+            "passed": true
+          },
+          {
+            "topic": "زمین‌شناسی",
+            "question": "چرخهٔ آب چه مرحله‌هایی دارد؟",
+            "expected": "water-cycle",
+            "passed": true
+          },
+          {
+            "topic": "فضا",
+            "question": "چرا زمین فصل‌های مختلف دارد؟",
+            "expected": "earth-seasons",
+            "passed": true
+          },
+          {
+            "topic": "اندازه‌گیری",
+            "question": "یکاهای پایهٔ SI چه هستند؟",
+            "expected": "si-base-units",
+            "passed": true
+          }
+        ]
+      },
+      "auditAfter": {
+        "checked": 10,
+        "passed": 10,
+        "failures": [],
+        "results": [
+          {
+            "topic": "ریاضی",
+            "question": "نسبت چیست؟",
+            "expected": "ratio-meaning",
+            "passed": true
+          },
+          {
+            "topic": "زیست‌شناسی",
+            "question": "سلول چیست؟",
+            "expected": "cell-basics",
+            "passed": true
+          },
+          {
+            "topic": "تاریخ",
+            "question": "منبع دست اول چیست؟",
+            "expected": "history-primary",
+            "passed": true
+          },
+          {
+            "topic": "جغرافیا",
+            "question": "عرض و طول جغرافیایی چگونه تعریف می‌شوند؟",
+            "expected": "geo-coordinates",
+            "passed": true
+          },
+          {
+            "topic": "فناوری",
+            "question": "تفاوت حافظه و پردازنده در رایانه چیست؟",
+            "expected": "tech-cpu-memory",
+            "passed": true
+          },
+          {
+            "topic": "شیمی",
+            "question": "اتم و مولکول چه تفاوتی دارند؟",
+            "expected": "chem-atom-molecule",
+            "passed": true
+          },
+          {
+            "topic": "فیزیک",
+            "question": "انرژی و توان چه تفاوتی دارند؟",
+            "expected": "physics-energy-power",
+            "passed": true
+          },
+          {
+            "topic": "زمین‌شناسی",
+            "question": "چرخهٔ آب چه مرحله‌هایی دارد؟",
+            "expected": "water-cycle",
+            "passed": true
+          },
+          {
+            "topic": "فضا",
+            "question": "چرا زمین فصل‌های مختلف دارد؟",
+            "expected": "earth-seasons",
+            "passed": true
+          },
+          {
+            "topic": "اندازه‌گیری",
+            "question": "یکاهای پایهٔ SI چه هستند؟",
+            "expected": "si-base-units",
+            "passed": true
+          }
+        ]
+      },
+      "nextStudy": {
+        "topic": "زیست‌شناسی",
+        "question": "فتوسنتز چیست؟",
+        "coverage": 6,
+        "expected": "bio-photosynthesis",
+        "tier": 2,
+        "status": "needs-source-verification",
+        "retrievalAudit": {
+          "checked": 10,
+          "passed": 10,
+          "failures": [],
+          "targetProbe": {
+            "topic": "زیست‌شناسی",
+            "question": "فتوسنتز چیست؟",
+            "expected": "bio-photosynthesis",
+            "passed": false
+          }
+        },
+        "tierAudit": {
+          "checked": 10,
+          "passed": 5,
+          "failures": [
+            "زیست‌شناسی",
+            "فیزیک",
+            "زمین‌شناسی",
+            "فضا",
+            "اندازه‌گیری"
+          ]
+        },
+        "queries": [
+          "photosynthesis definition plants",
+          "photosynthesis light carbon dioxide water"
+        ],
+        "limits": {
+          "searches": 2,
+          "results": 4,
+          "reads": 4,
+          "maxBytes": 24000,
+          "intervalMs": 1000
+        },
+        "allowedDomains": [
+          "openstax.org",
+          "mathsisfun.com",
+          "khanacademy.org",
+          "nasa.gov",
+          "nist.gov",
+          "bipm.org",
+          "usgs.gov",
+          "noaa.gov",
+          "loc.gov",
+          "britannica.com",
+          "medlineplus.gov",
+          "genome.gov",
+          "archives.gov",
+          "guides.library.harvard.edu",
+          "guides.library.cornell.edu",
+          "education.nationalgeographic.org",
+          "open.lib.umn.edu",
+          "courses.grainger.illinois.edu",
+          "kb.wisc.edu",
+          "chem.libretexts.org",
+          "goldbook.iupac.org",
+          "eia.gov",
+          "energy.gov",
+          "www.cisco.com",
+          "www.ibm.com"
+        ]
+      },
+      "sourceAttempts": [
+        {
+          "topic": "شیمی",
+          "receipt": {
+            "topic": "شیمی",
+            "queries": [
+              {
+                "query": "chemical bond definition",
+                "urls": [
+                  "https://chem.libretexts.org/Bookshelves/General_Chemistry/Book:_General_Chemistry:_Principles_Patterns_and_Applications_(Averill)/08:_Ionic_versus_Covalent_Bonding/8.01:_What_is_a_Chemical_Bond",
+                  "https://openstax.org/books/anatomy-and-physiology/pages/2-2-chemical-bonds"
+                ],
+                "rejected": 0
+              },
+              {
+                "query": "chemical bonding ionic covalent",
+                "urls": [
+                  "https://openstax.org/books/chemistry/pages/7-summary",
+                  "https://chem.libretexts.org/Courses/University_of_Toronto/Chemistry:_Physical_Principles/03:_Bonding_and_Intermolecular_Forces/3.02:_Chemical_Bonds"
+                ],
+                "rejected": 0
+              }
+            ]
+          },
+          "pages": [],
+          "attempts": [
+            {
+              "operation": "search",
+              "query": "chemical bond definition",
+              "status": "completed",
+              "accepted": 2
+            },
+            {
+              "operation": "search",
+              "query": "chemical bonding ionic covalent",
+              "status": "completed",
+              "accepted": 2
+            },
+            {
+              "operation": "read",
+              "url": "https://chem.libretexts.org/Bookshelves/General_Chemistry/Book:_General_Chemistry:_Principles_Patterns_and_Applications_(Averill)/08:_Ionic_versus_Covalent_Bonding/8.01:_What_is_a_Chemical_Bond",
+              "status": "failed"
+            },
+            {
+              "operation": "read",
+              "url": "https://openstax.org/books/anatomy-and-physiology/pages/2-2-chemical-bonds",
+              "status": "failed"
+            },
+            {
+              "operation": "read",
+              "url": "https://chem.libretexts.org/Courses/University_of_Toronto/Chemistry:_Physical_Principles/03:_Bonding_and_Intermolecular_Forces/3.02:_Chemical_Bonds",
+              "status": "failed"
+            },
+            {
+              "operation": "read",
+              "url": "https://openstax.org/books/chemistry/pages/7-summary",
+              "status": "failed"
+            }
+          ]
+        }
+      ],
+      "runtime": "The local curriculum selected chemical bonds and generated its two search queries before browsing. Four public educational pages from OpenStax and Chemistry LibreTexts (including University of Toronto) were read via authorized web tools. Direct IUPAC Gold Book opening failed, so it was not treated as a reviewed source or quoted. All four bounded local GET attempts failed; no local live search provider is installed. Only independently checked common factual concepts were paraphrased in Persian, with publisher provenance and retrieval checks; no copyrighted source wording or images copied. Foundational audit 10/10; tier 2 advanced from 4/10 to 5/10. Next local topic: photosynthesis."
     }
   ],
   "reviewQueue": []

@@ -1,0 +1,32 @@
+const assert=require('node:assert/strict')
+const r=require('../ai/reader'),m=require('../training/pqa-template144-model.json')
+const text='درخت سیب در باغ به نور کافی و آب نیاز دارد. باغبان برای رشد بهتر درخت سیب در بهار خاک را بررسی و شاخه‌های خشک را هرس می‌کند. در تابستان آبیاری منظم برای درخت اهمیت دارد. گل‌های درخت در فصل بهار ظاهر می‌شوند و با گذشت زمان به میوه تبدیل می‌شوند. در پاییز سیب‌ها را جمع می‌کنند و برای نگهداری به انبار مناسب می‌برند. نوع خاک و دمای محیط نیز بر رشد درخت تاثیر دارند.'
+const q='باغبان برای رشد درخت سیب چگونه خاک را بررسی می‌کند؟',rows=r.passageFeatures(text,q),hit={sentence:rows[1].text,index:2}
+const pool=r.templatePool144(rows,q,hit)
+assert.ok(pool.length>20)
+for(const z of pool){
+ assert.equal(z.features.length,132)
+ assert.ok(z.sentence.includes(z.answer)&&rows[z.index-1].text===z.sentence)
+ assert.ok(z.template.length>20&&z.template.every((id,i)=>Number.isInteger(id)&&id>=0&&id<8192&&(!i||z.template[i-1]<id)))
+}
+assert.deepEqual(r.templatePool144(rows,q,{...hit,answer:'قبلی'}),[])
+assert.deepEqual(r.templatePool144(rows,q,{...hit,sentence:'نامعتبر'}),[])
+assert.deepEqual(r.templatePool144(rows,'کدام درست نیست؟',hit),[])
+assert.deepEqual(r.templatePool144(rows,q,{...hit,unknown:true}),[])
+assert.equal(r.templateNull144(pool).length,19)
+const no={coef:Array(82).fill(0),sparse:Array(8192).fill(0),bias:0,nullCoef:Array(19).fill(0),nullBias:0}
+const zero=r.templateRank144(pool,no)
+assert.equal(zero.features.length,46)
+assert.ok(Math.abs(zero.prob-1/(1+pool.length))<1e-12)
+assert.equal(zero.prob,zero.nullProb)
+assert.equal(r.templateRank144([],no),null)
+const real=r.templateRank144(pool,m.rank)
+assert.ok(real.features.every(Number.isFinite))
+assert.ok(real.prob>=0&&real.nullProb>=0&&real.prob+real.nullProb<=1+1e-12)
+assert.ok(real.candidates.every((z,i)=>!i||real.candidates[i-1].energy>=z.energy))
+assert.equal(m.featureCount,82)
+assert.equal(m.templateSize,8192)
+assert.equal(m.trial.falseDirect,0)
+assert.ok(m.heads.every(z=>z.coef.length===46&&z.coef.every(Number.isFinite)))
+assert.ok(m.rank.sparse.every(Number.isFinite))
+console.log('Delexicalized structural template, finite listwise scores, explicit null normalization and refusal checks passed.')

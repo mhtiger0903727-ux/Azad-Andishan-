@@ -3,6 +3,10 @@
 const AzadKnowledge=(()=>{
  const checked='2027-01-01'
  const sources={
+  bondLibre:{name:'Chemistry LibreTexts — General Chemistry, What is a chemical bond?',url:'https://chem.libretexts.org/Bookshelves/General_Chemistry/Book:_General_Chemistry:_Principles_Patterns_and_Applications_(Averill)/08:_Ionic_versus_Covalent_Bonding/8.01:_What_is_a_Chemical_Bond'},
+  bondToronto:{name:'Chemistry LibreTexts — University of Toronto, Chemical Bonds',url:'https://chem.libretexts.org/Courses/University_of_Toronto/Chemistry:_Physical_Principles/03:_Bonding_and_Intermolecular_Forces/3.02:_Chemical_Bonds'},
+  bondOS:{name:'OpenStax — Chemistry, Chapter 7 Summary',url:'https://openstax.org/books/chemistry/pages/7-summary'},
+  bondAnatomyOS:{name:'OpenStax — Anatomy and Physiology, Chemical Bonds',url:'https://openstax.org/books/anatomy-and-physiology/pages/2-2-chemical-bonds'},
   networkOS:{name:'OpenStax — Introduction to Business 2e, Linking Up: Computer Networks',url:'https://openstax.org/books/introduction-business-2e/pages/13-2-linking-up-computer-networks'},
   networkCS:{name:'OpenStax — Introduction to Computer Science, Network Design',url:'https://openstax.org/books/introduction-computer-science/pages/a-appendix-a-network-design-application-of-algorithms'},
   networkCisco:{name:'Cisco — What is computer networking?',url:'https://www.cisco.com/site/us/en/learn/topics/networking/what-is-computer-networking.html'},
@@ -97,6 +101,11 @@ const AzadKnowledge=(()=>{
   {id:'chem-atom',topic:'شیمی',title:'اتم',answer:'اتم کوچک‌ترین واحدی است که ویژگی شیمیایی یک عنصر را حفظ می‌کند. در ساختار آن هسته‌ای با پروتون و معمولاً نوترون وجود دارد و الکترون‌ها پیرامون هسته‌اند؛ هستهٔ بیشتر اتم‌های هیدروژن فقط یک پروتون دارد.',source:'chemIUPACAtom',sources:['chemIUPACAtom','chemBioOS','chemLibre'],checked:'2027-01-02',groups:[['اتم'],['چیست','چیه','تعریف','ساختار','یعنی','از چه اجزایی']]},
   {id:'chem-molecule',topic:'شیمی',title:'مولکول',answer:'در تعریف متعارف شیمی و تعریف رسمی IUPAC، مولکول مجموعه‌ای از دست‌کم دو اتم با بار الکتریکی کل صفر است که با پیوند شیمیایی کنار هم قرار گرفته‌اند. مولکول می‌تواند از اتم‌های یک عنصر یا چند عنصر ساخته شود.',source:'chemIUPACMolecule',sources:['chemIUPACMolecule','chemAtomsOS','chemLibre'],checked:'2027-01-02',groups:[['مولکول'],['چیست','چیه','تعریف','یعنی','از چه اجزایی']]},
   {id:'chem-element-compound',topic:'شیمی',title:'عنصر و ترکیب شیمیایی',answer:'عنصر از یک نوع اتم تشکیل شده است. ترکیب شیمیایی حاوی دست‌کم دو عنصر متفاوت با نسبت مشخص است. مثلاً O₂ مولکولی از یک عنصر، ولی H₂O مولکولی از یک ترکیب است؛ همهٔ ترکیبات نیز از مولکول‌های جداگانه تشکیل نمی‌شوند.',source:'chemAtomsOS',sources:['chemAtomsOS','chemLibre'],checked:'2027-01-02',groups:[['عنصر'],['ترکیب','ترکیب شیمیایی'],['تفاوت','تفاوتی','فرق','مقایسه']]},
+  {id:'chem-bond',topic:'شیمی',title:'پیوند شیمیایی',answer:'پیوند شیمیایی برهم‌کنشی است که اتم‌ها یا یون‌ها را کنار هم نگه می‌دارد و معمولاً به تشکیل ساختاری پایدارتر با انرژی کمتر نسبت به ذرات جداشده می‌انجامد.',source:'bondLibre',sources:['bondLibre','bondAnatomyOS','bondToronto'],checked:'2027-01-02',groups:[['پیوند شیمیایی','پیوندهای شیمیایی','پیوند های شیمیایی'],['چیست','چیستند','چیه','تعریف','یعنی','چه معنایی']]},
+  {id:'chem-ionic',topic:'شیمی',title:'پیوند یونی',answer:'در پیوند یونی جاذبهٔ الکتریکی میان یون‌های مثبت و منفی آن‌ها را کنار هم نگه می‌دارد. نمونهٔ آشنا ساختار یونی سدیم کلرید (نمک خوراکی) است.',source:'bondAnatomyOS',sources:['bondAnatomyOS','bondLibre','bondToronto'],checked:'2027-01-02',groups:[['پیوند یونی','پیوند یونیک','اتصال یونی'],['چیست','چیه','تعریف','یعنی','چگونه','چطور','مثال','نمونه']]},
+  {id:'chem-covalent',topic:'شیمی',title:'پیوند کووالانسی',answer:'پیوند کووالانسی یا اشتراکی هنگامی شکل می‌گیرد که دو اتم در یک یا چند جفت الکترون سهیم باشند. پیوند میان دو اتم هیدروژن در H₂ نمونه‌ای از آن است.',source:'bondOS',sources:['bondOS','bondLibre','bondAnatomyOS'],checked:'2027-01-02',groups:[['پیوند کووالانسی','پیوند کووالنت','پیوند اشتراکی','پیوند هم ظرفیتی'],['چیست','چیه','تعریف','یعنی','چگونه','چطور','مثال','نمونه']]},
+  {id:'chem-ionic-covalent',topic:'شیمی',title:'مقایسهٔ پیوند یونی و کووالانسی',answer:'در الگوی یونی، یون‌هایی با بار مخالف جذب هم می‌شوند؛ در الگوی کووالانسی، اتم‌ها الکترون‌ها را به اشتراک می‌گذارند. پیوندهای واقعی می‌توانند بین این دو حالت ایدئال قرار گیرند.',source:'bondToronto',sources:['bondToronto','bondOS'],checked:'2027-01-02',groups:[['پیوند','پیوندهای','پیوند ها'],['یونی','یونیک'],['کووالانسی','کووالنت','اشتراکی'],['تفاوت','تفاوتی','فرق','مقایسه']]},
+  {id:'chem-bond-energy',topic:'شیمی',title:'انرژی گسستن پیوند',answer:'برای جدا کردن اتم‌های دارای پیوند کووالانسی در فاز گازی باید انرژی فراهم شود. انرژی گسستن پیوند، معیاری برای مقدار انرژی لازم جهت شکستن مقدار مشخصی از آن پیوند و سنجش استحکام آن است.',source:'bondOS',sources:['bondOS','bondLibre'],checked:'2027-01-02',groups:[['انرژی پیوند','انرژی گسستن پیوند','انرژی شکستن پیوند','انرژی لازم برای شکستن پیوند','انرژی لازم برای گسستن پیوند'],['چیست','چیه','تعریف','یعنی','چه معنایی']]},
   {id:'chem-water-formula',topic:'شیمی',title:'فرمول مولکولی آب',answer:'فرمول مولکولی آب H₂O است: هر مولکول آن دو اتم هیدروژن و یک اتم اکسیژن دارد. عدد کوچک کنار H شمار اتم‌های هیدروژن در یک مولکول را نشان می‌دهد.',source:'chemAtomsOS',sources:['chemAtomsOS','chemLibre'],checked:'2027-01-02',groups:[['آب','h2o'],['فرمول مولکولی','فرمول شیمیایی','فرمول','چند اتم','چند هیدروژن','از چه اتم هایی']]},
 
   {id:'tech-cpu-memory',topic:'فناوری',title:'تفاوت حافظه و پردازنده',answer:'پردازنده دستورهای برنامه را اجرا می‌کند و عملیات حسابی و منطقی انجام می‌دهد؛ حافظهٔ اصلی (RAM) داده‌ها و دستورهای مورد نیاز برنامه‌های در حال اجرا را در دسترس پردازنده قرار می‌دهد.',source:'techIllinois',sources:['techIllinois','techWisconsin'],checked:'2027-01-02',groups:[['پردازنده','سی پی یو','cpu'],['حافظه','رم','ram'],['تفاوت','تفاوتی','فرق','مقایسه']]},
@@ -223,8 +232,12 @@ const AzadKnowledge=(()=>{
   const filtered=specific.length===1?geoNarrowed.filter(e=>e.id!=='earth-seasons'):geoNarrowed
   const networkSpecific=filtered.filter(e=>['tech-lan-wan','tech-router-switch','tech-protocol','tech-client-server'].includes(e.id))
   const resolved=networkSpecific.length===1?filtered.filter(e=>e.id!=='tech-network'):filtered
-  if(resolved.length!==1)return null
-  const {id,topic,title,answer,source,sources:refs,checked:entryDate}=resolved[0]
+  const bondComparison=resolved.some(e=>e.id==='chem-ionic-covalent')
+  const bondNarrowed=bondComparison?resolved.filter(e=>!['chem-ionic','chem-covalent','chem-bond'].includes(e.id)):resolved
+  const bondSpecific=bondNarrowed.filter(e=>['chem-ionic','chem-covalent','chem-bond-energy'].includes(e.id))
+  const finalHits=bondSpecific.length===1?bondNarrowed.filter(e=>e.id!=='chem-bond'&&(bondSpecific[0].id!=='chem-bond-energy'||e.id!=='physics-energy')):bondNarrowed
+  if(finalHits.length!==1)return null
+  const {id,topic,title,answer,source,sources:refs,checked:entryDate}=finalHits[0]
   const verified=(refs||[source]).map(key=>({...sources[key],checked:entryDate||checked}))
   return {id,topic,title,answer,source:verified[0],sources:verified,confidence:refs?'cross-checked':'single-source'}
  }
