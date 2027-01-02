@@ -7183,6 +7183,671 @@
         }
       ],
       "runtime": "The local curriculum selected chemical bonds and generated its two search queries before browsing. Four public educational pages from OpenStax and Chemistry LibreTexts (including University of Toronto) were read via authorized web tools. Direct IUPAC Gold Book opening failed, so it was not treated as a reviewed source or quoted. All four bounded local GET attempts failed; no local live search provider is installed. Only independently checked common factual concepts were paraphrased in Persian, with publisher provenance and retrieval checks; no copyrighted source wording or images copied. Foundational audit 10/10; tier 2 advanced from 4/10 to 5/10. Next local topic: photosynthesis."
+    },
+    {
+      "version": 145,
+      "date": "2027-01-02",
+      "change": "Photosynthesis, net reaction, chlorophyll, chloroplast, light-dependent and Calvin cycle stages, food webs",
+      "plan": {
+        "topic": "زیست‌شناسی",
+        "question": "فتوسنتز چیست؟",
+        "coverage": 6,
+        "expected": "bio-photosynthesis",
+        "tier": 2,
+        "status": "needs-source-verification",
+        "retrievalAudit": {
+          "checked": 10,
+          "passed": 10,
+          "failures": [],
+          "targetProbe": {
+            "topic": "زیست‌شناسی",
+            "question": "فتوسنتز چیست؟",
+            "expected": "bio-photosynthesis",
+            "passed": false
+          }
+        },
+        "tierAudit": {
+          "checked": 10,
+          "passed": 5,
+          "failures": [
+            "زیست‌شناسی",
+            "فیزیک",
+            "زمین‌شناسی",
+            "فضا",
+            "اندازه‌گیری"
+          ]
+        },
+        "queries": [
+          "photosynthesis definition plants",
+          "photosynthesis light carbon dioxide water"
+        ],
+        "limits": {
+          "searches": 2,
+          "results": 4,
+          "reads": 4,
+          "maxBytes": 24000,
+          "intervalMs": 1000
+        },
+        "allowedDomains": [
+          "openstax.org",
+          "mathsisfun.com",
+          "khanacademy.org",
+          "nasa.gov",
+          "nist.gov",
+          "bipm.org",
+          "usgs.gov",
+          "noaa.gov",
+          "loc.gov",
+          "britannica.com",
+          "medlineplus.gov",
+          "genome.gov",
+          "archives.gov",
+          "guides.library.harvard.edu",
+          "guides.library.cornell.edu",
+          "education.nationalgeographic.org",
+          "open.lib.umn.edu",
+          "courses.grainger.illinois.edu",
+          "kb.wisc.edu",
+          "chem.libretexts.org",
+          "goldbook.iupac.org",
+          "eia.gov",
+          "energy.gov",
+          "www.cisco.com",
+          "www.ibm.com"
+        ]
+      },
+      "facts": [
+        "bio-photosynthesis",
+        "bio-photo-equation",
+        "bio-chlorophyll",
+        "bio-chloroplast",
+        "bio-photo-stages",
+        "bio-photo-foodweb"
+      ],
+      "added": 6,
+      "total": 92,
+      "records": [
+        {
+          "id": "bio-photosynthesis",
+          "topic": "زیست‌شناسی",
+          "title": "فتوسنتز",
+          "answer": "فتوسنتز فرایندی زیستی برای تبدیل انرژی نور به انرژی شیمیایی است. در گیاهان، جلبک‌ها و سیانوباکتری‌ها، کربن دی‌اکسید و آب به ساخت مواد آلی کمک می‌کنند و اکسیژن آزاد می‌شود.",
+          "source": {
+            "name": "National Geographic Education — Photosynthesis",
+            "url": "https://education.nationalgeographic.org/resource/photosynthesis/",
+            "checked": "2027-01-02"
+          },
+          "sources": [
+            {
+              "name": "National Geographic Education — Photosynthesis",
+              "url": "https://education.nationalgeographic.org/resource/photosynthesis/",
+              "checked": "2027-01-02"
+            },
+            {
+              "name": "OpenStax — Biology 2e, Overview of Photosynthesis",
+              "url": "https://openstax.org/books/biology-2e/pages/8-1-overview-of-photosynthesis",
+              "checked": "2027-01-02"
+            },
+            {
+              "name": "NASA Science — The Effects of Nutrient and Light on Phytoplankton Communities",
+              "url": "https://science.nasa.gov/blogs/earth-expeditions/2021/06/09/the-effects-of-nutrient-and-light-on-phytoplankton-communities-implications-for-carbon-export/",
+              "checked": "2027-01-02"
+            }
+          ],
+          "confidence": "cross-checked",
+          "date": "2027-01-02",
+          "verification": "cross-checked",
+          "status": "verified-proposal",
+          "reason": [],
+          "reviewedSources": [
+            {
+              "url": "https://education.nationalgeographic.org/resource/photosynthesis/",
+              "date": "2027-01-02",
+              "mode": "authorized-web",
+              "origin": "education.nationalgeographic.org"
+            },
+            {
+              "url": "https://openstax.org/books/biology-2e/pages/8-1-overview-of-photosynthesis",
+              "date": "2027-01-02",
+              "mode": "authorized-web",
+              "origin": "openstax.org"
+            },
+            {
+              "url": "https://science.nasa.gov/blogs/earth-expeditions/2021/06/09/the-effects-of-nutrient-and-light-on-phytoplankton-communities-implications-for-carbon-export/",
+              "date": "2027-01-02",
+              "mode": "authorized-web",
+              "origin": "nasa.gov"
+            }
+          ]
+        },
+        {
+          "id": "bio-photo-equation",
+          "topic": "زیست‌شناسی",
+          "title": "مواد و محصولات فتوسنتز",
+          "answer": "معادلهٔ خالصِ ساده‌شدهٔ فتوسنتز اکسیژن‌زا چنین است: ۶CO₂ + ۶H₂O → C₆H₁₂O₆ + ۶O₂ (با دریافت انرژی نور). قند، انرژی شیمیایی ذخیره‌شده دارد و اکسیژن از آب منشأ می‌گیرد.",
+          "source": {
+            "name": "OpenStax — Concepts of Biology, Overview of Photosynthesis",
+            "url": "https://openstax.org/books/concepts-biology/pages/5-1-overview-of-photosynthesis",
+            "checked": "2027-01-02"
+          },
+          "sources": [
+            {
+              "name": "OpenStax — Concepts of Biology, Overview of Photosynthesis",
+              "url": "https://openstax.org/books/concepts-biology/pages/5-1-overview-of-photosynthesis",
+              "checked": "2027-01-02"
+            },
+            {
+              "name": "National Geographic Education — Photosynthesis",
+              "url": "https://education.nationalgeographic.org/resource/photosynthesis/",
+              "checked": "2027-01-02"
+            }
+          ],
+          "confidence": "cross-checked",
+          "date": "2027-01-02",
+          "verification": "cross-checked",
+          "status": "verified-proposal",
+          "reason": [],
+          "reviewedSources": [
+            {
+              "url": "https://openstax.org/books/concepts-biology/pages/5-1-overview-of-photosynthesis",
+              "date": "2027-01-02",
+              "mode": "authorized-web",
+              "origin": "openstax.org"
+            },
+            {
+              "url": "https://education.nationalgeographic.org/resource/photosynthesis/",
+              "date": "2027-01-02",
+              "mode": "authorized-web",
+              "origin": "education.nationalgeographic.org"
+            }
+          ]
+        },
+        {
+          "id": "bio-chlorophyll",
+          "topic": "زیست‌شناسی",
+          "title": "کلروفیل یا سبزینه",
+          "answer": "کلروفیل رنگدانه‌ای است که در ساختارهای تیلاکوئیدی انرژی نور را جذب می‌کند. بازتاب بیشتر نور سبز نسبت به نور قرمز و آبی سبب می‌شود بسیاری از برگ‌ها سبز دیده شوند.",
+          "source": {
+            "name": "National Geographic Education — Photosynthesis",
+            "url": "https://education.nationalgeographic.org/resource/photosynthesis/",
+            "checked": "2027-01-02"
+          },
+          "sources": [
+            {
+              "name": "National Geographic Education — Photosynthesis",
+              "url": "https://education.nationalgeographic.org/resource/photosynthesis/",
+              "checked": "2027-01-02"
+            },
+            {
+              "name": "OpenStax — Concepts of Biology, Overview of Photosynthesis",
+              "url": "https://openstax.org/books/concepts-biology/pages/5-1-overview-of-photosynthesis",
+              "checked": "2027-01-02"
+            }
+          ],
+          "confidence": "cross-checked",
+          "date": "2027-01-02",
+          "verification": "cross-checked",
+          "status": "verified-proposal",
+          "reason": [],
+          "reviewedSources": [
+            {
+              "url": "https://education.nationalgeographic.org/resource/photosynthesis/",
+              "date": "2027-01-02",
+              "mode": "authorized-web",
+              "origin": "education.nationalgeographic.org"
+            },
+            {
+              "url": "https://openstax.org/books/concepts-biology/pages/5-1-overview-of-photosynthesis",
+              "date": "2027-01-02",
+              "mode": "authorized-web",
+              "origin": "openstax.org"
+            }
+          ]
+        },
+        {
+          "id": "bio-chloroplast",
+          "topic": "زیست‌شناسی",
+          "title": "کلروپلاست یا سبزدیسه",
+          "answer": "کلروپلاست اندامکی در سلول‌های گیاهان و جلبک‌هاست که فتوسنتز در آن انجام می‌شود. در گیاهان، تیلاکوئیدها محل واکنش‌های وابسته به نور و استروما محل چرخهٔ کالوین است.",
+          "source": {
+            "name": "OpenStax — Concepts of Biology, Overview of Photosynthesis",
+            "url": "https://openstax.org/books/concepts-biology/pages/5-1-overview-of-photosynthesis",
+            "checked": "2027-01-02"
+          },
+          "sources": [
+            {
+              "name": "OpenStax — Concepts of Biology, Overview of Photosynthesis",
+              "url": "https://openstax.org/books/concepts-biology/pages/5-1-overview-of-photosynthesis",
+              "checked": "2027-01-02"
+            },
+            {
+              "name": "National Geographic Education — Photosynthesis",
+              "url": "https://education.nationalgeographic.org/resource/photosynthesis/",
+              "checked": "2027-01-02"
+            }
+          ],
+          "confidence": "cross-checked",
+          "date": "2027-01-02",
+          "verification": "cross-checked",
+          "status": "verified-proposal",
+          "reason": [],
+          "reviewedSources": [
+            {
+              "url": "https://openstax.org/books/concepts-biology/pages/5-1-overview-of-photosynthesis",
+              "date": "2027-01-02",
+              "mode": "authorized-web",
+              "origin": "openstax.org"
+            },
+            {
+              "url": "https://education.nationalgeographic.org/resource/photosynthesis/",
+              "date": "2027-01-02",
+              "mode": "authorized-web",
+              "origin": "education.nationalgeographic.org"
+            }
+          ]
+        },
+        {
+          "id": "bio-photo-stages",
+          "topic": "زیست‌شناسی",
+          "title": "دو بخش فتوسنتز",
+          "answer": "در واکنش‌های نوری، انرژی نور به شکل ATP و NADPH در دسترس قرار می‌گیرد و آب منشأ اکسیژن آزادشده است. چرخهٔ کالوین با استفاده از این حامل‌ها، کربن دی‌اکسید را در ساخت ترکیبات قندی به کار می‌گیرد؛ بی‌نیازی مستقیم از نور به معنای بی‌نیازی از محصولات مرحلهٔ نوری نیست.",
+          "source": {
+            "name": "OpenStax — Biology 2e, Overview of Photosynthesis",
+            "url": "https://openstax.org/books/biology-2e/pages/8-1-overview-of-photosynthesis",
+            "checked": "2027-01-02"
+          },
+          "sources": [
+            {
+              "name": "OpenStax — Biology 2e, Overview of Photosynthesis",
+              "url": "https://openstax.org/books/biology-2e/pages/8-1-overview-of-photosynthesis",
+              "checked": "2027-01-02"
+            },
+            {
+              "name": "National Geographic Education — Photosynthesis",
+              "url": "https://education.nationalgeographic.org/resource/photosynthesis/",
+              "checked": "2027-01-02"
+            }
+          ],
+          "confidence": "cross-checked",
+          "date": "2027-01-02",
+          "verification": "cross-checked",
+          "status": "verified-proposal",
+          "reason": [],
+          "reviewedSources": [
+            {
+              "url": "https://openstax.org/books/biology-2e/pages/8-1-overview-of-photosynthesis",
+              "date": "2027-01-02",
+              "mode": "authorized-web",
+              "origin": "openstax.org"
+            },
+            {
+              "url": "https://education.nationalgeographic.org/resource/photosynthesis/",
+              "date": "2027-01-02",
+              "mode": "authorized-web",
+              "origin": "education.nationalgeographic.org"
+            }
+          ]
+        },
+        {
+          "id": "bio-photo-foodweb",
+          "topic": "زیست‌شناسی",
+          "title": "فتوسنتز و شبکهٔ غذایی",
+          "answer": "فتوسنتزکنندگان انرژی نور را در مواد آلی ذخیره می‌کنند؛ این مواد غذایی به مصرف‌کنندگان دیگر منتقل می‌شود. در اقیانوس‌ها فیتوپلانکتون‌های فتوسنتزکننده پایهٔ بسیاری از شبکه‌های غذایی‌اند و کربن دی‌اکسید را نیز جذب می‌کنند.",
+          "source": {
+            "name": "NASA Science — The Effects of Nutrient and Light on Phytoplankton Communities",
+            "url": "https://science.nasa.gov/blogs/earth-expeditions/2021/06/09/the-effects-of-nutrient-and-light-on-phytoplankton-communities-implications-for-carbon-export/",
+            "checked": "2027-01-02"
+          },
+          "sources": [
+            {
+              "name": "NASA Science — The Effects of Nutrient and Light on Phytoplankton Communities",
+              "url": "https://science.nasa.gov/blogs/earth-expeditions/2021/06/09/the-effects-of-nutrient-and-light-on-phytoplankton-communities-implications-for-carbon-export/",
+              "checked": "2027-01-02"
+            },
+            {
+              "name": "National Geographic Education — Photosynthesis",
+              "url": "https://education.nationalgeographic.org/resource/photosynthesis/",
+              "checked": "2027-01-02"
+            },
+            {
+              "name": "OpenStax — Biology 2e, Overview of Photosynthesis",
+              "url": "https://openstax.org/books/biology-2e/pages/8-1-overview-of-photosynthesis",
+              "checked": "2027-01-02"
+            }
+          ],
+          "confidence": "cross-checked",
+          "date": "2027-01-02",
+          "verification": "cross-checked",
+          "status": "verified-proposal",
+          "reason": [],
+          "reviewedSources": [
+            {
+              "url": "https://science.nasa.gov/blogs/earth-expeditions/2021/06/09/the-effects-of-nutrient-and-light-on-phytoplankton-communities-implications-for-carbon-export/",
+              "date": "2027-01-02",
+              "mode": "authorized-web",
+              "origin": "nasa.gov"
+            },
+            {
+              "url": "https://education.nationalgeographic.org/resource/photosynthesis/",
+              "date": "2027-01-02",
+              "mode": "authorized-web",
+              "origin": "education.nationalgeographic.org"
+            },
+            {
+              "url": "https://openstax.org/books/biology-2e/pages/8-1-overview-of-photosynthesis",
+              "date": "2027-01-02",
+              "mode": "authorized-web",
+              "origin": "openstax.org"
+            }
+          ]
+        }
+      ],
+      "sources": [
+        "https://education.nationalgeographic.org/resource/photosynthesis/",
+        "https://openstax.org/books/biology-2e/pages/8-1-overview-of-photosynthesis",
+        "https://openstax.org/books/concepts-biology/pages/5-1-overview-of-photosynthesis",
+        "https://science.nasa.gov/blogs/earth-expeditions/2021/06/09/the-effects-of-nutrient-and-light-on-phytoplankton-communities-implications-for-carbon-export/"
+      ],
+      "tests": [
+        "tests/knowledge-photosynthesis.cjs",
+        "tests/public-knowledge.cjs",
+        "tests/research-next-tier.cjs"
+      ],
+      "retrievalChecks": [
+        {
+          "question": "فتوسنتز چیست؟",
+          "id": "bio-photosynthesis",
+          "passed": true
+        },
+        {
+          "question": "معادله فتوسنتز چیست؟",
+          "id": "bio-photo-equation",
+          "passed": true
+        },
+        {
+          "question": "سبزینه چه کاری می‌کند؟",
+          "id": "bio-chlorophyll",
+          "passed": true
+        },
+        {
+          "question": "کلروپلاست چیست؟",
+          "id": "bio-chloroplast",
+          "passed": true
+        },
+        {
+          "question": "مراحل فتوسنتز چیست؟",
+          "id": "bio-photo-stages",
+          "passed": true
+        },
+        {
+          "question": "اهمیت فتوسنتز در زنجیره غذایی چیست؟",
+          "id": "bio-photo-foodweb",
+          "passed": true
+        }
+      ],
+      "auditBefore": {
+        "checked": 10,
+        "passed": 10,
+        "failures": [],
+        "results": [
+          {
+            "topic": "ریاضی",
+            "question": "نسبت چیست؟",
+            "expected": "ratio-meaning",
+            "passed": true
+          },
+          {
+            "topic": "زیست‌شناسی",
+            "question": "سلول چیست؟",
+            "expected": "cell-basics",
+            "passed": true
+          },
+          {
+            "topic": "تاریخ",
+            "question": "منبع دست اول چیست؟",
+            "expected": "history-primary",
+            "passed": true
+          },
+          {
+            "topic": "جغرافیا",
+            "question": "عرض و طول جغرافیایی چگونه تعریف می‌شوند؟",
+            "expected": "geo-coordinates",
+            "passed": true
+          },
+          {
+            "topic": "فناوری",
+            "question": "تفاوت حافظه و پردازنده در رایانه چیست؟",
+            "expected": "tech-cpu-memory",
+            "passed": true
+          },
+          {
+            "topic": "شیمی",
+            "question": "اتم و مولکول چه تفاوتی دارند؟",
+            "expected": "chem-atom-molecule",
+            "passed": true
+          },
+          {
+            "topic": "فیزیک",
+            "question": "انرژی و توان چه تفاوتی دارند؟",
+            "expected": "physics-energy-power",
+            "passed": true
+          },
+          {
+            "topic": "زمین‌شناسی",
+            "question": "چرخهٔ آب چه مرحله‌هایی دارد؟",
+            "expected": "water-cycle",
+            "passed": true
+          },
+          {
+            "topic": "فضا",
+            "question": "چرا زمین فصل‌های مختلف دارد؟",
+            "expected": "earth-seasons",
+            "passed": true
+          },
+          {
+            "topic": "اندازه‌گیری",
+            "question": "یکاهای پایهٔ SI چه هستند؟",
+            "expected": "si-base-units",
+            "passed": true
+          }
+        ]
+      },
+      "auditAfter": {
+        "checked": 10,
+        "passed": 10,
+        "failures": [],
+        "results": [
+          {
+            "topic": "ریاضی",
+            "question": "نسبت چیست؟",
+            "expected": "ratio-meaning",
+            "passed": true
+          },
+          {
+            "topic": "زیست‌شناسی",
+            "question": "سلول چیست؟",
+            "expected": "cell-basics",
+            "passed": true
+          },
+          {
+            "topic": "تاریخ",
+            "question": "منبع دست اول چیست؟",
+            "expected": "history-primary",
+            "passed": true
+          },
+          {
+            "topic": "جغرافیا",
+            "question": "عرض و طول جغرافیایی چگونه تعریف می‌شوند؟",
+            "expected": "geo-coordinates",
+            "passed": true
+          },
+          {
+            "topic": "فناوری",
+            "question": "تفاوت حافظه و پردازنده در رایانه چیست؟",
+            "expected": "tech-cpu-memory",
+            "passed": true
+          },
+          {
+            "topic": "شیمی",
+            "question": "اتم و مولکول چه تفاوتی دارند؟",
+            "expected": "chem-atom-molecule",
+            "passed": true
+          },
+          {
+            "topic": "فیزیک",
+            "question": "انرژی و توان چه تفاوتی دارند؟",
+            "expected": "physics-energy-power",
+            "passed": true
+          },
+          {
+            "topic": "زمین‌شناسی",
+            "question": "چرخهٔ آب چه مرحله‌هایی دارد؟",
+            "expected": "water-cycle",
+            "passed": true
+          },
+          {
+            "topic": "فضا",
+            "question": "چرا زمین فصل‌های مختلف دارد؟",
+            "expected": "earth-seasons",
+            "passed": true
+          },
+          {
+            "topic": "اندازه‌گیری",
+            "question": "یکاهای پایهٔ SI چه هستند؟",
+            "expected": "si-base-units",
+            "passed": true
+          }
+        ]
+      },
+      "nextStudy": {
+        "topic": "فیزیک",
+        "question": "قانون دوم نیوتن چیست؟",
+        "coverage": 6,
+        "expected": "physics-newton-second",
+        "tier": 2,
+        "status": "needs-source-verification",
+        "retrievalAudit": {
+          "checked": 10,
+          "passed": 10,
+          "failures": [],
+          "targetProbe": {
+            "topic": "فیزیک",
+            "question": "قانون دوم نیوتن چیست؟",
+            "expected": "physics-newton-second",
+            "passed": false
+          }
+        },
+        "tierAudit": {
+          "checked": 10,
+          "passed": 6,
+          "failures": [
+            "فیزیک",
+            "زمین‌شناسی",
+            "فضا",
+            "اندازه‌گیری"
+          ]
+        },
+        "queries": [
+          "Newton second law force mass acceleration",
+          "Newton second law definition"
+        ],
+        "limits": {
+          "searches": 2,
+          "results": 4,
+          "reads": 4,
+          "maxBytes": 24000,
+          "intervalMs": 1000
+        },
+        "allowedDomains": [
+          "openstax.org",
+          "mathsisfun.com",
+          "khanacademy.org",
+          "nasa.gov",
+          "nist.gov",
+          "bipm.org",
+          "usgs.gov",
+          "noaa.gov",
+          "loc.gov",
+          "britannica.com",
+          "medlineplus.gov",
+          "genome.gov",
+          "archives.gov",
+          "guides.library.harvard.edu",
+          "guides.library.cornell.edu",
+          "education.nationalgeographic.org",
+          "open.lib.umn.edu",
+          "courses.grainger.illinois.edu",
+          "kb.wisc.edu",
+          "chem.libretexts.org",
+          "goldbook.iupac.org",
+          "eia.gov",
+          "energy.gov",
+          "www.cisco.com",
+          "www.ibm.com"
+        ]
+      },
+      "sourceAttempts": [
+        {
+          "topic": "زیست‌شناسی",
+          "receipt": {
+            "topic": "زیست‌شناسی",
+            "queries": [
+              {
+                "query": "photosynthesis definition plants",
+                "urls": [
+                  "https://education.nationalgeographic.org/resource/photosynthesis/",
+                  "https://openstax.org/books/biology-2e/pages/8-1-overview-of-photosynthesis"
+                ],
+                "rejected": 0
+              },
+              {
+                "query": "photosynthesis light carbon dioxide water",
+                "urls": [
+                  "https://openstax.org/books/concepts-biology/pages/5-1-overview-of-photosynthesis",
+                  "https://science.nasa.gov/blogs/earth-expeditions/2021/06/09/the-effects-of-nutrient-and-light-on-phytoplankton-communities-implications-for-carbon-export/"
+                ],
+                "rejected": 0
+              }
+            ]
+          },
+          "pages": [],
+          "attempts": [
+            {
+              "operation": "search",
+              "query": "photosynthesis definition plants",
+              "status": "completed",
+              "accepted": 2
+            },
+            {
+              "operation": "search",
+              "query": "photosynthesis light carbon dioxide water",
+              "status": "completed",
+              "accepted": 2
+            },
+            {
+              "operation": "read",
+              "url": "https://education.nationalgeographic.org/resource/photosynthesis/",
+              "status": "failed"
+            },
+            {
+              "operation": "read",
+              "url": "https://openstax.org/books/biology-2e/pages/8-1-overview-of-photosynthesis",
+              "status": "failed"
+            },
+            {
+              "operation": "read",
+              "url": "https://science.nasa.gov/blogs/earth-expeditions/2021/06/09/the-effects-of-nutrient-and-light-on-phytoplankton-communities-implications-for-carbon-export/",
+              "status": "failed"
+            },
+            {
+              "operation": "read",
+              "url": "https://openstax.org/books/concepts-biology/pages/5-1-overview-of-photosynthesis",
+              "status": "failed"
+            }
+          ]
+        }
+      ],
+      "runtime": "Local planner selected photosynthesis from tier-2 coverage gap, generated both queries. Local bounded GET failed 0/4 (restricted network); four pages from three independent public publishers reviewed using authorized web tools. Six new, original Persian factual summaries with no source wording or figures copied, no source material ingested into model training, no PersianQA material used. Next local study: Newton second law. No live local search provider."
     }
   ],
   "reviewQueue": []

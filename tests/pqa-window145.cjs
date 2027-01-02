@@ -1,0 +1,37 @@
+const assert=require('node:assert/strict')
+const r=require('../ai/reader'),m=require('../training/pqa-window145-model.json'),ret=require('../training/pqa-window145-retrieval.json')
+const text='درخت سیب در باغ به نور کافی و آب نیاز دارد. باغبان برای رشد بهتر درخت سیب در بهار خاک را بررسی و شاخه‌های خشک را هرس می‌کند. در تابستان آبیاری منظم برای درخت اهمیت دارد. گل‌های درخت در فصل بهار ظاهر می‌شوند و با گذشت زمان به میوه تبدیل می‌شوند. در پاییز سیب‌ها را جمع می‌کنند و برای نگهداری به انبار مناسب می‌برند. نوع خاک و دمای محیط نیز بر رشد درخت تاثیر دارند.'
+const q='باغبان برای رشد درخت سیب چگونه خاک را بررسی می‌کند؟',rows=r.passageFeatures(text,q),hit={sentence:rows[1].text,index:2}
+const evidence=r.windowEvidence145(rows,q)
+assert.equal(evidence.length,rows.length)
+for(const z of evidence){
+ assert.equal(z.features.length,101)
+ assert.ok(z.features.every(Number.isFinite))
+ assert.equal(z.sentence,rows[z.index-1].text)
+ assert.ok(z.features[9]<=z.features[12]+1e-6&&z.features[12]<=z.features[15]+1e-6)
+}
+assert.deepEqual(r.windowEvidence145(rows.slice(0,1),q),[])
+assert.deepEqual(r.windowEvidence145(rows,q.repeat(10)),[])
+assert.deepEqual(r.windowEvidence145(Array(101).fill(rows[0]),q),[])
+const pool=r.windowPool145(rows,q,hit,ret.rank)
+assert.ok(pool.length>20)
+assert.ok(pool.some(z=>z.fromCitation)&&pool.some(z=>!z.fromCitation))
+assert.ok(new Set(pool.map(z=>z.index)).size<=3)
+for(const z of pool){
+ assert.equal(z.features.length,113)
+ assert.ok(z.features.every(Number.isFinite))
+ assert.ok(z.sentence.includes(z.answer)&&rows[z.index-1].text===z.sentence)
+ assert.equal(z.fromCitation,z.index===hit.index)
+}
+for(const h of [{...hit,answer:'قبلی'},{...hit,unknown:true},{}])assert.deepEqual(r.windowPool145(rows,q,h,ret.rank),[])
+assert.deepEqual(r.windowPool145(rows,'کدام درست نیست؟',hit,ret.rank),[])
+const zero=r.windowRank145(pool,[0]);assert.ok(zero.every(z=>z.prob===.5))
+const ranked=r.windowRank145(pool,m.rank)
+assert.ok(ranked.every((z,i)=>Number.isFinite(z.prob)&&(!i||z.prob<=ranked[i-1].prob)))
+const confidence=r.windowConfidence145(ranked)
+assert.equal(confidence.length,50)
+assert.ok(confidence.every(Number.isFinite))
+assert.equal(r.windowConfidence145([]),null)
+assert.equal(m.featureCount,113);assert.equal(ret.featureCount,101);assert.equal(m.trial.falseDirect,0)
+assert.ok(m.heads.every(z=>z.coef.length===50&&z.coef.every(Number.isFinite)))
+console.log('Multiscale retrieval, alternate-source spans, finite rank and confidence features, and refusal guards passed.')

@@ -1,5 +1,5 @@
 {
-  "version": 144,
+  "version": 145,
   "status": "development",
   "targetExact": 586,
   "history": [
@@ -9250,6 +9250,214 @@
         "nextStudy": "photosynthesis",
         "localWebReads": "0/4 succeeded; four pages from two independent public publishers reviewed using authorized web tools",
         "retrieval": "10/10 paraphrased chemical-bond questions"
+      }
+    },
+    {
+      "version": 145,
+      "baseCommit": "39e2e693cda2a7621cf909a1cffd1c55fe35dabf",
+      "date": "2027-01-02",
+      "dataset": "sajjjadayobi/PersianQA@ba4806eb7894b1e78e214e16e7e717840c129450",
+      "trainBlob": "3a2554fe104bc536efae0571ac408a3a75e28e61",
+      "testBlob": "0edfbd3355c879247d4fcfc49f587e548cb60b91",
+      "scorerBlob": "3c77fcba762e0e4dd603faf9d40d46f397b9f334",
+      "experiment": "Multiscale local evidence and alternate citations. Learn 101 numerical sentence features including IDF-weighted stemmed question anchor coverage in windows of 8/16/32 tokens, minimum anchor span, clause and neighbor coverage, retrieval margins; train a histogram boosted sentence classifier. For unresolved citations, generate contiguous utility spans from original cited sentence and the two highest-scored alternative evidence sentences. Train a 113-feature boosted exact-span ranker with matched 82-feature ablation over identical candidate pool, then two calibrated exactness and unanswerable-risk heads. Select gate on dev only.",
+      "split": {
+        "retrievalFit": "0..599",
+        "rankFit": "600..719",
+        "gateCalibration": "720..779",
+        "development": "780..900",
+        "official": "retained frozen inference aggregate only; rejected candidate never run on official test"
+      },
+      "training": {
+        "retrieval": {
+          "fitGroups": 5999,
+          "fitSentences": 51272,
+          "fitPositive": 4133,
+          "featureCount": 101
+        },
+        "rank": {
+          "fitGroups": 686,
+          "fitCandidates": 202176,
+          "fitExact": 451,
+          "featureCount": 113
+        },
+        "calibration": 305,
+        "calibrationPoolExact": 176,
+        "calibrationTopExact": 41
+      },
+      "devDiagnostics": {
+        "questions": 554,
+        "poolExact": 301,
+        "citedPoolExact": 221,
+        "topExact": 21,
+        "denseOnlyTop": 21,
+        "topFromAlternative": 90,
+        "topExactFromAlternative": 3
+      },
+      "selectedGates": {
+        "safe": {
+          "exactThreshold": 0.5,
+          "maxRisk": 0.4,
+          "minRankMargin": 0.05,
+          "offered": 4,
+          "exact": 1,
+          "falseDirect": 0
+        },
+        "diagnostic": {
+          "exactThreshold": 0.025,
+          "maxRisk": 0.8,
+          "minRankMargin": 0,
+          "offered": 473,
+          "exact": 20,
+          "falseDirect": 131
+        },
+        "trial": {
+          "exactThreshold": 0.5,
+          "maxRisk": 0.4,
+          "minRankMargin": 0.05,
+          "offered": 4,
+          "exact": 1,
+          "falseDirect": 0
+        }
+      },
+      "modelArtifact": "training/pqa-window145-model.json",
+      "modelSHA256": "eabe5994b27d82789c74ed8d16836da6efc06041dd19440ff2cdd9c98e903160",
+      "retrievalArtifact": "training/pqa-window145-retrieval.json",
+      "retrievalSHA256": "533d0ce7334fbe7aa7afd4041989b36c84d143b896db059ea33cac3df8de48a7",
+      "numpy": "2.3.5",
+      "scipy": "1.17.0",
+      "sklearn": "1.8.0",
+      "node": "24.24.0",
+      "replay": [
+        "node training/pqa-window145-base.cjs new-frozen-base-dir",
+        "export PQA_WINDOW_BASE=\"$PWD/new-frozen-base-dir\"",
+        "for i in 0 1 2 3 4 5; do node training/pqa-window145-retrieval.cjs pqa_train.json \"retrieval.$i.jsonl\" \"$i\" 6; done",
+        "python training/pqa-window145-retrieval.py retrieval.json retrieval.*.jsonl",
+        "for i in 0 1 2 3 4 5 6 7; do node training/pqa-window145.cjs pqa_train.json retrieval.json \"window.$i.jsonl\" \"$i\" 8; done",
+        "python training/pqa-window145.py model.json window.*.jsonl",
+        "node training/pqa-window145-trial.cjs model.json retrieval.json new-safe-trial-dir",
+        "node training/pqa-window145-trial.cjs model.json retrieval.json new-diagnostic-trial-dir dev-diagnostic",
+        "node -e 'const fs=require(\"fs\"),d=JSON.parse(fs.readFileSync(\"pqa_train.json\"));d.data=d.data.slice(780);fs.writeFileSync(\"dev.json\",JSON.stringify(d))'",
+        "node tests/pqa-score.cjs dev.json new-safe-trial-dir",
+        "node tests/pqa-score.cjs dev.json new-diagnostic-trial-dir"
+      ],
+      "replayCheck": "Both trained artifacts finite. Both isolated trials executed with the fixed JS scorer. Gate-level held-out estimate safe +1 exact/0 falseDirect did not reproduce end-to-end (3 extra direct, no extra exact); diagnostic estimate +20/131 became +19/128 on full dev. The integration-stage postfilters and final scoring may account for the differences; no model was selected on official test. The complete fixed-scorer evaluation of retained inference reproduced v144 exact dev and official metrics. All 128 test scripts returned 0, including existing qa-transfer self-report 19/20 (not a new failure).",
+      "developmentBaseline": {
+        "n": 1208,
+        "positive": 846,
+        "cited": 399,
+        "exact": 125,
+        "abstain": 361,
+        "attempt": 714,
+        "uncertain": 561,
+        "unanswerableClues": 152,
+        "direct": 152,
+        "falseDirect": 0,
+        "directF1": 0.16241962744018182,
+        "suggestions": 46,
+        "suggestedExact": 1,
+        "suggestedOnMissing": 9,
+        "suggestionF1": 0.015911814265626892
+      },
+      "developmentCandidate": {
+        "n": 1208,
+        "positive": 846,
+        "cited": 399,
+        "exact": 125,
+        "abstain": 361,
+        "attempt": 714,
+        "uncertain": 558,
+        "unanswerableClues": 152,
+        "direct": 155,
+        "falseDirect": 0,
+        "directF1": 0.162883997585403,
+        "suggestions": 45,
+        "suggestedExact": 1,
+        "suggestedOnMissing": 9,
+        "suggestionF1": 0.015911814265626892
+      },
+      "developmentDiagnostic": {
+        "n": 1208,
+        "positive": 846,
+        "cited": 385,
+        "exact": 144,
+        "abstain": 233,
+        "attempt": 714,
+        "uncertain": 101,
+        "unanswerableClues": 152,
+        "direct": 612,
+        "falseDirect": 128,
+        "directF1": 0.2985985411183807,
+        "suggestions": 3,
+        "suggestedExact": 0,
+        "suggestedOnMissing": 0,
+        "suggestionF1": 0.0016417126346204359
+      },
+      "developmentRetained": {
+        "n": 1208,
+        "positive": 846,
+        "cited": 399,
+        "exact": 125,
+        "abstain": 361,
+        "attempt": 714,
+        "uncertain": 561,
+        "unanswerableClues": 152,
+        "direct": 152,
+        "falseDirect": 0,
+        "directF1": 0.16241962744018182,
+        "suggestions": 46,
+        "suggestedExact": 1,
+        "suggestedOnMissing": 9,
+        "suggestionF1": 0.015911814265626892
+      },
+      "officialPrevious": {
+        "n": 930,
+        "positive": 651,
+        "cited": 410,
+        "exact": 27,
+        "abstain": 276,
+        "attempt": 672,
+        "uncertain": 616,
+        "unanswerableClues": 152,
+        "direct": 46,
+        "falseDirect": 1,
+        "directF1": 0.05460342602329958,
+        "suggestions": 73,
+        "suggestedExact": 17,
+        "suggestedOnMissing": 9,
+        "suggestionF1": 0.04753743866647093
+      },
+      "officialCandidate": null,
+      "retained": {
+        "n": 930,
+        "positive": 651,
+        "cited": 410,
+        "exact": 27,
+        "abstain": 276,
+        "attempt": 672,
+        "uncertain": 616,
+        "unanswerableClues": 152,
+        "direct": 46,
+        "falseDirect": 1,
+        "directF1": 0.05460342602329958,
+        "suggestions": 73,
+        "suggestedExact": 17,
+        "suggestedOnMissing": 9,
+        "suggestionF1": 0.04753743866647093
+      },
+      "decision": "Expanded evidence pool contains an exact span in 301/554 eligible dev groups compared with 221/554 from original citation. Ranking remains limiting: the 113-feature model and dense ablation both top-exact 21/554. Safe end-to-end gate 125/846 with 0/362 falseDirect yields no exact improvement; diagnostic 144/846 with 128/362 falseDirect is unacceptable. Reject new inference before official test; retain better existing direct-answer behavior and archive trained retrieval/rank artifacts with inactive features, plus independent knowledge expansion. Next experiment should address within-pool exact-span ranking rather than expanding retrieval further.",
+      "testsPassed": 128,
+      "cache": "azad-offline-v145",
+      "knowledge": {
+        "separate": true,
+        "newFacts": 6,
+        "totalFacts": 92,
+        "foundationalAudit": "10/10",
+        "secondTierAudit": "6/10",
+        "newTopic": "photosynthesis",
+        "nextStudy": "Newton second law",
+        "localWebReads": "0/4 succeeded; four pages from three independent public publishers reviewed using authorized web tools",
+        "retrieval": "12/12 paraphrased photosynthesis questions"
       }
     }
   ]
