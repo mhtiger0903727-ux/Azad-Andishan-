@@ -1,0 +1,27 @@
+const assert=require('node:assert/strict')
+const r=require('../ai/reader')
+const text='آب در فشار معمول در دمای صد درجهٔ سلسیوس به جوش می‌آید. یخ در دمای صفر درجهٔ سلسیوس ذوب می‌شود.'
+const q='آب در چه دمایی می‌جوشد؟',rows=r.passageFeatures(text,q)
+const p=r.latticePool(rows,q,{})
+assert.ok(p.length>10&&p.length<=100)
+assert.deepEqual(p,r.latticePool(rows,q,{}))
+for(const z of p){
+ assert.equal(z.features.length,198)
+ assert.ok(z.features.every(Number.isFinite))
+ assert.equal(z.sentence,rows[z.index-1].text)
+ assert.ok(z.sentence.includes(z.answer)&&z.j>=z.i&&z.j-z.i<24)
+ for(const i of [12,13,14,15,16,17,18,19,20,21,22,23,24])assert.ok(z.features[i]>=-1e-10&&z.features[i]<=1+1e-10)
+}
+const selected=p[0]
+const compatible=r.latticePool(rows,q,{index:selected.index,sentence:selected.sentence})
+assert.ok(compatible.length&&compatible.every(x=>x.index===selected.index))
+assert.equal(r.latticePool(rows,q,{index:999,sentence:'other'}).length,0)
+assert.equal(r.latticePool(rows,q,{answer:'پاسخ قطعی'}).length,0)
+assert.equal(r.latticePool(rows,'کدام درست نیست؟',{}).length,0)
+const ranked=r.latticeRank(p,[0,[5,1.5,2,-2]])
+assert.equal(ranked.length,p.length)
+assert.ok(ranked.every((x,i)=>!i||ranked[i-1].prob>=x.prob))
+assert.ok(ranked.some(x=>x.prob>.8)&&ranked.some(x=>x.prob<.2))
+const f=r.latticeConfidence(ranked)
+assert.equal(f.length,37);assert.ok(f.every(Number.isFinite))
+assert.equal(r.latticeConfidence([]),null)

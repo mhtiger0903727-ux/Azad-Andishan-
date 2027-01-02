@@ -4760,6 +4760,568 @@
         }
       ],
       "runtime": "The local curriculum generated both arithmetic-mean research queries. Actual authorized web search read OpenStax prealgebra and data science chapters, NIST Engineering Statistics Handbook, and Math Is Fun. Two bounded local GETs succeeded (NIST 9062 bytes, Math Is Fun 615 bytes, fingerprints logged), two OpenStax GETs failed. The evidence remained unverified until cross-check by the authorized web reviewer. Numerical examples are newly derived from the verified definitions; original summaries do not copy source prose. No live local search provider is installed. The second-tier coverage increased to one passing probe, and the next topic is history: contextualizing a document."
+    },
+    {
+      "version": 141,
+      "date": "2027-01-02",
+      "change": "Four original Persian public-knowledge records on historical context, temporal clues, creator purpose, and distinguishing later annotations. Narrower historical questions resolve separately from generic document analysis; multi-topic ambiguous questions still abstain.",
+      "plan": {
+        "topic": "تاریخ",
+        "question": "چرا در تاریخ باید بافت زمانی سند را بررسی کرد؟",
+        "coverage": 5,
+        "expected": "history-context",
+        "tier": 2,
+        "status": "needs-source-verification",
+        "retrievalAudit": {
+          "checked": 10,
+          "passed": 10,
+          "failures": [],
+          "targetProbe": {
+            "topic": "تاریخ",
+            "question": "چرا در تاریخ باید بافت زمانی سند را بررسی کرد؟",
+            "expected": "history-context",
+            "passed": false
+          }
+        },
+        "tierAudit": {
+          "checked": 10,
+          "passed": 1,
+          "failures": [
+            "زیست‌شناسی",
+            "تاریخ",
+            "جغرافیا",
+            "فناوری",
+            "شیمی",
+            "فیزیک",
+            "زمین‌شناسی",
+            "فضا",
+            "اندازه‌گیری"
+          ]
+        },
+        "queries": [
+          "historical context primary source analysis",
+          "contextualizing historical evidence"
+        ],
+        "limits": {
+          "searches": 2,
+          "results": 4,
+          "reads": 4,
+          "maxBytes": 24000,
+          "intervalMs": 1000
+        },
+        "allowedDomains": [
+          "openstax.org",
+          "mathsisfun.com",
+          "khanacademy.org",
+          "nasa.gov",
+          "nist.gov",
+          "bipm.org",
+          "usgs.gov",
+          "noaa.gov",
+          "loc.gov",
+          "britannica.com",
+          "medlineplus.gov",
+          "genome.gov",
+          "archives.gov",
+          "guides.library.harvard.edu",
+          "guides.library.cornell.edu",
+          "education.nationalgeographic.org",
+          "courses.grainger.illinois.edu",
+          "kb.wisc.edu",
+          "chem.libretexts.org",
+          "goldbook.iupac.org",
+          "eia.gov",
+          "energy.gov"
+        ]
+      },
+      "facts": [
+        "history-context",
+        "history-context-clues",
+        "history-source-purpose",
+        "history-annotation"
+      ],
+      "added": 4,
+      "total": 71,
+      "records": [
+        {
+          "id": "history-context",
+          "topic": "تاریخ",
+          "title": "بافت زمانی و تاریخی سند",
+          "answer": "شناخت بافت تاریخی نشان می‌دهد چه رویدادها، نگرش‌ها و شرایطی هنگام پدید آمدن سند وجود داشته‌اند. اگر نوشته را تنها با برداشت امروز بخوانیم ممکن است مقصود آن را اشتباه بفهمیم. زمان تولید و زمینهٔ انتشار را با پژوهش‌های تاریخی تطبیق می‌دهیم.",
+          "source": {
+            "name": "Library of Congress — Considering historical context",
+            "url": "https://blogs.loc.gov/teachers/2011/07/selecting-primary-sources-part-ii-considering-historical-context/",
+            "checked": "2027-01-02"
+          },
+          "sources": [
+            {
+              "name": "Library of Congress — Considering historical context",
+              "url": "https://blogs.loc.gov/teachers/2011/07/selecting-primary-sources-part-ii-considering-historical-context/",
+              "checked": "2027-01-02"
+            },
+            {
+              "name": "Harvard Library — Research resources: Getting started",
+              "url": "https://guides.library.harvard.edu/law/origconst",
+              "checked": "2027-01-02"
+            },
+            {
+              "name": "National Archives — Analyze a written document (intermediate)",
+              "url": "https://www.archives.gov/files/education/lessons/document-analysis/english/analyze-a-written-document-intermediate.pdf",
+              "checked": "2027-01-02"
+            }
+          ],
+          "confidence": "cross-checked",
+          "date": "2027-01-02",
+          "verification": "cross-checked",
+          "status": "verified-proposal",
+          "reason": [],
+          "reviewedSources": [
+            {
+              "url": "https://blogs.loc.gov/teachers/2011/07/selecting-primary-sources-part-ii-considering-historical-context/",
+              "date": "2027-01-02",
+              "mode": "authorized-web",
+              "origin": "loc.gov"
+            },
+            {
+              "url": "https://guides.library.harvard.edu/law/origconst",
+              "date": "2027-01-02",
+              "mode": "authorized-web",
+              "origin": "guides.library.harvard.edu"
+            },
+            {
+              "url": "https://www.archives.gov/files/education/lessons/document-analysis/english/analyze-a-written-document-intermediate.pdf",
+              "date": "2027-01-02",
+              "mode": "authorized-web",
+              "origin": "archives.gov"
+            }
+          ]
+        },
+        {
+          "id": "history-context-clues",
+          "topic": "تاریخ",
+          "title": "سرنخ‌های تعیین زمینهٔ تاریخی",
+          "answer": "برای قرار دادن یک منبع در زمان خودش می‌توان به تاریخ ثبت‌شده، نشانی مکان، پوشش افراد، ابزارها، فناوری و نشانه‌های مادی آن دقت کرد. این سرنخ‌ها به محدود کردن دورهٔ احتمالی کمک می‌کنند، ولی باید با اطلاعات ثبت و شواهد دیگر تطبیق داده شوند.",
+          "source": {
+            "name": "Library of Congress — Considering historical context",
+            "url": "https://blogs.loc.gov/teachers/2011/07/selecting-primary-sources-part-ii-considering-historical-context/",
+            "checked": "2027-01-02"
+          },
+          "sources": [
+            {
+              "name": "Library of Congress — Considering historical context",
+              "url": "https://blogs.loc.gov/teachers/2011/07/selecting-primary-sources-part-ii-considering-historical-context/",
+              "checked": "2027-01-02"
+            },
+            {
+              "name": "National Archives — Analyze a written document (intermediate)",
+              "url": "https://www.archives.gov/files/education/lessons/document-analysis/english/analyze-a-written-document-intermediate.pdf",
+              "checked": "2027-01-02"
+            }
+          ],
+          "confidence": "cross-checked",
+          "date": "2027-01-02",
+          "verification": "cross-checked",
+          "status": "verified-proposal",
+          "reason": [],
+          "reviewedSources": [
+            {
+              "url": "https://blogs.loc.gov/teachers/2011/07/selecting-primary-sources-part-ii-considering-historical-context/",
+              "date": "2027-01-02",
+              "mode": "authorized-web",
+              "origin": "loc.gov"
+            },
+            {
+              "url": "https://www.archives.gov/files/education/lessons/document-analysis/english/analyze-a-written-document-intermediate.pdf",
+              "date": "2027-01-02",
+              "mode": "authorized-web",
+              "origin": "archives.gov"
+            }
+          ]
+        },
+        {
+          "id": "history-source-purpose",
+          "topic": "تاریخ",
+          "title": "هدف پدیدآورندهٔ منبع تاریخی",
+          "answer": "هدف پدیدآورنده بر محتوایی که برای مخاطب انتخاب و برجسته می‌کند اثر دارد. برای مثال، عکس تبلیغاتی و عکس ثبت یک رویداد ممکن است تصویری متفاوت بدهند. دربارهٔ مقصود نویسنده یا سازنده از متن و نشانه‌های خود منبع شاهد بیاور، نه فقط از حدس خود.",
+          "source": {
+            "name": "Library of Congress — Evaluating primary sources: Is seeing believing?",
+            "url": "https://blogs.loc.gov/teachers/2021/09/evaluating-primary-sources-is-seeing-believing/",
+            "checked": "2027-01-02"
+          },
+          "sources": [
+            {
+              "name": "Library of Congress — Evaluating primary sources: Is seeing believing?",
+              "url": "https://blogs.loc.gov/teachers/2021/09/evaluating-primary-sources-is-seeing-believing/",
+              "checked": "2027-01-02"
+            },
+            {
+              "name": "National Archives — Analyze a written document (intermediate)",
+              "url": "https://www.archives.gov/files/education/lessons/document-analysis/english/analyze-a-written-document-intermediate.pdf",
+              "checked": "2027-01-02"
+            }
+          ],
+          "confidence": "cross-checked",
+          "date": "2027-01-02",
+          "verification": "cross-checked",
+          "status": "verified-proposal",
+          "reason": [],
+          "reviewedSources": [
+            {
+              "url": "https://blogs.loc.gov/teachers/2021/09/evaluating-primary-sources-is-seeing-believing/",
+              "date": "2027-01-02",
+              "mode": "authorized-web",
+              "origin": "loc.gov"
+            },
+            {
+              "url": "https://www.archives.gov/files/education/lessons/document-analysis/english/analyze-a-written-document-intermediate.pdf",
+              "date": "2027-01-02",
+              "mode": "authorized-web",
+              "origin": "archives.gov"
+            }
+          ]
+        },
+        {
+          "id": "history-annotation",
+          "topic": "تاریخ",
+          "title": "نشانه‌ها و حاشیه‌نویسی سند",
+          "answer": "همهٔ نشانه‌های روی سند لزوماً هم‌زمان با اصل آن پدید نیامده‌اند. مُهر، یادداشت حاشیه‌ای، شمارهٔ فهرست و توضیح بایگان را جداگانه بررسی کن و معلوم کن هر یک را چه کسی و چه زمانی افزوده است؛ تا اطلاعات بعدی را اشتباهاً به نویسندهٔ اصلی نسبت ندهی.",
+          "source": {
+            "name": "Library of Congress — Considering historical context",
+            "url": "https://blogs.loc.gov/teachers/2011/07/selecting-primary-sources-part-ii-considering-historical-context/",
+            "checked": "2027-01-02"
+          },
+          "sources": [
+            {
+              "name": "Library of Congress — Considering historical context",
+              "url": "https://blogs.loc.gov/teachers/2011/07/selecting-primary-sources-part-ii-considering-historical-context/",
+              "checked": "2027-01-02"
+            },
+            {
+              "name": "National Archives — Analyze a written document (intermediate)",
+              "url": "https://www.archives.gov/files/education/lessons/document-analysis/english/analyze-a-written-document-intermediate.pdf",
+              "checked": "2027-01-02"
+            }
+          ],
+          "confidence": "cross-checked",
+          "date": "2027-01-02",
+          "verification": "cross-checked",
+          "status": "verified-proposal",
+          "reason": [],
+          "reviewedSources": [
+            {
+              "url": "https://blogs.loc.gov/teachers/2011/07/selecting-primary-sources-part-ii-considering-historical-context/",
+              "date": "2027-01-02",
+              "mode": "authorized-web",
+              "origin": "loc.gov"
+            },
+            {
+              "url": "https://www.archives.gov/files/education/lessons/document-analysis/english/analyze-a-written-document-intermediate.pdf",
+              "date": "2027-01-02",
+              "mode": "authorized-web",
+              "origin": "archives.gov"
+            }
+          ]
+        }
+      ],
+      "sources": [
+        "https://blogs.loc.gov/teachers/2011/07/selecting-primary-sources-part-ii-considering-historical-context/",
+        "https://www.archives.gov/files/education/lessons/document-analysis/english/analyze-a-written-document-intermediate.pdf",
+        "https://guides.library.harvard.edu/law/origconst",
+        "https://blogs.loc.gov/teachers/2021/09/evaluating-primary-sources-is-seeing-believing/"
+      ],
+      "tests": [
+        "tests/public-knowledge.cjs",
+        "tests/knowledge-history-context.cjs",
+        "tests/knowledge-audit.cjs",
+        "tests/research-next-tier.cjs",
+        "tests/research-reader.cjs"
+      ],
+      "retrievalChecks": [
+        {
+          "question": "چرا در تاریخ باید بافت زمانی سند را بررسی کرد؟",
+          "id": "history-context",
+          "passed": true
+        },
+        {
+          "question": "سرنخ‌های تاریخی در عکس چه هستند؟",
+          "id": "history-context-clues",
+          "passed": true
+        },
+        {
+          "question": "هدف پدیدآورندهٔ سند تاریخی چه نقشی دارد؟",
+          "id": "history-source-purpose",
+          "passed": true
+        },
+        {
+          "question": "چرا حاشیه‌نویسی سند تاریخی را بررسی کنیم؟",
+          "id": "history-annotation",
+          "passed": true
+        }
+      ],
+      "auditBefore": {
+        "checked": 10,
+        "passed": 10,
+        "failures": [],
+        "results": [
+          {
+            "topic": "ریاضی",
+            "question": "نسبت چیست؟",
+            "expected": "ratio-meaning",
+            "passed": true
+          },
+          {
+            "topic": "زیست‌شناسی",
+            "question": "سلول چیست؟",
+            "expected": "cell-basics",
+            "passed": true
+          },
+          {
+            "topic": "تاریخ",
+            "question": "منبع دست اول چیست؟",
+            "expected": "history-primary",
+            "passed": true
+          },
+          {
+            "topic": "جغرافیا",
+            "question": "عرض و طول جغرافیایی چگونه تعریف می‌شوند؟",
+            "expected": "geo-coordinates",
+            "passed": true
+          },
+          {
+            "topic": "فناوری",
+            "question": "تفاوت حافظه و پردازنده در رایانه چیست؟",
+            "expected": "tech-cpu-memory",
+            "passed": true
+          },
+          {
+            "topic": "شیمی",
+            "question": "اتم و مولکول چه تفاوتی دارند؟",
+            "expected": "chem-atom-molecule",
+            "passed": true
+          },
+          {
+            "topic": "فیزیک",
+            "question": "انرژی و توان چه تفاوتی دارند؟",
+            "expected": "physics-energy-power",
+            "passed": true
+          },
+          {
+            "topic": "زمین‌شناسی",
+            "question": "چرخهٔ آب چه مرحله‌هایی دارد؟",
+            "expected": "water-cycle",
+            "passed": true
+          },
+          {
+            "topic": "فضا",
+            "question": "چرا زمین فصل‌های مختلف دارد؟",
+            "expected": "earth-seasons",
+            "passed": true
+          },
+          {
+            "topic": "اندازه‌گیری",
+            "question": "یکاهای پایهٔ SI چه هستند؟",
+            "expected": "si-base-units",
+            "passed": true
+          }
+        ]
+      },
+      "auditAfter": {
+        "checked": 10,
+        "passed": 10,
+        "failures": [],
+        "results": [
+          {
+            "topic": "ریاضی",
+            "question": "نسبت چیست؟",
+            "expected": "ratio-meaning",
+            "passed": true
+          },
+          {
+            "topic": "زیست‌شناسی",
+            "question": "سلول چیست؟",
+            "expected": "cell-basics",
+            "passed": true
+          },
+          {
+            "topic": "تاریخ",
+            "question": "منبع دست اول چیست؟",
+            "expected": "history-primary",
+            "passed": true
+          },
+          {
+            "topic": "جغرافیا",
+            "question": "عرض و طول جغرافیایی چگونه تعریف می‌شوند؟",
+            "expected": "geo-coordinates",
+            "passed": true
+          },
+          {
+            "topic": "فناوری",
+            "question": "تفاوت حافظه و پردازنده در رایانه چیست؟",
+            "expected": "tech-cpu-memory",
+            "passed": true
+          },
+          {
+            "topic": "شیمی",
+            "question": "اتم و مولکول چه تفاوتی دارند؟",
+            "expected": "chem-atom-molecule",
+            "passed": true
+          },
+          {
+            "topic": "فیزیک",
+            "question": "انرژی و توان چه تفاوتی دارند؟",
+            "expected": "physics-energy-power",
+            "passed": true
+          },
+          {
+            "topic": "زمین‌شناسی",
+            "question": "چرخهٔ آب چه مرحله‌هایی دارد؟",
+            "expected": "water-cycle",
+            "passed": true
+          },
+          {
+            "topic": "فضا",
+            "question": "چرا زمین فصل‌های مختلف دارد؟",
+            "expected": "earth-seasons",
+            "passed": true
+          },
+          {
+            "topic": "اندازه‌گیری",
+            "question": "یکاهای پایهٔ SI چه هستند؟",
+            "expected": "si-base-units",
+            "passed": true
+          }
+        ]
+      },
+      "nextStudy": {
+        "topic": "جغرافیا",
+        "question": "مقیاس نقشه چیست؟",
+        "coverage": 5,
+        "expected": "geo-map-scale",
+        "tier": 2,
+        "status": "needs-source-verification",
+        "retrievalAudit": {
+          "checked": 10,
+          "passed": 10,
+          "failures": [],
+          "targetProbe": {
+            "topic": "جغرافیا",
+            "question": "مقیاس نقشه چیست؟",
+            "expected": "geo-map-scale",
+            "passed": false
+          }
+        },
+        "tierAudit": {
+          "checked": 10,
+          "passed": 2,
+          "failures": [
+            "زیست‌شناسی",
+            "جغرافیا",
+            "فناوری",
+            "شیمی",
+            "فیزیک",
+            "زمین‌شناسی",
+            "فضا",
+            "اندازه‌گیری"
+          ]
+        },
+        "queries": [
+          "map scale definition ratio",
+          "map scale distance geography"
+        ],
+        "limits": {
+          "searches": 2,
+          "results": 4,
+          "reads": 4,
+          "maxBytes": 24000,
+          "intervalMs": 1000
+        },
+        "allowedDomains": [
+          "openstax.org",
+          "mathsisfun.com",
+          "khanacademy.org",
+          "nasa.gov",
+          "nist.gov",
+          "bipm.org",
+          "usgs.gov",
+          "noaa.gov",
+          "loc.gov",
+          "britannica.com",
+          "medlineplus.gov",
+          "genome.gov",
+          "archives.gov",
+          "guides.library.harvard.edu",
+          "guides.library.cornell.edu",
+          "education.nationalgeographic.org",
+          "courses.grainger.illinois.edu",
+          "kb.wisc.edu",
+          "chem.libretexts.org",
+          "goldbook.iupac.org",
+          "eia.gov",
+          "energy.gov"
+        ]
+      },
+      "sourceAttempts": [
+        {
+          "topic": "تاریخ",
+          "receipt": {
+            "topic": "تاریخ",
+            "queries": [
+              {
+                "query": "historical context primary source analysis",
+                "urls": [
+                  "https://blogs.loc.gov/teachers/2011/07/selecting-primary-sources-part-ii-considering-historical-context/",
+                  "https://www.archives.gov/files/education/lessons/document-analysis/english/analyze-a-written-document-intermediate.pdf"
+                ],
+                "rejected": 0
+              },
+              {
+                "query": "contextualizing historical evidence",
+                "urls": [
+                  "https://guides.library.harvard.edu/law/origconst",
+                  "https://blogs.loc.gov/teachers/2021/09/evaluating-primary-sources-is-seeing-believing/"
+                ],
+                "rejected": 0
+              }
+            ]
+          },
+          "pages": [],
+          "attempts": [
+            {
+              "operation": "search",
+              "query": "historical context primary source analysis",
+              "status": "completed",
+              "accepted": 2
+            },
+            {
+              "operation": "search",
+              "query": "contextualizing historical evidence",
+              "status": "completed",
+              "accepted": 2
+            },
+            {
+              "operation": "read",
+              "url": "https://blogs.loc.gov/teachers/2011/07/selecting-primary-sources-part-ii-considering-historical-context/",
+              "status": "failed"
+            },
+            {
+              "operation": "read",
+              "url": "https://guides.library.harvard.edu/law/origconst",
+              "status": "failed"
+            },
+            {
+              "operation": "read",
+              "url": "https://www.archives.gov/files/education/lessons/document-analysis/english/analyze-a-written-document-intermediate.pdf",
+              "status": "failed"
+            },
+            {
+              "operation": "read",
+              "url": "https://blogs.loc.gov/teachers/2021/09/evaluating-primary-sources-is-seeing-believing/",
+              "status": "failed"
+            }
+          ]
+        }
+      ],
+      "runtime": "The local curriculum generated both historical-context queries. Authorized public web search and actual source reads checked four pages from Library of Congress (two), National Archives (public-domain worksheet) and Harvard Library. All four bounded local GET attempts failed; no local live search provider is installed. Claims were accepted only after independent authorized web review and staged with provenance; no raw page text was installed. Foundational audit 10/10; tier 2 advanced from 1/10 to 2/10. The next local choice is map scale."
     }
   ],
   "reviewQueue": []

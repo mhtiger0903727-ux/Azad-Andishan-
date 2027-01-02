@@ -4186,6 +4186,57 @@ const AzadReader=(()=>{
    row.seq.slice(b.i,b.j+1).filter(w=>q.includes(w)).length,row.signals[5],row.signals[7],
    +!!result?.suggestion,+!!result?.suggestion&&Number(clean(result.suggestion)===clean(b.answer)),+/[۰-۹٠-٩0-9]/.test(b.answer)]
  }
+ // v141: preserve the learned v140 energy, but estimate boundary and length
+ // support over its entire span lattice rather than its single best span.
+ function latticePool(rows,question,result){
+  if(result?.answer||result?.unknown||rows.length<2||rows.length>100||question.length>180||/نیست|نمی|نبود|نشد|به جز|غیر از/.test(clean(question)))return []
+  const p=rivalRead(rows,question,rivalModel140),all=p.candidates
+  if(!all.length)return []
+  const top=all[0].value,stats=new Map(),lengths=new Float64Array(25),sel=[],seen=new Set(),counts=new Map()
+  let total=0
+  for(const z of all){
+   const n=rows[z.index-1].tokens.length,len=z.j-z.i+1
+   let s=stats.get(z.index)
+   if(!s){s={mass:0,cold:0,start:new Float64Array(n),end:new Float64Array(n),coldStart:new Float64Array(n),coldEnd:new Float64Array(n),inside:new Float64Array(n+1),top:z.value,rank:stats.size};stats.set(z.index,s)}
+   const w=Math.exp((z.value-top)/.3),c=Math.exp((z.value-top)/.09)
+   s.mass+=w;s.cold+=c;s.start[z.i]+=w;s.end[z.j]+=w;s.coldStart[z.i]+=c;s.coldEnd[z.j]+=c;s.inside[z.i]+=w;s.inside[z.j+1]-=w
+   lengths[Math.min(24,len)]+=w;total+=w
+   if(result?.sentence&&result.index!==z.index)continue
+   const bucket=len<=4?len:len<=8?5:len<=16?6:7
+   const a='r'+z.index,b='l'+bucket
+   const add=sel.length<32||(counts.get(a)||0)<6||(counts.get(b)||0)<4||!!result?.suggestion&&clean(z.answer)===clean(result.suggestion)
+   if(add&&!seen.has(z.index+':'+z.i+':'+z.j)){seen.add(z.index+':'+z.i+':'+z.j);sel.push(z);counts.set(a,(counts.get(a)||0)+1);counts.set(b,(counts.get(b)||0)+1)}
+  }
+  for(const s of stats.values())for(let i=1;i<s.inside.length;i++)s.inside[i]+=s.inside[i-1]
+  const q=passageWords(question).map(t=>t.v).filter(w=>w.length>1&&!stop.has(w))
+  const suggestion=result?.suggestion?passageWords(result.suggestion).map(t=>t.v):[]
+  const out=[]
+  for(const [rank,z] of sel.slice(0,100).entries()){
+   const row=rows[z.index-1],s=stats.get(z.index),n=row.tokens.length,len=z.j-z.i+1
+   const div=(v,d)=>v/Math.max(1e-100,d)
+   const start=s.start[z.i],end=s.end[z.j]
+   const near=(a,i)=>a[i]+(a[i-1]||0)+(a[i+1]||0)
+   const w=Math.exp((z.value-top)/.3),inside=row.seq.slice(z.i,z.j+1)
+   const feat=[z.value,z.value-p.nullValue,z.value-top,z.value-s.top,rank,len,n,z.i/n,z.j/n,z.prior,
+    s.rank,stats.size,div(s.mass,total),div(w,total),div(w,s.mass),div(start,s.mass),div(end,s.mass),
+    div(s.coldStart[z.i],s.cold),div(s.coldEnd[z.j],s.cold),div(near(s.start,z.i),s.mass),div(near(s.end,z.j),s.mass),
+    div(lengths[Math.min(24,len)],total),div(s.inside[z.i],s.mass),div(s.inside[z.j],s.mass),
+    div(s.inside[(z.i+z.j)>>1],s.mass),q.length,q.filter(v=>row.set.has(v)).length,
+    inside.filter(v=>q.includes(v)).length,suggestion.length,+!!result?.sentence,+!!result?.suggestion&&Number(clean(z.answer)===clean(result.suggestion)),
+    inside.filter(v=>suggestion.includes(v)).length,+/[۰-۹٠-٩0-9]/.test(z.answer),+/[،؛]/.test(z.answer),
+    ...row.signals,...row.span(z.i,z.j)]
+   out.push({...z,features:feat})
+  }
+  return out
+ }
+ function latticeRank(pool,model){
+  return pool.map(z=>({...z,prob:inferScore(model,z.features)})).sort((a,b)=>b.prob-a.prob)
+ }
+ function latticeConfidence(ranked){
+  const [a,b]=ranked
+  if(!a)return null
+  return [a.prob,a.prob-(b?.prob||0),Math.log1p(ranked.length),...a.features.slice(0,34)]
+ }
  function sparseSources(rows,question){
   if(!rows.length||rows.length>100||question.length>180)return []
   const ranked=reroutePool(rows,question)
@@ -5904,6 +5955,6 @@ const AzadReader=(()=>{
   })
   return hits.slice(0,3)
  }
- return {rivalInput,rivalRead,rivalConfidence,editPool,editRank,editConfidence,structuredVerifierPool,structuredVerifierRank,attentionInput,attentionRead,repairPool,answerForm,questionFormFeatures,formPrior,formPool,translationPool,listwisePool,listwiseProb,gapPool,semanticTokens,semanticPool,neuralRows,neuralRead,verifyPool,sparseRank,sparseSources,sparseBoundaries,alignPool,jointPool,officePool,objectPool,sentencePool,windowPool,isolatePool,ordinalPool,tallyPool,namedPool,reasonPool,calendarPool,atlasPool,duoPool,subjectPool,mentionPool,junctionPool,quantityPool,reroutePool,compactPool,anchorPool,copulaPool,proposalPool,bridgePool,seriesPool,islandPool,groundedPool,orderPool,trimPool,periodPool,nearbyListPool,tailPool,infixPool,actorPool,regionPool,explainPool,variantPool,wholePool,resizePool,enclosedPool,aliasPool,relativePool,lexicalPool,slotPool,cardinalPool,votePool,meansPool,topicPool,supportFeatures,kinSpans,edgePool,leadFeatures,longPool,countPool,recoveryPool,shortPool,listPool,personSpans,locationPool,datePool,glossCandidates,neighborFeatures,phrasePool,roleFeatures,sequenceScores,retrievalFeatures,membership,shortlist,spanContext,coverage,passage,passageFeatures,quantities,handover,focus,ask,dialogue,locate,summarize,compare,pair,unpack,examples:train.length}
+ return {latticePool,latticeRank,latticeConfidence,rivalInput,rivalRead,rivalConfidence,editPool,editRank,editConfidence,structuredVerifierPool,structuredVerifierRank,attentionInput,attentionRead,repairPool,answerForm,questionFormFeatures,formPrior,formPool,translationPool,listwisePool,listwiseProb,gapPool,semanticTokens,semanticPool,neuralRows,neuralRead,verifyPool,sparseRank,sparseSources,sparseBoundaries,alignPool,jointPool,officePool,objectPool,sentencePool,windowPool,isolatePool,ordinalPool,tallyPool,namedPool,reasonPool,calendarPool,atlasPool,duoPool,subjectPool,mentionPool,junctionPool,quantityPool,reroutePool,compactPool,anchorPool,copulaPool,proposalPool,bridgePool,seriesPool,islandPool,groundedPool,orderPool,trimPool,periodPool,nearbyListPool,tailPool,infixPool,actorPool,regionPool,explainPool,variantPool,wholePool,resizePool,enclosedPool,aliasPool,relativePool,lexicalPool,slotPool,cardinalPool,votePool,meansPool,topicPool,supportFeatures,kinSpans,edgePool,leadFeatures,longPool,countPool,recoveryPool,shortPool,listPool,personSpans,locationPool,datePool,glossCandidates,neighborFeatures,phrasePool,roleFeatures,sequenceScores,retrievalFeatures,membership,shortlist,spanContext,coverage,passage,passageFeatures,quantities,handover,focus,ask,dialogue,locate,summarize,compare,pair,unpack,examples:train.length}
 })();
 if(typeof module!=='undefined')module.exports=AzadReader;

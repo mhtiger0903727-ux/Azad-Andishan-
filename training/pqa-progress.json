@@ -1,5 +1,5 @@
 {
-  "version": 140,
+  "version": 141,
   "status": "development",
   "targetExact": 586,
   "history": [
@@ -8472,6 +8472,193 @@
         "newTopic": "arithmetic mean and elementary statistics",
         "nextStudy": "historical context and source verification",
         "localWebReads": "2/4 succeeded; all four sources verified by authorized public web review"
+      }
+    },
+    {
+      "version": 141,
+      "baseCommit": "6a404af6db990c6d96c01a2eade393d68c609b39",
+      "date": "2027-01-02",
+      "dataset": "sajjjadayobi/PersianQA@ba4806eb7894b1e78e214e16e7e717840c129450",
+      "trainBlob": "3a2554fe104bc536efae0571ac408a3a75e28e61",
+      "testBlob": "0edfbd3355c879247d4fcfc49f587e548cb60b91",
+      "scorerBlob": "3c77fcba762e0e4dd603faf9d40d46f397b9f334",
+      "experiment": "Posterior lattice correction of v140 hard-rival learned energies. Sum stable unnormalized mass for every start/end, token coverage, length and sentence under two temperatures (.30 and .09); train group-weighted gradient-boosted hard-candidate ranker with existing span and lexical evidence, then separately calibrate exactness and unanswerable risk. Promote only unresolved, citation-compatible spans with conservative gate; no replacement of previous direct answers.",
+      "split": {
+        "frozenBaseFit": "0..599 (v140)",
+        "correctionFit": "600..719",
+        "gateCalibration": "720..779",
+        "development": "780..900",
+        "official": "aggregate final only, never training, selection, threshold tuning or error inspection"
+      },
+      "training": {
+        "fitGroups": 711,
+        "fitCandidates": 27511,
+        "fitExact": 224,
+        "featureCount": 198,
+        "calibration": 315,
+        "calibrationPoolExact": 103,
+        "calibrationTopExact": 18
+      },
+      "devDiagnostics": {
+        "questions": 575,
+        "poolExact": 145,
+        "topExact": 9
+      },
+      "selectedGates": {
+        "safe": {
+          "exactThreshold": 0.15,
+          "maxRisk": 0.05,
+          "minRankMargin": 0.5,
+          "offered": 2,
+          "exact": 1,
+          "falseDirect": 0
+        },
+        "diagnostic": {
+          "exactThreshold": 0.025,
+          "maxRisk": 0.65,
+          "minRankMargin": 0.03,
+          "offered": 272,
+          "exact": 4,
+          "falseDirect": 78
+        },
+        "trial": {
+          "exactThreshold": 0.15,
+          "maxRisk": 0.05,
+          "minRankMargin": 0.5,
+          "offered": 2,
+          "exact": 1,
+          "falseDirect": 0
+        }
+      },
+      "modelArtifact": "training/pqa-lattice-v141.json",
+      "modelSHA256": "ae17cb91593d89c78dd4c2993f74a943e0ae492e8c1dff26b8a9cc263d879547",
+      "numpy": "2.3.5",
+      "sklearn": "1.8.0",
+      "node": "24.24.0",
+      "replay": [
+        "node training/pqa-lattice-base.cjs new-frozen-base-dir",
+        "export PQA_LATTICE_BASE=\"$PWD/new-frozen-base-dir\"",
+        "for i in 0 1 2 3 4 5; do node training/pqa-lattice.cjs pqa_train.json \"lattice.$i.jsonl\" \"$i\" 6; done",
+        "python training/pqa-lattice.py model.json lattice.0.jsonl lattice.1.jsonl lattice.2.jsonl lattice.3.jsonl lattice.4.jsonl lattice.5.jsonl",
+        "node training/pqa-lattice-trial.cjs model.json new-trial-directory",
+        "node -e 'const fs=require(\"fs\"),d=JSON.parse(fs.readFileSync(\"pqa_train.json\"));d.data=d.data.slice(780);fs.writeFileSync(\"dev.json\",JSON.stringify(d))'",
+        "node tests/pqa-score.cjs dev.json new-trial-directory"
+      ],
+      "replayCheck": "Candidate base extraction and isolated reinsertion were byte-identical to frozen reader and candidate.",
+      "developmentBaseline": {
+        "n": 1208,
+        "positive": 846,
+        "cited": 399,
+        "exact": 125,
+        "abstain": 361,
+        "attempt": 714,
+        "uncertain": 561,
+        "unanswerableClues": 152,
+        "direct": 152,
+        "falseDirect": 0,
+        "directF1": 0.16241962744018182,
+        "suggestions": 46,
+        "suggestedExact": 1,
+        "suggestedOnMissing": 9,
+        "suggestionF1": 0.015911814265626892
+      },
+      "developmentCandidate": {
+        "n": 1208,
+        "positive": 846,
+        "cited": 399,
+        "exact": 126,
+        "abstain": 361,
+        "attempt": 714,
+        "uncertain": 559,
+        "unanswerableClues": 152,
+        "direct": 154,
+        "falseDirect": 0,
+        "directF1": 0.16360166053710853,
+        "suggestions": 44,
+        "suggestedExact": 0,
+        "suggestedOnMissing": 9,
+        "suggestionF1": 0.014729781168700178
+      },
+      "developmentRetained": {
+        "n": 1208,
+        "positive": 846,
+        "cited": 399,
+        "exact": 125,
+        "abstain": 361,
+        "attempt": 714,
+        "uncertain": 561,
+        "unanswerableClues": 152,
+        "direct": 152,
+        "falseDirect": 0,
+        "directF1": 0.16241962744018182,
+        "suggestions": 46,
+        "suggestedExact": 1,
+        "suggestedOnMissing": 9,
+        "suggestionF1": 0.015911814265626892
+      },
+      "officialPrevious": {
+        "n": 930,
+        "positive": 651,
+        "cited": 410,
+        "exact": 27,
+        "abstain": 276,
+        "attempt": 672,
+        "uncertain": 616,
+        "unanswerableClues": 152,
+        "direct": 46,
+        "falseDirect": 1,
+        "directF1": 0.05460342602329958,
+        "suggestions": 73,
+        "suggestedExact": 17,
+        "suggestedOnMissing": 9,
+        "suggestionF1": 0.04753743866647093
+      },
+      "officialCandidate": {
+        "n": 930,
+        "positive": 651,
+        "cited": 410,
+        "exact": 28,
+        "abstain": 275,
+        "attempt": 672,
+        "uncertain": 612,
+        "unanswerableClues": 152,
+        "direct": 50,
+        "falseDirect": 2,
+        "directF1": 0.05671556119995089,
+        "suggestions": 69,
+        "suggestedExact": 16,
+        "suggestedOnMissing": 8,
+        "suggestionF1": 0.04542530348981963
+      },
+      "retained": {
+        "n": 930,
+        "positive": 651,
+        "cited": 410,
+        "exact": 27,
+        "abstain": 276,
+        "attempt": 672,
+        "uncertain": 616,
+        "unanswerableClues": 152,
+        "direct": 46,
+        "falseDirect": 1,
+        "directF1": 0.05460342602329958,
+        "suggestions": 73,
+        "suggestedExact": 17,
+        "suggestedOnMissing": 9,
+        "suggestionF1": 0.04753743866647093
+      },
+      "decision": "The safe development gate offered two spans, one exact and zero falseDirect. Fixed end-to-end development scorer improved 125 to 126 exact with zero falseDirect; all 120 previous and new scripts passed. The frozen candidate improved exactness from 27 to 28 but increased official falseDirect from 1 to 2; rejected on the pre-existing risk constraint, preserved v140 inference and the isolated reproducible experiment (including trained artifact). No official-test tuning. Target remains unmet.",
+      "testsPassed": 120,
+      "cache": "azad-offline-v141",
+      "knowledge": {
+        "separate": true,
+        "newFacts": 4,
+        "totalFacts": 71,
+        "foundationalAudit": "10/10",
+        "secondTierAudit": "2/10",
+        "newTopic": "historical context and source verification",
+        "nextStudy": "map scale",
+        "localWebReads": "0/4 succeeded; four pages from three independent public publishers reviewed using authorized web tools"
       }
     }
   ]
