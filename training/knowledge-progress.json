@@ -3476,6 +3476,631 @@
         }
       ],
       "runtime": "Local curriculum generated the space topic and both queries. Authorized public web search inspected NASA Earth Observatory and Space Place, NOAA NCEI, and National Geographic Education. The bounded local program attempted four URLs and successfully read the Space Place page (4319 bytes of text, hash recorded); three others failed. Retrieved content remained unverified until controlled cross-check. NOAA NESDIS resource was recognized as a NASA-authored republication and was not counted as an independent publisher or added to the receipt. Original factual Persian paraphrases were separately checked; no copied articles or images. No PersianQA data used."
+    },
+    {
+      "version": 139,
+      "date": "2027-01-02",
+      "change": "Six SI facts including full base-unit list and derived-unit explanation; four existing SI entries now have two sources. Added second-tier curriculum gap probes, selected by local retrieval and coverage after foundational probes pass.",
+      "plan": {
+        "topic": "اندازه‌گیری",
+        "question": "یکاهای پایهٔ SI چه هستند؟",
+        "coverage": 4,
+        "status": "needs-source-verification",
+        "retrievalAudit": {
+          "checked": 10,
+          "passed": 9,
+          "failures": [
+            "اندازه‌گیری"
+          ],
+          "targetProbe": {
+            "topic": "اندازه‌گیری",
+            "question": "یکاهای پایهٔ SI چه هستند؟",
+            "expected": "si-base-units",
+            "passed": false
+          }
+        },
+        "queries": [
+          "SI base units",
+          "international system units definitions"
+        ],
+        "limits": {
+          "searches": 2,
+          "results": 4,
+          "reads": 4,
+          "maxBytes": 24000,
+          "intervalMs": 1000
+        },
+        "allowedDomains": [
+          "openstax.org",
+          "mathsisfun.com",
+          "khanacademy.org",
+          "nasa.gov",
+          "nist.gov",
+          "bipm.org",
+          "usgs.gov",
+          "noaa.gov",
+          "loc.gov",
+          "britannica.com",
+          "medlineplus.gov",
+          "genome.gov",
+          "archives.gov",
+          "guides.library.harvard.edu",
+          "guides.library.cornell.edu",
+          "education.nationalgeographic.org",
+          "courses.grainger.illinois.edu",
+          "kb.wisc.edu",
+          "chem.libretexts.org",
+          "goldbook.iupac.org",
+          "eia.gov",
+          "energy.gov"
+        ]
+      },
+      "facts": [
+        "si-base-units",
+        "si-current",
+        "si-temperature",
+        "si-amount",
+        "si-luminous",
+        "si-derived"
+      ],
+      "added": 6,
+      "total": 61,
+      "records": [
+        {
+          "id": "si-base-units",
+          "topic": "اندازه‌گیری",
+          "title": "هفت یکای پایهٔ SI",
+          "answer": "یکاهای پایهٔ SI برای زمان، طول، جرم، جریان الکتریکی، دمای ترمودینامیکی، مقدار ماده و شدت نور به‌ترتیب ثانیه (s)، متر (m)، کیلوگرم (kg)، آمپر (A)، کلوین (K)، مول (mol) و کاندلا (cd) هستند.",
+          "source": {
+            "name": "BIPM — SI base units (مرجع اصلی سامانهٔ SI)",
+            "url": "https://www.bipm.org/en/measurement-units/si-base-units",
+            "checked": "2027-01-02"
+          },
+          "sources": [
+            {
+              "name": "BIPM — SI base units (مرجع اصلی سامانهٔ SI)",
+              "url": "https://www.bipm.org/en/measurement-units/si-base-units",
+              "checked": "2027-01-02"
+            },
+            {
+              "name": "NIST — SI Units",
+              "url": "https://www.nist.gov/pml/owm/metric-si/si-units",
+              "checked": "2027-01-02"
+            }
+          ],
+          "confidence": "cross-checked",
+          "date": "2027-01-02",
+          "verification": "cross-checked",
+          "status": "verified-proposal",
+          "reason": [],
+          "reviewedSources": [
+            {
+              "url": "https://www.bipm.org/en/measurement-units/si-base-units",
+              "date": "2027-01-02",
+              "mode": "authorized-web",
+              "origin": "bipm.org"
+            },
+            {
+              "url": "https://www.nist.gov/pml/owm/metric-si/si-units",
+              "date": "2027-01-02",
+              "mode": "authorized-web",
+              "origin": "nist.gov"
+            }
+          ]
+        },
+        {
+          "id": "si-current",
+          "topic": "اندازه‌گیری",
+          "title": "یکای جریان الکتریکی",
+          "answer": "آمپر با نماد A، یکای پایهٔ جریان الکتریکی در SI است.",
+          "source": {
+            "name": "BIPM — SI base units (مرجع اصلی سامانهٔ SI)",
+            "url": "https://www.bipm.org/en/measurement-units/si-base-units",
+            "checked": "2027-01-02"
+          },
+          "sources": [
+            {
+              "name": "BIPM — SI base units (مرجع اصلی سامانهٔ SI)",
+              "url": "https://www.bipm.org/en/measurement-units/si-base-units",
+              "checked": "2027-01-02"
+            },
+            {
+              "name": "NIST — SI Units",
+              "url": "https://www.nist.gov/pml/owm/metric-si/si-units",
+              "checked": "2027-01-02"
+            }
+          ],
+          "confidence": "cross-checked",
+          "date": "2027-01-02",
+          "verification": "cross-checked",
+          "status": "verified-proposal",
+          "reason": [],
+          "reviewedSources": [
+            {
+              "url": "https://www.bipm.org/en/measurement-units/si-base-units",
+              "date": "2027-01-02",
+              "mode": "authorized-web",
+              "origin": "bipm.org"
+            },
+            {
+              "url": "https://www.nist.gov/pml/owm/metric-si/si-units",
+              "date": "2027-01-02",
+              "mode": "authorized-web",
+              "origin": "nist.gov"
+            }
+          ]
+        },
+        {
+          "id": "si-temperature",
+          "topic": "اندازه‌گیری",
+          "title": "یکای دمای ترمودینامیکی",
+          "answer": "کلوین با نماد K، یکای پایهٔ دمای ترمودینامیکی در SI است.",
+          "source": {
+            "name": "BIPM — SI base units (مرجع اصلی سامانهٔ SI)",
+            "url": "https://www.bipm.org/en/measurement-units/si-base-units",
+            "checked": "2027-01-02"
+          },
+          "sources": [
+            {
+              "name": "BIPM — SI base units (مرجع اصلی سامانهٔ SI)",
+              "url": "https://www.bipm.org/en/measurement-units/si-base-units",
+              "checked": "2027-01-02"
+            },
+            {
+              "name": "NIST — SI Units",
+              "url": "https://www.nist.gov/pml/owm/metric-si/si-units",
+              "checked": "2027-01-02"
+            }
+          ],
+          "confidence": "cross-checked",
+          "date": "2027-01-02",
+          "verification": "cross-checked",
+          "status": "verified-proposal",
+          "reason": [],
+          "reviewedSources": [
+            {
+              "url": "https://www.bipm.org/en/measurement-units/si-base-units",
+              "date": "2027-01-02",
+              "mode": "authorized-web",
+              "origin": "bipm.org"
+            },
+            {
+              "url": "https://www.nist.gov/pml/owm/metric-si/si-units",
+              "date": "2027-01-02",
+              "mode": "authorized-web",
+              "origin": "nist.gov"
+            }
+          ]
+        },
+        {
+          "id": "si-amount",
+          "topic": "اندازه‌گیری",
+          "title": "یکای مقدار ماده",
+          "answer": "مول با نماد mol، یکای پایهٔ مقدار ماده در SI است.",
+          "source": {
+            "name": "BIPM — SI base units (مرجع اصلی سامانهٔ SI)",
+            "url": "https://www.bipm.org/en/measurement-units/si-base-units",
+            "checked": "2027-01-02"
+          },
+          "sources": [
+            {
+              "name": "BIPM — SI base units (مرجع اصلی سامانهٔ SI)",
+              "url": "https://www.bipm.org/en/measurement-units/si-base-units",
+              "checked": "2027-01-02"
+            },
+            {
+              "name": "NIST — SI Units",
+              "url": "https://www.nist.gov/pml/owm/metric-si/si-units",
+              "checked": "2027-01-02"
+            }
+          ],
+          "confidence": "cross-checked",
+          "date": "2027-01-02",
+          "verification": "cross-checked",
+          "status": "verified-proposal",
+          "reason": [],
+          "reviewedSources": [
+            {
+              "url": "https://www.bipm.org/en/measurement-units/si-base-units",
+              "date": "2027-01-02",
+              "mode": "authorized-web",
+              "origin": "bipm.org"
+            },
+            {
+              "url": "https://www.nist.gov/pml/owm/metric-si/si-units",
+              "date": "2027-01-02",
+              "mode": "authorized-web",
+              "origin": "nist.gov"
+            }
+          ]
+        },
+        {
+          "id": "si-luminous",
+          "topic": "اندازه‌گیری",
+          "title": "یکای شدت نور",
+          "answer": "کاندلا با نماد cd، یکای پایهٔ شدت نور در یک جهت معین در SI است.",
+          "source": {
+            "name": "BIPM — SI base units (مرجع اصلی سامانهٔ SI)",
+            "url": "https://www.bipm.org/en/measurement-units/si-base-units",
+            "checked": "2027-01-02"
+          },
+          "sources": [
+            {
+              "name": "BIPM — SI base units (مرجع اصلی سامانهٔ SI)",
+              "url": "https://www.bipm.org/en/measurement-units/si-base-units",
+              "checked": "2027-01-02"
+            },
+            {
+              "name": "NIST — SI Units",
+              "url": "https://www.nist.gov/pml/owm/metric-si/si-units",
+              "checked": "2027-01-02"
+            }
+          ],
+          "confidence": "cross-checked",
+          "date": "2027-01-02",
+          "verification": "cross-checked",
+          "status": "verified-proposal",
+          "reason": [],
+          "reviewedSources": [
+            {
+              "url": "https://www.bipm.org/en/measurement-units/si-base-units",
+              "date": "2027-01-02",
+              "mode": "authorized-web",
+              "origin": "bipm.org"
+            },
+            {
+              "url": "https://www.nist.gov/pml/owm/metric-si/si-units",
+              "date": "2027-01-02",
+              "mode": "authorized-web",
+              "origin": "nist.gov"
+            }
+          ]
+        },
+        {
+          "id": "si-derived",
+          "topic": "اندازه‌گیری",
+          "title": "یکاهای مشتق SI",
+          "answer": "یکاهای مشتق از ترکیب توان‌های یکاهای پایه ساخته می‌شوند؛ مانند متر مربع برای مساحت، متر مکعب برای حجم و متر بر ثانیه برای سرعت.",
+          "source": {
+            "name": "BIPM — SI base units (مرجع اصلی سامانهٔ SI)",
+            "url": "https://www.bipm.org/en/measurement-units/si-base-units",
+            "checked": "2027-01-02"
+          },
+          "sources": [
+            {
+              "name": "BIPM — SI base units (مرجع اصلی سامانهٔ SI)",
+              "url": "https://www.bipm.org/en/measurement-units/si-base-units",
+              "checked": "2027-01-02"
+            },
+            {
+              "name": "NIST — SI Units",
+              "url": "https://www.nist.gov/pml/owm/metric-si/si-units",
+              "checked": "2027-01-02"
+            }
+          ],
+          "confidence": "cross-checked",
+          "date": "2027-01-02",
+          "verification": "cross-checked",
+          "status": "verified-proposal",
+          "reason": [],
+          "reviewedSources": [
+            {
+              "url": "https://www.bipm.org/en/measurement-units/si-base-units",
+              "date": "2027-01-02",
+              "mode": "authorized-web",
+              "origin": "bipm.org"
+            },
+            {
+              "url": "https://www.nist.gov/pml/owm/metric-si/si-units",
+              "date": "2027-01-02",
+              "mode": "authorized-web",
+              "origin": "nist.gov"
+            }
+          ]
+        }
+      ],
+      "sources": [
+        "https://www.bipm.org/en/measurement-units/si-base-units",
+        "https://www.nist.gov/pml/owm/metric-si/si-units",
+        "https://www.nist.gov/si-redefinition/definitions-si-base-units",
+        "https://www.nist.gov/pml/special-publication-811/nist-guide-si-chapter-4-two-classes-si-units-and-si-prefixes"
+      ],
+      "updatedProvenance": [
+        "si-count",
+        "si-length",
+        "si-mass",
+        "si-time"
+      ],
+      "tests": [
+        "tests/public-knowledge.cjs",
+        "tests/knowledge-audit.cjs",
+        "tests/research-next-tier.cjs",
+        "tests/research-reader.cjs"
+      ],
+      "retrievalChecks": [
+        {
+          "question": "یکاهای پایهٔ SI چه هستند؟",
+          "id": "si-base-units",
+          "passed": true
+        },
+        {
+          "question": "واحد جریان برق چیست؟",
+          "id": "si-current",
+          "passed": true
+        },
+        {
+          "question": "یکای دمای مطلق چیست؟",
+          "id": "si-temperature",
+          "passed": true
+        },
+        {
+          "question": "واحد مقدار ماده چیست؟",
+          "id": "si-amount",
+          "passed": true
+        },
+        {
+          "question": "واحد شدت نور چیست؟",
+          "id": "si-luminous",
+          "passed": true
+        },
+        {
+          "question": "یکاهای مشتق چیستند؟",
+          "id": "si-derived",
+          "passed": true
+        }
+      ],
+      "auditBefore": {
+        "checked": 10,
+        "passed": 9,
+        "failures": [
+          "اندازه‌گیری"
+        ],
+        "results": [
+          {
+            "topic": "ریاضی",
+            "question": "نسبت چیست؟",
+            "expected": "ratio-meaning",
+            "passed": true
+          },
+          {
+            "topic": "زیست‌شناسی",
+            "question": "سلول چیست؟",
+            "expected": "cell-basics",
+            "passed": true
+          },
+          {
+            "topic": "تاریخ",
+            "question": "منبع دست اول چیست؟",
+            "expected": "history-primary",
+            "passed": true
+          },
+          {
+            "topic": "جغرافیا",
+            "question": "عرض و طول جغرافیایی چگونه تعریف می‌شوند؟",
+            "expected": "geo-coordinates",
+            "passed": true
+          },
+          {
+            "topic": "فناوری",
+            "question": "تفاوت حافظه و پردازنده در رایانه چیست؟",
+            "expected": "tech-cpu-memory",
+            "passed": true
+          },
+          {
+            "topic": "شیمی",
+            "question": "اتم و مولکول چه تفاوتی دارند؟",
+            "expected": "chem-atom-molecule",
+            "passed": true
+          },
+          {
+            "topic": "فیزیک",
+            "question": "انرژی و توان چه تفاوتی دارند؟",
+            "expected": "physics-energy-power",
+            "passed": true
+          },
+          {
+            "topic": "زمین‌شناسی",
+            "question": "چرخهٔ آب چه مرحله‌هایی دارد؟",
+            "expected": "water-cycle",
+            "passed": true
+          },
+          {
+            "topic": "فضا",
+            "question": "چرا زمین فصل‌های مختلف دارد؟",
+            "expected": "earth-seasons",
+            "passed": true
+          },
+          {
+            "topic": "اندازه‌گیری",
+            "question": "یکاهای پایهٔ SI چه هستند؟",
+            "expected": "si-base-units",
+            "passed": false
+          }
+        ]
+      },
+      "auditAfter": {
+        "checked": 10,
+        "passed": 10,
+        "failures": [],
+        "results": [
+          {
+            "topic": "ریاضی",
+            "question": "نسبت چیست؟",
+            "expected": "ratio-meaning",
+            "passed": true
+          },
+          {
+            "topic": "زیست‌شناسی",
+            "question": "سلول چیست؟",
+            "expected": "cell-basics",
+            "passed": true
+          },
+          {
+            "topic": "تاریخ",
+            "question": "منبع دست اول چیست؟",
+            "expected": "history-primary",
+            "passed": true
+          },
+          {
+            "topic": "جغرافیا",
+            "question": "عرض و طول جغرافیایی چگونه تعریف می‌شوند؟",
+            "expected": "geo-coordinates",
+            "passed": true
+          },
+          {
+            "topic": "فناوری",
+            "question": "تفاوت حافظه و پردازنده در رایانه چیست؟",
+            "expected": "tech-cpu-memory",
+            "passed": true
+          },
+          {
+            "topic": "شیمی",
+            "question": "اتم و مولکول چه تفاوتی دارند؟",
+            "expected": "chem-atom-molecule",
+            "passed": true
+          },
+          {
+            "topic": "فیزیک",
+            "question": "انرژی و توان چه تفاوتی دارند؟",
+            "expected": "physics-energy-power",
+            "passed": true
+          },
+          {
+            "topic": "زمین‌شناسی",
+            "question": "چرخهٔ آب چه مرحله‌هایی دارد؟",
+            "expected": "water-cycle",
+            "passed": true
+          },
+          {
+            "topic": "فضا",
+            "question": "چرا زمین فصل‌های مختلف دارد؟",
+            "expected": "earth-seasons",
+            "passed": true
+          },
+          {
+            "topic": "اندازه‌گیری",
+            "question": "یکاهای پایهٔ SI چه هستند؟",
+            "expected": "si-base-units",
+            "passed": true
+          }
+        ]
+      },
+      "nextStudy": {
+        "topic": "ریاضی",
+        "question": "میانگین حسابی چیست؟",
+        "coverage": 5,
+        "expected": "math-arithmetic-mean",
+        "tier": 2,
+        "status": "needs-source-verification",
+        "retrievalAudit": {
+          "checked": 10,
+          "passed": 10,
+          "failures": [],
+          "targetProbe": {
+            "topic": "ریاضی",
+            "question": "نسبت چیست؟",
+            "expected": "ratio-meaning",
+            "passed": true
+          }
+        },
+        "queries": [
+          "arithmetic mean definition formula",
+          "mean average examples arithmetic"
+        ],
+        "limits": {
+          "searches": 2,
+          "results": 4,
+          "reads": 4,
+          "maxBytes": 24000,
+          "intervalMs": 1000
+        },
+        "allowedDomains": [
+          "openstax.org",
+          "mathsisfun.com",
+          "khanacademy.org",
+          "nasa.gov",
+          "nist.gov",
+          "bipm.org",
+          "usgs.gov",
+          "noaa.gov",
+          "loc.gov",
+          "britannica.com",
+          "medlineplus.gov",
+          "genome.gov",
+          "archives.gov",
+          "guides.library.harvard.edu",
+          "guides.library.cornell.edu",
+          "education.nationalgeographic.org",
+          "courses.grainger.illinois.edu",
+          "kb.wisc.edu",
+          "chem.libretexts.org",
+          "goldbook.iupac.org",
+          "eia.gov",
+          "energy.gov"
+        ]
+      },
+      "sourceAttempts": [
+        {
+          "topic": "اندازه‌گیری",
+          "receipt": {
+            "topic": "اندازه‌گیری",
+            "queries": [
+              {
+                "query": "SI base units",
+                "urls": [
+                  "https://www.bipm.org/en/measurement-units/si-base-units",
+                  "https://www.nist.gov/pml/owm/metric-si/si-units"
+                ],
+                "rejected": 0
+              },
+              {
+                "query": "international system units definitions",
+                "urls": [
+                  "https://www.nist.gov/si-redefinition/definitions-si-base-units",
+                  "https://www.nist.gov/pml/special-publication-811/nist-guide-si-chapter-4-two-classes-si-units-and-si-prefixes"
+                ],
+                "rejected": 0
+              }
+            ]
+          },
+          "pages": [],
+          "attempts": [
+            {
+              "operation": "search",
+              "query": "SI base units",
+              "status": "completed",
+              "accepted": 2
+            },
+            {
+              "operation": "search",
+              "query": "international system units definitions",
+              "status": "completed",
+              "accepted": 2
+            },
+            {
+              "operation": "read",
+              "url": "https://www.bipm.org/en/measurement-units/si-base-units",
+              "status": "failed"
+            },
+            {
+              "operation": "read",
+              "url": "https://www.nist.gov/pml/owm/metric-si/si-units",
+              "status": "failed"
+            },
+            {
+              "operation": "read",
+              "url": "https://www.nist.gov/pml/special-publication-811/nist-guide-si-chapter-4-two-classes-si-units-and-si-prefixes",
+              "status": "failed"
+            },
+            {
+              "operation": "read",
+              "url": "https://www.nist.gov/si-redefinition/definitions-si-base-units",
+              "status": "failed"
+            }
+          ]
+        }
+      ],
+      "runtime": "The local curriculum generated the SI topic and two search queries. Authorized public web search inspected the BIPM official SI base-unit table and NIST SI Units, definitions and Guide chapter 4. BIPM is the primary international standard source; NIST is a separate national metrology publisher corroborating the list, not a second independent standard authority. All four bounded local GET attempts failed; no local live search provider is installed. Original Persian factual paraphrases were stored only after controlled web review. The next tier now selects unanswered educational probes (arithmetic mean first), rather than re-researching already covered primary curriculum."
     }
   ],
   "reviewQueue": []

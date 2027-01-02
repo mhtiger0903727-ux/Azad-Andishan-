@@ -51,6 +51,8 @@ const AzadKnowledge=(()=>{
   proportionOS:{name:'OpenStax — Key Concepts',url:'https://openstax.org/books/prealgebra/pages/6-key-concepts'},
   proportionMF:{name:'Math Is Fun — Proportions',url:'https://www.mathsisfun.com/algebra/proportions.html'},
   nasa:{name:'ناسا — دربارهٔ سیاره‌ها',url:'https://science.nasa.gov/solar-system/planets/'},
+  siBIPM:{name:'BIPM — SI base units (مرجع اصلی سامانهٔ SI)',url:'https://www.bipm.org/en/measurement-units/si-base-units'},
+  siNIST:{name:'NIST — SI Units',url:'https://www.nist.gov/pml/owm/metric-si/si-units'},
   nist:{name:'NIST — تعریف یکاهای پایهٔ SI',url:'https://www.nist.gov/si-redefinition/definitions-si-base-units'},
   si:{name:'NIST — سامانهٔ SI',url:'https://www.nist.gov/si-redefinition'},
   usgs:{name:'USGS — بارش و چرخهٔ آب',url:'https://www.usgs.gov/water-science-school/science/precipitation-and-water-cycle'}
@@ -112,10 +114,16 @@ const AzadKnowledge=(()=>{
 
   {id:'planets-count',topic:'فضا',title:'تعداد سیاره‌های منظومهٔ شمسی',answer:'منظومهٔ شمسی هشت سیاره دارد.',source:'nasa',groups:[['سیاره','سیارات','سیاره ها','سیاره های'],['تعداد','چند','چندتا','شمار'],['منظومه شمسی','منظومه خورشیدی']]},
   {id:'planets-order',topic:'فضا',title:'نام سیاره‌های منظومهٔ شمسی',answer:'به ترتیب فاصله از خورشید: عطارد، زهره، زمین، مریخ، مشتری، زحل، اورانوس و نپتون.',source:'nasa',groups:[['سیاره','سیارات','سیاره ها','سیاره های'],['نام','اسم','فهرست','کدام'],['منظومه شمسی','منظومه خورشیدی']]},
-  {id:'si-count',topic:'اندازه‌گیری',title:'تعداد یکاهای پایهٔ SI',answer:'سامانهٔ بین‌المللی یکاها (SI) هفت یکای پایه دارد.',source:'si',groups:[['si','اس ای','اس آی','سامانه بین المللی'],['پایه'],['چند','تعداد','شمار']]},
-  {id:'si-length',topic:'اندازه‌گیری',title:'یکای پایهٔ طول',answer:'متر (m) یکای پایهٔ طول در سامانهٔ SI است.',source:'nist',groups:[['طول'],['یکا','یکای','یکایی','واحد','واحدش','اندازه گیری']]},
-  {id:'si-mass',topic:'اندازه‌گیری',title:'یکای پایهٔ جرم',answer:'کیلوگرم (kg) یکای پایهٔ جرم در سامانهٔ SI است.',source:'nist',groups:[['جرم'],['یکا','یکای','یکایی','واحد','واحدش','اندازه گیری']]},
-  {id:'si-time',topic:'اندازه‌گیری',title:'یکای پایهٔ زمان',answer:'ثانیه (s) یکای پایهٔ زمان در سامانهٔ SI است.',source:'nist',groups:[['زمان'],['یکا','یکای','یکایی','واحد','واحدش','اندازه گیری']]},
+  {id:'si-base-units',topic:'اندازه‌گیری',title:'هفت یکای پایهٔ SI',answer:'یکاهای پایهٔ SI برای زمان، طول، جرم، جریان الکتریکی، دمای ترمودینامیکی، مقدار ماده و شدت نور به\u200cترتیب ثانیه (s)، متر (m)، کیلوگرم (kg)، آمپر (A)، کلوین (K)، مول (mol) و کاندلا (cd) هستند.',source:'siBIPM',sources:['siBIPM','siNIST'],checked:'2027-01-02',groups:[["si", "اس ای", "اس آی", "سامانه بین المللی"], ["پایه"], ["چه هستند", "چیستند", "نام", "فهرست", "کدام", "چه یکاهایی", "چه واحدهایی"]]},
+  {id:'si-current',topic:'اندازه‌گیری',title:'یکای جریان الکتریکی',answer:'آمپر با نماد A، یکای پایهٔ جریان الکتریکی در SI است.',source:'siBIPM',sources:['siBIPM','siNIST'],checked:'2027-01-02',groups:[["جریان الکتریکی", "جریان برق"], ["یکا", "یکای", "یکایی", "واحد", "واحدش", "اندازه گیری"]]},
+  {id:'si-temperature',topic:'اندازه‌گیری',title:'یکای دمای ترمودینامیکی',answer:'کلوین با نماد K، یکای پایهٔ دمای ترمودینامیکی در SI است.',source:'siBIPM',sources:['siBIPM','siNIST'],checked:'2027-01-02',groups:[["دمای ترمودینامیکی", "دما", "دمای مطلق"], ["یکا", "یکای", "یکایی", "واحد", "واحدش"], ["si", "اس ای", "اس آی", "پایه", "ترمودینامیکی", "مطلق"]]},
+  {id:'si-amount',topic:'اندازه‌گیری',title:'یکای مقدار ماده',answer:'مول با نماد mol، یکای پایهٔ مقدار ماده در SI است.',source:'siBIPM',sources:['siBIPM','siNIST'],checked:'2027-01-02',groups:[["مقدار ماده", "مقدار مواد"], ["یکا", "یکای", "یکایی", "واحد", "واحدش"]]},
+  {id:'si-luminous',topic:'اندازه‌گیری',title:'یکای شدت نور',answer:'کاندلا با نماد cd، یکای پایهٔ شدت نور در یک جهت معین در SI است.',source:'siBIPM',sources:['siBIPM','siNIST'],checked:'2027-01-02',groups:[["شدت نور", "شدت نورانی"], ["یکا", "یکای", "یکایی", "واحد", "واحدش"]]},
+  {id:'si-derived',topic:'اندازه‌گیری',title:'یکاهای مشتق SI',answer:'یکاهای مشتق از ترکیب توان\u200cهای یکاهای پایه ساخته می\u200cشوند؛ مانند متر مربع برای مساحت، متر مکعب برای حجم و متر بر ثانیه برای سرعت.',source:'siBIPM',sources:['siBIPM','siNIST'],checked:'2027-01-02',groups:[["مشتق", "مشتق شده", "فرعی"], ["یکا", "یکای", "یکاهای", "واحد", "واحدهای"], ["چیست", "چیستند", "چه هستند", "تعریف", "مثال", "چگونه", "یعنی"]]},
+  {id:'si-count',topic:'اندازه‌گیری',title:'تعداد یکاهای پایهٔ SI',answer:'سامانهٔ بین‌المللی یکاها (SI) هفت یکای پایه دارد.',source:'siBIPM',sources:['siBIPM','siNIST'],checked:'2027-01-02',groups:[['si','اس ای','اس آی','سامانه بین المللی'],['پایه'],['چند','تعداد','شمار']]},
+  {id:'si-length',topic:'اندازه‌گیری',title:'یکای پایهٔ طول',answer:'متر (m) یکای پایهٔ طول در سامانهٔ SI است.',source:'siBIPM',sources:['siBIPM','siNIST'],checked:'2027-01-02',groups:[['طول'],['یکا','یکای','یکایی','واحد','واحدش','اندازه گیری']]},
+  {id:'si-mass',topic:'اندازه‌گیری',title:'یکای پایهٔ جرم',answer:'کیلوگرم (kg) یکای پایهٔ جرم در سامانهٔ SI است.',source:'siBIPM',sources:['siBIPM','siNIST'],checked:'2027-01-02',groups:[['جرم'],['یکا','یکای','یکایی','واحد','واحدش','اندازه گیری']]},
+  {id:'si-time',topic:'اندازه‌گیری',title:'یکای پایهٔ زمان',answer:'ثانیه (s) یکای پایهٔ زمان در سامانهٔ SI است.',source:'siBIPM',sources:['siBIPM','siNIST'],checked:'2027-01-02',groups:[['زمان'],['یکا','یکای','یکایی','واحد','واحدش','اندازه گیری']]},
   {id:'light-vacuum',topic:'فیزیک',title:'سرعت نور در خلأ',answer:'سرعت نور در خلأ دقیقاً ۲۹۹٬۷۹۲٬۴۵۸ متر بر ثانیه است.',source:'nist',groups:[['نور'],['سرعت','تندی'],['خلا','خلاء','خلأ']]},
   {id:'precipitation',topic:'زمین‌شناسی',title:'بارش در چرخهٔ آب',answer:'بارش انتقال آب از ابرها به سطح زمین، برای نمونه به شکل باران، برف یا تگرگ است.',source:'usgs',sources:['usgs','waterNOAA','waterNASA'],checked:'2027-01-02',groups:[['بارش'],['چیست','چیه','یعنی','تعریف','چه چیزی']]}
  ]
@@ -127,11 +135,27 @@ const AzadKnowledge=(()=>{
   ['فیزیک','انرژی و توان چه تفاوتی دارند؟'],['زمین‌شناسی','چرخهٔ آب چه مرحله‌هایی دارد؟'],
   ['فضا','چرا زمین فصل‌های مختلف دارد؟'],['اندازه‌گیری','یکاهای پایهٔ SI چه هستند؟']
  ]
+ // Second curriculum tier: unanswered public educational probes guide the next topic
+ // once the original baseline probes are covered. No private inputs are reused.
+ const nextTier=[
+  ['ریاضی','میانگین حسابی چیست؟','math-arithmetic-mean',['arithmetic mean definition formula','mean average examples arithmetic']],
+  ['زیست‌شناسی','فتوسنتز چیست؟','bio-photosynthesis',['photosynthesis definition plants','photosynthesis light carbon dioxide water']],
+  ['تاریخ','چرا در تاریخ باید بافت زمانی سند را بررسی کرد؟','history-context',['historical context primary source analysis','contextualizing historical evidence']],
+  ['جغرافیا','مقیاس نقشه چیست؟','geo-map-scale',['map scale definition ratio','map scale distance geography']],
+  ['فناوری','شبکهٔ رایانه‌ای چیست؟','tech-network',['computer network definition','computer network devices communication']],
+  ['شیمی','پیوند شیمیایی چیست؟','chem-bond',['chemical bond definition','chemical bonding ionic covalent']],
+  ['فیزیک','قانون دوم نیوتن چیست؟','physics-newton-second',['Newton second law force mass acceleration','Newton second law definition']],
+  ['زمین‌شناسی','سنگ‌های رسوبی چگونه تشکیل می‌شوند؟','earth-sedimentary',['sedimentary rock formation','sedimentary rocks compaction cementation']],
+  ['فضا','ماه گرفتگی چگونه رخ می‌دهد؟','space-lunar-eclipse',['lunar eclipse definition Earth shadow','how lunar eclipses occur']],
+  ['اندازه‌گیری','پیشوندهای SI چه کاربردی دارند؟','si-prefixes',['SI prefixes decimal multiples','SI prefixes names symbols']]
+ ]
+ function studyOptions(){return nextTier.map(([topic,question,expected,queries])=>({topic,question,expected,queries:[...queries]}))}
  const norm=s=>' '+String(s).normalize('NFKC').toLowerCase().replace(/[ىي]/g,'ی').replace(/ك/g,'ک').replace(/[أإآ]/g,'ا').replace(/ء/g,'').replace(/[ۀة]/g,'ه').replace(/[\u064b-\u065f]/g,'').replace(/‌/g,' ').replace(/[^\p{L}\p{N}]+/gu,' ').trim()+' '
  function lookup(question){
   if(typeof question!=='string'||question.length>300||/نیست|نمی|نبود|استثنا|غیر از|به جز/.test(question))return null
   const q=norm(question)
   const hits=entries.filter(e=>e.groups.every(group=>group.some(w=>q.includes(norm(w)))))
+   .filter(e=>e.id!=='si-base-units'||!['چند','تعداد','شمار'].some(w=>q.includes(norm(w))))
    .filter(e=>e.id!=='fraction-meaning'||!['صورت','مخرج'].some(w=>q.includes(norm(w))))
    .filter(e=>e.id!=='cell-basics'||!['غشا','غشای','هسته','ریبوزوم','میتوکندری','سیتوپلاسم'].some(w=>q.includes(norm(w))))
    .filter(e=>!['physics-power','physics-units','physics-energy-power'].includes(e.id)||!q.includes(norm('می توان'))||q.replaceAll(norm('می توان'),' ').includes(norm('توان'))||q.includes(norm('انرژی')))
@@ -159,10 +183,18 @@ const AzadKnowledge=(()=>{
   const failures=new Set(Array.isArray(educationalFailures)?educationalFailures:[])
   const ranked=topics.map(([topic,question],index)=>({topic,question,index,coverage:entries.filter(e=>e.topic===topic).length,failed:failures.has(topic)}))
    .sort((a,b)=>Number(b.failed)-Number(a.failed)||a.coverage-b.coverage||a.index-b.index)
+  if(!ranked.some(x=>x.failed)){
+   const pending=studyOptions().map((x,index)=>({...x,index,coverage:entries.filter(e=>e.topic===x.topic).length}))
+    .filter(x=>lookup(x.question)?.id!==x.expected).sort((a,b)=>a.coverage-b.coverage||a.index-b.index)
+   if(pending.length){
+    const {topic,question,coverage,expected}=pending[0]
+    return {topic,question,coverage,expected,tier:2,status:'needs-source-verification'}
+   }
+  }
   const {topic,question,coverage}=ranked[0]
   return {topic,question,coverage,status:'needs-source-verification'}
  }
  function inventory(){return topics.map(([topic])=>({topic,count:entries.filter(e=>e.topic===topic).length}))}
- return {lookup,nextStudy,inventory,size:entries.length}
+ return {lookup,nextStudy,studyOptions,inventory,size:entries.length}
 })();
 if(typeof module!=='undefined')module.exports=AzadKnowledge

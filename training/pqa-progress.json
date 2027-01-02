@@ -1,5 +1,5 @@
 {
-  "version": 138,
+  "version": 139,
   "status": "development",
   "targetExact": 586,
   "history": [
@@ -254,7 +254,7 @@
         "suggestedOnMissing": 9,
         "suggestionF1": 0.05214573359734649
       },
-      "decision": "Keep prior model plus event-grounded age and relative-time extraction and preserve the name token \u06a9\u06cc in year questions. Dev exact +3, unchanged official results.",
+      "decision": "Keep prior model plus event-grounded age and relative-time extraction and preserve the name token کی in year questions. Dev exact +3, unchanged official results.",
       "testsPassed": 30,
       "cache": "azad-offline-v59"
     },
@@ -2728,7 +2728,7 @@
       "baseCommit": "5308267d5da696e3f1f2094243dd6bf8135adaab",
       "date": "2026-12-31",
       "dataset": "sajjjadayobi/PersianQA@ba4806eb7894b1e78e214e16e7e717840c129450",
-      "experiment": "Rank complete sentences of 11 to 65 tokens using ordered question bigrams, stem overlap and sentence features. Only allow unresolved definition questions with matching opening subject, supported endings and a clear ranking margin. Include colloquial short questions ending in \u0686\u06cc \u0647\u0633\u062a.",
+      "experiment": "Rank complete sentences of 11 to 65 tokens using ordered question bigrams, stem overlap and sentence features. Only allow unresolved definition questions with matching opening subject, supported endings and a clear ranking margin. Include colloquial short questions ending in چی هست.",
       "trainingRows": 57690,
       "devArticles": 121,
       "sklearn": "1.8.0",
@@ -3392,7 +3392,7 @@
         "suggestedOnMissing": 9,
         "suggestionF1": 0.01906390252409813
       },
-      "candidateRule": " function nearbyListAnswer(rows,question,result){\n  if(!/\u0628\u0628\u0631\u06cc\u062f|\u06a9\u062f\u0627\u0645\u0646\u062f|\u0686\u0647 \u0646\u0627\u0645|\u06a9\u062f\u0627\u0645 \u06a9\u0634\u0648\u0631\u0647\u0627|\u0686\u0647 \u0631\u0634\u062a\u0647|\u0686\u0647 \u0686\u06cc\u0632\u0647\u0627\u06cc\u06cc/.test(question))return result\n  const pool=nearbyListPool(rows,question,result)\n  for(const z of pool)z.value=inferScore(nearbyListModel,z.features)\n  pool.sort((a,b)=>b.value-a.value)\n  const best=pool[0]\n  if(!best||best.value<.01||!best.answer.includes('\u060c'))return result\n  return {...result,index:best.index,sentence:best.sentence,answer:best.answer,suggestion:''}\n }\n",
+      "candidateRule": " function nearbyListAnswer(rows,question,result){\n  if(!/ببرید|کدامند|چه نام|کدام کشورها|چه رشته|چه چیزهایی/.test(question))return result\n  const pool=nearbyListPool(rows,question,result)\n  for(const z of pool)z.value=inferScore(nearbyListModel,z.features)\n  pool.sort((a,b)=>b.value-a.value)\n  const best=pool[0]\n  if(!best||best.value<.01||!best.answer.includes('،'))return result\n  return {...result,index:best.index,sentence:best.sentence,answer:best.answer,suggestion:''}\n }\n",
       "candidateInsertion": "Define nearbyListModel from model.json and insert rule before passage. For non-baseline non-short passages with result.sentence but no answer call nearbyListAnswer before the Revise evidence only comment. Score articles 780 onward from pqa_train.json.",
       "retained": {
         "n": 930,
@@ -3480,7 +3480,7 @@
         "suggestedOnMissing": 9,
         "suggestionF1": 0.01906390252409813
       },
-      "candidateRule": " function periodAnswer(rows,question,result){\n  if(/\u0646\u06cc\u0633\u062a|\u0646\u0645\u06cc|\u0646\u0634\u062f|\u0646\u0628\u0648\u062f/.test(clean(question)))return result\n  const pool=periodPool(rows,question)\n  for(const z of pool)z.value=inferScore(periodModel,z.features)\n  pool.sort((a,b)=>b.value-a.value)\n  const best=pool[0]\n  if(!best||best.value<.1||best.value<1.5*(pool[1]?.value||0))return result\n  return {index:best.index,sentence:best.sentence,answer:best.answer,suggestion:''}\n }\n",
+      "candidateRule": " function periodAnswer(rows,question,result){\n  if(/نیست|نمی|نشد|نبود/.test(clean(question)))return result\n  const pool=periodPool(rows,question)\n  for(const z of pool)z.value=inferScore(periodModel,z.features)\n  pool.sort((a,b)=>b.value-a.value)\n  const best=pool[0]\n  if(!best||best.value<.1||best.value<1.5*(pool[1]?.value||0))return result\n  return {index:best.index,sentence:best.sentence,answer:best.answer,suggestion:''}\n }\n",
       "candidateInsertion": "Define periodModel from model.json and insert rule before passage. Before Revise evidence only call periodAnswer when !baseline && !short && !result?.sentence && !result?.answer. Score articles 780 onward from pqa_train.json.",
       "retained": {
         "n": 930,
@@ -3568,7 +3568,7 @@
         "suggestedOnMissing": 9,
         "suggestionF1": 0.01906390252409813
       },
-      "candidateRule": " function trimAnswer(rows,question,result){\n  const pool=trimPool(rows,question,result)\n  for(const z of pool)z.value=inferScore(trimModel,z.features)\n  pool.sort((a,b)=>b.value-a.value)\n  const best=pool[0],current=pool.find(z=>z.answer===result.answer)\n  if(!best||!current||best===current||best.value<.35||best.value<2*current.value)return result\n  if(!/\u0686\u06cc\u0633\u062a|\u0686\u06cc\u0647|\u0686\u06cc \u0647\u0633\u062a|\u062a\u0639\u0631\u06cc\u0641/.test(question)||!/^(\u0646\u0648\u0639\u06cc|\u0628\u062e\u0634\u06cc|\u0645\u062d\u0635\u0648\u0644\u06cc|\u06af\u0648\u0646\u0647\u200c\u0627\u06cc|\u06af\u0631\u0648\u0647\u06cc|\u0645\u062c\u0645\u0648\u0639\u0647\u200c\u0627\u06cc|\u0634\u0627\u062e\u0647\u200c\u0627\u06cc) /.test(result.answer))return result\n  if(!result.sentence.startsWith(best.answer)||!best.answer.endsWith(\" \"+result.answer))return result\n  const subject=clean(best.answer.slice(0,-result.answer.length).trim())\n  if(!clean(question).startsWith(subject+\" \"))return result\n  return {...result,answer:best.answer}\n }\n",
+      "candidateRule": " function trimAnswer(rows,question,result){\n  const pool=trimPool(rows,question,result)\n  for(const z of pool)z.value=inferScore(trimModel,z.features)\n  pool.sort((a,b)=>b.value-a.value)\n  const best=pool[0],current=pool.find(z=>z.answer===result.answer)\n  if(!best||!current||best===current||best.value<.35||best.value<2*current.value)return result\n  if(!/چیست|چیه|چی هست|تعریف/.test(question)||!/^(نوعی|بخشی|محصولی|گونه‌ای|گروهی|مجموعه‌ای|شاخه‌ای) /.test(result.answer))return result\n  if(!result.sentence.startsWith(best.answer)||!best.answer.endsWith(\" \"+result.answer))return result\n  const subject=clean(best.answer.slice(0,-result.answer.length).trim())\n  if(!clean(question).startsWith(subject+\" \"))return result\n  return {...result,answer:best.answer}\n }\n",
       "candidateInsertion": "Define trimModel from model.json and insert rule before passage. Before Revise evidence only call trimAnswer when !baseline && !short && result?.sentence && result.answer. Use base commit predictions for development comparisons.",
       "retained": {
         "n": 930,
@@ -3656,7 +3656,7 @@
         "suggestedOnMissing": 9,
         "suggestionF1": 0.01906390252409813
       },
-      "candidateRule": " function orderAnswer(rows,question,result){\n  const fold=s=>clean(s).replace(/[\\s\u200c]/g,'').replace(/\u0626/g,'\u06cc')\n  const q=clean(question).trim()\n  const ask=q.match(/^(.+?) (\u0686\u0646\u062f\u0645\u06cc\u0646 \u0641\u0631\u0632\u0646\u062f|\u0641\u0631\u0632\u0646\u062f \u0686\u0646\u062f\u0645) \u062e\u0627\u0646\u0648\u0627\u062f\u0647 (?:\u0627\u0633\u062a|\u0628\u0648\u062f|\u0647\u0633\u062a)[\u061f?]?$/)\n  if(!ask||!rows.length)return result\n  const head=fold(rows[0].text.slice(0,85))\n  const names=ask[1].split(' ')\n  if(names.length<2||!names.every(w=>head.includes(fold(w))))return result\n  const pool=orderPool(rows,question).filter(z=>{\n   const s=clean(z.sentence)\n   if(/\u0646\u06cc\u0633\u062a|\u0646\u0628\u0648\u062f|\u0646\u0645\u06cc|\u0634\u0627\u06cc\u062f|\u0627\u062d\u062a\u0645\u0627\u0644/.test(s))return false\n   const phrase=clean(z.answer)\n   if(!/^(?:\u0641\u0631\u0632\u0646\u062f (?:\u0627\u0648\u0644|\u062f\u0648\u0645|\u0633\u0648\u0645|\u0686\u0647\u0627\u0631\u0645|\u067e\u0646\u062c\u0645|\u0634\u0634\u0645|\u0622\u062e\u0631)|(?:\u0646\u062e\u0633\u062a\u06cc\u0646|\u0627\u0648\u0644\u06cc\u0646|\u0622\u062e\u0631\u06cc\u0646|\u062f\u0648\u0645\u06cc\u0646|\u0633\u0648\u0645\u06cc\u0646|\u0686\u0647\u0627\u0631\u0645\u06cc\u0646|\u067e\u0646\u062c\u0645\u06cc\u0646|\u0634\u0634\u0645\u06cc\u0646) \u0641\u0631\u0632\u0646\u062f)$/.test(phrase))return false\n   const [before,after]=s.split(phrase+' \u062e\u0627\u0646\u0648\u0627\u062f\u0647 ')\n   if(!after||!/^(\u0627\u0633\u062a|\u0628\u0648\u062f|\u0647\u0633\u062a)(?:[.\u060c ]|$)/.test(after))return false\n   if(/(?:\u067e\u062f\u0631|\u0645\u0627\u062f\u0631|\u062e\u0648\u0627\u0647\u0631|\u0628\u0631\u0627\u062f\u0631|\u0647\u0645\u0633\u0631|\u062f\u0648\u0633\u062a) (?:\u0627\u0648|\u0648\u06cc)|\u062e\u0648\u0627\u0647\u0631\u0634|\u0628\u0631\u0627\u062f\u0631\u0634|\u067e\u062f\u0631\u0634|\u0645\u0627\u062f\u0631\u0634/.test(before))return false\n   return names.every(w=>fold(before).includes(fold(w)))||/^(\u0627\u0648|\u0648\u06cc) /.test(before)\n  })\n  for(const z of pool)z.value=inferScore(orderModel,z.features)\n  pool.sort((a,b)=>b.value-a.value)\n  const best=pool[0]\n  if(!best||best.value<.01||pool.some(z=>z.answer!==best.answer))return result\n  return {answer:best.answer,sentence:best.sentence,index:best.index,suggestion:''}\n }\n",
+      "candidateRule": " function orderAnswer(rows,question,result){\n  const fold=s=>clean(s).replace(/[\\s‌]/g,'').replace(/ئ/g,'ی')\n  const q=clean(question).trim()\n  const ask=q.match(/^(.+?) (چندمین فرزند|فرزند چندم) خانواده (?:است|بود|هست)[؟?]?$/)\n  if(!ask||!rows.length)return result\n  const head=fold(rows[0].text.slice(0,85))\n  const names=ask[1].split(' ')\n  if(names.length<2||!names.every(w=>head.includes(fold(w))))return result\n  const pool=orderPool(rows,question).filter(z=>{\n   const s=clean(z.sentence)\n   if(/نیست|نبود|نمی|شاید|احتمال/.test(s))return false\n   const phrase=clean(z.answer)\n   if(!/^(?:فرزند (?:اول|دوم|سوم|چهارم|پنجم|ششم|آخر)|(?:نخستین|اولین|آخرین|دومین|سومین|چهارمین|پنجمین|ششمین) فرزند)$/.test(phrase))return false\n   const [before,after]=s.split(phrase+' خانواده ')\n   if(!after||!/^(است|بود|هست)(?:[.، ]|$)/.test(after))return false\n   if(/(?:پدر|مادر|خواهر|برادر|همسر|دوست) (?:او|وی)|خواهرش|برادرش|پدرش|مادرش/.test(before))return false\n   return names.every(w=>fold(before).includes(fold(w)))||/^(او|وی) /.test(before)\n  })\n  for(const z of pool)z.value=inferScore(orderModel,z.features)\n  pool.sort((a,b)=>b.value-a.value)\n  const best=pool[0]\n  if(!best||best.value<.01||pool.some(z=>z.answer!==best.answer))return result\n  return {answer:best.answer,sentence:best.sentence,index:best.index,suggestion:''}\n }\n",
       "candidateInsertion": "Define orderModel from model.json and insert rule before passage. Before Revise evidence only call orderAnswer when !baseline && !short && !result?.answer.",
       "retained": {
         "n": 930,
@@ -3920,7 +3920,7 @@
         "suggestedOnMissing": 9,
         "suggestionF1": 0.01906390252409813
       },
-      "candidateRule": " function seriesAnswer(rows,question,result){\n  if(!result?.sentence||!/\u0628\u0628\u0631\u06cc\u062f|\u06a9\u062f\u0627\u0645|\u06a9\u062f\u0648\u0645|\u0686\u0647 \u0645\u0648\u0627\u0631\u062f|\u0686\u0647 \u0686\u06cc\u0632\u0647\u0627\u06cc\u06cc|\u0645\u062b\u0627\u0644|\u0646\u0645\u0648\u0646\u0647/.test(question))return result\n  if(/\u0646\u06cc\u0633\u062a|\u0646\u0645\u06cc|\u0646\u0628\u0648\u062f|\u0646\u0634\u062f|\u0628\u0647 \u062c\u0632|\u063a\u06cc\u0631 \u0627\u0632/.test(clean(question)))return result\n  const pool=seriesPool(rows,question)\n  for(const z of pool)z.value=inferScore(seriesModel,z.features)\n  pool.sort((a,b)=>b.value-a.value)\n  const best=pool[0]\n  if(!best||best.value<.12||best.value<2*(pool[1]?.value||0))return result\n  if(best.index!==result.index||best.sentence!==result.sentence)return result\n  return {...result,answer:best.answer,suggestion:''}\n }\n",
+      "candidateRule": " function seriesAnswer(rows,question,result){\n  if(!result?.sentence||!/ببرید|کدام|کدوم|چه موارد|چه چیزهایی|مثال|نمونه/.test(question))return result\n  if(/نیست|نمی|نبود|نشد|به جز|غیر از/.test(clean(question)))return result\n  const pool=seriesPool(rows,question)\n  for(const z of pool)z.value=inferScore(seriesModel,z.features)\n  pool.sort((a,b)=>b.value-a.value)\n  const best=pool[0]\n  if(!best||best.value<.12||best.value<2*(pool[1]?.value||0))return result\n  if(best.index!==result.index||best.sentence!==result.sentence)return result\n  return {...result,answer:best.answer,suggestion:''}\n }\n",
       "candidateInsertion": "Define seriesModel from model.json and insert rule before passage. Before Revise evidence only call seriesAnswer when !baseline && !short && !result?.answer.",
       "retained": {
         "n": 930,
@@ -4009,7 +4009,7 @@
         "suggestionF1": 0.01906390252409813
       },
       "candidateRule": " function bridgeAnswer(rows,question,result){\n  const pool=bridgePool(rows,question).filter(z=>z.index===result.index||z.index+1===result.index)\n  for(const z of pool)z.value=inferScore(bridgeModel,z.features)\n  pool.sort((a,b)=>b.value-a.value)\n  const best=pool[0]\n  if(!best||best.value<.1||best.value<1.5*(pool[1]?.value||0))return result\n  return {answer:best.answer,sentence:best.sentence,following:best.following,index:best.index}\n }\n",
-      "candidateInsertion": "Define bridgeModel from model.json and insert rule before passage. Before Revise evidence only call bridgeAnswer when !baseline && !short && result?.sentence && !result.answer. In workshop before the longAnswer direct reply insert: if(longAnswer.following)return reply(answer+'\\n[\u062c\u0645\u0644\u0647\u0654 '+index.toLocaleString('fa-IR')+'] '+sentence+'\\n[\u062c\u0645\u0644\u0647\u0654 '+(index+1).toLocaleString('fa-IR')+'] '+longAnswer.following)",
+      "candidateInsertion": "Define bridgeModel from model.json and insert rule before passage. Before Revise evidence only call bridgeAnswer when !baseline && !short && result?.sentence && !result.answer. In workshop before the longAnswer direct reply insert: if(longAnswer.following)return reply(answer+'\\n[جملهٔ '+index.toLocaleString('fa-IR')+'] '+sentence+'\\n[جملهٔ '+(index+1).toLocaleString('fa-IR')+'] '+longAnswer.following)",
       "retained": {
         "n": 930,
         "positive": 651,
@@ -4096,7 +4096,7 @@
         "suggestedOnMissing": 9,
         "suggestionF1": 0.017881869427171414
       },
-      "candidateRule": " function proposalAnswer(rows,question,result){\n  if(/\u0628\u0647 \u062c\u0632|\u063a\u06cc\u0631 \u0627\u0632|\u0646\u06cc\u0633\u062a|\u0646\u0628\u0648\u062f|\u0646\u0645\u06cc|\u0646\u0634\u062f|\u0646\u062f\u0627\u0631\u062f/.test(clean(question)))return result\n  const [candidate]=proposalPool(rows,question,result)\n  if(!candidate)return result\n  const {features,answer}=candidate\n  const [,total,matched,,lead,shared]=features\n  if(shared||matched<3||matched<.75*total||lead<2)return result\n  if(inferScore(proposalModel,features)<.4)return result\n  return {...result,answer,suggestion:''}\n }\n",
+      "candidateRule": " function proposalAnswer(rows,question,result){\n  if(/به جز|غیر از|نیست|نبود|نمی|نشد|ندارد/.test(clean(question)))return result\n  const [candidate]=proposalPool(rows,question,result)\n  if(!candidate)return result\n  const {features,answer}=candidate\n  const [,total,matched,,lead,shared]=features\n  if(shared||matched<3||matched<.75*total||lead<2)return result\n  if(inferScore(proposalModel,features)<.4)return result\n  return {...result,answer,suggestion:''}\n }\n",
       "candidateInsertion": "Define proposalModel from model.json and insert rule before passage. Before Revise evidence only call proposalAnswer when !baseline && !short && result?.suggestion && !result.answer.",
       "retained": {
         "n": 930,
@@ -4184,7 +4184,7 @@
         "suggestedOnMissing": 9,
         "suggestionF1": 0.017881869427171414
       },
-      "candidateRule": " function copulaAnswer(rows,question,result){\n  if(!/\u0686\u06cc\u0633\u062a|\u0686\u06cc\u0647/.test(question)||/\u0646\u06cc\u0633\u062a|\u0646\u0645\u06cc|\u0646\u0628\u0648\u062f|\u0646\u0634\u062f|\u0628\u0647 \u062c\u0632/.test(clean(question)))return result\n  const pool=copulaPool(rows,question)\n  for(const z of pool)z.value=inferScore(copulaModel,z.features)\n  pool.sort((a,b)=>b.value-a.value)\n  const best=pool[0]\n  if(!best||best.value<.003||best.features[6]<2||best.features[7]>0)return result\n  const {answer,sentence,index}=best\n  if(!sentence.includes('\u060c '+answer+'\u200c\u0627\u0633\u062a')||answer.split(/\\s+/).length>5)return result\n  if(/\u0634\u062f\u0647|\u0628\u0648\u062f\u0647|\u06a9\u0631\u062f\u0647|\u062f\u0627\u0634\u062a\u0647|\u0646\u06cc\u0633\u062a|\u0646\u0628\u0648\u062f|\u0634\u0627\u06cc\u062f|\u0627\u062d\u062a\u0645\u0627\u0644/.test(clean(sentence)))return result\n  return {answer,sentence,index,suggestion:''}\n }\n",
+      "candidateRule": " function copulaAnswer(rows,question,result){\n  if(!/چیست|چیه/.test(question)||/نیست|نمی|نبود|نشد|به جز/.test(clean(question)))return result\n  const pool=copulaPool(rows,question)\n  for(const z of pool)z.value=inferScore(copulaModel,z.features)\n  pool.sort((a,b)=>b.value-a.value)\n  const best=pool[0]\n  if(!best||best.value<.003||best.features[6]<2||best.features[7]>0)return result\n  const {answer,sentence,index}=best\n  if(!sentence.includes('، '+answer+'‌است')||answer.split(/\\s+/).length>5)return result\n  if(/شده|بوده|کرده|داشته|نیست|نبود|شاید|احتمال/.test(clean(sentence)))return result\n  return {answer,sentence,index,suggestion:''}\n }\n",
       "candidateInsertion": "Define copulaModel from model.json and insert rule before passage. Before Revise evidence only call copulaAnswer when !baseline && !short && !result?.answer.",
       "retained": {
         "n": 930,
@@ -4448,7 +4448,7 @@
         "suggestedOnMissing": 9,
         "suggestionF1": 0.017881869427171414
       },
-      "candidateRule": " function rerouteAnswer(rows,question,result){\n  if(result?.suggestion||rows.length>80||question.length>180||/\u0646\u06cc\u0633\u062a|\u0646\u0645\u06cc|\u0646\u0628\u0648\u062f|\u0646\u0634\u062f|\u0628\u0647 \u062c\u0632|\u063a\u06cc\u0631 \u0627\u0632/.test(clean(question)))return result\n  const pool=reroutePool(rows,question)\n  for(const z of pool)z.value=inferScore(rerouteModel,z.features)\n  pool.sort((a,b)=>b.value-a.value)\n  const best=pool[0]\n  if(!best||best.index===result?.index||best.value<.4||best.value-(pool[1]?.value||0)<.15)return result\n  const source={answer:'',sentence:best.sentence,index:best.index,score:best.value}\n  for(const extract of [sequenceAnswer,rankedName,supportedAnswer,slotAnswer,lexicalAnswer,relativeAnswer,aliasAnswer,enclosedAnswer,explainAnswer,regionAnswer,actorAnswer,tailAnswer,seriesAnswer]){\n   const hit=extract(rows,question,source)\n   if(hit?.answer&&hit.index===best.index&&best.sentence.includes(hit.answer))return hit\n  }\n  if(!result?.sentence&&best.value>=.6)return source\n  return result\n }\n",
+      "candidateRule": " function rerouteAnswer(rows,question,result){\n  if(result?.suggestion||rows.length>80||question.length>180||/نیست|نمی|نبود|نشد|به جز|غیر از/.test(clean(question)))return result\n  const pool=reroutePool(rows,question)\n  for(const z of pool)z.value=inferScore(rerouteModel,z.features)\n  pool.sort((a,b)=>b.value-a.value)\n  const best=pool[0]\n  if(!best||best.index===result?.index||best.value<.4||best.value-(pool[1]?.value||0)<.15)return result\n  const source={answer:'',sentence:best.sentence,index:best.index,score:best.value}\n  for(const extract of [sequenceAnswer,rankedName,supportedAnswer,slotAnswer,lexicalAnswer,relativeAnswer,aliasAnswer,enclosedAnswer,explainAnswer,regionAnswer,actorAnswer,tailAnswer,seriesAnswer]){\n   const hit=extract(rows,question,source)\n   if(hit?.answer&&hit.index===best.index&&best.sentence.includes(hit.answer))return hit\n  }\n  if(!result?.sentence&&best.value>=.6)return source\n  return result\n }\n",
       "candidateInsertion": "Define rerouteModel from model.json and insert rule before passage. Before Revise evidence only call rerouteAnswer when !baseline && !short && !result?.answer.",
       "retained": {
         "n": 930,
@@ -4536,7 +4536,7 @@
         "suggestedOnMissing": 9,
         "suggestionF1": 0.017881869427171414
       },
-      "candidateRule": " function quantityAnswer(rows,question,result){\n  if(result?.suggestion||rows.length>80||question.length>180||/\u0646\u06cc\u0633\u062a|\u0646\u0645\u06cc|\u0646\u0628\u0648\u062f|\u0646\u0634\u062f|\u0628\u0647 \u062c\u0632|\u063a\u06cc\u0631 \u0627\u0632/.test(clean(question)))return result\n  const pool=quantityPool(rows,question)\n  for(const z of pool)z.value=inferScore(quantityModel,z.features)\n  pool.sort((a,b)=>b.value-a.value)\n  const best=pool[0]\n  if(!best||best.value<.25||best.value-(pool[1]?.value||0)<.1)return result\n  return {answer:best.answer,sentence:best.sentence,index:best.index,score:best.value}\n }\n",
+      "candidateRule": " function quantityAnswer(rows,question,result){\n  if(result?.suggestion||rows.length>80||question.length>180||/نیست|نمی|نبود|نشد|به جز|غیر از/.test(clean(question)))return result\n  const pool=quantityPool(rows,question)\n  for(const z of pool)z.value=inferScore(quantityModel,z.features)\n  pool.sort((a,b)=>b.value-a.value)\n  const best=pool[0]\n  if(!best||best.value<.25||best.value-(pool[1]?.value||0)<.1)return result\n  return {answer:best.answer,sentence:best.sentence,index:best.index,score:best.value}\n }\n",
       "candidateInsertion": "Define quantityModel from model.json and insert rule before passage. Before Revise evidence only call quantityAnswer when !baseline && !short && !result?.answer.",
       "retained": {
         "n": 930,
@@ -4624,7 +4624,7 @@
         "suggestedOnMissing": 9,
         "suggestionF1": 0.017881869427171414
       },
-      "candidateRule": " function junctionAnswer(rows,question,result){\n  if(!result?.sentence||result.suggestion||rows.length>80||question.length>180||/\u0646\u06cc\u0633\u062a|\u0646\u0645\u06cc|\u0646\u0628\u0648\u062f|\u0646\u0634\u062f|\u0628\u0647 \u062c\u0632|\u063a\u06cc\u0631 \u0627\u0632/.test(clean(question)))return result\n  const pool=junctionPool(rows,question)\n  for(const z of pool)z.value=inferScore(junctionModel,z.features)\n  pool.sort((a,b)=>b.value-a.value)\n  const best=pool[0]\n  if(!best||best.index!==result.index||best.value<.5||best.value-(pool[1]?.value||0)<.15)return result\n  return {answer:best.answer,sentence:best.sentence,index:best.index,score:best.value}\n }\n",
+      "candidateRule": " function junctionAnswer(rows,question,result){\n  if(!result?.sentence||result.suggestion||rows.length>80||question.length>180||/نیست|نمی|نبود|نشد|به جز|غیر از/.test(clean(question)))return result\n  const pool=junctionPool(rows,question)\n  for(const z of pool)z.value=inferScore(junctionModel,z.features)\n  pool.sort((a,b)=>b.value-a.value)\n  const best=pool[0]\n  if(!best||best.index!==result.index||best.value<.5||best.value-(pool[1]?.value||0)<.15)return result\n  return {answer:best.answer,sentence:best.sentence,index:best.index,score:best.value}\n }\n",
       "candidateInsertion": "Define junctionModel from model.json and insert rule before passage. Before Revise evidence only call junctionAnswer when !baseline && !short && !result?.answer.",
       "retained": {
         "n": 930,
@@ -4712,7 +4712,7 @@
         "suggestedOnMissing": 9,
         "suggestionF1": 0.017881869427171414
       },
-      "candidateRule": " function mentionAnswer(rows,question,result){\n  if(!result?.sentence||result.suggestion||rows.length>80||question.length>180||/\u0646\u06cc\u0633\u062a|\u0646\u0645\u06cc|\u0646\u0628\u0648\u062f|\u0646\u0634\u062f|\u0628\u0647 \u062c\u0632|\u063a\u06cc\u0631 \u0627\u0632/.test(clean(question)))return result\n  const pool=mentionPool(rows,question)\n  for(const z of pool)z.value=inferScore(mentionModel,z.features)\n  pool.sort((a,b)=>b.value-a.value)\n  const best=pool[0]\n  if(!best||best.index!==result.index||best.value<.2||best.value-(pool[1]?.value||0)<.08)return result\n  return {answer:best.answer,sentence:best.sentence,index:best.index,score:best.value}\n }\n",
+      "candidateRule": " function mentionAnswer(rows,question,result){\n  if(!result?.sentence||result.suggestion||rows.length>80||question.length>180||/نیست|نمی|نبود|نشد|به جز|غیر از/.test(clean(question)))return result\n  const pool=mentionPool(rows,question)\n  for(const z of pool)z.value=inferScore(mentionModel,z.features)\n  pool.sort((a,b)=>b.value-a.value)\n  const best=pool[0]\n  if(!best||best.index!==result.index||best.value<.2||best.value-(pool[1]?.value||0)<.08)return result\n  return {answer:best.answer,sentence:best.sentence,index:best.index,score:best.value}\n }\n",
       "candidateInsertion": "Define mentionModel from model.json and insert rule before passage. Before Revise evidence only call mentionAnswer when !baseline && !short && !result?.answer.",
       "retained": {
         "n": 930,
@@ -4800,7 +4800,7 @@
         "suggestedOnMissing": 9,
         "suggestionF1": 0.017881869427171414
       },
-      "candidateRule": " function subjectAnswer(rows,question,result){\n  if(/^\\S+ \u0627\u0633\u062a \u06a9\u0647\\s/u.test(result.answer)||result.index!==1||question.length>100||!/\u0686\u06cc\u0633\u062a|\u0686\u06cc\u0647|\u062a\u0639\u0631\u06cc\u0641|\u0645\u0639\u0631\u0641\u06cc|\u06a9\u06cc\u0633\u062a/.test(question))return result\n  const pool=subjectPool(rows,question).filter(t=>t.index===result.index&&t.sentence===result.sentence)\n  const strip=s=>s.trim().replace(/[.\u060c\u061b]+$/,'').trim()\n  const current=pool.find(t=>strip(t.answer)===strip(result.answer))\n  if(!current||!current.features[7])return result\n  const full=pool.find(t=>t.features[6]&&t.features[3]===current.features[3])\n  if(!full||!full.answer.endsWith(current.answer))return result\n  const p=inferScore(subjectModel,full.features)\n  if(p<.2||p-inferScore(subjectModel,current.features)<.05)return result\n  return {...result,answer:full.answer}\n }\n",
+      "candidateRule": " function subjectAnswer(rows,question,result){\n  if(/^\\S+ است که\\s/u.test(result.answer)||result.index!==1||question.length>100||!/چیست|چیه|تعریف|معرفی|کیست/.test(question))return result\n  const pool=subjectPool(rows,question).filter(t=>t.index===result.index&&t.sentence===result.sentence)\n  const strip=s=>s.trim().replace(/[.،؛]+$/,'').trim()\n  const current=pool.find(t=>strip(t.answer)===strip(result.answer))\n  if(!current||!current.features[7])return result\n  const full=pool.find(t=>t.features[6]&&t.features[3]===current.features[3])\n  if(!full||!full.answer.endsWith(current.answer))return result\n  const p=inferScore(subjectModel,full.features)\n  if(p<.2||p-inferScore(subjectModel,current.features)<.05)return result\n  return {...result,answer:full.answer}\n }\n",
       "candidateInsertion": "Define subjectModel from model.json and insert rule before passage. Before Revise evidence only call subjectAnswer when !baseline && result?.answer.",
       "finalCandidate": {
         "n": 930,
@@ -4905,7 +4905,7 @@
         "suggestedOnMissing": 9,
         "suggestionF1": 0.017881869427171414
       },
-      "candidateRule": " function duoAnswer(rows,question,result){\n  if(!result?.sentence||result.suggestion||rows.length>80||question.length>180||/\u0646\u06cc\u0633\u062a|\u0646\u0645\u06cc|\u0646\u0628\u0648\u062f|\u0646\u0634\u062f|\u0628\u0647 \u062c\u0632|\u063a\u06cc\u0631 \u0627\u0632/.test(clean(question)))return result\n  const pool=duoPool(rows,question)\n  for(const z of pool)z.value=inferScore(duoModel,z.features)\n  pool.sort((a,b)=>b.value-a.value)\n  const best=pool[0]\n  if(!best||best.index!==result.index||best.value<.05||best.value-(pool[1]?.value||0)<.03)return result\n  return {answer:best.answer,sentence:best.sentence,index:best.index,score:best.value}\n }\n",
+      "candidateRule": " function duoAnswer(rows,question,result){\n  if(!result?.sentence||result.suggestion||rows.length>80||question.length>180||/نیست|نمی|نبود|نشد|به جز|غیر از/.test(clean(question)))return result\n  const pool=duoPool(rows,question)\n  for(const z of pool)z.value=inferScore(duoModel,z.features)\n  pool.sort((a,b)=>b.value-a.value)\n  const best=pool[0]\n  if(!best||best.index!==result.index||best.value<.05||best.value-(pool[1]?.value||0)<.03)return result\n  return {answer:best.answer,sentence:best.sentence,index:best.index,score:best.value}\n }\n",
       "candidateInsertion": "Define duoModel from model.json and insert rule before passage. Before Revise evidence only call duoAnswer when !baseline && !short && !result?.answer.",
       "retained": {
         "n": 930,
@@ -4994,7 +4994,7 @@
         "suggestedOnMissing": 9,
         "suggestionF1": 0.017881869427171414
       },
-      "candidateRule": " function atlasAnswer(rows,question,result){\n  if(result?.suggestion||rows.length>60||question.length>120||!/\u0645\u062a\u0648\u0644\u062f|\u062a\u0648\u0644\u062f|\u0632\u0627\u062f\u0647|\u062f\u0646\u06cc\u0627 [\u0627\u0622]\u0645\u062f/.test(question))return result\n  if(!/\u06a9\u062c\u0627|\u0686\u0647 \u0634\u0647\u0631|\u06a9\u062f\u0627\u0645 \u0634\u0647\u0631/.test(question)||/\u0633\u0627\u0644|\u0632\u0645\u0627\u0646|\u062a\u0627\u0631\u06cc\u062e|\u0646\u06cc\u0633\u062a|\u0646\u0634\u062f|\u067e\u062f\u0631|\u0645\u0627\u062f\u0631|\u0641\u0631\u0632\u0646\u062f| \u0648 /.test(question))return result\n  const pool=atlasPool(rows,question,atlasLexicon)\n  for(const z of pool)z.value=inferScore(atlasModel,z.features)\n  pool.sort((a,b)=>b.value-a.value)\n  const best=pool[0]\n  if(!best||best.value<.4||best.value-(pool[1]?.value||0)<.2)return result\n  const {answer,index,sentence}=best\n  const name=passageWords(question).map(t=>t.v)\n  const seq=rows[index-1].seq\n  if(name.length<4||name[0]!==seq[0]||name[1].length<4||name[1].length!==seq[1]?.length)return result\n  if([...name[1]].filter((c,i)=>c!==seq[1][i]).length>1)return result\n  if(name[1]!==seq[1]&&rows.some(r=>r.set.has(name[1])))return result\n  if(!sentence.includes(' \u062f\u0631 '+answer+' \u0645\u062a\u0648\u0644\u062f \u0634\u062f')||/\u0646\u0634\u062f|\u0634\u0627\u06cc\u062f|\u0627\u062d\u062a\u0645\u0627\u0644|\u067e\u062f\u0631|\u0645\u0627\u062f\u0631|\u0641\u0631\u0632\u0646\u062f/.test(sentence))return result\n  return {answer,index,sentence,score:best.value}\n }\n",
+      "candidateRule": " function atlasAnswer(rows,question,result){\n  if(result?.suggestion||rows.length>60||question.length>120||!/متولد|تولد|زاده|دنیا [اآ]مد/.test(question))return result\n  if(!/کجا|چه شهر|کدام شهر/.test(question)||/سال|زمان|تاریخ|نیست|نشد|پدر|مادر|فرزند| و /.test(question))return result\n  const pool=atlasPool(rows,question,atlasLexicon)\n  for(const z of pool)z.value=inferScore(atlasModel,z.features)\n  pool.sort((a,b)=>b.value-a.value)\n  const best=pool[0]\n  if(!best||best.value<.4||best.value-(pool[1]?.value||0)<.2)return result\n  const {answer,index,sentence}=best\n  const name=passageWords(question).map(t=>t.v)\n  const seq=rows[index-1].seq\n  if(name.length<4||name[0]!==seq[0]||name[1].length<4||name[1].length!==seq[1]?.length)return result\n  if([...name[1]].filter((c,i)=>c!==seq[1][i]).length>1)return result\n  if(name[1]!==seq[1]&&rows.some(r=>r.set.has(name[1])))return result\n  if(!sentence.includes(' در '+answer+' متولد شد')||/نشد|شاید|احتمال|پدر|مادر|فرزند/.test(sentence))return result\n  return {answer,index,sentence,score:best.value}\n }\n",
       "candidateInsertion": "Define atlasLexicon from spans.txt.lex.json and atlasModel from model.json. Insert rule before passage. Before Revise evidence only call atlasAnswer when !baseline && !short && !result?.answer.",
       "retained": {
         "n": 930,
@@ -5082,7 +5082,7 @@
         "suggestedOnMissing": 9,
         "suggestionF1": 0.017881869427171414
       },
-      "candidateRule": " function calendarAnswer(rows,question,result){\n  if(result?.suggestion||rows.length>80||question.length>180||!/\u0686\u0647 \u0632\u0645\u0627\u0646\u06cc|\u0686\u0647 \u0645\u0648\u0642\u0639|\u06a9\u062f\u0627\u0645 \u0641\u0635\u0644|\u0686\u0647 \u0641\u0635\u0644/.test(question)||/\u0646\u06cc\u0633\u062a|\u0646\u0645\u06cc|\u0646\u0628\u0648\u062f|\u0646\u0634\u062f|\u0628\u0647 \u062c\u0632|\u063a\u06cc\u0631 \u0627\u0632/.test(clean(question)))return result\n  const pool=calendarPool(rows,question).filter(z=>z.features[19]===2&&z.features[9]&&z.features[4]>=3&&z.features[22]===1)\n  const eligible=pool.filter(z=>!pool.some(y=>y.index===z.index&&y.answer.length>z.answer.length&&y.answer.endsWith(z.answer)))\n  for(const z of eligible)z.value=inferScore(calendarModel,z.features)\n  eligible.sort((a,b)=>b.features[4]-a.features[4]||b.value-a.value)\n  const best=eligible[0]\n  if(!best||best.value<.005||best.features[4]===eligible[1]?.features[4]||/\u0646\u0645\u06cc|\u0646\u0634\u062f|\u0646\u0628\u0648\u062f|\u0646\u06cc\u0633\u062a/.test(best.sentence))return result\n  const {answer,index,sentence}=best\n  return {answer,index,sentence,score:best.value}\n }\n",
+      "candidateRule": " function calendarAnswer(rows,question,result){\n  if(result?.suggestion||rows.length>80||question.length>180||!/چه زمانی|چه موقع|کدام فصل|چه فصل/.test(question)||/نیست|نمی|نبود|نشد|به جز|غیر از/.test(clean(question)))return result\n  const pool=calendarPool(rows,question).filter(z=>z.features[19]===2&&z.features[9]&&z.features[4]>=3&&z.features[22]===1)\n  const eligible=pool.filter(z=>!pool.some(y=>y.index===z.index&&y.answer.length>z.answer.length&&y.answer.endsWith(z.answer)))\n  for(const z of eligible)z.value=inferScore(calendarModel,z.features)\n  eligible.sort((a,b)=>b.features[4]-a.features[4]||b.value-a.value)\n  const best=eligible[0]\n  if(!best||best.value<.005||best.features[4]===eligible[1]?.features[4]||/نمی|نشد|نبود|نیست/.test(best.sentence))return result\n  const {answer,index,sentence}=best\n  return {answer,index,sentence,score:best.value}\n }\n",
       "candidateInsertion": "Define calendarModel from model.json and insert rule before passage. Before Revise evidence only call calendarAnswer when !baseline && !short && !result?.answer.",
       "retained": {
         "n": 930,
@@ -5170,7 +5170,7 @@
         "suggestedOnMissing": 9,
         "suggestionF1": 0.017881869427171414
       },
-      "candidateRule": " function reasonAnswer(rows,question,result){\n  if(!result?.sentence||result.suggestion||rows.length>80||question.length>180||/\u0646\u06cc\u0633\u062a|\u0646\u0645\u06cc|\u0646\u0628\u0648\u062f|\u0646\u0634\u062f|\u0628\u0647 \u062c\u0632|\u063a\u06cc\u0631 \u0627\u0632/.test(clean(question)))return result\n  const pool=reasonPool(rows,question)\n  for(const z of pool)z.value=inferScore(reasonModel,z.features)\n  pool.sort((a,b)=>b.value-a.value)\n  const best=pool[0]\n  if(!best||best.index!==result.index||best.value<.1||best.value-(pool[1]?.value||0)<.03)return result\n  return {answer:best.answer,sentence:best.sentence,index:best.index,score:best.value}\n }\n",
+      "candidateRule": " function reasonAnswer(rows,question,result){\n  if(!result?.sentence||result.suggestion||rows.length>80||question.length>180||/نیست|نمی|نبود|نشد|به جز|غیر از/.test(clean(question)))return result\n  const pool=reasonPool(rows,question)\n  for(const z of pool)z.value=inferScore(reasonModel,z.features)\n  pool.sort((a,b)=>b.value-a.value)\n  const best=pool[0]\n  if(!best||best.index!==result.index||best.value<.1||best.value-(pool[1]?.value||0)<.03)return result\n  return {answer:best.answer,sentence:best.sentence,index:best.index,score:best.value}\n }\n",
       "candidateInsertion": "Define reasonModel from model.json and insert rule before passage. Before Revise evidence only call reasonAnswer when !baseline && !short && !result?.answer.",
       "retained": {
         "n": 930,
@@ -5258,7 +5258,7 @@
         "suggestedOnMissing": 9,
         "suggestionF1": 0.017881869427171414
       },
-      "candidateRule": " function namedAnswer(rows,question,result){\n  if(result?.suggestion||rows.length>60||question.length>120)return result\n  const m=clean(question).trim().match(/^(?:\u0627\u0633\u0645|\u0646\u0627\u0645) (\u062f\u0627\u062f\u0627\u0634|\u0628\u0631\u0627\u062f\u0631|\u062e\u0648\u0627\u0647\u0631|\u0622\u0628\u062c\u06cc|\u0627\u0628\u062c\u06cc|\u0641\u0631\u0632\u0646\u062f) ?\u0647\u0627\u06cc (.+?) (?:\u0686\u06cc\u0647|\u0686\u06cc\u0633\u062a|\u06a9\u062f\u0627\u0645\u0646\u062f|\u0686\u0647 \u06a9\u0633\u0627\u0646\u06cc \u0647\u0633\u062a\u0646\u062f)[\u061f?]?$/)\n  if(!m)return result\n  const owner=passageWords(m[2]).map(t=>t.v)\n  if(owner.length<2||!owner.every((w,i)=>w===rows[0]?.seq[i]))return result\n  const role=m[1].replace(/^\u062f\u0627\u062f\u0627\u0634$/,'\u0628\u0631\u0627\u062f\u0631').replace(/^(\u0622\u0628\u062c\u06cc|\u0627\u0628\u062c\u06cc)$/,'\u062e\u0648\u0627\u0647\u0631')\n  const pool=namedPool(rows,question).filter(z=>z.features[21]&&z.features[13]&&z.sentence.includes(role))\n  for(const z of pool)z.value=inferScore(namedModel,z.features)\n  pool.sort((a,b)=>b.value-a.value)\n  const best=pool[0]\n  if(!best||best.value<.1||best.value-(pool[1]?.value||0)<.05||!best.features[20]||!best.features[16])return result\n  const {answer,index,sentence}=best\n  if(!sentence.includes('\u0628\u0647 \u0646\u0627\u0645')||/\u0646\u062f\u0627\u0631\u062f|\u0646\u062f\u0627\u0634\u062a|\u0634\u0627\u06cc\u062f|\u0627\u062d\u062a\u0645\u0627\u0644/.test(sentence))return result\n  return {answer,index,sentence,score:best.value}\n }\n",
+      "candidateRule": " function namedAnswer(rows,question,result){\n  if(result?.suggestion||rows.length>60||question.length>120)return result\n  const m=clean(question).trim().match(/^(?:اسم|نام) (داداش|برادر|خواهر|آبجی|ابجی|فرزند) ?های (.+?) (?:چیه|چیست|کدامند|چه کسانی هستند)[؟?]?$/)\n  if(!m)return result\n  const owner=passageWords(m[2]).map(t=>t.v)\n  if(owner.length<2||!owner.every((w,i)=>w===rows[0]?.seq[i]))return result\n  const role=m[1].replace(/^داداش$/,'برادر').replace(/^(آبجی|ابجی)$/,'خواهر')\n  const pool=namedPool(rows,question).filter(z=>z.features[21]&&z.features[13]&&z.sentence.includes(role))\n  for(const z of pool)z.value=inferScore(namedModel,z.features)\n  pool.sort((a,b)=>b.value-a.value)\n  const best=pool[0]\n  if(!best||best.value<.1||best.value-(pool[1]?.value||0)<.05||!best.features[20]||!best.features[16])return result\n  const {answer,index,sentence}=best\n  if(!sentence.includes('به نام')||/ندارد|نداشت|شاید|احتمال/.test(sentence))return result\n  return {answer,index,sentence,score:best.value}\n }\n",
       "candidateInsertion": "Define namedModel from model.json and insert rule before passage. Before Revise evidence only call namedAnswer when !baseline && !short && !result?.answer.",
       "retained": {
         "n": 930,
@@ -5346,7 +5346,7 @@
         "suggestedOnMissing": 9,
         "suggestionF1": 0.017881869427171414
       },
-      "candidateRule": " function tallyAnswer(rows,question,result){\n  if(result?.suggestion||rows.length>60||question.length>100)return result\n  const m=clean(question).trim().match(/^(.+?) \u0686\u0646\u062f ?(?:\u062a\u0627 )?(\u062f\u0627\u062f\u0627\u0634|\u0628\u0631\u0627\u062f\u0631|\u062e\u0648\u0627\u0647\u0631|\u0622\u0628\u062c\u06cc|\u0627\u0628\u062c\u06cc) (?:\u062f\u0627\u0631\u0647|\u062f\u0627\u0631\u062f|\u062f\u0627\u0634\u062a)[\u061f?]?$/)\n  if(!m)return result\n  const owner=passageWords(m[1]).map(t=>t.v).join(' ')\n  if(owner.length<3||!rows[0]?.seq.join(' ').includes(owner))return result\n  const pool=tallyPool(rows,question).filter(z=>z.features[5]&&(z.features[7]||z.features[8])&&z.features[3]<=1)\n  for(const z of pool)z.value=inferScore(tallyModel,z.features)\n  pool.sort((a,b)=>b.value-a.value)\n  const best=pool[0]\n  if(!best||best.features[3]!==1||best.value<.15||best.value-(pool[1]?.value||0)<.08)return result\n  const {answer,index,sentence}=best\n  const line=rows[index-1].seq.join(' ')\n  if(!(' '+rows[0].seq.join(' ')+' ').includes(' '+owner+' '))return result\n  if(!line.startsWith(owner+' ')&&!(index===2&&/^(\u0627\u0648|\u0648\u06cc) /.test(line)))return result\n  if(!/ (\u062e\u0648\u0627\u0647\u0631 \u0648 [^ ]+ \u0628\u0631\u0627\u062f\u0631|\u0628\u0631\u0627\u062f\u0631 \u0648 [^ ]+ \u062e\u0648\u0627\u0647\u0631) (\u062f\u0627\u0631\u062f|\u062f\u0627\u0634\u062a|\u0627\u0633\u062a)$/.test(line)||/\u0646\u062f\u0627\u0634\u062a|\u0646\u062f\u0627\u0631\u062f|\u0646\u06cc\u0633\u062a|\u0634\u0627\u06cc\u062f/.test(line))return result\n  return {answer,index,sentence,score:best.value}\n }\n",
+      "candidateRule": " function tallyAnswer(rows,question,result){\n  if(result?.suggestion||rows.length>60||question.length>100)return result\n  const m=clean(question).trim().match(/^(.+?) چند ?(?:تا )?(داداش|برادر|خواهر|آبجی|ابجی) (?:داره|دارد|داشت)[؟?]?$/)\n  if(!m)return result\n  const owner=passageWords(m[1]).map(t=>t.v).join(' ')\n  if(owner.length<3||!rows[0]?.seq.join(' ').includes(owner))return result\n  const pool=tallyPool(rows,question).filter(z=>z.features[5]&&(z.features[7]||z.features[8])&&z.features[3]<=1)\n  for(const z of pool)z.value=inferScore(tallyModel,z.features)\n  pool.sort((a,b)=>b.value-a.value)\n  const best=pool[0]\n  if(!best||best.features[3]!==1||best.value<.15||best.value-(pool[1]?.value||0)<.08)return result\n  const {answer,index,sentence}=best\n  const line=rows[index-1].seq.join(' ')\n  if(!(' '+rows[0].seq.join(' ')+' ').includes(' '+owner+' '))return result\n  if(!line.startsWith(owner+' ')&&!(index===2&&/^(او|وی) /.test(line)))return result\n  if(!/ (خواهر و [^ ]+ برادر|برادر و [^ ]+ خواهر) (دارد|داشت|است)$/.test(line)||/نداشت|ندارد|نیست|شاید/.test(line))return result\n  return {answer,index,sentence,score:best.value}\n }\n",
       "candidateInsertion": "Define tallyModel from model.json and insert rule before passage. Before Revise evidence only call tallyAnswer when !baseline && !short && !result?.answer.",
       "retained": {
         "n": 930,
@@ -5434,7 +5434,7 @@
         "suggestedOnMissing": 9,
         "suggestionF1": 0.017881869427171414
       },
-      "candidateRule": " function ordinalAnswer(rows,question,result){\n  if(result?.suggestion||rows.length>60||question.length>120||!question.includes('\u0686\u0646\u062f\u0645\u06cc\u0646')||/\u0646\u06cc\u0633\u062a|\u0646\u0645\u06cc|\u0646\u0628\u0648\u062f|\u0646\u0634\u062f|\u063a\u06cc\u0631 \u0627\u0632|\u0628\u0647 \u062c\u0632/.test(question))return result\n  const fold=w=>w.replace(/\u0626/g,'\u06cc').replace(/[\u0622\u0623\u0625]/g,'\u0627')\n  const q=passageWords(question).map(t=>fold(t.v))\n  const k=q.indexOf('\u0686\u0646\u062f\u0645\u06cc\u0646')\n  if(k<2||k>4||!rows.length)return result\n  const intro=rows[0].seq.slice(0,8).map(fold)\n  if(!q.slice(0,k).every(w=>intro.includes(w)||intro.includes(w+'\u06cc')))return result\n  const pool=ordinalPool(rows,question).filter(z=>{\n   const [length,compound,rank,bare]=z.features\n   if(!compound||!rank||!bare||length<4||z.index>2)return false\n   const words=rows[z.index-1].seq.map(fold)\n   if(z.index===2&&!/^(\u0627\u0648|\u0648\u06cc)$/.test(words[0]))return false\n   if(/\u0646\u06cc\u0633\u062a|\u0646\u0628\u0648\u062f|\u0634\u0627\u06cc\u062f|\u0627\u062d\u062a\u0645\u0627\u0644/.test(z.sentence))return false\n   let i=k+1,n=0\n   while(i<q.length&&n<length)n+=q[i++].length\n   return n===length&&q.slice(i).filter(w=>w.length>2&&!stop.has(w)).every(w=>words.includes(w))\n  })\n  if(pool.length!==1||inferScore(ordinalModel,pool[0].features)<.05)return result\n  const {answer,index,sentence}=pool[0]\n  return {answer,index,sentence,score:inferScore(ordinalModel,pool[0].features)}\n }\n",
+      "candidateRule": " function ordinalAnswer(rows,question,result){\n  if(result?.suggestion||rows.length>60||question.length>120||!question.includes('چندمین')||/نیست|نمی|نبود|نشد|غیر از|به جز/.test(question))return result\n  const fold=w=>w.replace(/ئ/g,'ی').replace(/[آأإ]/g,'ا')\n  const q=passageWords(question).map(t=>fold(t.v))\n  const k=q.indexOf('چندمین')\n  if(k<2||k>4||!rows.length)return result\n  const intro=rows[0].seq.slice(0,8).map(fold)\n  if(!q.slice(0,k).every(w=>intro.includes(w)||intro.includes(w+'ی')))return result\n  const pool=ordinalPool(rows,question).filter(z=>{\n   const [length,compound,rank,bare]=z.features\n   if(!compound||!rank||!bare||length<4||z.index>2)return false\n   const words=rows[z.index-1].seq.map(fold)\n   if(z.index===2&&!/^(او|وی)$/.test(words[0]))return false\n   if(/نیست|نبود|شاید|احتمال/.test(z.sentence))return false\n   let i=k+1,n=0\n   while(i<q.length&&n<length)n+=q[i++].length\n   return n===length&&q.slice(i).filter(w=>w.length>2&&!stop.has(w)).every(w=>words.includes(w))\n  })\n  if(pool.length!==1||inferScore(ordinalModel,pool[0].features)<.05)return result\n  const {answer,index,sentence}=pool[0]\n  return {answer,index,sentence,score:inferScore(ordinalModel,pool[0].features)}\n }\n",
       "candidateInsertion": "Define ordinalModel from model.json and insert rule before passage. Before Revise evidence only call ordinalAnswer when !baseline && !short && !result?.answer.",
       "retained": {
         "n": 930,
@@ -5522,7 +5522,7 @@
         "suggestedOnMissing": 9,
         "suggestionF1": 0.017881869427171414
       },
-      "candidateRule": " function isolateAnswer(rows,question,result){\n  if(result?.sentence||result?.suggestion||!/(\u062a\u0639\u0631\u06cc\u0641|\u0645\u0639\u0631\u0641\u06cc) (\u06a9\u0646\u06cc\u062f|\u06a9\u0646)|\u0686\u06cc\u0633\u062a|\u0686\u06cc\u0647|\u06a9\u06cc\u0633\u062a/.test(question)||/\u0646\u06cc\u0633\u062a|\u0646\u0645\u06cc|\u0646\u0634\u062f|\u0646\u0628\u0648\u062f|\u063a\u06cc\u0631 \u0627\u0632|\u0628\u0647 \u062c\u0632/.test(clean(question)))return result\n  const pool=isolatePool(rows,question)\n  if(pool.length!==1)return result\n  const {answer,index,sentence,features}=pool[0]\n  if(features[0]!==0||features[3]<.05||index!==1||/\u0634\u0627\u06cc\u062f|\u0627\u062d\u062a\u0645\u0627\u0644|\u0646\u06cc\u0633\u062a|\u0646\u0628\u0648\u062f/.test(sentence))return result\n  const score=inferScore(isolateModel,features)\n  if(score<.2)return result\n  return {answer,index,sentence,score}\n }\n",
+      "candidateRule": " function isolateAnswer(rows,question,result){\n  if(result?.sentence||result?.suggestion||!/(تعریف|معرفی) (کنید|کن)|چیست|چیه|کیست/.test(question)||/نیست|نمی|نشد|نبود|غیر از|به جز/.test(clean(question)))return result\n  const pool=isolatePool(rows,question)\n  if(pool.length!==1)return result\n  const {answer,index,sentence,features}=pool[0]\n  if(features[0]!==0||features[3]<.05||index!==1||/شاید|احتمال|نیست|نبود/.test(sentence))return result\n  const score=inferScore(isolateModel,features)\n  if(score<.2)return result\n  return {answer,index,sentence,score}\n }\n",
       "candidateInsertion": "Define isolateModel from model.json and insert rule before passage. Before Revise evidence only call isolateAnswer when !baseline && retry && variants && !short && !result?.answer.",
       "retained": {
         "n": 930,
@@ -5610,7 +5610,7 @@
         "suggestedOnMissing": 9,
         "suggestionF1": 0.017881869427171414
       },
-      "candidateRule": " function windowAnswer(rows,question,result){\n  if(result?.suggestion||!/(\u0686\u06cc\u0633\u062a|\u0686\u06cc\u0647|\u062a\u0639\u0631\u06cc\u0641 \u06a9\u0646\u06cc\u062f)[\u061f?]?$/.test(question)||/\u0646\u06cc\u0633\u062a|\u0646\u0645\u06cc|\u0646\u0628\u0648\u062f|\u0646\u0634\u062f|\u0628\u0647 \u062c\u0632|\u063a\u06cc\u0631 \u0627\u0632/.test(clean(question)))return result\n  const pool=windowPool(rows,question)\n  if(pool.length!==1)return result\n  const z=pool[0]\n  if(z.index!==1||result?.sentence&&result.sentence!==z.sentence||z.features[4]<.15)return result\n  const score=inferScore(windowModel,z.features)\n  if(score<.2)return result\n  const answer=z.answer.replace(/^(?:\u0646\u0627\u0645|\u0639\u0646\u0648\u0627\u0646) (?:\u06af\u0648\u0646\u0647\u200c\u0627\u06cc|\u0646\u0648\u0639\u06cc|\u062f\u0633\u062a\u0647\u200c\u0627\u06cc) (?:\u0627\u0632 )?/,'')\n  if(answer===z.answer||!answer.includes(' \u0627\u0633\u062a \u06a9\u0647 ')||answer.length<15)return result\n  return {answer,sentence:z.sentence,index:z.index,score}\n }\n",
+      "candidateRule": " function windowAnswer(rows,question,result){\n  if(result?.suggestion||!/(چیست|چیه|تعریف کنید)[؟?]?$/.test(question)||/نیست|نمی|نبود|نشد|به جز|غیر از/.test(clean(question)))return result\n  const pool=windowPool(rows,question)\n  if(pool.length!==1)return result\n  const z=pool[0]\n  if(z.index!==1||result?.sentence&&result.sentence!==z.sentence||z.features[4]<.15)return result\n  const score=inferScore(windowModel,z.features)\n  if(score<.2)return result\n  const answer=z.answer.replace(/^(?:نام|عنوان) (?:گونه‌ای|نوعی|دسته‌ای) (?:از )?/,'')\n  if(answer===z.answer||!answer.includes(' است که ')||answer.length<15)return result\n  return {answer,sentence:z.sentence,index:z.index,score}\n }\n",
       "candidateInsertion": "Define windowModel from model.json and insert rule before passage. Before Revise evidence only call windowAnswer when !baseline && retry && variants && !short && !result?.answer.",
       "retained": {
         "n": 930,
@@ -5698,7 +5698,7 @@
         "suggestedOnMissing": 9,
         "suggestionF1": 0.017881869427171414
       },
-      "candidateRule": " function sentenceAnswer(rows,question,result){\n  if(!result?.sentence||result.suggestion||rows.length>60||question.length>180||/\u0646\u06cc\u0633\u062a|\u0646\u0645\u06cc|\u0646\u0628\u0648\u062f|\u0646\u0634\u062f|\u0628\u0647 \u062c\u0632|\u063a\u06cc\u0631 \u0627\u0632/.test(clean(question)))return result\n  const pool=sentencePool(rows,question)\n  for(const z of pool)z.value=inferScore(sentenceModel,z.features)\n  pool.sort((a,b)=>b.value-a.value)\n  const best=pool[0]\n  if(!best||best.index!==result.index||best.value<.3||best.value-(pool[1]?.value||0)<.15)return result\n  return {answer:best.answer,sentence:best.sentence,index:best.index,score:best.value}\n }\n",
+      "candidateRule": " function sentenceAnswer(rows,question,result){\n  if(!result?.sentence||result.suggestion||rows.length>60||question.length>180||/نیست|نمی|نبود|نشد|به جز|غیر از/.test(clean(question)))return result\n  const pool=sentencePool(rows,question)\n  for(const z of pool)z.value=inferScore(sentenceModel,z.features)\n  pool.sort((a,b)=>b.value-a.value)\n  const best=pool[0]\n  if(!best||best.index!==result.index||best.value<.3||best.value-(pool[1]?.value||0)<.15)return result\n  return {answer:best.answer,sentence:best.sentence,index:best.index,score:best.value}\n }\n",
       "candidateInsertion": "Define sentenceModel from model.json and insert rule before passage. Before Revise evidence only call sentenceAnswer when !baseline && !short && !result?.answer.",
       "retained": {
         "n": 930,
@@ -5786,7 +5786,7 @@
         "suggestedOnMissing": 9,
         "suggestionF1": 0.017881869427171414
       },
-      "candidateRule": " function objectAnswer(rows,question,result){\n  if(result?.suggestion||rows.length>60||question.length>180||!/\u0686\u0647 |\u0686\u06cc |\u06a9\u062f\u0627\u0645 /.test(question)||/\u0646\u06cc\u0633\u062a|\u0646\u0645\u06cc|\u0646\u0628\u0648\u062f|\u0646\u0634\u062f|\u0628\u0647 \u062c\u0632|\u063a\u06cc\u0631 \u0627\u0632/.test(clean(question)))return result\n  const pool=objectPool(rows,question).filter(z=>z.features[25]&&z.features[4]>0)\n  for(const z of pool)z.value=inferScore(objectModel,z.features)\n  pool.sort((a,b)=>b.value-a.value)\n  const best=pool[0]\n  if(!best||best.value<.03||best.value-(pool[1]?.value||0)<.01)return result\n  return {answer:best.answer,sentence:best.sentence,index:best.index,score:best.value}\n }\n",
+      "candidateRule": " function objectAnswer(rows,question,result){\n  if(result?.suggestion||rows.length>60||question.length>180||!/چه |چی |کدام /.test(question)||/نیست|نمی|نبود|نشد|به جز|غیر از/.test(clean(question)))return result\n  const pool=objectPool(rows,question).filter(z=>z.features[25]&&z.features[4]>0)\n  for(const z of pool)z.value=inferScore(objectModel,z.features)\n  pool.sort((a,b)=>b.value-a.value)\n  const best=pool[0]\n  if(!best||best.value<.03||best.value-(pool[1]?.value||0)<.01)return result\n  return {answer:best.answer,sentence:best.sentence,index:best.index,score:best.value}\n }\n",
       "candidateInsertion": "Define objectModel from model.json and insert rule before passage. Before Revise evidence only call objectAnswer when !baseline && !short && !result?.answer.",
       "retained": {
         "n": 930,
@@ -5874,7 +5874,7 @@
         "suggestedOnMissing": 9,
         "suggestionF1": 0.017881869427171414
       },
-      "candidateRule": " function officeAnswer(rows,question,result){\n  if(result?.suggestion||rows.length>60||question.length>120||/\u0646\u06cc\u0633\u062a|\u0646\u0645\u06cc|\u0646\u0628\u0648\u062f|\u0646\u0634\u062f|\u0628\u0647 \u062c\u0632|\u063a\u06cc\u0631 \u0627\u0632|\u0686\u0646\u062f|\u06a9\u062c\u0627/.test(clean(question)))return result\n  const q=clean(question).trim()\n  const family=q.match(/^\u0634\u063a\u0644 (?:\u067e\u062f\u0631|\u0628\u0627\u0628\u0627\u06cc|\u0645\u0627\u062f\u0631|\u0645\u0627\u0645\u0627\u0646) (.+?) (?:\u0686\u0647 \u0628\u0648\u062f|\u0686\u0647 \u0628\u0648\u062f\u0647 \u0627\u0633\u062a|\u0686\u06cc\u0633\u062a|\u0686\u06cc\u0647)[\u061f?]?$/)\n  const period=q.match(/^\u062f\u0631 (?:\u062f\u0648\u0631\u0647|\u062f\u0648\u0631\u0627\u0646) (?:\u0631\u06cc\u0627\u0633\u062a |\u062d\u06a9\u0648\u0645\u062a )?([^ ]+) (?:\u062e\u0627\u0646\u0648\u0645 |\u062e\u0627\u0646\u0645 |\u0622\u0642\u0627\u06cc )?(.+?) \u0686\u0647 (?:\u0646\u0642\u0634\u06cc|\u0633\u0645\u062a\u06cc) \u062f\u0627\u0634\u062a[\u061f?]?$/)\n  if(!family&&!period)return result\n  const owner=passageWords(family?family[1]:period[2]).map(t=>t.v)\n  if(!owner.length||!owner.every(w=>rows[0]?.seq.slice(0,8).includes(w)))return result\n  const pool=officePool(rows,question).filter(z=>z.features[23]&&z.features[22]&&!/\u0646\u0628\u0648\u062f|\u0646\u06cc\u0633\u062a|\u0634\u0627\u06cc\u062f|\u0646\u0634\u062f/.test(z.sentence))\n  for(const z of pool)z.value=inferScore(officeModel,z.features)\n  pool.sort((a,b)=>b.value-a.value)\n  const best=pool[0]\n  if(!best||best.value<.005||best.value<3*(pool[1]?.value||0))return result\n  const {answer,index,sentence,features}=best\n  if(family&&(!features[10]||!/^((\u067e\u062f\u0631|\u0645\u0627\u062f\u0631)\u0634|\u067e\u062f\u0631 |\u0645\u0627\u062f\u0631 )/.test(sentence)))return result\n  if(period&&(!features[14]||!rows[index-1].seq.slice(features[1]+features[2]+1,features[1]+features[2]+10).includes(period[1])))return result\n  return {answer,index,sentence,score:best.value}\n }\n",
+      "candidateRule": " function officeAnswer(rows,question,result){\n  if(result?.suggestion||rows.length>60||question.length>120||/نیست|نمی|نبود|نشد|به جز|غیر از|چند|کجا/.test(clean(question)))return result\n  const q=clean(question).trim()\n  const family=q.match(/^شغل (?:پدر|بابای|مادر|مامان) (.+?) (?:چه بود|چه بوده است|چیست|چیه)[؟?]?$/)\n  const period=q.match(/^در (?:دوره|دوران) (?:ریاست |حکومت )?([^ ]+) (?:خانوم |خانم |آقای )?(.+?) چه (?:نقشی|سمتی) داشت[؟?]?$/)\n  if(!family&&!period)return result\n  const owner=passageWords(family?family[1]:period[2]).map(t=>t.v)\n  if(!owner.length||!owner.every(w=>rows[0]?.seq.slice(0,8).includes(w)))return result\n  const pool=officePool(rows,question).filter(z=>z.features[23]&&z.features[22]&&!/نبود|نیست|شاید|نشد/.test(z.sentence))\n  for(const z of pool)z.value=inferScore(officeModel,z.features)\n  pool.sort((a,b)=>b.value-a.value)\n  const best=pool[0]\n  if(!best||best.value<.005||best.value<3*(pool[1]?.value||0))return result\n  const {answer,index,sentence,features}=best\n  if(family&&(!features[10]||!/^((پدر|مادر)ش|پدر |مادر )/.test(sentence)))return result\n  if(period&&(!features[14]||!rows[index-1].seq.slice(features[1]+features[2]+1,features[1]+features[2]+10).includes(period[1])))return result\n  return {answer,index,sentence,score:best.value}\n }\n",
       "candidateInsertion": "Define officeModel from model.json and insert rule before passage. Before Revise evidence only call officeAnswer when !baseline && !short && !result?.answer.",
       "retained": {
         "n": 930,
@@ -5962,7 +5962,7 @@
         "suggestedOnMissing": 9,
         "suggestionF1": 0.017881869427171414
       },
-      "candidateRule": " function jointAnswer(rows,question,result){\n  if(result?.suggestion||rows.length>60||question.length>180||/\u0646\u06cc\u0633\u062a|\u0646\u0645\u06cc|\u0646\u0628\u0648\u062f|\u0646\u0634\u062f|\u0628\u0647 \u062c\u0632|\u063a\u06cc\u0631 \u0627\u0632/.test(clean(question)))return result\n  const pool=jointPool(rows,question)\n  for(const z of pool)z.value=inferScore(jointModel,z.features)\n  pool.sort((a,b)=>b.value-a.value)\n  const best=pool[0]\n  if(!best||best.value<.4||best.value-(pool[1]?.value||0)<.15||result?.sentence&&best.index!==result.index)return result\n  return {answer:best.answer,sentence:best.sentence,index:best.index,score:best.value}\n }\n",
+      "candidateRule": " function jointAnswer(rows,question,result){\n  if(result?.suggestion||rows.length>60||question.length>180||/نیست|نمی|نبود|نشد|به جز|غیر از/.test(clean(question)))return result\n  const pool=jointPool(rows,question)\n  for(const z of pool)z.value=inferScore(jointModel,z.features)\n  pool.sort((a,b)=>b.value-a.value)\n  const best=pool[0]\n  if(!best||best.value<.4||best.value-(pool[1]?.value||0)<.15||result?.sentence&&best.index!==result.index)return result\n  return {answer:best.answer,sentence:best.sentence,index:best.index,score:best.value}\n }\n",
       "candidateInsertion": "Define jointModel from model.json and insert rule before passage. Before Revise evidence only call jointAnswer when !baseline && !short && !result?.answer.",
       "retained": {
         "n": 930,
@@ -6050,7 +6050,7 @@
         "suggestedOnMissing": 9,
         "suggestionF1": 0.017881869427171414
       },
-      "candidateRule": " function alignAnswer(rows,question,result){\n  if(result?.suggestion||rows.length>100||question.length>180||/\u0646\u06cc\u0633\u062a|\u0646\u0645\u06cc|\u0646\u0628\u0648\u062f|\u0646\u0634\u062f|\u0628\u0647 \u062c\u0632|\u063a\u06cc\u0631 \u0627\u0632/.test(clean(question)))return result\n  const pool=alignPool(rows,question)\n  for(const z of pool)z.value=inferScore(alignModel,z.features)\n  pool.sort((a,b)=>b.value-a.value)\n  const best=pool[0]\n  if(!best||best.index===result?.index||best.value<.35||best.value-(pool[1]?.value||0)<.05)return result\n  const source={answer:'',sentence:best.sentence,index:best.index,score:best.value}\n  for(const extract of [sequenceAnswer,rankedName,supportedAnswer,slotAnswer,lexicalAnswer,relativeAnswer,aliasAnswer,enclosedAnswer,explainAnswer,regionAnswer,actorAnswer,tailAnswer,seriesAnswer]){\n   const hit=extract(rows,question,source)\n   if(hit?.answer&&hit.index===best.index&&best.sentence.includes(hit.answer))return hit\n  }\n  return result\n }\n",
+      "candidateRule": " function alignAnswer(rows,question,result){\n  if(result?.suggestion||rows.length>100||question.length>180||/نیست|نمی|نبود|نشد|به جز|غیر از/.test(clean(question)))return result\n  const pool=alignPool(rows,question)\n  for(const z of pool)z.value=inferScore(alignModel,z.features)\n  pool.sort((a,b)=>b.value-a.value)\n  const best=pool[0]\n  if(!best||best.index===result?.index||best.value<.35||best.value-(pool[1]?.value||0)<.05)return result\n  const source={answer:'',sentence:best.sentence,index:best.index,score:best.value}\n  for(const extract of [sequenceAnswer,rankedName,supportedAnswer,slotAnswer,lexicalAnswer,relativeAnswer,aliasAnswer,enclosedAnswer,explainAnswer,regionAnswer,actorAnswer,tailAnswer,seriesAnswer]){\n   const hit=extract(rows,question,source)\n   if(hit?.answer&&hit.index===best.index&&best.sentence.includes(hit.answer))return hit\n  }\n  return result\n }\n",
       "candidateInsertion": "Define alignModel from model.json and insert rule before passage. Before Revise evidence only call alignAnswer when !baseline && !short && !result?.answer. Alternative stricter gate score .50 and margin .15.",
       "retained": {
         "n": 930,
@@ -6139,7 +6139,7 @@
         "suggestedOnMissing": 9,
         "suggestionF1": 0.017881869427171414
       },
-      "candidateRule": " function sparseAnswer(rows,question,result){\n  if(result?.suggestion||result?.unknown||rows.length>100||question.length>180||/\u0646\u06cc\u0633\u062a|\u0646\u0645\u06cc|\u0646\u0628\u0648\u062f|\u0646\u0634\u062f|\u0628\u0647 \u062c\u0632|\u063a\u06cc\u0631 \u0627\u0632/.test(clean(question)))return result\n  const pool=sparseRank(rows,question,sparseModel)\n  const best=pool[0]\n  if(!best||Math.min(best.a,best.b)<-1||best.value-(pool[1]?.value??-100)<.3||\n     best.confidence<.2||result?.sentence&&best.index!==result.index)return result\n  return {answer:best.answer,sentence:best.sentence,index:best.index,score:best.confidence}\n }\n",
+      "candidateRule": " function sparseAnswer(rows,question,result){\n  if(result?.suggestion||result?.unknown||rows.length>100||question.length>180||/نیست|نمی|نبود|نشد|به جز|غیر از/.test(clean(question)))return result\n  const pool=sparseRank(rows,question,sparseModel)\n  const best=pool[0]\n  if(!best||Math.min(best.a,best.b)<-1||best.value-(pool[1]?.value??-100)<.3||\n     best.confidence<.2||result?.sentence&&best.index!==result.index)return result\n  return {answer:best.answer,sentence:best.sentence,index:best.index,score:best.confidence}\n }\n",
       "candidateInsertion": "Define sparseModel from model.json and append candidateRule before passage; before Revise evidence only call sparseAnswer when !baseline && !short && !result?.answer.",
       "retained": {
         "n": 930,
@@ -6230,7 +6230,7 @@
         "suggestedOnMissing": 9,
         "suggestionF1": 0.017881869427171414
       },
-      "candidateRule": " function verifyAnswer(rows,question,result){\n  if(result?.suggestion||result?.unknown||rows.length>100||question.length>180||/\u0646\u06cc\u0633\u062a|\u0646\u0645\u06cc|\u0646\u0628\u0648\u062f|\u0646\u0634\u062f|\u0628\u0647 \u062c\u0632|\u063a\u06cc\u0631 \u0627\u0632/.test(clean(question)))return result\n  const {candidates,questionFeatures}=verifyPool(rows,question,verifyBoundary)\n  if(!candidates.length||inferScore(verifyModel[1],questionFeatures)<.7)return result\n  for(const z of candidates)z.value=inferScore(verifyModel[0],z.features)\n  candidates.sort((a,b)=>b.value-a.value)\n  const best=candidates[0]\n  if(best.value<.3||best.value-(candidates[1]?.value||0)<.08||result?.sentence&&best.index!==result.index)return result\n  return {answer:best.answer,sentence:best.sentence,index:best.index,score:best.value}\n }\n",
+      "candidateRule": " function verifyAnswer(rows,question,result){\n  if(result?.suggestion||result?.unknown||rows.length>100||question.length>180||/نیست|نمی|نبود|نشد|به جز|غیر از/.test(clean(question)))return result\n  const {candidates,questionFeatures}=verifyPool(rows,question,verifyBoundary)\n  if(!candidates.length||inferScore(verifyModel[1],questionFeatures)<.7)return result\n  for(const z of candidates)z.value=inferScore(verifyModel[0],z.features)\n  candidates.sort((a,b)=>b.value-a.value)\n  const best=candidates[0]\n  if(best.value<.3||best.value-(candidates[1]?.value||0)<.08||result?.sentence&&best.index!==result.index)return result\n  return {answer:best.answer,sentence:best.sentence,index:best.index,score:best.value}\n }\n",
       "candidateInsertion": "Define verifyBoundary from sparse.json and verifyModel from verify.json; insert candidateRule before passage and before Revise evidence call verifyAnswer only when !baseline && !short && !result?.answer.",
       "retained": {
         "n": 930,
@@ -6324,7 +6324,7 @@
         "suggestedOnMissing": 9,
         "suggestionF1": 0.017881869427171414
       },
-      "candidateRule": " function neuralAnswer(rows,question,result){\n  if(result?.suggestion||result?.unknown||rows.length>100||question.length>180||/\u0646\u06cc\u0633\u062a|\u0646\u0645\u06cc|\u0646\u0628\u0648\u062f|\u0646\u0634\u062f|\u0628\u0647 \u062c\u0632|\u063a\u06cc\u0631 \u0627\u0632/.test(clean(question)))return result\n  const {candidates,answerability}=neuralRead(rows,question,neuralModel)\n  const best=candidates[0]\n  if(!best||answerability<.7||best.value-(candidates[1]?.value??-100)<.5||result?.sentence&&best.index!==result.index)return result\n  return {answer:best.answer,sentence:best.sentence,index:best.index,score:answerability}\n }\n",
+      "candidateRule": " function neuralAnswer(rows,question,result){\n  if(result?.suggestion||result?.unknown||rows.length>100||question.length>180||/نیست|نمی|نبود|نشد|به جز|غیر از/.test(clean(question)))return result\n  const {candidates,answerability}=neuralRead(rows,question,neuralModel)\n  const best=candidates[0]\n  if(!best||answerability<.7||best.value-(candidates[1]?.value??-100)<.5||result?.sentence&&best.index!==result.index)return result\n  return {answer:best.answer,sentence:best.sentence,index:best.index,score:answerability}\n }\n",
       "candidateInsertion": "Define neuralModel from factor.json and insert candidateRule before passage; before Revise evidence only call neuralAnswer when !baseline && !short && !result?.answer.",
       "retained": {
         "n": 930,
@@ -6417,7 +6417,7 @@
         "suggestedOnMissing": 9,
         "suggestionF1": 0.017881869427171414
       },
-      "candidateRule": " function augmentedAnswer(rows,question,result){\n  if(result?.suggestion||result?.unknown||rows.length>100||question.length>180||/\u0646\u06cc\u0633\u062a|\u0646\u0645\u06cc|\u0646\u0628\u0648\u062f|\u0646\u0634\u062f|\u0628\u0647 \u062c\u0632|\u063a\u06cc\u0631 \u0627\u0632/.test(clean(question)))return result\n  const {candidates,answerability}=neuralRead(rows,question,augmentedModel)\n  const best=candidates[0]\n  if(!best||answerability<.7||best.value-(candidates[1]?.value??-100)<.5||result?.sentence&&best.index!==result.index)return result\n  return {answer:best.answer,sentence:best.sentence,index:best.index,score:answerability}\n }\n",
+      "candidateRule": " function augmentedAnswer(rows,question,result){\n  if(result?.suggestion||result?.unknown||rows.length>100||question.length>180||/نیست|نمی|نبود|نشد|به جز|غیر از/.test(clean(question)))return result\n  const {candidates,answerability}=neuralRead(rows,question,augmentedModel)\n  const best=candidates[0]\n  if(!best||answerability<.7||best.value-(candidates[1]?.value??-100)<.5||result?.sentence&&best.index!==result.index)return result\n  return {answer:best.answer,sentence:best.sentence,index:best.index,score:answerability}\n }\n",
       "candidateInsertion": "Define augmentedModel from model.json and insert candidateRule before passage; before Revise evidence only call augmentedAnswer when !baseline && !short && !result?.answer.",
       "retained": {
         "n": 930,
@@ -6512,7 +6512,7 @@
         "suggestedOnMissing": 9,
         "suggestionF1": 0.017881869427171414
       },
-      "candidateRule": " function semanticAnswer(rows,question,result){\n  if(result?.suggestion||result?.unknown||rows.length>100||question.length>180||/\u0646\u06cc\u0633\u062a|\u0646\u0645\u06cc|\u0646\u0628\u0648\u062f|\u0646\u0634\u062f|\u0628\u0647 \u062c\u0632|\u063a\u06cc\u0631 \u0627\u0632/.test(clean(question)))return result\n  const pool=semanticPool(rows,question,semanticVector)\n  for(const z of pool)z.value=inferScore(semanticModel,z.features)\n  pool.sort((a,b)=>b.value-a.value)\n  const best=pool[0]\n  if(!best||best.value<.4||best.value-(pool[1]?.value||0)<.1||result?.sentence&&best.index!==result.index)return result\n  return {answer:best.answer,index:best.index,sentence:best.sentence,score:best.value}\n }\n",
+      "candidateRule": " function semanticAnswer(rows,question,result){\n  if(result?.suggestion||result?.unknown||rows.length>100||question.length>180||/نیست|نمی|نبود|نشد|به جز|غیر از/.test(clean(question)))return result\n  const pool=semanticPool(rows,question,semanticVector)\n  for(const z of pool)z.value=inferScore(semanticModel,z.features)\n  pool.sort((a,b)=>b.value-a.value)\n  const best=pool[0]\n  if(!best||best.value<.4||best.value-(pool[1]?.value||0)<.1||result?.sentence&&best.index!==result.index)return result\n  return {answer:best.answer,index:best.index,sentence:best.sentence,score:best.value}\n }\n",
       "candidateInsertion": "Define semanticVector from vectors.json and semanticModel from model.json; add candidateRule before passage; before Revise evidence only call semanticAnswer when !baseline && !short && !result?.answer.",
       "retained": {
         "n": 930,
@@ -6603,7 +6603,7 @@
         "suggestedOnMissing": 9,
         "suggestionF1": 0.017881869427171414
       },
-      "candidateRule": " function gapAnswer(rows,question,result){\n  if(result?.suggestion||result?.unknown||rows.length>60||question.length>180||/\u0646\u06cc\u0633\u062a|\u0646\u0645\u06cc|\u0646\u0628\u0648\u062f|\u0646\u0634\u062f|\u0628\u0647 \u062c\u0632|\u063a\u06cc\u0631 \u0627\u0632/.test(clean(question)))return result\n  const pool=gapPool(rows,question)\n  for(const z of pool)z.value=inferScore(gapModel,z.features)\n  pool.sort((a,b)=>b.value-a.value)\n  const best=pool[0]\n  if(!best||best.value<.3||best.value-(pool[1]?.value||0)<.08||result?.sentence&&best.index!==result.index)return result\n  return {answer:best.answer,index:best.index,sentence:best.sentence,score:best.value}\n }\n",
+      "candidateRule": " function gapAnswer(rows,question,result){\n  if(result?.suggestion||result?.unknown||rows.length>60||question.length>180||/نیست|نمی|نبود|نشد|به جز|غیر از/.test(clean(question)))return result\n  const pool=gapPool(rows,question)\n  for(const z of pool)z.value=inferScore(gapModel,z.features)\n  pool.sort((a,b)=>b.value-a.value)\n  const best=pool[0]\n  if(!best||best.value<.3||best.value-(pool[1]?.value||0)<.08||result?.sentence&&best.index!==result.index)return result\n  return {answer:best.answer,index:best.index,sentence:best.sentence,score:best.value}\n }\n",
       "candidateInsertion": "Define gapModel from model.json and gapAnswer before passage; before Revise evidence only call gapAnswer when !baseline && !short && !result?.answer.",
       "retained": {
         "n": 930,
@@ -6691,7 +6691,7 @@
         "suggestedOnMissing": 9,
         "suggestionF1": 0.017881869427171414
       },
-      "candidateRule": " function listwiseAnswer(rows,question,result){\n  if(result?.suggestion||result?.unknown||rows.length>60||question.length>180||/\u0646\u06cc\u0633\u062a|\u0646\u0645\u06cc|\u0646\u0628\u0648\u062f|\u0646\u0634\u062f|\u0628\u0647 \u062c\u0632|\u063a\u06cc\u0631 \u0627\u0632/.test(clean(question)))return result\n  const pool=listwisePool(rows,question)\n  if(pool.length<2)return result\n  const p=listwiseProb(pool,listwiseModel),rank=p.map((v,i)=>[v,i]).sort((a,b)=>b[0]-a[0])\n  const [value,i]=rank[0],z=pool[i]\n  if(!i||value<.5||value-rank[1][0]<.15||result?.sentence&&z.index!==result.index)return result\n  return {answer:z.answer,index:z.index,sentence:z.sentence,score:value}\n }\n",
+      "candidateRule": " function listwiseAnswer(rows,question,result){\n  if(result?.suggestion||result?.unknown||rows.length>60||question.length>180||/نیست|نمی|نبود|نشد|به جز|غیر از/.test(clean(question)))return result\n  const pool=listwisePool(rows,question)\n  if(pool.length<2)return result\n  const p=listwiseProb(pool,listwiseModel),rank=p.map((v,i)=>[v,i]).sort((a,b)=>b[0]-a[0])\n  const [value,i]=rank[0],z=pool[i]\n  if(!i||value<.5||value-rank[1][0]<.15||result?.sentence&&z.index!==result.index)return result\n  return {answer:z.answer,index:z.index,sentence:z.sentence,score:value}\n }\n",
       "candidateInsertion": "Define listwiseModel from pqa-listwise.py JSON and listwiseAnswer before passage. Before Revise evidence only call listwiseAnswer when !baseline && !short && !result?.answer.",
       "retained": {
         "n": 930,
@@ -6821,7 +6821,7 @@
         "suggestedOnMissing": 9,
         "suggestionF1": 0.017881869427171414
       },
-      "candidateRule": " function translationAnswer(rows,question,result){\n  if(result?.suggestion||result?.unknown||rows.length>60||question.length>180||/\u0646\u06cc\u0633\u062a|\u0646\u0645\u06cc|\u0646\u0628\u0648\u062f|\u0646\u0634\u062f|\u0628\u0647 \u062c\u0632|\u063a\u06cc\u0631 \u0627\u0632/.test(clean(question)))return result\n  const qs=passageWords(question).map(t=>t.v)\n  if(qs.length<2||qs.length>4||!/^(\u0686\u06cc\u0633\u062a|\u0686\u06cc\u0647)$/.test(qs.at(-1)))return result\n  const subject=qs.slice(0,-1),row=rows[0]\n  // Singular question versus an explicit plural heading in a definition.\n  // Never apply to an entity mentioned only somewhere inside the evidence.\n  if(!row||!subject.slice(0,-1).every((w,i)=>w===row.seq[i])||\n      row.seq[subject.length-1]!==subject.at(-1)+'\u0647\u0627'||\n      !row.seq.slice(subject.length,subject.length+8).some(w=>/^(\u0627\u0633\u062a|\u0647\u0633\u062a\u0646\u062f|\u0628\u0648\u062f\u0646\u062f)$|\u0627\u0646\u062f$/.test(w)))return result\n  const pool=translationPool(rows,question,translationLexicon)\n  for(const z of pool)z.value=inferScore(translationModel,z.features)\n  pool.sort((a,b)=>b.value-a.value)\n  const best=pool[0]\n  if(!best||best.index!==1||best.value<.3||best.value-(pool[1]?.value||0)<.12||\n      clean(best.answer).replace(/[.\u061f!]+$/,'')!==clean(row.text).replace(/[.\u061f!]+$/,'')||\n      result?.sentence&&best.index!==result.index)return result\n  return {answer:best.answer,index:best.index,sentence:best.sentence,score:best.value}\n }\n",
+      "candidateRule": " function translationAnswer(rows,question,result){\n  if(result?.suggestion||result?.unknown||rows.length>60||question.length>180||/نیست|نمی|نبود|نشد|به جز|غیر از/.test(clean(question)))return result\n  const qs=passageWords(question).map(t=>t.v)\n  if(qs.length<2||qs.length>4||!/^(چیست|چیه)$/.test(qs.at(-1)))return result\n  const subject=qs.slice(0,-1),row=rows[0]\n  // Singular question versus an explicit plural heading in a definition.\n  // Never apply to an entity mentioned only somewhere inside the evidence.\n  if(!row||!subject.slice(0,-1).every((w,i)=>w===row.seq[i])||\n      row.seq[subject.length-1]!==subject.at(-1)+'ها'||\n      !row.seq.slice(subject.length,subject.length+8).some(w=>/^(است|هستند|بودند)$|اند$/.test(w)))return result\n  const pool=translationPool(rows,question,translationLexicon)\n  for(const z of pool)z.value=inferScore(translationModel,z.features)\n  pool.sort((a,b)=>b.value-a.value)\n  const best=pool[0]\n  if(!best||best.index!==1||best.value<.3||best.value-(pool[1]?.value||0)<.12||\n      clean(best.answer).replace(/[.؟!]+$/,'')!==clean(row.text).replace(/[.؟!]+$/,'')||\n      result?.sentence&&best.index!==result.index)return result\n  return {answer:best.answer,index:best.index,sentence:best.sentence,score:best.value}\n }\n",
       "candidateInsertion": "Define translationLexicon and translationModel using the two training artifacts, add translationAnswer before passage, and before Revise evidence only call it when !baseline && !short && !result?.answer.",
       "retained": {
         "n": 930,
@@ -6953,7 +6953,7 @@
         "suggestedOnMissing": 9,
         "suggestionF1": 0.017881869427171414
       },
-      "candidateRule": " function formAnswer(rows,question,result){\n  if(result?.suggestion||result?.unknown||rows.length>60||question.length>180||/\u0646\u06cc\u0633\u062a|\u0646\u0645\u06cc|\u0646\u0628\u0648\u062f|\u0646\u0634\u062f|\u0628\u0647 \u062c\u0632|\u063a\u06cc\u0631 \u0627\u0632/.test(clean(question)))return result\n  const pool=formPool(rows,question,formPriorModel)\n  for(const z of pool)z.value=inferScore(formModel,z.features)\n  pool.sort((a,b)=>b.value-a.value)\n  const best=pool[0]\n  if(!best||best.value<.30||best.value-(pool[1]?.value||0)<.10||best.features[18]<.35||result?.sentence&&best.index!==result.index)return result\n  return {answer:best.answer,index:best.index,sentence:best.sentence,score:best.value}\n }\n",
+      "candidateRule": " function formAnswer(rows,question,result){\n  if(result?.suggestion||result?.unknown||rows.length>60||question.length>180||/نیست|نمی|نبود|نشد|به جز|غیر از/.test(clean(question)))return result\n  const pool=formPool(rows,question,formPriorModel)\n  for(const z of pool)z.value=inferScore(formModel,z.features)\n  pool.sort((a,b)=>b.value-a.value)\n  const best=pool[0]\n  if(!best||best.value<.30||best.value-(pool[1]?.value||0)<.10||best.features[18]<.35||result?.sentence&&best.index!==result.index)return result\n  return {answer:best.answer,index:best.index,sentence:best.sentence,score:best.value}\n }\n",
       "candidateInsertion": "Embed formPriorModel and formModel and candidate function before passage(raw, then invoke after existing direct routes at the evidence revision marker only for non-baseline non-short requests with no direct answer.",
       "retained": {
         "n": 930,
@@ -7104,7 +7104,7 @@
         "suggestedOnMissing": 9,
         "suggestionF1": 0.017881869427171414
       },
-      "candidateRule": " function repairAnswer(rows,question,result){\n  if(result?.unknown||/\u0646\u06cc\u0633\u062a|\u0646\u0645\u06cc|\u0646\u0628\u0648\u062f|\u0646\u0634\u062f|\u0628\u0647 \u062c\u0632|\u063a\u06cc\u0631 \u0627\u0632/.test(clean(question)))return result\n  const pool=repairPool(rows,question,result)\n  if(pool.length<2)return result\n  for(const z of pool)z.value=inferScore(repairModel,z.features)\n  pool.sort((a,b)=>b.value-a.value)\n  const best=pool[0],margin=best.value-pool[1].value\n  if(result.answer){\n   const current=pool.find(z=>z.features[0])\n   if(!current||best===current||best.value<.4||margin<.1||best.value-current.value<.15)return result\n  }else if(best.value<.2||margin<.2)return result\n  return {answer:best.answer,sentence:best.sentence,index:best.index,score:best.value}\n }\n",
+      "candidateRule": " function repairAnswer(rows,question,result){\n  if(result?.unknown||/نیست|نمی|نبود|نشد|به جز|غیر از/.test(clean(question)))return result\n  const pool=repairPool(rows,question,result)\n  if(pool.length<2)return result\n  for(const z of pool)z.value=inferScore(repairModel,z.features)\n  pool.sort((a,b)=>b.value-a.value)\n  const best=pool[0],margin=best.value-pool[1].value\n  if(result.answer){\n   const current=pool.find(z=>z.features[0])\n   if(!current||best===current||best.value<.4||margin<.1||best.value-current.value<.15)return result\n  }else if(best.value<.2||margin<.2)return result\n  return {answer:best.answer,sentence:best.sentence,index:best.index,score:best.value}\n }\n",
       "candidateInsertion": "Embed repairModel and repairAnswer before function passage(raw, then invoke right before the incompatibleRelation guard only when !baseline&&!short&&retry&&variants&&(result?.answer||result?.suggestion).",
       "retained": {
         "n": 930,
@@ -7353,7 +7353,7 @@
         "suggestedOnMissing": 9,
         "suggestionF1": 0.017881869427171414
       },
-      "candidateRule": " function attentionAnswer(rows,question,result){\n  if(result?.suggestion||result?.unknown||rows.length>60||question.length>180||/\u0646\u06cc\u0633\u062a|\u0646\u0645\u06cc|\u0646\u0628\u0648\u062f|\u0646\u0634\u062f|\u0628\u0647 \u062c\u0632|\u063a\u06cc\u0631 \u0627\u0632/.test(clean(question)))return result\n  const {candidates,nullScore,answerability}=attentionRead(rows,question,attentionModel)\n  const b=candidates[0],second=candidates[1]\n  if(!b||answerability<.6||b.value-(second?.value??-100)<.2||b.value-nullScore<1||result?.sentence&&b.index!==result.index)return result\n  return {answer:b.answer,index:b.index,sentence:b.sentence,score:b.value}\n }\n",
+      "candidateRule": " function attentionAnswer(rows,question,result){\n  if(result?.suggestion||result?.unknown||rows.length>60||question.length>180||/نیست|نمی|نبود|نشد|به جز|غیر از/.test(clean(question)))return result\n  const {candidates,nullScore,answerability}=attentionRead(rows,question,attentionModel)\n  const b=candidates[0],second=candidates[1]\n  if(!b||answerability<.6||b.value-(second?.value??-100)<.2||b.value-nullScore<1||result?.sentence&&b.index!==result.index)return result\n  return {answer:b.answer,index:b.index,sentence:b.sentence,score:b.value}\n }\n",
       "candidateInsertion": "Embed attentionModel and attentionAnswer before function passage(raw, then invoke after existing direct routes at the evidence revision marker only for non-baseline non-short requests with no direct answer.",
       "retained": {
         "n": 930,
@@ -7550,7 +7550,7 @@
         "suggestedOnMissing": 9,
         "suggestionF1": 0.017881869427171414
       },
-      "candidateRule": " function structuredAnswer(rows,question,result){\n  if(result?.suggestion||result?.unknown||rows.length>60||question.length>180||/\u0646\u06cc\u0633\u062a|\u0646\u0645\u06cc|\u0646\u0628\u0648\u062f|\u0646\u0634\u062f|\u0628\u0647 \u062c\u0632|\u063a\u06cc\u0631 \u0627\u0632/.test(clean(question)))return result\n  const {candidates,answerability,spanProbability}=attentionRead(rows,question,structuredModel)\n  const best=candidates[0],second=candidates[1]\n  if(!best||answerability<.7||best.value-(second?.value??-100)<.4||spanProbability<.1||result?.sentence&&best.index!==result.index)return result\n  return {answer:best.answer,index:best.index,sentence:best.sentence,score:best.value}\n }\n",
+      "candidateRule": " function structuredAnswer(rows,question,result){\n  if(result?.suggestion||result?.unknown||rows.length>60||question.length>180||/نیست|نمی|نبود|نشد|به جز|غیر از/.test(clean(question)))return result\n  const {candidates,answerability,spanProbability}=attentionRead(rows,question,structuredModel)\n  const best=candidates[0],second=candidates[1]\n  if(!best||answerability<.7||best.value-(second?.value??-100)<.4||spanProbability<.1||result?.sentence&&best.index!==result.index)return result\n  return {answer:best.answer,index:best.index,sentence:best.sentence,score:best.value}\n }\n",
       "candidateInsertion": "Embed structuredModel and structuredAnswer before function passage(raw, and call before // Revise evidence only. for !baseline&&!short&&!result?.answer.",
       "retained": {
         "n": 930,
@@ -8058,6 +8058,154 @@
       "decision": "Joint null objective preferred abstention on 720/730 dev questions without a supported annotated gold span at epoch 3, but only 3/478 annotated gold-bearing dev questions won joint competition. These counts are not the official unanswerable-question metric. The unresolved diagnostic pool contained 320 exact spans, 27 top exact; the risk-constrained gate produced no exact gain. The isolated development trial gained 11 exact answers (135 versus 124 out of 846) but incurred 67 direct answers for 362 unanswerable development questions (baseline zero). Rejected; preserve the prior reader inference and unchanged official score 26/651, falseDirect 1/279. Official test accessed solely after selection.",
       "testsPassed": 114,
       "cache": "azad-offline-v138"
+    },
+    {
+      "version": 139,
+      "baseCommit": "2dfc01371b94280856709dd6728cca0549f57ba2",
+      "date": "2027-01-02",
+      "dataset": "sajjjadayobi/PersianQA@ba4806eb7894b1e78e214e16e7e717840c129450",
+      "datasetGitBlobSHA": {
+        "train": "3a2554fe104bc536efae0571ac408a3a75e28e61",
+        "test": "0edfbd3355c879247d4fcfc49f587e548cb60b91"
+      },
+      "fixedScorerGitBlobSHA": "3c77fcba762e0e4dd603faf9d40d46f397b9f334",
+      "experiment": "Train a joint sparse pairwise span ranker, comparing annotated whole spans with nearby boundary edits, same-length alternatives and spans from other retrieved sentences. Hash complete-span boundary, shape, question-wh, focus, tail, anchor distance, and retrieval features into 65536 coordinates. Fit logistic preferences with symmetric differences on articles 0-599; fit separate exactness and unanswerable-risk calibration heads on articles 600-779. Select promotion gates only on development articles 780-900, with zero new falseDirect required. No test contents used for fitting or gate selection.",
+      "fitArticles": 600,
+      "calibrationArticles": 180,
+      "devArticles": 121,
+      "trainingQuestions": 2651,
+      "trainingPairs": 89756,
+      "trainingDiagnostics": {
+        "questions": 2651,
+        "pairs": 89756,
+        "nonzero": 65528,
+        "fitAccuracy": 0.9989527162529525
+      },
+      "calibrationQuestions": 814,
+      "devCitationCompatibleQuestions": 453,
+      "devDiagnostics": {
+        "poolExact": 231,
+        "topExact": 8
+      },
+      "modelSHA256": "0abd8d52325bba6281f6d43ff6f0446905675b08b7944d825937e0545d566034",
+      "gateSHA256": "8de079a7a492133d7eb2a0782f64bb0bcb97ccfd171967da5a115af8aea7a92c",
+      "selectedGates": {
+        "safe": {
+          "exactThreshold": 0.9,
+          "maxRisk": 0.05,
+          "offered": 0,
+          "exact": 0,
+          "falseDirect": 0
+        },
+        "diagnostic": {
+          "exactThreshold": 0.05,
+          "maxRisk": 0.2,
+          "offered": 26,
+          "exact": 3,
+          "falseDirect": 5
+        },
+        "trial": {
+          "exactThreshold": 0.05,
+          "maxRisk": 0.2,
+          "offered": 26,
+          "exact": 3,
+          "falseDirect": 5
+        }
+      },
+      "numpy": "2.3.5",
+      "sklearn": "1.8.0",
+      "scipy": "1.17.0",
+      "node": "24.24.0",
+      "replay": [
+        "for i in 0 1 2 3; do node training/pqa-editrank.cjs pqa_train.json pairs.$i.jsonl $i 4; done",
+        "python training/pqa-editrank.py model.json pairs.0.jsonl pairs.1.jsonl pairs.2.jsonl pairs.3.jsonl",
+        "for i in 0 1 2 3; do node training/pqa-editrank-check.cjs pqa_train.json model.json check.$i.jsonl $i 4; done",
+        "python training/pqa-editrank-gate.py gate.json check.0.jsonl check.1.jsonl check.2.jsonl check.3.jsonl",
+        "node training/pqa-editrank-trial.cjs model.json gate.json new-trial-directory",
+        "node -e 'const fs=require(\"fs\"),d=JSON.parse(fs.readFileSync(\"pqa_train.json\"));d.data=d.data.slice(780);fs.writeFileSync(\"dev.json\",JSON.stringify(d))'",
+        "node tests/pqa-score.cjs dev.json new-trial-directory"
+      ],
+      "developmentBaseline": {
+        "n": 1208,
+        "positive": 846,
+        "cited": 399,
+        "exact": 124,
+        "abstain": 361,
+        "attempt": 714,
+        "uncertain": 564,
+        "unanswerableClues": 152,
+        "direct": 149,
+        "falseDirect": 0,
+        "directF1": 0.1604495722786373,
+        "suggestions": 49,
+        "suggestedExact": 2,
+        "suggestedOnMissing": 9,
+        "suggestionF1": 0.017881869427171414
+      },
+      "developmentCandidate": {
+        "n": 1208,
+        "positive": 846,
+        "cited": 399,
+        "exact": 127,
+        "abstain": 356,
+        "attempt": 714,
+        "uncertain": 538,
+        "unanswerableClues": 152,
+        "direct": 175,
+        "falseDirect": 5,
+        "directF1": 0.1686994242656806,
+        "suggestions": 34,
+        "suggestedExact": 2,
+        "suggestedOnMissing": 7,
+        "suggestionF1": 0.013574612460339981
+      },
+      "developmentRetained": {
+        "n": 1208,
+        "positive": 846,
+        "cited": 399,
+        "exact": 124,
+        "abstain": 361,
+        "attempt": 714,
+        "uncertain": 564,
+        "unanswerableClues": 152,
+        "direct": 149,
+        "falseDirect": 0,
+        "directF1": 0.1604495722786373,
+        "suggestions": 49,
+        "suggestedExact": 2,
+        "suggestedOnMissing": 9,
+        "suggestionF1": 0.017881869427171414
+      },
+      "candidateInsertion": "Isolated trial only. New span descriptor, ranker and confidence interface are tested but inactive in deployed inference; rejected weights and calibration heads are not deployed.",
+      "retained": {
+        "n": 930,
+        "positive": 651,
+        "cited": 410,
+        "exact": 26,
+        "abstain": 276,
+        "attempt": 672,
+        "uncertain": 617,
+        "unanswerableClues": 152,
+        "direct": 45,
+        "falseDirect": 1,
+        "directF1": 0.05306732771300772,
+        "suggestions": 74,
+        "suggestedExact": 18,
+        "suggestedOnMissing": 9,
+        "suggestionF1": 0.04907353697676279
+      },
+      "decision": "Pairwise fit accuracy was high but only eight top exact spans were found among 453 citation-compatible unresolved development items (231 contained an exact candidate). No zero-falseDirect calibrated gate offered an exact answer. Diagnostic isolated trial raised exact from 124 to 127 but introduced five falseDirect on 362 unanswerable development questions. Rejected before official test access. Retained previous inference: 26/651 with falseDirect 1/279 on fixed final scorer. Development version advances for the completed reproducible experiment and independently validated public knowledge development.",
+      "testsPassed": 116,
+      "cache": "azad-offline-v139",
+      "knowledge": {
+        "separate": true,
+        "newFacts": 6,
+        "totalFacts": 61,
+        "foundationalAudit": "10/10",
+        "newTopic": "SI base and derived units",
+        "nextStudy": "arithmetic mean",
+        "localWebReads": "0/4 succeeded; public web review verified BIPM and NIST"
+      }
     }
   ]
 }

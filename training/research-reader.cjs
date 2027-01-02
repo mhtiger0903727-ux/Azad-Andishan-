@@ -3,7 +3,7 @@
 const {domain,limits}=require('./research.cjs')
 const hosts=new Set([
  'openstax.org','www.openstax.org','www.mathsisfun.com','mathsisfun.com',
- 'www.khanacademy.org','science.nasa.gov','spaceplace.nasa.gov','www.nasa.gov','www.ncei.noaa.gov','www.nist.gov',
+ 'www.khanacademy.org','science.nasa.gov','spaceplace.nasa.gov','www.nasa.gov','www.ncei.noaa.gov','www.nist.gov','www.bipm.org',
  'www.usgs.gov','www.noaa.gov','oceanservice.noaa.gov','www.loc.gov',
  'www.britannica.com','medlineplus.gov','www.genome.gov',
  'www.archives.gov','blogs.loc.gov','guides.library.harvard.edu','guides.library.cornell.edu','education.nationalgeographic.org','courses.grainger.illinois.edu','kb.wisc.edu','chem.libretexts.org','goldbook.iupac.org','www.eia.gov','www.energy.gov'

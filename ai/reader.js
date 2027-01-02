@@ -3995,6 +3995,75 @@ const AzadReader=(()=>{
    return [...f].sort((a,b)=>a-b)
   })
  }
+ // Joint lexical span preferences, fitted only on annotated training articles.
+ const editHashSize=65536
+ function editPool(rows,question){
+  if(!rows.length||rows.length>100||question.length>180)return []
+  const ranked=reroutePool(rows,question)
+  for(const z of ranked)z.score=inferScore(rerouteModel,z.features)
+  ranked.sort((a,b)=>b.score-a.score)
+  const q=passageWords(question).map(t=>t.v),keys=new Set(q.filter(w=>w.length>1&&!stop.has(w)))
+  const gap=q.findIndex(w=>/^(چه|کدام|چند|کجا|کی|چرا|چیست|چیه|کیست|کیه|چگونه|چطور|چقدر)$/.test(w))
+  const type=gap<0?'other':q[gap],focus=q[gap+1]||'',tail=q.at(-1)||''
+  const hash=s=>{let h=2166136261;for(let i=0;i<s.length;i++)h=Math.imul(h^s.charCodeAt(i),16777619);return (h>>>0)%editHashSize}
+  const out=[]
+  for(const [rank,z] of ranked.slice(0,3).entries()){
+   const row=rows[z.index-1],w=row.seq,n=row.tokens.length
+   if(!n||n>100||w.length!==n)continue
+   const hits=w.map(v=>+keys.has(v)),left=[],right=[]
+   let last=-20
+   for(let i=0;i<n;i++){left[i]=Math.min(12,i-last);if(hits[i])last=i}
+   last=n+20
+   for(let i=n-1;i>=0;i--){right[i]=Math.min(12,last-i);if(hits[i])last=i}
+   const shape=v=>!v?'EDGE':/^[۰-۹٠-٩0-9]/.test(v)?'NUM':stop.has(v)?'STOP':v.length<=2?'SHORT':'WORD'
+   for(let i=0;i<n;i++){
+    let overlap=0
+    for(let j=i;j<Math.min(n,i+16);j++){
+     overlap+=hits[j]
+     const len=j-i+1,a=w[i],b=w[j],prev=w[i-1]||'',next=w[j+1]||''
+     const before=row.text.slice(row.tokens[i-1]?.end||0,row.tokens[i].start),after=row.text.slice(row.tokens[j].end,row.tokens[j+1]?.start)
+     const punct=+(/[^\s]/.test(before))+2*(+(/[^\s]/.test(after)))
+     const answer=row.text.slice(row.tokens[i].start,row.tokens[j].end)
+     const candidate={answer,index:z.index,sentence:row.text,i,j,start:row.offset+row.tokens[i].start,end:row.offset+row.tokens[j].end,rank,prior:z.score,overlap}
+     candidate.features=()=>{
+      const f=['len='+len,'ank='+left[i]+'|'+right[j],'hit='+Math.min(3,overlap),'rank='+rank,'prior='+Math.floor(z.score*5),'pos='+Math.floor(5*i/n),'punct='+punct,
+       'first='+a,'last='+b,'left='+prev,'right='+next,'first2='+a.slice(0,2),'last3='+b.slice(-3),
+       'border='+shape(prev)+'|'+shape(a)+'|'+shape(b)+'|'+shape(next),'edgepair='+prev+'|'+next,'ends='+a+'|'+b,
+       'start2='+prev+'|'+a,'end2='+b+'|'+next,'same='+Number(a===b),'num='+Number(/[۰-۹٠-٩0-9]/.test(answer)),'coverage='+Math.min(6,hits.reduce((x,y)=>x+y,0))]
+      const base=f.slice()
+      for(const x of base)f.push(type+'|'+x)
+      for(const x of ['left='+prev,'right='+next,'len='+len,'first='+a,'last='+b,'border='+shape(a)+'|'+shape(b),'anchor='+left[i]+'|'+right[j]])f.push('focus='+focus+'|'+x,'tail='+tail+'|'+x)
+      return [...new Set(f.map(hash))].sort((a,b)=>a-b)
+     }
+     out.push(candidate)
+    }
+   }
+  }
+  return out
+ }
+ const editDecoded=new WeakMap()
+ function editRank(rows,question,model){
+  if(!editDecoded.has(model)){
+   const raw=atob(model.weights),w=new Int16Array(editHashSize)
+   if(raw.length!==w.length*2||!Number.isFinite(model.scale))throw Error('Invalid span ranker weights')
+   for(let i=0;i<w.length;i++)w[i]=raw.charCodeAt(2*i)|(raw.charCodeAt(2*i+1)<<8)
+   editDecoded.set(model,w)
+  }
+  const weights=editDecoded.get(model)
+  return editPool(rows,question).map(c=>({...c,value:model.scale*c.features().reduce((s,k)=>s+weights[k],0)})).sort((a,b)=>b.value-a.value)
+ }
+ function editConfidence(c,rows,question,result){
+  const [b,second]=c
+  if(!b||result?.sentence&&b.index!==result.index)return null
+  const row=rows[b.index-1]
+  const alternate=c.find(z=>z.index!==b.index||z.j<b.i||z.i>b.j)
+  const span=b.j-b.i+1
+  const q=passageWords(question).map(t=>t.v).filter(w=>w.length>1&&!stop.has(w))
+  return [b.value,b.value-(second?.value??b.value),b.value-(alternate?.value??b.value),b.prior,b.rank,span,b.overlap,
+   b.i/row.seq.length,b.j/row.seq.length,row.seq.length,rows.length,q.length,q.filter(w=>row.set.has(w)).length,
+   q.filter(w=>!rows.some(x=>x.set.has(w))).length,+!!result?.suggestion,
+   +!!result?.suggestion&&Number(clean(result.suggestion)===clean(b.answer)),+/[۰-۹٠-٩0-9]/.test(b.answer)]
+ }
  function sparseSources(rows,question){
   if(!rows.length||rows.length>100||question.length>180)return []
   const ranked=reroutePool(rows,question)
@@ -5713,6 +5782,6 @@ const AzadReader=(()=>{
   })
   return hits.slice(0,3)
  }
- return {structuredVerifierPool,structuredVerifierRank,attentionInput,attentionRead,repairPool,answerForm,questionFormFeatures,formPrior,formPool,translationPool,listwisePool,listwiseProb,gapPool,semanticTokens,semanticPool,neuralRows,neuralRead,verifyPool,sparseRank,sparseSources,sparseBoundaries,alignPool,jointPool,officePool,objectPool,sentencePool,windowPool,isolatePool,ordinalPool,tallyPool,namedPool,reasonPool,calendarPool,atlasPool,duoPool,subjectPool,mentionPool,junctionPool,quantityPool,reroutePool,compactPool,anchorPool,copulaPool,proposalPool,bridgePool,seriesPool,islandPool,groundedPool,orderPool,trimPool,periodPool,nearbyListPool,tailPool,infixPool,actorPool,regionPool,explainPool,variantPool,wholePool,resizePool,enclosedPool,aliasPool,relativePool,lexicalPool,slotPool,cardinalPool,votePool,meansPool,topicPool,supportFeatures,kinSpans,edgePool,leadFeatures,longPool,countPool,recoveryPool,shortPool,listPool,personSpans,locationPool,datePool,glossCandidates,neighborFeatures,phrasePool,roleFeatures,sequenceScores,retrievalFeatures,membership,shortlist,spanContext,coverage,passage,passageFeatures,quantities,handover,focus,ask,dialogue,locate,summarize,compare,pair,unpack,examples:train.length}
+ return {editPool,editRank,editConfidence,structuredVerifierPool,structuredVerifierRank,attentionInput,attentionRead,repairPool,answerForm,questionFormFeatures,formPrior,formPool,translationPool,listwisePool,listwiseProb,gapPool,semanticTokens,semanticPool,neuralRows,neuralRead,verifyPool,sparseRank,sparseSources,sparseBoundaries,alignPool,jointPool,officePool,objectPool,sentencePool,windowPool,isolatePool,ordinalPool,tallyPool,namedPool,reasonPool,calendarPool,atlasPool,duoPool,subjectPool,mentionPool,junctionPool,quantityPool,reroutePool,compactPool,anchorPool,copulaPool,proposalPool,bridgePool,seriesPool,islandPool,groundedPool,orderPool,trimPool,periodPool,nearbyListPool,tailPool,infixPool,actorPool,regionPool,explainPool,variantPool,wholePool,resizePool,enclosedPool,aliasPool,relativePool,lexicalPool,slotPool,cardinalPool,votePool,meansPool,topicPool,supportFeatures,kinSpans,edgePool,leadFeatures,longPool,countPool,recoveryPool,shortPool,listPool,personSpans,locationPool,datePool,glossCandidates,neighborFeatures,phrasePool,roleFeatures,sequenceScores,retrievalFeatures,membership,shortlist,spanContext,coverage,passage,passageFeatures,quantities,handover,focus,ask,dialogue,locate,summarize,compare,pair,unpack,examples:train.length}
 })();
 if(typeof module!=='undefined')module.exports=AzadReader;

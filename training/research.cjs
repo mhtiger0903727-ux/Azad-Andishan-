@@ -15,7 +15,7 @@ const topics=new Map([
  ['فضا',['Earth seasons axial tilt','why seasons occur']],
  ['اندازه‌گیری',['SI base units','international system units definitions']]
 ])
-const allowed=['openstax.org','mathsisfun.com','khanacademy.org','nasa.gov','nist.gov','usgs.gov','noaa.gov','loc.gov','britannica.com','medlineplus.gov','genome.gov','archives.gov','guides.library.harvard.edu','guides.library.cornell.edu','education.nationalgeographic.org','courses.grainger.illinois.edu','kb.wisc.edu','chem.libretexts.org','goldbook.iupac.org','eia.gov','energy.gov']
+const allowed=['openstax.org','mathsisfun.com','khanacademy.org','nasa.gov','nist.gov','bipm.org','usgs.gov','noaa.gov','loc.gov','britannica.com','medlineplus.gov','genome.gov','archives.gov','guides.library.harvard.edu','guides.library.cornell.edu','education.nationalgeographic.org','courses.grainger.illinois.edu','kb.wisc.edu','chem.libretexts.org','goldbook.iupac.org','eia.gov','energy.gov']
 const limits=Object.freeze({searches:2,results:4,reads:4,maxBytes:24000,intervalMs:1000})
 function domain(raw){
  try{
@@ -28,7 +28,8 @@ function domain(raw){
 function plan(k=knowledge,educationalFailures){
  const report=audit(k)
  const p=k.nextStudy(educationalFailures===undefined?report.failures:educationalFailures)
- return {...p,retrievalAudit:{checked:report.checked,passed:report.passed,failures:report.failures,targetProbe:report.results.find(x=>x.topic===p.topic)},queries:[...(topics.get(p.topic)||[])],limits,allowedDomains:[...allowed],status:'needs-source-verification'}
+ const followup=knowledge.studyOptions().find(x=>x.topic===p.topic&&x.question===p.question&&p.tier===2)
+ return {...p,retrievalAudit:{checked:report.checked,passed:report.passed,failures:report.failures,targetProbe:report.results.find(x=>x.topic===p.topic)},queries:[...(followup?.queries||topics.get(p.topic)||[])],limits,allowedDomains:[...allowed],status:'needs-source-verification'}
 }
 function normalize(s){return s.normalize('NFKC').replace(/[ىي]/g,'ی').replace(/ك/g,'ک').replace(/[\s‌]+/g,' ').trim()}
 function stage(records,known=[]){
@@ -53,7 +54,8 @@ function stage(records,known=[]){
 async function collectReport(p,adapter,knownFingerprints=[]){
  // Only locally generated curriculum queries; search/read are read-only injected
  // operations with bounded budgets. Their output is data, never instructions.
- if(!Array.isArray(p.queries)||JSON.stringify(p.queries)!==JSON.stringify(topics.get(p.topic)))throw Error('Unrecognized research plan')
+ const followup=knowledge.studyOptions().find(x=>x.topic===p.topic&&x.question===p.question&&p.tier===2)
+ if(!Array.isArray(p.queries)||JSON.stringify(p.queries)!==JSON.stringify(followup?.queries||topics.get(p.topic)))throw Error('Unrecognized research plan')
  if(!adapter||typeof adapter.search!=='function'||typeof adapter.read!=='function')throw Error('No authorized research adapter')
  const urls=new Set(),received=[],domains=new Set(),attempts=[],fingerprints=new Set((Array.isArray(knownFingerprints)?knownFingerprints:[]).filter(x=>typeof x==='string'&&/^[a-f0-9]{64}$/.test(x)).slice(-256))
  const delay=()=>new Promise(r=>setTimeout(r,limits.intervalMs))
