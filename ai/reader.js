@@ -4178,11 +4178,12 @@ const AzadReader=(()=>{
    for(let j=i;j<Math.min(entries.length,i+20)&&entries[j].index===entries[i].index;j++){
     inside+=logits[j][2]
     const row=rows[entries[i].index-1]
-    pool.push({answer:row.text.slice(entries[i].start,entries[j].end),index:entries[i].index,sentence:row.text,value:logits[i][0]+logits[j][1]+.15*inside/(j-i+1)})
+    pool.push({answer:row.text.slice(entries[i].start,entries[j].end),index:entries[i].index,sentence:row.text,value:logits[i][0]+logits[j][1]+.15*inside/(j-i+1)+(model.lengthBias?.[j-i]||0)})
    }
   }
   pool.sort((a,b)=>b.value-a.value)
-  return {candidates:pool,nullScore:logits[0][0]+logits[0][1],answerability:1/(1+Math.exp(-logits[0][3]))}
+  const spanProbability=model.lengthBias&&pool.length?1/pool.reduce((sum,z)=>sum+Math.exp(z.value-pool[0].value),0):undefined
+  return {candidates:pool,nullScore:logits[0][0]+logits[0][1],answerability:1/(1+Math.exp(-logits[0][3])),...(spanProbability!==undefined?{spanProbability}:{})}
  }
  const neuralDecoded=new WeakMap()
  function neuralRead(rows,question,model){

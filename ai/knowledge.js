@@ -3,6 +3,11 @@
 const AzadKnowledge=(()=>{
  const checked='2027-01-01'
  const sources={
+  physicsPowerOS:{name:'OpenStax – College Physics, Power',url:'https://openstax.org/books/college-physics/pages/7-7-power'},
+  physicsEnergyOS:{name:'OpenStax – Chemistry, Energy Basics',url:'https://openstax.org/books/chemistry/pages/5-1-energy-basics'},
+  physicsNREL:{name:'NREL – Energy Basics, slides 3–4',url:'https://www.energy.gov/sites/default/files/2019/04/f62/Jimenez-NREL-Energy%20Basics-20190424.pdf'},
+  physicsNIST:{name:'NIST – Guide to the SI, Table 3',url:'https://www.nist.gov/pml/special-publication-811/nist-guide-si-chapter-4-two-classes-si-units-and-si-prefixes'},
+  physicsEIA:{name:'U.S. Energy Information Administration – Measuring electricity',url:'https://www.eia.gov/energyexplained/electricity/measuring-electricity.php'},
   chemAtomsOS:{name:'OpenStax – Chemistry 2e, Phases and Classification of Matter',url:'https://openstax.org/books/chemistry-2e/pages/1-2-phases-and-classification-of-matter'},
   chemBioOS:{name:'OpenStax – Biology, Atoms, Isotopes, Ions, and Molecules',url:'https://openstax.org/books/biology/pages/2-1-atoms-isotopes-ions-and-molecules-the-building-blocks'},
   chemLibre:{name:'Chemistry LibreTexts — Atoms and Molecules',url:'https://chem.libretexts.org/Bookshelves/Introductory_Chemistry/Chemistry_for_Changing_Times_(Hill_and_McCreary)/02:_Atoms/2.06:_Atoms_and_Molecules-_Real_and_Relevant'},
@@ -44,6 +49,12 @@ const AzadKnowledge=(()=>{
   usgs:{name:'USGS — بارش و چرخهٔ آب',url:'https://www.usgs.gov/water-science-school/science/precipitation-and-water-cycle'}
  }
  const entries=[
+  {id:'physics-energy-power',topic:'فیزیک',title:'تفاوت انرژی و توان',answer:'انرژی مقدار توانایی انجام کار یا انتقال گرما را بیان می‌کند؛ توان سرعت انجام کار یا انتقال انرژی در زمان است. مثلاً انتقال ۱۰۰ ژول در ۱۰ ثانیه، توان متوسط ۱۰ وات دارد.',source:'physicsPowerOS',sources:['physicsPowerOS','physicsNREL','physicsNIST'],checked:'2027-01-02',groups:[['انرژی'],['توان'],['تفاوت','تفاوتی','فرق','مقایسه']]},
+  {id:'physics-energy',topic:'فیزیک',title:'انرژی',answer:'در فیزیک انرژی کمیتی است که در انجام کار و انتقال گرما نقش دارد؛ می‌تواند در شکل‌هایی مانند انرژی جنبشی، پتانسیل و شیمیایی ذخیره یا منتقل شود. یکای SI آن ژول است.',source:'physicsEnergyOS',sources:['physicsEnergyOS','physicsNREL','physicsNIST'],checked:'2027-01-02',groups:[['انرژی'],['چیست','چیه','تعریف','یعنی']]},
+  {id:'physics-power',topic:'فیزیک',title:'توان',answer:'توان متوسط برابر مقدار انرژی منتقل‌شده تقسیم بر مدت انتقال است (P=E/t). هر وات برابر انتقال یک ژول انرژی در یک ثانیه است. توان لحظه‌ای نرخ انتقال انرژی در یک لحظه را نشان می‌دهد.',source:'physicsPowerOS',sources:['physicsPowerOS','physicsNREL','physicsNIST'],checked:'2027-01-02',groups:[['توان','توان متوسط','توان فیزیکی'],['چیست','چیه','تعریف','فرمول','محاسبه','چگونه','چطور']]},
+  {id:'physics-units',topic:'فیزیک',title:'یکای انرژی و توان',answer:'در سامانهٔ SI انرژی و کار با ژول (J) و توان با وات (W) اندازه‌گیری می‌شوند. یک ژول معادل یک نیوتن‌متر و یک وات معادل یک ژول بر ثانیه است.',source:'physicsNIST',sources:['physicsNIST','physicsPowerOS','physicsNREL'],checked:'2027-01-02',groups:[['انرژی','توان'],['یکا','یکای','واحد'],['چیست','چیه','چیستند','چه','اندازه','چند','کدام']]},
+  {id:'physics-kwh',topic:'فیزیک',title:'کیلووات‌ساعت',answer:'کیلووات‌ساعت (kWh) یک یکای انرژی است و مقدار انرژی مصرف‌شده با توان ثابت یک کیلووات در یک ساعت را نشان می‌دهد. ۱ کیلووات‌ساعت برابر ۳٬۶۰۰٬۰۰۰ ژول است؛ با کیلووات که یکای توان است فرق دارد.',source:'physicsEIA',sources:['physicsEIA','physicsNREL'],checked:'2027-01-02',groups:[['کیلووات ساعت','کیلوواتساعت','kwh'],['چیست','چیه','معنی','یعنی','چند ژول','تعریف','واحد']]},
+
   {id:'chem-atom-molecule',topic:'شیمی',title:'تفاوت اتم و مولکول',answer:'اتم واحد سازندهٔ یک عنصر است، اما مولکول از اتصال شیمیایی چند اتم تشکیل می‌شود. برای مثال، O₂ از دو اتم اکسیژن و H₂O از دو اتم هیدروژن و یک اتم اکسیژن ساخته شده است.',source:'chemAtomsOS',sources:['chemAtomsOS','chemLibre','chemIUPACMolecule'],checked:'2027-01-02',groups:[['اتم'],['مولکول'],['تفاوت','تفاوتی','فرق','مقایسه']]},
   {id:'chem-atom',topic:'شیمی',title:'اتم',answer:'اتم کوچک‌ترین واحدی است که ویژگی شیمیایی یک عنصر را حفظ می‌کند. در ساختار آن هسته‌ای با پروتون و معمولاً نوترون وجود دارد و الکترون‌ها پیرامون هسته‌اند؛ هستهٔ بیشتر اتم‌های هیدروژن فقط یک پروتون دارد.',source:'chemIUPACAtom',sources:['chemIUPACAtom','chemBioOS','chemLibre'],checked:'2027-01-02',groups:[['اتم'],['چیست','چیه','تعریف','ساختار','یعنی','از چه اجزایی']]},
   {id:'chem-molecule',topic:'شیمی',title:'مولکول',answer:'در تعریف متعارف شیمی و تعریف رسمی IUPAC، مولکول مجموعه‌ای از دست‌کم دو اتم با بار الکتریکی کل صفر است که با پیوند شیمیایی کنار هم قرار گرفته‌اند. مولکول می‌تواند از اتم‌های یک عنصر یا چند عنصر ساخته شود.',source:'chemIUPACMolecule',sources:['chemIUPACMolecule','chemAtomsOS','chemLibre'],checked:'2027-01-02',groups:[['مولکول'],['چیست','چیه','تعریف','یعنی','از چه اجزایی']]},
@@ -105,6 +116,11 @@ const AzadKnowledge=(()=>{
   const hits=entries.filter(e=>e.groups.every(group=>group.some(w=>q.includes(norm(w)))))
    .filter(e=>e.id!=='fraction-meaning'||!['صورت','مخرج'].some(w=>q.includes(norm(w))))
    .filter(e=>e.id!=='cell-basics'||!['غشا','غشای','هسته','ریبوزوم','میتوکندری','سیتوپلاسم'].some(w=>q.includes(norm(w))))
+   .filter(e=>!['physics-power','physics-units','physics-energy-power'].includes(e.id)||!q.includes(norm('می توان'))||q.replaceAll(norm('می توان'),' ').includes(norm('توان'))||q.includes(norm('انرژی')))
+   .filter(e=>!['physics-energy','physics-power'].includes(e.id)||!(
+    ['یکا','یکای','واحد'].some(w=>q.includes(norm(w)))||
+    q.includes(norm('انرژی'))&&q.includes(norm('توان'))&&['تفاوت','تفاوتی','فرق','مقایسه'].some(w=>q.includes(norm(w)))||
+    ['کیلووات ساعت','کیلوواتساعت','kwh'].some(w=>q.includes(norm(w)))))
    .filter(e=>!['chem-atom','chem-molecule'].includes(e.id)||!(
     q.includes(norm('اتم'))&&q.includes(norm('مولکول'))&&['تفاوت','تفاوتی','فرق','مقایسه'].some(w=>q.includes(norm(w)))))
    .filter(e=>!['tech-cpu','tech-ram'].includes(e.id)||!(

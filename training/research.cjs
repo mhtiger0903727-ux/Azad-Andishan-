@@ -2,6 +2,7 @@
 // No live network client or automatic fact promotion is installed.
 const knowledge=require('../ai/knowledge.js')
 const {createHash}=require('node:crypto')
+const {audit}=require('./knowledge-audit.cjs')
 const topics=new Map([
  ['ریاضی',['fraction numerator denominator equal parts','ratio and proportion definitions']],
  ['زیست‌شناسی',['cell basic unit of life','cell structures and functions']],
@@ -14,7 +15,7 @@ const topics=new Map([
  ['فضا',['Earth seasons axial tilt','why seasons occur']],
  ['اندازه‌گیری',['SI base units','international system units definitions']]
 ])
-const allowed=['openstax.org','mathsisfun.com','khanacademy.org','nasa.gov','nist.gov','usgs.gov','noaa.gov','loc.gov','britannica.com','medlineplus.gov','genome.gov','archives.gov','guides.library.harvard.edu','guides.library.cornell.edu','education.nationalgeographic.org','courses.grainger.illinois.edu','kb.wisc.edu','chem.libretexts.org','goldbook.iupac.org']
+const allowed=['openstax.org','mathsisfun.com','khanacademy.org','nasa.gov','nist.gov','usgs.gov','noaa.gov','loc.gov','britannica.com','medlineplus.gov','genome.gov','archives.gov','guides.library.harvard.edu','guides.library.cornell.edu','education.nationalgeographic.org','courses.grainger.illinois.edu','kb.wisc.edu','chem.libretexts.org','goldbook.iupac.org','eia.gov','energy.gov']
 const limits=Object.freeze({searches:2,results:4,reads:4,maxBytes:24000,intervalMs:1000})
 function domain(raw){
  try{
@@ -24,9 +25,10 @@ function domain(raw){
   return allowed.find(d=>u.hostname===d||u.hostname.endsWith('.'+d))||null
  }catch{return null}
 }
-function plan(k=knowledge,educationalFailures=[]){
- const p=k.nextStudy(educationalFailures)
- return {...p,queries:[...(topics.get(p.topic)||[])],limits,allowedDomains:[...allowed],status:'needs-source-verification'}
+function plan(k=knowledge,educationalFailures){
+ const report=audit(k)
+ const p=k.nextStudy(educationalFailures===undefined?report.failures:educationalFailures)
+ return {...p,retrievalAudit:{checked:report.checked,passed:report.passed,failures:report.failures,targetProbe:report.results.find(x=>x.topic===p.topic)},queries:[...(topics.get(p.topic)||[])],limits,allowedDomains:[...allowed],status:'needs-source-verification'}
 }
 function normalize(s){return s.normalize('NFKC').replace(/[ىي]/g,'ی').replace(/ك/g,'ک').replace(/[\s‌]+/g,' ').trim()}
 function stage(records,known=[]){

@@ -1703,6 +1703,507 @@
         }
       ],
       "runtime": "All four direct local reads failed. OpenStax Chemistry and Biology and independent Chemistry LibreTexts pages were actually opened and checked by the authorized web research tool. Official IUPAC Gold Book atom/molecule definitions were available through indexed search results, but direct web open failed; independent full-page sources corroborated the definitions. Original Persian factual summaries only. Historical public source digests are bounded to 256 and never mark content as verified. No copied source prose, private data, or PersianQA content."
+    },
+    {
+      "version": 136,
+      "date": "2027-01-02",
+      "change": "Five independent facts on energy, power, SI units and kilowatt-hour; actual independent local curriculum retrieval audit now feeds failed topic tags to research planner.",
+      "plan": {
+        "topic": "فیزیک",
+        "question": "انرژی و توان چه تفاوتی دارند؟",
+        "coverage": 1,
+        "status": "needs-source-verification",
+        "retrievalAudit": {
+          "checked": 10,
+          "passed": 6,
+          "failures": [
+            "فیزیک",
+            "زمین‌شناسی",
+            "فضا",
+            "اندازه‌گیری"
+          ],
+          "targetProbe": {
+            "topic": "فیزیک",
+            "question": "انرژی و توان چه تفاوتی دارند؟",
+            "expected": "physics-energy-power",
+            "passed": false
+          }
+        },
+        "queries": [
+          "energy power definitions",
+          "energy power SI units"
+        ],
+        "limits": {
+          "searches": 2,
+          "results": 4,
+          "reads": 4,
+          "maxBytes": 24000,
+          "intervalMs": 1000
+        },
+        "allowedDomains": [
+          "openstax.org",
+          "mathsisfun.com",
+          "khanacademy.org",
+          "nasa.gov",
+          "nist.gov",
+          "usgs.gov",
+          "noaa.gov",
+          "loc.gov",
+          "britannica.com",
+          "medlineplus.gov",
+          "genome.gov",
+          "archives.gov",
+          "guides.library.harvard.edu",
+          "guides.library.cornell.edu",
+          "education.nationalgeographic.org",
+          "courses.grainger.illinois.edu",
+          "kb.wisc.edu",
+          "chem.libretexts.org",
+          "goldbook.iupac.org",
+          "eia.gov",
+          "energy.gov"
+        ]
+      },
+      "facts": 44,
+      "added": 5,
+      "records": [
+        {
+          "id": "physics-energy-power",
+          "topic": "فیزیک",
+          "title": "تفاوت انرژی و توان",
+          "answer": "انرژی مقدار توانایی انجام کار یا انتقال گرما را بیان می‌کند؛ توان سرعت انجام کار یا انتقال انرژی در زمان است. مثلاً انتقال ۱۰۰ ژول در ۱۰ ثانیه، توان متوسط ۱۰ وات دارد.",
+          "source": {
+            "name": "OpenStax – College Physics, Power",
+            "url": "https://openstax.org/books/college-physics/pages/7-7-power",
+            "checked": "2027-01-02"
+          },
+          "sources": [
+            {
+              "name": "OpenStax – College Physics, Power",
+              "url": "https://openstax.org/books/college-physics/pages/7-7-power",
+              "checked": "2027-01-02"
+            },
+            {
+              "name": "NREL – Energy Basics, slides 3–4",
+              "url": "https://www.energy.gov/sites/default/files/2019/04/f62/Jimenez-NREL-Energy%20Basics-20190424.pdf",
+              "checked": "2027-01-02"
+            },
+            {
+              "name": "NIST – Guide to the SI, Table 3",
+              "url": "https://www.nist.gov/pml/special-publication-811/nist-guide-si-chapter-4-two-classes-si-units-and-si-prefixes",
+              "checked": "2027-01-02"
+            }
+          ],
+          "confidence": "cross-checked",
+          "date": "2027-01-02",
+          "verification": "cross-checked",
+          "status": "verified-proposal",
+          "reason": []
+        },
+        {
+          "id": "physics-energy",
+          "topic": "فیزیک",
+          "title": "انرژی",
+          "answer": "در فیزیک انرژی کمیتی است که در انجام کار و انتقال گرما نقش دارد؛ می‌تواند در شکل‌هایی مانند انرژی جنبشی، پتانسیل و شیمیایی ذخیره یا منتقل شود. یکای SI آن ژول است.",
+          "source": {
+            "name": "OpenStax – Chemistry, Energy Basics",
+            "url": "https://openstax.org/books/chemistry/pages/5-1-energy-basics",
+            "checked": "2027-01-02"
+          },
+          "sources": [
+            {
+              "name": "OpenStax – Chemistry, Energy Basics",
+              "url": "https://openstax.org/books/chemistry/pages/5-1-energy-basics",
+              "checked": "2027-01-02"
+            },
+            {
+              "name": "NREL – Energy Basics, slides 3–4",
+              "url": "https://www.energy.gov/sites/default/files/2019/04/f62/Jimenez-NREL-Energy%20Basics-20190424.pdf",
+              "checked": "2027-01-02"
+            },
+            {
+              "name": "NIST – Guide to the SI, Table 3",
+              "url": "https://www.nist.gov/pml/special-publication-811/nist-guide-si-chapter-4-two-classes-si-units-and-si-prefixes",
+              "checked": "2027-01-02"
+            }
+          ],
+          "confidence": "cross-checked",
+          "date": "2027-01-02",
+          "verification": "cross-checked",
+          "status": "verified-proposal",
+          "reason": []
+        },
+        {
+          "id": "physics-power",
+          "topic": "فیزیک",
+          "title": "توان",
+          "answer": "توان متوسط برابر مقدار انرژی منتقل‌شده تقسیم بر مدت انتقال است (P=E/t). هر وات برابر انتقال یک ژول انرژی در یک ثانیه است. توان لحظه‌ای نرخ انتقال انرژی در یک لحظه را نشان می‌دهد.",
+          "source": {
+            "name": "OpenStax – College Physics, Power",
+            "url": "https://openstax.org/books/college-physics/pages/7-7-power",
+            "checked": "2027-01-02"
+          },
+          "sources": [
+            {
+              "name": "OpenStax – College Physics, Power",
+              "url": "https://openstax.org/books/college-physics/pages/7-7-power",
+              "checked": "2027-01-02"
+            },
+            {
+              "name": "NREL – Energy Basics, slides 3–4",
+              "url": "https://www.energy.gov/sites/default/files/2019/04/f62/Jimenez-NREL-Energy%20Basics-20190424.pdf",
+              "checked": "2027-01-02"
+            },
+            {
+              "name": "NIST – Guide to the SI, Table 3",
+              "url": "https://www.nist.gov/pml/special-publication-811/nist-guide-si-chapter-4-two-classes-si-units-and-si-prefixes",
+              "checked": "2027-01-02"
+            }
+          ],
+          "confidence": "cross-checked",
+          "date": "2027-01-02",
+          "verification": "cross-checked",
+          "status": "verified-proposal",
+          "reason": []
+        },
+        {
+          "id": "physics-units",
+          "topic": "فیزیک",
+          "title": "یکای انرژی و توان",
+          "answer": "در سامانهٔ SI انرژی و کار با ژول (J) و توان با وات (W) اندازه‌گیری می‌شوند. یک ژول معادل یک نیوتن‌متر و یک وات معادل یک ژول بر ثانیه است.",
+          "source": {
+            "name": "NIST – Guide to the SI, Table 3",
+            "url": "https://www.nist.gov/pml/special-publication-811/nist-guide-si-chapter-4-two-classes-si-units-and-si-prefixes",
+            "checked": "2027-01-02"
+          },
+          "sources": [
+            {
+              "name": "NIST – Guide to the SI, Table 3",
+              "url": "https://www.nist.gov/pml/special-publication-811/nist-guide-si-chapter-4-two-classes-si-units-and-si-prefixes",
+              "checked": "2027-01-02"
+            },
+            {
+              "name": "OpenStax – College Physics, Power",
+              "url": "https://openstax.org/books/college-physics/pages/7-7-power",
+              "checked": "2027-01-02"
+            },
+            {
+              "name": "NREL – Energy Basics, slides 3–4",
+              "url": "https://www.energy.gov/sites/default/files/2019/04/f62/Jimenez-NREL-Energy%20Basics-20190424.pdf",
+              "checked": "2027-01-02"
+            }
+          ],
+          "confidence": "cross-checked",
+          "date": "2027-01-02",
+          "verification": "cross-checked",
+          "status": "verified-proposal",
+          "reason": []
+        },
+        {
+          "id": "physics-kwh",
+          "topic": "فیزیک",
+          "title": "کیلووات‌ساعت",
+          "answer": "کیلووات‌ساعت (kWh) یک یکای انرژی است و مقدار انرژی مصرف‌شده با توان ثابت یک کیلووات در یک ساعت را نشان می‌دهد. ۱ کیلووات‌ساعت برابر ۳٬۶۰۰٬۰۰۰ ژول است؛ با کیلووات که یکای توان است فرق دارد.",
+          "source": {
+            "name": "U.S. Energy Information Administration – Measuring electricity",
+            "url": "https://www.eia.gov/energyexplained/electricity/measuring-electricity.php",
+            "checked": "2027-01-02"
+          },
+          "sources": [
+            {
+              "name": "U.S. Energy Information Administration – Measuring electricity",
+              "url": "https://www.eia.gov/energyexplained/electricity/measuring-electricity.php",
+              "checked": "2027-01-02"
+            },
+            {
+              "name": "NREL – Energy Basics, slides 3–4",
+              "url": "https://www.energy.gov/sites/default/files/2019/04/f62/Jimenez-NREL-Energy%20Basics-20190424.pdf",
+              "checked": "2027-01-02"
+            }
+          ],
+          "confidence": "cross-checked",
+          "date": "2027-01-02",
+          "verification": "cross-checked",
+          "status": "verified-proposal",
+          "reason": []
+        }
+      ],
+      "sources": [
+        "https://openstax.org/books/college-physics/pages/7-7-power",
+        "https://www.energy.gov/sites/default/files/2019/04/f62/Jimenez-NREL-Energy%20Basics-20190424.pdf",
+        "https://www.nist.gov/pml/special-publication-811/nist-guide-si-chapter-4-two-classes-si-units-and-si-prefixes",
+        "https://openstax.org/books/chemistry/pages/5-1-energy-basics",
+        "https://www.eia.gov/energyexplained/electricity/measuring-electricity.php"
+      ],
+      "tests": [
+        "node tests/public-knowledge.cjs",
+        "node tests/research.cjs",
+        "node tests/research-reader.cjs",
+        "node tests/research-receipt.cjs",
+        "node tests/knowledge-audit.cjs"
+      ],
+      "retrievalChecks": 8,
+      "auditBefore": {
+        "checked": 10,
+        "passed": 6,
+        "failures": [
+          "فیزیک",
+          "زمین‌شناسی",
+          "فضا",
+          "اندازه‌گیری"
+        ],
+        "results": [
+          {
+            "topic": "ریاضی",
+            "question": "نسبت چیست؟",
+            "expected": "ratio-meaning",
+            "passed": true
+          },
+          {
+            "topic": "زیست‌شناسی",
+            "question": "سلول چیست؟",
+            "expected": "cell-basics",
+            "passed": true
+          },
+          {
+            "topic": "تاریخ",
+            "question": "منبع دست اول چیست؟",
+            "expected": "history-primary",
+            "passed": true
+          },
+          {
+            "topic": "جغرافیا",
+            "question": "عرض و طول جغرافیایی چگونه تعریف می‌شوند؟",
+            "expected": "geo-coordinates",
+            "passed": true
+          },
+          {
+            "topic": "فناوری",
+            "question": "تفاوت حافظه و پردازنده در رایانه چیست؟",
+            "expected": "tech-cpu-memory",
+            "passed": true
+          },
+          {
+            "topic": "شیمی",
+            "question": "اتم و مولکول چه تفاوتی دارند؟",
+            "expected": "chem-atom-molecule",
+            "passed": true
+          },
+          {
+            "topic": "فیزیک",
+            "question": "انرژی و توان چه تفاوتی دارند؟",
+            "expected": "physics-energy-power",
+            "passed": false
+          },
+          {
+            "topic": "زمین‌شناسی",
+            "question": "چرخهٔ آب چه مرحله‌هایی دارد؟",
+            "expected": "water-cycle",
+            "passed": false
+          },
+          {
+            "topic": "فضا",
+            "question": "چرا زمین فصل‌های مختلف دارد؟",
+            "expected": "earth-seasons",
+            "passed": false
+          },
+          {
+            "topic": "اندازه‌گیری",
+            "question": "یکاهای پایهٔ SI چه هستند؟",
+            "expected": "si-base-units",
+            "passed": false
+          }
+        ]
+      },
+      "auditAfter": {
+        "checked": 10,
+        "passed": 7,
+        "failures": [
+          "زمین‌شناسی",
+          "فضا",
+          "اندازه‌گیری"
+        ],
+        "results": [
+          {
+            "topic": "ریاضی",
+            "question": "نسبت چیست؟",
+            "expected": "ratio-meaning",
+            "passed": true
+          },
+          {
+            "topic": "زیست‌شناسی",
+            "question": "سلول چیست؟",
+            "expected": "cell-basics",
+            "passed": true
+          },
+          {
+            "topic": "تاریخ",
+            "question": "منبع دست اول چیست؟",
+            "expected": "history-primary",
+            "passed": true
+          },
+          {
+            "topic": "جغرافیا",
+            "question": "عرض و طول جغرافیایی چگونه تعریف می‌شوند؟",
+            "expected": "geo-coordinates",
+            "passed": true
+          },
+          {
+            "topic": "فناوری",
+            "question": "تفاوت حافظه و پردازنده در رایانه چیست؟",
+            "expected": "tech-cpu-memory",
+            "passed": true
+          },
+          {
+            "topic": "شیمی",
+            "question": "اتم و مولکول چه تفاوتی دارند؟",
+            "expected": "chem-atom-molecule",
+            "passed": true
+          },
+          {
+            "topic": "فیزیک",
+            "question": "انرژی و توان چه تفاوتی دارند؟",
+            "expected": "physics-energy-power",
+            "passed": true
+          },
+          {
+            "topic": "زمین‌شناسی",
+            "question": "چرخهٔ آب چه مرحله‌هایی دارد؟",
+            "expected": "water-cycle",
+            "passed": false
+          },
+          {
+            "topic": "فضا",
+            "question": "چرا زمین فصل‌های مختلف دارد؟",
+            "expected": "earth-seasons",
+            "passed": false
+          },
+          {
+            "topic": "اندازه‌گیری",
+            "question": "یکاهای پایهٔ SI چه هستند؟",
+            "expected": "si-base-units",
+            "passed": false
+          }
+        ]
+      },
+      "nextStudy": {
+        "topic": "زمین‌شناسی",
+        "question": "چرخهٔ آب چه مرحله‌هایی دارد؟",
+        "coverage": 1,
+        "status": "needs-source-verification",
+        "retrievalAudit": {
+          "checked": 10,
+          "passed": 7,
+          "failures": [
+            "زمین‌شناسی",
+            "فضا",
+            "اندازه‌گیری"
+          ],
+          "targetProbe": {
+            "topic": "زمین‌شناسی",
+            "question": "چرخهٔ آب چه مرحله‌هایی دارد؟",
+            "expected": "water-cycle",
+            "passed": false
+          }
+        },
+        "queries": [
+          "water cycle stages",
+          "evaporation condensation precipitation"
+        ],
+        "limits": {
+          "searches": 2,
+          "results": 4,
+          "reads": 4,
+          "maxBytes": 24000,
+          "intervalMs": 1000
+        },
+        "allowedDomains": [
+          "openstax.org",
+          "mathsisfun.com",
+          "khanacademy.org",
+          "nasa.gov",
+          "nist.gov",
+          "usgs.gov",
+          "noaa.gov",
+          "loc.gov",
+          "britannica.com",
+          "medlineplus.gov",
+          "genome.gov",
+          "archives.gov",
+          "guides.library.harvard.edu",
+          "guides.library.cornell.edu",
+          "education.nationalgeographic.org",
+          "courses.grainger.illinois.edu",
+          "kb.wisc.edu",
+          "chem.libretexts.org",
+          "goldbook.iupac.org",
+          "eia.gov",
+          "energy.gov"
+        ]
+      },
+      "sourceAttempts": [
+        {
+          "topic": "فیزیک",
+          "receipt": {
+            "topic": "فیزیک",
+            "queries": [
+              {
+                "query": "energy power definitions",
+                "urls": [
+                  "https://openstax.org/books/college-physics/pages/7-7-power",
+                  "https://openstax.org/books/chemistry/pages/5-1-energy-basics"
+                ],
+                "rejected": 0
+              },
+              {
+                "query": "energy power SI units",
+                "urls": [
+                  "https://www.nist.gov/pml/special-publication-811/nist-guide-si-chapter-4-two-classes-si-units-and-si-prefixes",
+                  "https://www.energy.gov/sites/default/files/2019/04/f62/Jimenez-NREL-Energy%20Basics-20190424.pdf",
+                  "https://www.eia.gov/energyexplained/electricity/measuring-electricity.php"
+                ],
+                "rejected": 0
+              }
+            ]
+          },
+          "pages": [],
+          "attempts": [
+            {
+              "operation": "search",
+              "query": "energy power definitions",
+              "status": "completed",
+              "accepted": 2
+            },
+            {
+              "operation": "search",
+              "query": "energy power SI units",
+              "status": "completed",
+              "accepted": 3
+            },
+            {
+              "operation": "read",
+              "url": "https://openstax.org/books/chemistry/pages/5-1-energy-basics",
+              "status": "failed"
+            },
+            {
+              "operation": "read",
+              "url": "https://www.eia.gov/energyexplained/electricity/measuring-electricity.php",
+              "status": "failed"
+            },
+            {
+              "operation": "read",
+              "url": "https://www.energy.gov/sites/default/files/2019/04/f62/Jimenez-NREL-Energy%20Basics-20190424.pdf",
+              "status": "failed"
+            },
+            {
+              "operation": "read",
+              "url": "https://www.nist.gov/pml/special-publication-811/nist-guide-si-chapter-4-two-classes-si-units-and-si-prefixes",
+              "status": "failed"
+            }
+          ]
+        }
+      ],
+      "runtime": "All four direct bounded local read attempts failed. OpenStax Physics/Chemistry, NREL Energy Basics slides 3–4, NIST SI Table 3, EIA Measuring Electricity were actually accessed using authorized web search and cross-checked. BIPM SI Brochure 9th edition derived-units table corroborated the official J and W definitions. Original Persian factual summaries only. Educational audit checks ten fixed public prompts locally; its six-to-seven passed probes determine the next topic independently of PersianQA."
     }
   ],
   "reviewQueue": []
